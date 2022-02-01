@@ -1,0 +1,18 @@
+image: iquiw/alpine-emacs
+
+.build: &build
+  script:
+  - emacs --batch --no-init-file --load ./assets/publish.el --funcall org-publish-all
+  artifacts:
+    paths:
+    - public
+
+pages:
+  <<: *build
+  only:
+  - main
+
+test:
+  <<: *build
+  except:
+  - main

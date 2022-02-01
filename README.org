@@ -1,0 +1,28 @@
+* piano
+
+	Documents of introduction to self teaching piano with repetitive exercises.
+
+** Project folder/file structure:
+
+- =/readme.org= (this document); as in every projects, a place of
+  introduction, to learn what this project is about, how it works, how
+  to contribute etc.
+- =/index.org=, a text file with all the introduction of the project, and the table of content.
+- =/notes/*=, all text notes and code examples for this project
+- =/.gitlab-ci.yml=, a config file, used to define what commands should be
+  called to make a website from this project's content
+- =/publish.el=, the config file used to specify how to use the content
+  (the =index.org= file) to generate a website
+- =/styles.css= a config file to style the generated website
+- =/.gitignore=, a file to specify which folder/files should never
+  appear in this project (used automatically by git)
+
+
+** Tips for when using this project in =emacs=
+
+This project can also be openned with [[https://www.gnu.org/software/emacs/][emacs]]. When the file =index.org=
+is oppenned, it gives access to the following shortcuts.
+
+- select export format =C-c C-e= (txt, html etc.)
+- export to =.txt=: =C-c C-e t A=
+- export to =.pdf=: Firefox's "print" page feature ("save file to pdf")
