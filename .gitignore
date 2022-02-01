@@ -1,1 +1,4 @@
+# added .git for inotify
+.git
+public/
 *.html

@@ -1,44 +1,20 @@
 #+TITLE: piano
 #+AUTHOR: i4k
 #+OPTIONS: html-style:nil
-#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="assets/styles.css" />
+#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="assets/styles.css" /><script type="module" src="assets/script.js"></script>
 
-Self teaching keyboard piano through introduction to music theory.
+Self teaching keyboard piano through repetive exercises and
+introduction to music theory.
 
-* Without a piano
+* Info
 
-While you might not yet have a piano, it is possible to start
-training, activate these connections between the brain and fingers.
+- [[mailto:incoming+sctlib-piano-33317124-issue-@incoming.gitlab.com][email]]
+- [[https://gitlab.com/sctlib/piano/][code]]
 
-** Exercise 1
+* How to start
 
-This first exercise can have many variations; the idea, is to be able
-to move every finger without moving the other ones, and to "cycle"
-between fingers one by one.
+Follow the exercises at will step by step.
 
-Position:
-- put both hands on a flat surface (ex: table, book), palm down, hand flat (palm touching surface)
-- spread fingers (a bit) wide
+* Exercises
 
-Action:
-- lift one finger, without moving the other ones
-- put the finger down, "like tapping a key"
-
-Movement:
-- from left to right, lift every finger one by one
-- then right to left, left every finger
-- "cycle up and down" both hands
-
-Contraint:
-- only finger moves at a time
-- the next finger can only move when the previous is back on the surface
-
-Variations:
-- hands are no more flat; but "imagine you have an apple under your
-  palm", so only your fingertips are touching the surface.
-- try lifting random fingers
-
-#+begin_quote
-It is possible to practise this a bit everywhere and even for a brief moment.
-Also this can be used later on the keyboard.
-#+end_quote
+1. [[file:ex/without-a-piano.org][without keyboard]]
