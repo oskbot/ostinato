@@ -16,7 +16,7 @@
 
 (defun ssg-build (&optional root-path)
 	"Build a version of the site in /public"
-	(message (format "Building site for root path: %s" site-root-path))
+	(message (format "Building site for root path: %s" root-path))
 	(let* ((site-asset-root (if root-path (format "/%s/assets" root-path) "/assets"))
 				 (my-head-extra
 						(concat
