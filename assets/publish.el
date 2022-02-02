@@ -72,7 +72,8 @@
 	(package-refresh-contents)
 	;; (package-install 'org-plus-contrib)
 	;; (package-install 'htmlize)
-	(ssg-build (getenv "CI_PROJECT_PATH_SLUG")))
+	(let (site-root-path (car (last (split-string (getenv "CI_PROJECT_PATH_SLUG") "/"))))
+		(ssg-build site-root-path))
 
 (provide 'publish)
 ;;; publish.el ends here
