@@ -1,7 +1,5 @@
 #+TITLE: piano
 #+AUTHOR: i4k
-#+OPTIONS: html-style:nil
-#+HTML_HEAD: <link rel="stylesheet" type="text/css" href="assets/styles.css" /><script type="module" src="assets/script.js"></script>
 
 Self teaching keyboard piano through repetive exercises and
 introduction to music theory.

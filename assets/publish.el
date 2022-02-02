@@ -14,13 +14,13 @@
 	"clean the publish =./public= folder"
 	(delete-directory "./public/" t))
 
-(defun ssg-build ()
+(defun ssg-build (&optional root-path)
 	"Build a version of the site in /public"
-	(let ((my-head-extra
-					(concat
-						"<link rel=\"icon\" type=\"image/x-icon\" href=\"/favicon.ico\"/>"
-						"<link rel=\"stylesheet\" type=\"text/css\" href=\"assets/styles.css\"/>"
-						"<script type=\"module\" src=\"/assets/script.js\"></script>"))
+	(let* ((site-asset-root (if root-path (format "/%s/assets/" root-path) "/assets/"))
+				 (my-head-extra
+						(concat
+							(format "<link rel=\"stylesheet\" type=\"text/css\" href=\"%s/styles.css\"/>" site-asset-root)
+							(format "<script type=\"module\" src=\"%s/script.js\"></script>" site-asset-root)))
 				 (site-attachments (regexp-opt '("css" "js"))))
 
 		;; setting to nil, avoids "Author: x" at the bottom
@@ -72,7 +72,7 @@
 	(package-refresh-contents)
 	;; (package-install 'org-plus-contrib)
 	;; (package-install 'htmlize)
-	(ssg-build))
+	(ssg-build (getenv "CI_PROJECT_NAMESPACE")))
 
 (provide 'publish)
 ;;; publish.el ends here
