@@ -16,7 +16,7 @@
 
 (defun ssg-build (&optional root-path)
 	"Build a version of the site in /public"
-	(let* ((site-asset-root (if root-path (format "/%s/assets/" root-path) "/assets/"))
+	(let* ((site-asset-root (if root-path (format "/%s/assets" root-path) "/assets"))
 				 (my-head-extra
 						(concat
 							(format "<link rel=\"stylesheet\" type=\"text/css\" href=\"%s/styles.css\"/>" site-asset-root)
@@ -72,7 +72,7 @@
 	(package-refresh-contents)
 	;; (package-install 'org-plus-contrib)
 	;; (package-install 'htmlize)
-	(ssg-build (getenv "CI_PROJECT_NAMESPACE")))
+	(ssg-build (getenv "CI_PROJECT_PATH_SLUG")))
 
 (provide 'publish)
 ;;; publish.el ends here
