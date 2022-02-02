@@ -70,8 +70,8 @@
 	(package-initialize)
 	(add-to-list 'package-archives '("elpa" . "https://elpa.gnu.org/packages/") t)
 	(package-refresh-contents)
-	(package-install 'org-plus-contrib)
-	(package-install 'htmlize)
+	;; (package-install 'org-plus-contrib)
+	;; (package-install 'htmlize)
 	(ssg-build))
 
 (provide 'publish)
