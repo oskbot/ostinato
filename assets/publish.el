@@ -10,11 +10,11 @@
 (require 'org)
 (require 'ox-publish)
 
-(defun publish-site-content (plist file pubdir)
-	"publish the content of the website at the right location"
-	(org-html-publish-to-html plist file pubdir))
+(defun clean-publish-folder ()
+	"clean the publish =./public= folder"
+	(delete-directory "./public/" t))
 
-(defun build-site ()
+(defun ssg-build ()
 	"Build a version of the site in /public"
 	(let ((my-head-extra
 					(concat
@@ -47,7 +47,7 @@
 					:base-extension "org"
 					:exclude "./public/"
 					:recursive t
-					:publishing-function '(publish-site-content)
+					:publishing-function 'org-html-publish-to-html
 					:publishing-directory "./public/"
 					:auto-sitemap nil
 					:html-head-extra my-head-extra
@@ -57,21 +57,22 @@
 					:exclude "./public/"
 					:recursive t
 					:base-extension site-attachments
-					:publishing-directory "./public/"
+					:publishing-directory "./public/assets/"
 					:publishing-function 'org-publish-attachment
 					)
 				(list "site" :components '("site-org"))))
 
+		(clean-publish-folder)
 		(org-publish-all t)))
 
-(defun publish-site ()
+(defun ssg-publish ()
 	"publish the whole site in CI/CD context; it requires the right packages"
 	(package-initialize)
 	(add-to-list 'package-archives '("elpa" . "https://elpa.gnu.org/packages/") t)
 	(package-refresh-contents)
 	(package-install 'org-plus-contrib)
 	(package-install 'htmlize)
-	(build-site))
+	(ssg-build))
 
 (provide 'publish)
 ;;; publish.el ends here

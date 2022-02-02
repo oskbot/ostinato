@@ -1,2 +1,2 @@
 #!/bin/bash
-emacs --batch --no-init-file --load ./assets/publish.el --funcall build-site
+emacs --batch --no-init-file --load ./assets/publish.el --funcall ssg-build
