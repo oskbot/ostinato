@@ -1,6 +1,10 @@
 image: iquiw/alpine-emacs
 
-.build: &build
+before-script:
+ - apt update
+ - apt install make
+
+.publish: &publish
   script:
   - make publish
   artifacts:
@@ -8,11 +12,6 @@ image: iquiw/alpine-emacs
     - public
 
 pages:
-  <<: *build
+  <<: *publish
   only:
-  - main
-
-test:
-  <<: *build
-  except:
   - main
