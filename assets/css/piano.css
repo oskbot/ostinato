@@ -11,9 +11,7 @@ piano-layout {
 }
 
 piano-octave {
-	width: 100%;
 	display: block;
-	position: relative;
 }
 
 piano-note {

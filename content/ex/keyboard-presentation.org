@@ -14,3 +14,10 @@ the color white.
 
 Each of these keys, when pressed, makes a sound, this sounds is a
 *musical note* (wikipedia: https://en.wikipedia.org/wiki/Musical_note).
+
+#+begin_export html
+<piano-layout octaves="2"></piano-layout>
+#+end_export
+#+begin_quote
+This layout, has twice the number of keys, 24. The same "pattern of keys" repeats twice.
+#+end_quote

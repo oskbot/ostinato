@@ -16,8 +16,12 @@ const chromaticScaleNotes = [
 
 class PianoLayout extends HTMLElement {
 	connectedCallback() {
-		console.log(this.tagName)
-		this.append(document.createElement('piano-octave'))
+		this.octaves = Number(this.getAttribute('octaves')) || 1
+		Array(this.octaves).fill(0).forEach((octave, index) => {
+			const $octave = document.createElement('piano-octave')
+			$octave.setAttribute('index', index)
+			this.append($octave)
+		})
 	}
 }
 
