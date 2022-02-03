@@ -1,8 +1,9 @@
 image: iquiw/alpine-emacs
 
 before-script:
- - apt update
- - apt install make
+  script:
+  - apt-get update
+  - apt-get install make
 
 .publish: &publish
   script:
