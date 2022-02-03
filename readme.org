@@ -2,6 +2,12 @@
 
 	Documents of introduction to self teaching piano with repetitive exercises.
 
+* notes
+Ressources to find information on the content of this app.
+- https://en.wikipedia.org/wiki/Musical_note
+- https://en.wikipedia.org/wiki/Musical_keyboard
+
+* Development
 ** Project folder/file structure:
 
 - =/readme.org= (this document); as in every projects, a place of

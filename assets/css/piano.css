@@ -1,0 +1,47 @@
+piano-layout {
+	/* --color-note-white: green; */
+	/* --color-note-black: pink; */
+	/* --color-note-outline: orange; */
+	--note-size: 2em;
+	--piano-height: 7em;
+	background-color: var(--color-piano);
+	min-height: var(--piano-height);
+	display: flex;
+	width: 100%;
+}
+
+piano-octave {
+	width: 100%;
+	display: block;
+	position: relative;
+}
+
+piano-note {
+	display: inline-block;
+	height: 100%;
+	width: var(--note-size);
+	border: 0.04rem solid var(--color-note-outline);
+}
+
+piano-note[color="white"] {
+	background-color: var(--color-note-white);
+}
+
+/* the black note, has no width,
+	 but its appearance comes from the pseudo element */
+piano-note[color="black"] {
+	width: 0;
+	position: relative;
+}
+piano-note[color="black"]::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	transform: translateX(-50%);
+	height: 100%;
+	max-height: 50%;
+	background-color: var(--color-note-black);
+	width: calc(var(--note-size) / 1.4);
+}

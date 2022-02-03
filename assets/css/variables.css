@@ -1,0 +1,12 @@
+/* vars */
+:root {
+	--font-size: 18px;
+
+	--color-link: purple;
+	--color-bg: turquoise;
+
+	--color-piano: transparent;
+	--color-note-white: white;
+	--color-note-black: black;
+	--color-note-outline: black;
+}

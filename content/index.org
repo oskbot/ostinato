@@ -13,6 +13,13 @@ introduction to music theory.
 
 Follow the exercises at will step by step.
 
+Play on the piano keyboard if you have one.
+
+#+begin_export html
+<piano-layout></piano-layout>
+#+end_export
+
+
 * Exercises
 
 1. [[file:ex/without-a-piano.org][without keyboard]]

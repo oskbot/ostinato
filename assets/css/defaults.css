@@ -6,7 +6,10 @@ html {
 		box-sizing: inherit;
 }
 
-/* vars */
-:root {
-		--color-link: purple;
+/* layout */
+html {
+	font-size: var(--font-size);
+}
+body {
+	background-color: var(--color-bg);
 }
