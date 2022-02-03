@@ -49,5 +49,5 @@ notation="latin"
 ></piano-layout>
 #+end_export
 #+begin_quote
-The 12 keys of the keyboard, with their "english" name.
+The 12 keys of the keyboard, with their "neo-latin" naming convention.
 #+end_quote
