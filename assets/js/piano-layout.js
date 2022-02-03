@@ -1,17 +1,17 @@
 /* All notes of the chormatic scale, starting from C */
 const chromaticScaleNotes = [
-	{name: 'C', color: 'white'},
-	{name: 'C#', color: 'black'},
-	{name: 'D',color: 'white'},
-	{name: 'D#',color: 'black'},
-	{name: 'D',color: 'white'},
-	{name: 'F',color: 'white'},
-	{name: 'F#',color: 'black'},
-	{name: 'G',color: 'white'},
-	{name: 'G#',color: 'black'},
-	{name: 'A',color: 'white'},
-	{name: 'A#',color: 'black'},
-	{name: 'B',color: 'white'},
+	{name: 'C', latin: 'do', color: 'white'},
+	{name: 'C#', latin: 'do#', color: 'black'},
+	{name: 'D', latin: 're' ,color: 'white'},
+	{name: 'D#',latin: 're#', color: 'black'},
+	{name: 'E', latin: 'mi', color: 'white'},
+	{name: 'F', latin: 'fa', color: 'white'},
+	{name: 'F#', latin: 'fa#', color: 'black'},
+	{name: 'G', latin: 'sol', color: 'white'},
+	{name: 'G#', latin: 'sol#', color: 'black'},
+	{name: 'A', latin: 'la', color: 'white'},
+	{name: 'A#', latin: 'la#', color: 'black'},
+	{name: 'B', latin: 'si', color: 'white'},
 ]
 
 class PianoLayout extends HTMLElement {
@@ -35,6 +35,7 @@ class PianoOctave extends HTMLElement {
 			const $note = document.createElement('piano-note')
 			$note.setAttribute('color', note.color)
 			$note.setAttribute('name', note.name)
+			$note.setAttribute('latin', note.latin)
 			this.append($note)
 		})
 	}

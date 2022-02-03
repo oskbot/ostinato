@@ -19,3 +19,4 @@ Play on the piano keyboard if you have one.
 
 1. [[file:ex/without-a-piano.org][without keyboard]]
 2. [[file:ex/keyboard-presentation.org][presentation of the piano layout]]
+3. [[file:ex/the-keys.org][the 12 keys of the piano]]
