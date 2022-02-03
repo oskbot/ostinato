@@ -5,9 +5,25 @@ piano-layout {
 	--note-size: 2em;
 	--piano-height: 7em;
 	background-color: var(--color-piano);
-	min-height: var(--piano-height);
 	display: flex;
+	flex-wrap: wrap;
 	width: 100%;
+}
+
+piano-layout[show-octaves] piano-octave {
+	position: relative;
+	margin-bottom: calc(var(--note-size) / 2);
+}
+piano-layout[show-octaves] piano-octave::after {
+	content: attr(index);
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	transform: translateY(130%);
+	margin: 0.2rem;
+	border-top: 1px solid var(--color-text-info);
+	color: var(--color-text-info);
 }
 
 piano-octave {
@@ -17,6 +33,7 @@ piano-octave {
 piano-note {
 	display: inline-block;
 	height: 100%;
+	min-height: var(--piano-height);
 	width: var(--note-size);
 	border: 0.04rem solid var(--color-note-outline);
 }

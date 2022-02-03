@@ -1,3 +1,7 @@
+#postamble {
+	display: none;
+}
+
 /* box sizing */
 html {
 		box-sizing: border-box;
@@ -9,7 +13,35 @@ html {
 /* layout */
 html {
 	font-size: var(--font-size);
+	color: var(--color-text);
 }
 body {
 	background-color: var(--color-bg);
+	margin: 0;
+}
+
+#content {
+	padding: 1rem;
+}
+.title {
+	text-align: left;
+}
+
+/* links */
+a {
+	color: var(--color-link);
+}
+a:visited {
+	color: var(--color-link-visited);
+}
+/* typography */
+h1, h2, h3, h4, h5, h6,
+p {
+	margin-top: 0;
+}
+/* elements */
+blockquote {
+  padding: 0.5rem;
+  margin: 0;
+  font-style: italic;
 }

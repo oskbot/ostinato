@@ -19,7 +19,7 @@ class PianoLayout extends HTMLElement {
 		this.octaves = Number(this.getAttribute('octaves')) || 1
 		Array(this.octaves).fill(0).forEach((octave, index) => {
 			const $octave = document.createElement('piano-octave')
-			$octave.setAttribute('index', index)
+			$octave.setAttribute('index', index + 1)
 			this.append($octave)
 		})
 	}
