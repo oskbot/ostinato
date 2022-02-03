@@ -2,7 +2,7 @@ image: iquiw/alpine-emacs
 
 .build: &build
   script:
-  - emacs --batch --no-init-file --load ./assets/publish.el --funcall ssg-publish
+  - make publish
   artifacts:
     paths:
     - public

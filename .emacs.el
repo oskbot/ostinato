@@ -17,12 +17,14 @@
 (defun ssg-build (&optional root-path)
 	"Build a version of the site in /public"
 	(message (format "Building site for root path: %s" root-path))
-	(let* ((site-asset-root (if root-path (format "/%s/assets" root-path) "/assets"))
+	(let* ((site-asset-root
+					 (if root-path (format "/%s/assets" root-path) "/assets"))
 				 (my-head-extra
 						(concat
 							(format "<link rel=\"stylesheet\" type=\"text/css\" href=\"%s/styles.css\"/>" site-asset-root)
 							(format "<script type=\"module\" src=\"%s/script.js\"></script>" site-asset-root)))
-				 (site-attachments (regexp-opt '("css" "js"))))
+				 (site-attachments
+						(regexp-opt '("css" "js"))))
 
 		;; setting to nil, avoids "Author: x" at the bottom
 		(setq user-full-name nil)

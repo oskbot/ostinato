@@ -1,5 +1,7 @@
 all : build
-build:
-	./assets/build.sh
 watch :
 	./assets/watch.sh
+build:
+	emacs --batch --no-init-file --load ./.emacs.el --funcall ssg-build
+publish :
+	emacs --batch --no-init-file --load ./.emacs.el --funcall ssg-publish
