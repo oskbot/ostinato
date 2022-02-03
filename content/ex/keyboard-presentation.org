@@ -1,0 +1,16 @@
+* Presentation of the piano keyboard layout
+
+Wikipedia: https://en.wikipedia.org/wiki/Musical_keyboard
+
+The layout of the piano, is made of =12= *keys*.
+
+#+begin_export html
+<piano-layout></piano-layout>
+#+end_export
+#+begin_quote
+A piano layout of 12 keys, some on which are of the color black and of
+the color white.
+#+end_quote
+
+Each of these keys, when pressed, makes a sound, this sounds is a
+*musical note* (wikipedia: https://en.wikipedia.org/wiki/Musical_note).
