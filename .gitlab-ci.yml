@@ -1,8 +1,8 @@
 default:
   image: iquiw/alpine-emacs
   before_script:
-  - apt-get update
-  - apt-get install make
+  - apk update
+  - apk add make
 
 pages:
   script:
