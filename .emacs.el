@@ -28,8 +28,8 @@ Examples:
 	(message (format "Building site for root path: %s" ssg-root-path))
 	(let* ((site-asset-path (if ssg-root-path (format "/%s/assets" ssg-root-path) "/assets"))
 					(my-head-extra (concat
-													 (format "<link rel=\"stylesheet\" type=\"text/css\" href=\"%s/styles.css\"/>" site-asset-path)
-													 (format "<script type=\"module\" src=\"%s/script.js\"></script>" site-asset-path)))
+													 (format "<link rel=\"stylesheet\" type=\"text/css\" href=\"%s/index.css\"/>" site-asset-path)
+													 (format "<script type=\"module\" src=\"%s/index.js\"></script>" site-asset-path)))
 					(site-attachments
 						(regexp-opt '("css" "js"))))
 
