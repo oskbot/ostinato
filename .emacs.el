@@ -10,20 +10,27 @@
 (require 'org)
 (require 'ox-publish)
 
+(defvar ssg-root-path
+	(or (getenv "SSG_ROOT_PATH") nil)
+	"The root path of the site;
+It needs no leading and no trailing slash
+Examples:
+=piano= for https://example.com/piano/
+=piano/app= for https://example.com/piano/app/
+")
+
 (defun clean-publish-folder ()
 	"clean the publish =./public= folder"
 	(delete-directory "./public/" t))
 
-(defun ssg-build (&optional root-path)
+(defun ssg-build ()
 	"Build a version of the site in /public"
-	(message (format "Building site for root path: %s" root-path))
-	(let* ((site-asset-root
-					 (if root-path (format "/%s/assets" root-path) "/assets"))
-				 (my-head-extra
-						(concat
-							(format "<link rel=\"stylesheet\" type=\"text/css\" href=\"%s/styles.css\"/>" site-asset-root)
-							(format "<script type=\"module\" src=\"%s/script.js\"></script>" site-asset-root)))
-				 (site-attachments
+	(message (format "Building site for root path: %s" ssg-root-path))
+	(let* ((site-asset-path (if ssg-root-path (format "/%s/assets" ssg-root-path) "/assets"))
+					(my-head-extra (concat
+													 (format "<link rel=\"stylesheet\" type=\"text/css\" href=\"%s/styles.css\"/>" site-asset-path)
+													 (format "<script type=\"module\" src=\"%s/script.js\"></script>" site-asset-path)))
+					(site-attachments
 						(regexp-opt '("css" "js"))))
 
 		;; setting to nil, avoids "Author: x" at the bottom
@@ -73,12 +80,7 @@
 	(package-initialize)
 	(add-to-list 'package-archives '("elpa" . "https://elpa.gnu.org/packages/") t)
 	(package-refresh-contents)
-	;; (package-install 'org-plus-contrib)
-	;; (package-install 'htmlize)
-	(let (site-root-path (car (last (split-string (getenv "CI_PROJECT_PATH") "/"))))
-		(ssg-build site-root-path)))
-
-(message (format "%s" process-environment))
+	(ssg-build))
 
 (provide 'publish)
 ;;; publish.el ends here

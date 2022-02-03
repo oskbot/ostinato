@@ -5,6 +5,8 @@ default:
   - apk add make
 
 pages:
+  variables:
+    SSG_ROOT_PATH: "piano"
   script:
   - make publish
   artifacts:
