@@ -1,18 +1,14 @@
-image: iquiw/alpine-emacs
-
-before-script:
-  script:
+default:
+  image: iquiw/alpine-emacs
+  before_script:
   - apt-get update
   - apt-get install make
 
-.publish: &publish
+pages:
   script:
   - make publish
   artifacts:
     paths:
     - public
-
-pages:
-  <<: *publish
   only:
   - main
