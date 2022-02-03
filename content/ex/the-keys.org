@@ -32,8 +32,10 @@ show-notes="true"
 2 times 14 keys on a keyboard, with their "english" name.
 
 We can see that the names of the keys are the same across "each
-repetition of the keyboard layout". It is because the notes are the
-same.
+repetition of the keyboard layout".
+
+This is because the notes are the same. They will sound different,
+because they don't have the same *pitch*.
 #+end_quote
 
 ** Neo-Latin note names
