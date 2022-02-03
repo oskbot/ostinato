@@ -78,7 +78,7 @@
 	(let (site-root-path (car (last (split-string (getenv "CI_PROJECT_PATH") "/"))))
 		(ssg-build site-root-path)))
 
-(message process-environment)
+(message (format "%s" process-environment))
 
 (provide 'publish)
 ;;; publish.el ends here
