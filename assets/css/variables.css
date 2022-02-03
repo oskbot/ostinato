@@ -1,12 +1,14 @@
 /* vars */
 :root {
 	--font-size: 19px;
+	--size: 2em;
 
 	--color-link: blue;
 	--color-link-visited: orange;
 	--color-text: black;
 	--color-text-info: purple;
 	--color-bg: turquoise;
+	--color-code: lightgray;
 
 	--color-piano: transparent;
 	--color-note-white: white;

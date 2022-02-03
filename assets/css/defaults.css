@@ -45,3 +45,19 @@ blockquote {
   margin: 0;
   font-style: italic;
 }
+
+/* code block */
+pre {
+	background-color: var(--color-code);
+	margin: 0;
+}
+.org-src-container {
+	margin-bottom: var(--size);
+}
+
+/* outlines */
+.outline-2,
+.outline-3,
+.outline-4 {
+  margin-bottom: var(--size);
+}

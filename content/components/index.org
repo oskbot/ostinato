@@ -1,0 +1,59 @@
+* site components
+
+All the javascript web components used accross the site.
+
+** =<piano-layout>=
+
+*** default
+#+begin_src html
+<piano-layout></piano-layout>
+#+end_src
+#+begin_export html
+<piano-layout></piano-layout>
+#+end_export
+
+*** with octaves
+#+begin_src html
+<piano-layout
+	show-octaves="true"
+	octaves="2"
+	></piano-layout>
+#+end_src
+#+begin_export html
+<piano-layout
+	show-octaves="true"
+	octaves="2"
+	></piano-layout>
+#+end_export
+
+*** with notes
+#+begin_src html
+<piano-layout
+	show-notes="true"
+	octaves="2"
+	></piano-layout>
+#+end_src
+#+begin_export html
+<piano-layout
+	show-notes="true"
+	octaves="2"
+	></piano-layout>
+#+end_export
+
+*** with notes and octaves in (neo)latin naming convention
+#+begin_src html
+<piano-layout
+	show-octaves="true"
+	show-notes="true"
+	octaves="2"
+	notation="latin"
+	></piano-layout>
+#+end_src
+#+begin_export html
+<piano-layout
+	show-octaves="true"
+	show-notes="true"
+	octaves="2"
+	notation="latin"
+	></piano-layout>
+#+end_export
