@@ -46,7 +46,7 @@ All the javascript web components used accross the site.
 	show-octaves="true"
 	show-notes="true"
 	octaves="2"
-	notation="latin"
+	convention="latin"
 	></piano-layout>
 #+end_src
 #+begin_export html
@@ -54,6 +54,6 @@ All the javascript web components used accross the site.
 	show-octaves="true"
 	show-notes="true"
 	octaves="2"
-	notation="latin"
+	convention="latin"
 	></piano-layout>
 #+end_export
