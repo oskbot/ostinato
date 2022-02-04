@@ -1,3 +1,5 @@
+import PianoAudio from './piano-audio.js'
+
 class PianoLayout extends HTMLElement {
 	static get observedAttributes() {
 			return ['octaves', 'show-octaves', 'show-notes', 'convention']
@@ -10,6 +12,18 @@ class PianoLayout extends HTMLElement {
 		let num
 		try {
 			num = Number(this.getAttribute('octaves'))
+		} catch (e) {
+		}
+		return num
+	}
+	/* octaves attr (default 1) */
+	set rootOctave(num) {
+		this.setAttribute('root-octave', num)
+	}
+	get rootOctave() {
+		let num
+		try {
+			num = Number(this.getAttribute('root-octave')) || 1
 		} catch (e) {
 		}
 		return num
@@ -35,6 +49,13 @@ class PianoLayout extends HTMLElement {
 	get convention() {
 		return this.getAttribute('convention')
 	}
+	/* audio context (makes sound) */
+	set audio(bool) {
+		this.setAttribute('audio', bool.toString())
+	}
+	get audio() {
+		return this.getAttribute('audio') === 'true'
+	}
 
 	/* when an attribute changed */
 	attributeChangedCallback(attrName, oldVal, newVal) {
@@ -43,7 +64,7 @@ class PianoLayout extends HTMLElement {
 
 	constructor() {
 		super()
-		this.addEventListener('notePlay', this.handleNotePlay)
+		this.audio && this.addEventListener('notePlay', this.handleNotePlay)
 	}
 
 	connectedCallback() {
@@ -51,7 +72,7 @@ class PianoLayout extends HTMLElement {
 		!this.octaves ? this.octaves = 1 : null
 	}
 	disconnectedCallback() {
-		this.addEventListener('notePlay', this.handleNotePlay)
+		this.audio &&  this.addEventListener('notePlay', this.handleNotePlay)
 	}
 
 	/* render the component */
@@ -59,16 +80,21 @@ class PianoLayout extends HTMLElement {
 		this.innerHTML = ''
 		Array(this.octaves).fill(0).forEach((octave, index) => {
 			const $octave = document.createElement('piano-octave')
-			$octave.setAttribute('index', index + 1)
+			$octave.setAttribute('index', index + this.rootOctave)
 			this.showOctaves && $octave.setAttribute('show-info', true)
 			this.showNotes && $octave.setAttribute('show-notes', true)
 			this.convention && $octave.setAttribute('convention', this.convention)
 			this.append($octave)
 		})
+		if (this.audio) {
+			const $audio = document.createElement('piano-audio')
+			this.append($audio)
+		}
 	}
 	/* playing a note (click) */
 	handleNotePlay(event) {
-		console.log('Playing note', event)
+		const $audio = this.querySelector('piano-audio')
+		$audio.playNote(event.detail)
 	}
 }
 

@@ -61,6 +61,7 @@ class PianoNote extends HTMLElement {
 			bubbles: true,
 			detail: {
 				note: this.name,
+				octave: this.octave,
 			}
 		})
 		this.dispatchEvent(notePlay)
