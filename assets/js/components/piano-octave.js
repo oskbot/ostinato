@@ -2,7 +2,7 @@ import {chromaticScaleNotes} from '../config.js'
 
 class PianoOctave extends HTMLElement {
 	static get observedAttributes() {
-		return ['index', 'show-info', 'show-notes', 'notation']
+		return ['index', 'show-info', 'show-notes', 'convention']
 	}
 	/* octaves attr */
 	set index(num) {
@@ -31,11 +31,11 @@ class PianoOctave extends HTMLElement {
 		return this.getAttribute('show-notes') === 'true'
 	}
 	/* note naming convention notation [english, (neo)latin] */
-	set latin(str) {
-		this.setAttribute('latin', str)
+	set convention(str) {
+		this.setAttribute('convention', str)
 	}
-	get latin() {
-		return this.getAttribute('latin')
+	get convention() {
+		return this.getAttribute('convention')
 	}
 
 	/* when an attribute changed */
@@ -47,12 +47,16 @@ class PianoOctave extends HTMLElement {
 		this.innerHTML = ''
 		const $octaveMain = document.createElement('piano-octave-main')
 
-		chromaticScaleNotes.forEach(note => {
+		chromaticScaleNotes.forEach((note, noteIndex) => {
 			const $note = document.createElement('piano-note')
 			$note.setAttribute('octave', this.index)
-			$note.setAttribute('name', note.name)
-			$note.setAttribute('latin', note.latin)
 			$note.setAttribute('color', note.color)
+			$note.setAttribute('index', noteIndex)
+			if (this.convention === 'latin') {
+				$note.setAttribute('name', note.latin)
+			} else {
+				$note.setAttribute('name', note.name)
+			}
 			this.showNotes && $note.setAttribute('show-info', true)
 			$octaveMain.append($note)
 		})

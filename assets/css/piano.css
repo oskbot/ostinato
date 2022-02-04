@@ -20,6 +20,9 @@ piano-octave {
 	display: flex;
 	flex-direction: column;
 }
+piano-octave:hover piano-octave-info {
+	font-weight: bold;
+}
 piano-octave-info {
 	margin: 0.3em;
 	padding: 0.3em;
@@ -64,6 +67,17 @@ piano-note[color="black"] piano-note-key {
 piano-note {
 	position: relative;
 }
+piano-note:hover piano-note-key {
+	background-color: var(--color-text-info);
+	outline-offset: 0.2em;
+}
+piano-note:hover piano-note-info {
+	font-weight: bold;
+	z-index: 2;
+}
+piano-note[color="white"]:hover piano-note-info {
+	color: var(--color-note-white);
+}
 piano-note[show-info="true"] {
 	padding-top: 1em;
 }
@@ -84,7 +98,7 @@ piano-note[color="black"] piano-note-info {
 	left: 0;
 	right: 0;
 	text-align: center;
-	transform: translateX(var(--visual-offset));
+	transform: translateX(calc(var(--visual-offset) - 50%));
 }
 piano-note[color="white"] piano-note-key { order: 1 }
 piano-note[color="white"] piano-note-info { order: 2 }

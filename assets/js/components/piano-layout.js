@@ -1,6 +1,6 @@
 class PianoLayout extends HTMLElement {
 	static get observedAttributes() {
-			return ['octaves', 'show-octaves', 'show-notes']
+			return ['octaves', 'show-octaves', 'show-notes', 'convention']
 	}
 	/* octaves attr */
 	set octaves(num) {
@@ -28,6 +28,13 @@ class PianoLayout extends HTMLElement {
 	get showNotes() {
 		return this.getAttribute('show-notes') === 'true'
 	}
+	/* note naming convention notation [english, (neo)latin] */
+	set convention(str) {
+		this.setAttribute('convention', str)
+	}
+	get convention() {
+		return this.getAttribute('convention')
+	}
 
 	/* when an attribute changed */
 	attributeChangedCallback(attrName, oldVal, newVal) {
@@ -47,6 +54,7 @@ class PianoLayout extends HTMLElement {
 			$octave.setAttribute('index', index + 1)
 			this.showOctaves && $octave.setAttribute('show-info', true)
 			this.showNotes && $octave.setAttribute('show-notes', true)
+			this.convention && $octave.setAttribute('convention', this.convention)
 			this.append($octave)
 		})
 	}
