@@ -1,11 +1,11 @@
-import {createNoteTable} from '../config.js'
+import {noteTable} from '../config.js'
 
 class PianoAudio extends HTMLElement {
 	connectedCallback() {
 		this.audioContext = new (window.AudioContext || window.webkitAudioContext)()
 		this.oscList = []
 		this.mainGainNode = null
-		this.noteTable = createNoteTable()
+		this.noteTable = noteTable
 	}
 	playNote(event) {
 		const {octave, note} = event

@@ -4,11 +4,11 @@ Click each keys, and listen to their sound.
 
 #+begin_export html
 <piano-layout
-root-octave="2"
+root-octave="1"
 octaves="2"
 show-octaves="true"
-audio="true"
 show-notes="true"
+audio="true"
 ></piano-layout>
 #+end_export
 #+begin_quote
