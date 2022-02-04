@@ -1,6 +1,7 @@
 /* vars */
 :root {
 	--font-size: 19px;
+	--font-size-info: 0.8rem;
 	--size: 2em;
 
 	--color-link: blue;

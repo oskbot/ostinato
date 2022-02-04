@@ -1,0 +1,57 @@
+class PianoLayout extends HTMLElement {
+	static get observedAttributes() {
+			return ['octaves', 'show-octaves', 'show-notes']
+	}
+	/* octaves attr */
+	set octaves(num) {
+		this.setAttribute('octaves', num)
+	}
+	get octaves() {
+		let num
+		try {
+			num = Number(this.getAttribute('octaves'))
+		} catch (e) {
+		}
+		return num
+	}
+	/* show octaves */
+	set showOctaves(bool) {
+		this.setAttribute('show-octaves', bool.toString())
+	}
+	get showOctaves() {
+		return this.getAttribute('show-octaves') === 'true'
+	}
+	/* show octaves */
+	set showNotes(bool) {
+		this.setAttribute('show-notes', bool.toString())
+	}
+	get showNotes() {
+		return this.getAttribute('show-notes') === 'true'
+	}
+
+	/* when an attribute changed */
+	attributeChangedCallback(attrName, oldVal, newVal) {
+		this.render()
+	}
+
+	connectedCallback() {
+		/* set default octave to 1 (also if unset) */
+		!this.octaves ? this.octaves = 1 : null
+	}
+
+	/* render the component */
+	render() {
+		this.innerHTML = ''
+		Array(this.octaves).fill(0).forEach((octave, index) => {
+			const $octave = document.createElement('piano-octave')
+			$octave.setAttribute('index', index + 1)
+			this.showOctaves && $octave.setAttribute('show-info', true)
+			this.showNotes && $octave.setAttribute('show-notes', true)
+			this.append($octave)
+		})
+	}
+}
+
+customElements.define('piano-layout', PianoLayout)
+
+export default PianoLayout

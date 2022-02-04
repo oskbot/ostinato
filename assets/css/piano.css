@@ -1,97 +1,92 @@
-/* the root piano layout */
 piano-layout {
-	/* --color-note-white: green; */
-	/* --color-note-black: pink; */
-	/* --color-note-outline: orange; */
-	--note-size: 2em;
+	--color-note-white: inherit;
+	--color-note-black: inherit;
+	--color-note-outline: inherit;
 	--piano-height: 7em;
+	--piano-note-height-ratio: 0.5;
+	--piano-note-width-ratio: 0.6;
+	--note-width: 2em;
+	--note-width-black: calc(var(--note-width) * var(--piano-note-width-ratio));
 	background-color: var(--color-piano);
 	display: flex;
-	flex-wrap: wrap;
-	width: 100%;
+
+	/* hollow horizontal overflow scroll, but hide scrollbar */
+	overflow-x: scroll;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
 }
 
-/* one octave (12 notes) of the piano */
 piano-octave {
-	display: block;
+	display: flex;
+	flex-direction: column;
+}
+piano-octave-info {
+	margin: 0.3em;
+	padding: 0.3em;
+	border-top: 1px solid var(--color-text-info);
+	color: var(--color-text-info);
+	text-align: center;
+	font-size: var(--font-size-info);
 }
 
-/* show octaves */
-piano-layout[show-octaves] piano-octave {
-	position: relative;
-	margin-bottom: calc(var(--note-size) / 1.3);
+piano-octave-main {
+	display: flex;
 }
-piano-layout[show-octaves] piano-octave::after {
-	content: attr(index);
+piano-note {
+	display: flex;
+	flex-direction: column;
+}
+
+piano-note-key {
+	width: var(--note-width);
+	height: var(--piano-height);
+	border: 0.04rem solid var(--color-note-outline);
+}
+
+piano-note[color="white"] piano-note-key {
+	background-color: var(--color-note-white);
+}
+piano-note[color="black"] {
+	/* we make the black key have it own width,
+	 but "fake a width 0", with negative side-margins */
+	--visual-offset: calc(var(--note-width-black) / 2 * -1);
+}
+piano-note[color="black"] piano-note-key {
+	position: relative;
+	z-index: 1;
+	width: var(--note-width-black);
+	height: calc(var(--piano-height) * var(--piano-note-height-ratio));
+	margin-left: var(--visual-offset);
+	margin-right: var(--visual-offset);
+	background-color: var(--color-note-black);
+}
+
+piano-note {
+	position: relative;
+}
+piano-note[show-info="true"] {
+	padding-top: 1em;
+}
+piano-note-info {
 	position: absolute;
+	color: var(--color-text-info);
+	font-size: var(--font-size-info);
+}
+piano-note[color="white"] piano-note-info {
 	bottom: 0;
 	left: 0;
 	right: 0;
-	transform: translateY(130%);
-	margin: 0.2rem;
-	border-top: 1px solid var(--color-text-info);
-	color: var(--color-text-info);
-}
-piano-layout[show-octaves][show-notes] piano-octave::after {
-	transform: translateY(250%);
-}
-
-/* a key, note on the piano */
-piano-note {
-	display: inline-block;
-	height: 100%;
-	min-height: var(--piano-height);
-	width: var(--note-size);
-	border: 0.04rem solid var(--color-note-outline);
-	position: relative;
-}
-
-/* when the color is white */
-piano-note[color="white"] {
-	background-color: var(--color-note-white);
-}
-
-/* when the black note, it has no width,
-	 but its appearance comes from the after pseudo element */
-piano-note[color="black"] {
-	width: 0;
-}
-piano-note[color="black"]::after {
-	content: '';
-	position: absolute;
-	top: 0;
-	left: 0;
-	height: 100%;
-	max-height: 50%;
-	background-color: var(--color-note-black);
-	width: calc(var(--note-size) / 1.4);
-	transform: translateX(-50%);
-	z-index: 2;
-}
-
-piano-layout[show-notes] {
-	margin-top: 2em;
-	margin-bottom: 2em;
 	text-align: center;
 }
-
-piano-layout[show-notes][notation="latin"] piano-note[color="black"]::before,
-piano-layout[show-notes][notation="latin"] piano-note[color="white"]::after {
-	content: attr(latin);
-	font-size: 0.8em;
-}
-
-piano-layout[show-notes] piano-note[color="black"]::before,
-piano-layout[show-notes] piano-note[color="white"]::after {
-	content: attr(name);
-	position: absolute;
-	color: var(--color-text-info);
-}
-piano-layout[show-notes] piano-note[color="black"]::before {
+piano-note[color="black"] piano-note-info {
 	top: 0;
-	transform: translate3d(-50%, -130%, 0);
-}
-piano-layout[show-notes] piano-note[color="white"]::after {
 	bottom: 0;
-	transform: translate3d(-50%, 130%, 0);
+	left: 0;
+	right: 0;
+	text-align: center;
+	transform: translateX(var(--visual-offset));
 }
+piano-note[color="white"] piano-note-key { order: 1 }
+piano-note[color="white"] piano-note-info { order: 2 }
+piano-note[color="black"] piano-note-key { order: 2; }
+piano-note[color="black"] piano-note-info { order: 1; }
