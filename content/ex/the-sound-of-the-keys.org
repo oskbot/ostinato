@@ -1,0 +1,16 @@
+* Each key, makes a sound
+
+Click each keys, and listen to their sound.
+
+#+begin_export html
+<piano-layout
+audio="true"
+show-notes="true"
+></piano-layout>
+#+end_export
+#+begin_quote
+As an exercise, try to pronounce the note "name" in the same "pitch"
+as it sounds; that it starts creating an association between them.
+#+end_quote
+
+- wikipedia: pitch https://en.wikipedia.org/wiki/Pitch_(music)

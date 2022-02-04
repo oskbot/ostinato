@@ -38,7 +38,14 @@ class PianoNote extends HTMLElement {
 	attributeChangedCallback(attrName, oldVal, newVal) {
 		this.render()
 	}
+	constructor() {
+		super()
+		this.addEventListener('click', this.handleClick)
+	}
 	connectedCallback() {}
+	disconnectedCallback() {
+		this.removeEventListener('click', this.handleClick)
+	}
 	render() {
 		this.innerHTML = ''
 		const $key = document.createElement('piano-note-key')
@@ -48,6 +55,15 @@ class PianoNote extends HTMLElement {
 			$info.innerText = this.name
 			this.append($info)
 		}
+	}
+	handleClick() {
+		const notePlay = new CustomEvent('notePlay', {
+			bubbles: true,
+			detail: {
+				note: this.name,
+			}
+		})
+		this.dispatchEvent(notePlay)
 	}
 }
 

@@ -41,9 +41,17 @@ class PianoLayout extends HTMLElement {
 		this.render()
 	}
 
+	constructor() {
+		super()
+		this.addEventListener('notePlay', this.handleNotePlay)
+	}
+
 	connectedCallback() {
 		/* set default octave to 1 (also if unset) */
 		!this.octaves ? this.octaves = 1 : null
+	}
+	disconnectedCallback() {
+		this.addEventListener('notePlay', this.handleNotePlay)
 	}
 
 	/* render the component */
@@ -57,6 +65,10 @@ class PianoLayout extends HTMLElement {
 			this.convention && $octave.setAttribute('convention', this.convention)
 			this.append($octave)
 		})
+	}
+	/* playing a note (click) */
+	handleNotePlay(event) {
+		console.log('Playing note', event)
 	}
 }
 
