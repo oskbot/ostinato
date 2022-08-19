@@ -4,7 +4,7 @@ Click each keys, and listen to their sound.
 
 #+begin_export html
 <piano-layout
-root-octave="1"
+root-octave="3"
 octaves="2"
 show-octaves="true"
 show-notes="true"

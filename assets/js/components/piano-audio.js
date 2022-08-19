@@ -25,10 +25,9 @@ class PianoAudio extends HTMLElement {
 		osc.start()
 		setTimeout(() => {
 			osc.stop()
-		}, 100)
+		}, 200)
 		return osc
 	}
-
 }
 
 customElements.define('piano-audio', PianoAudio)
