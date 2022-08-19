@@ -17,7 +17,7 @@ class PianoAudio extends HTMLElement {
 
 		const mainGainNode = this.audioContext.createGain()
 		mainGainNode.connect(this.audioContext.destination)
-		mainGainNode.gain.value = '100'
+		mainGainNode.gain.value = '1' // to 100?
 
 		osc.connect(mainGainNode)
 		let type = 'sine'
