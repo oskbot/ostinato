@@ -1,75 +1,75 @@
-import {chromaticScaleNotes} from '../config.js'
+import { chromaticScaleNotes } from "../config.js";
 
 class PianoOctave extends HTMLElement {
 	static get observedAttributes() {
-		return ['index', 'show-info', 'show-notes', 'convention']
+		return ["index", "show-info", "show-notes", "convention"];
 	}
 	/* octaves attr */
 	set index(num) {
-		this.setAttribute('index', num)
+		this.setAttribute("index", num);
 	}
 	get index() {
-		let num
+		let num;
 		try {
-			num = Number(this.getAttribute('index'))
-		} catch (e) {
-		}
-		return num
+			num = Number(this.getAttribute("index"));
+		} catch (e) {}
+		return num;
 	}
 	/* show octaves */
 	set showInfo(bool) {
-		this.setAttribute('show-info', bool.toString())
+		this.setAttribute("show-info", bool.toString());
 	}
 	get showInfo() {
-		return this.getAttribute('show-info') === 'true'
+		return this.getAttribute("show-info") === "true";
 	}
 	/* show octaves */
 	set showNotes(bool) {
-		this.setAttribute('show-notes', bool.toString())
+		this.setAttribute("show-notes", bool.toString());
 	}
 	get showNotes() {
-		return this.getAttribute('show-notes') === 'true'
+		return this.getAttribute("show-notes") === "true";
 	}
 	/* note naming convention notation [english, (neo)latin] */
 	set convention(str) {
-		this.setAttribute('convention', str)
+		this.setAttribute("convention", str);
 	}
 	get convention() {
-		return this.getAttribute('convention')
+		return this.getAttribute("convention");
 	}
 
 	/* when an attribute changed */
 	attributeChangedCallback(attrName, oldVal, newVal) {
-		this.render()
+		this.render();
 	}
 	connectedCallback() {}
 	render() {
-		this.innerHTML = ''
-		const $octaveMain = document.createElement('piano-octave-main')
+		this.innerHTML = "";
+		const $octaveMain = document.createElement("piano-octave-main");
 
 		chromaticScaleNotes.forEach((note, noteIndex) => {
-			const $note = document.createElement('piano-note')
-			$note.setAttribute('octave', this.index)
-			$note.setAttribute('color', note.color)
-			$note.setAttribute('index', noteIndex)
-			if (this.convention === 'latin') {
-				$note.setAttribute('name', note.latin)
+			const $note = document.createElement("piano-note");
+			$note.setAttribute("octave", this.index);
+			$note.setAttribute("color", note.color);
+			$note.setAttribute("midi", note.midi[this.index]);
+			$note.setAttribute("index", noteIndex);
+			if (this.convention === "latin") {
+				$note.setAttribute("name", note.latin);
 			} else {
-				$note.setAttribute('name', note.name)
+				$note.setAttribute("name", note.name);
 			}
-			this.showNotes && $note.setAttribute('show-info', true)
-			$octaveMain.append($note)
-		})
-		this.append($octaveMain)
+			this.showNotes && $note.setAttribute("show-info", true);
+			$octaveMain.append($note);
+		});
+		this.append($octaveMain);
 
 		if (this.showInfo) {
-			const $info = document.createElement('piano-octave-info')
-			$info.innerText = this.index
-			this.append($info)
+			const $info = document.createElement("piano-octave-info");
+			$info.innerText = this.index;
+			this.append($info);
 		}
 	}
 }
 
-customElements.define('piano-octave', PianoOctave)
+customElements.define("piano-octave", PianoOctave);
 
-export default PianoOctave
+export default PianoOctave;

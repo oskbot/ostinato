@@ -1,6 +1,5 @@
 * piano
-
-	Documents of introduction to self teaching piano with repetitive exercises.
+Documents of introduction to self teaching piano with repetitive exercises.
 
 * notes
 Ressources to find information on the content of this app.
@@ -8,6 +7,15 @@ Ressources to find information on the content of this app.
 - https://en.wikipedia.org/wiki/Musical_keyboard
 
 * Development
+
+To develop on the project:
+1. clone this repository
+2. open 2 shells: =make watch= (to watch for changes and rebuild) in
+   one, and =make serve= in the other (to serve the website locally)
+
+To public for production (the =public= folder)
+1. =make build=
+
 ** Project folder/file structure:
 
 - =/readme.org= (this document); as in every projects, a place of

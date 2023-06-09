@@ -9,6 +9,7 @@ octaves="2"
 show-octaves="true"
 show-notes="true"
 audio="true"
+keyboard="true"
 ></piano-layout>
 #+end_export
 #+begin_quote
