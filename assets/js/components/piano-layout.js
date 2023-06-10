@@ -98,6 +98,8 @@ class PianoLayout extends HTMLElement {
 
 	connectedCallback() {
 		this.setAttribute("tabindex", 0);
+
+		/* first, on focus, we add event listeners for the other ovents */
 		if (this.inputKeyboard || this.inputMouse) {
 			this.addEventListener("blur", this.handleFocus.bind(this));
 			this.addEventListener("focus", this.handleFocus.bind(this));
@@ -200,9 +202,6 @@ class PianoLayout extends HTMLElement {
 			event.preventDefault();
 			note.octave = note.octave + this.rootOctave;
 			this.playNote(note);
-			if (this.showInputKeyboard) {
-				this.visualPlayNote(note);
-			}
 		} else if (key === "ArrowLeft" || key === "ArrowRight") {
 			this.shiftOctaves(event);
 		} else if (key === "ArrowUp" || key === "ArrowDown") {
@@ -211,16 +210,15 @@ class PianoLayout extends HTMLElement {
 	}
 
 	handleTouchStart(event) {
-		event.preventDefault();
 		this.touchDown = true;
 		const $pianoNote = this.getNoteDomfromTarget(event.target);
 		if (!$pianoNote) return;
+		event.preventDefault();
 		const note = this.getDomNoteInfo($pianoNote);
 		this.playNote(note);
 	}
 
 	handleTouchMove(event) {
-		event.preventDefault();
 		if (this.touchDown) {
 			const touch = event.touches[0];
 			const targetElement = document.elementFromPoint(
@@ -229,6 +227,7 @@ class PianoLayout extends HTMLElement {
 			);
 			const $pianoNote = this.getNoteDomfromTarget(targetElement);
 			if (!$pianoNote) return;
+			event.preventDefault();
 			const note = this.getDomNoteInfo($pianoNote);
 			this.playNote(note);
 		}
@@ -300,6 +299,7 @@ class PianoLayout extends HTMLElement {
 	}
 
 	playNote({ note, octave }) {
+		this.visualPlayNote({ note, octave });
 		this.dispatchEvent(
 			new CustomEvent("note", {
 				bubbles: true,
