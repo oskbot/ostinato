@@ -1,4 +1,15 @@
 import { noteTable } from "../config.js";
+import { Synth, AudioSynth, AudioSynthInstrument } from "../libs/audiosynth.js";
+
+const piano = Synth.createInstrument("piano");
+const organ = Synth.createInstrument("organ");
+const acoustic = Synth.createInstrument("acoustic");
+const edm = Synth.createInstrument("edm");
+
+const audioSynthInstruments = [piano, organ, acoustic, edm];
+const audioSynthInstrumentNames = audioSynthInstruments.map(
+	(instru) => instru.name
+);
 
 class PianoAudio extends HTMLElement {
 	get waveforms() {
@@ -14,7 +25,7 @@ class PianoAudio extends HTMLElement {
 
 		// Create the waveform selector
 		this.waveformSelector = document.createElement("select");
-		this.waveforms.forEach((type) => {
+		[...this.waveforms, ...audioSynthInstrumentNames].forEach((type) => {
 			let option = document.createElement("option");
 			option.value = type;
 			option.text = type;
@@ -30,20 +41,31 @@ class PianoAudio extends HTMLElement {
 
 		// Update the oscillator type when the selected option changes
 		this.waveformSelector.addEventListener("change", (event) => {
-			this.oscillatorType = event.target.value;
+			const { value } = event.target;
+			this.oscillatorType = value;
 		});
 	}
 
 	playNote(event) {
-		/* give default values, because if we want a note to be played, once should! */
 		const { octave = "3", note = "C" } = event;
-		const octaveData = this.noteTable[octave];
-		if (!octaveData) return;
-		const noteFrequence = octaveData[note];
-		if (noteFrequence) {
-			this.playTone(noteFrequence);
-		} else {
-			console.log("unkown note frquence", event, this.noteTable);
+
+		if (this.waveforms.includes(this.oscillatorType)) {
+			/* give default values, because if we want a note to be played, once should! */
+			const octaveData = this.noteTable[octave];
+			if (!octaveData) return;
+			const noteFrequence = octaveData[note];
+			if (noteFrequence) {
+				this.playTone(noteFrequence);
+			} else {
+				console.log("unkown note frquence", event, this.noteTable);
+			}
+		}
+		if (audioSynthInstrumentNames.includes(this.oscillatorType)) {
+			const instrumentIndex = audioSynthInstrumentNames.indexOf(
+				this.oscillatorType
+			);
+			const instrument = audioSynthInstruments[instrumentIndex];
+			instrument.play(note, octave, 2);
 		}
 	}
 

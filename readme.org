@@ -43,4 +43,14 @@ is oppenned, it gives access to the following shortcuts.
 
 * Licenses
 
-All code and content are [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html).
+** dependencies
+
+Inside the =libs= folder
+
+- https://github.com/keithwhor/audiosynth/blob/master/audiosynth.js
+- https://github.com/keithwhor/audiosynth
+
+** codes
+
+The rest of the code and content are
+[GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html).
