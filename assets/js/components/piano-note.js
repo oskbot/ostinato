@@ -43,11 +43,11 @@ class PianoNote extends HTMLElement {
 	render() {
 		this.innerHTML = "";
 		const $key = document.createElement("piano-note-key");
-		$key.style.pointerEvents = this.noPointerEvents;
+		/* $key.style.pointerEvents = this.noPointerEvents; */
 		this.append($key);
 		if (this.showInfo) {
 			const $info = document.createElement("piano-note-info");
-			$info.style.pointerEvents = this.noPointerEvents;
+			/* $info.style.pointerEvents = this.noPointerEvents; */
 			$info.innerText = this.name;
 			this.append($info);
 		}

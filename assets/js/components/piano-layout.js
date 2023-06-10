@@ -123,15 +123,22 @@ class PianoLayout extends HTMLElement {
 		/* otherwise we will mutate the keyboardTable object itself */
 		return { ...this.keyboardTable[key] };
 	}
+
 	keyIsPianoKey(key) {
 		return !!this.keyboardTable[key];
 	}
 
 	/* playing a note (click) */
-	handleMouse(event) {
-		if (event.target.nodeName !== "PIANO-NOTE") return;
-		const $note = event.target;
-		const note = this.getDomNoteInfo($note);
+	handleMouse({ target }) {
+		let $pianoNote;
+		if (target.nodeName === "PIANO-NOTE") {
+			$pianoNote = target;
+		} else if (target.parentNode.nodeName === "PIANO-NOTE") {
+			$pianoNote = target.parentNode;
+		}
+
+		if (!$pianoNote) return;
+		const note = this.getDomNoteInfo($pianoNote);
 		this.playNote(note);
 	}
 
