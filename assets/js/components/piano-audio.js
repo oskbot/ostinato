@@ -1,31 +1,45 @@
 import { noteTable } from "../config.js";
 import { Synth, AudioSynth, AudioSynthInstrument } from "../libs/audiosynth.js";
 
-const piano = Synth.createInstrument("piano");
-const organ = Synth.createInstrument("organ");
-const acoustic = Synth.createInstrument("acoustic");
-const edm = Synth.createInstrument("edm");
-
-const audioSynthInstruments = [piano, organ, acoustic, edm];
-const audioSynthInstrumentNames = audioSynthInstruments.map(
-	(instru) => instru.name
-);
-
 class PianoAudio extends HTMLElement {
 	get waveforms() {
 		return ["triangle", "square", "sine", "sawtooth"];
 	}
+
 	connectedCallback() {
+		const INITIAL_VOLUME = 0.1337;
+
 		this.audioContext = new (window.AudioContext ||
 			window.webkitAudioContext)();
 		this.oscList = [];
-		this.mainGainNode = null;
 		this.noteTable = noteTable;
 		this.oscillatorType = this.waveforms[0];
 
+		this.mainGainNode = this.audioContext.createGain();
+		this.mainGainNode.connect(this.audioContext.destination);
+		this.mainGainNode.gain.value = INITIAL_VOLUME;
+
+		Synth instanceof AudioSynth; // true
+
+		var testInstance = new AudioSynth();
+		testInstance instanceof AudioSynth; // true
+
+		testInstance === Synth; // true
+
+		Synth.setVolume(INITIAL_VOLUME);
+		const piano = Synth.createInstrument("piano");
+		const organ = Synth.createInstrument("organ");
+		const acoustic = Synth.createInstrument("acoustic");
+		const edm = Synth.createInstrument("edm");
+
+		this.audioSynthInstruments = [piano, organ, acoustic, edm];
+		this.audioSynthInstrumentNames = this.audioSynthInstruments.map(
+			(instru) => instru.name
+		);
+
 		// Create the waveform selector
 		this.waveformSelector = document.createElement("select");
-		[...this.waveforms, ...audioSynthInstrumentNames].forEach((type) => {
+		[...this.waveforms, ...this.audioSynthInstrumentNames].forEach((type) => {
 			let option = document.createElement("option");
 			option.value = type;
 			option.text = type;
@@ -60,26 +74,20 @@ class PianoAudio extends HTMLElement {
 				console.log("unkown note frquence", event, this.noteTable);
 			}
 		}
-		if (audioSynthInstrumentNames.includes(this.oscillatorType)) {
-			const instrumentIndex = audioSynthInstrumentNames.indexOf(
+		if (this.audioSynthInstrumentNames.includes(this.oscillatorType)) {
+			const instrumentIndex = this.audioSynthInstrumentNames.indexOf(
 				this.oscillatorType
 			);
-			const instrument = audioSynthInstruments[instrumentIndex];
+			const instrument = this.audioSynthInstruments[instrumentIndex];
 			instrument.play(note, octave, 2);
 		}
 	}
 
 	playTone(freq) {
 		let osc = this.audioContext.createOscillator();
-
 		osc.type = this.oscillatorType;
 		osc.frequency.value = freq;
-
-		const mainGainNode = this.audioContext.createGain();
-		mainGainNode.connect(this.audioContext.destination);
-		mainGainNode.gain.value = "1"; // to 100?
-
-		osc.connect(mainGainNode);
+		osc.connect(this.mainGainNode);
 		osc.start();
 		setTimeout(() => {
 			osc.stop();
