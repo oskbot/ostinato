@@ -189,14 +189,8 @@ class PianoLayout extends HTMLElement {
 	}
 
 	/* playing a note (click) */
-	handleMouse({ target }) {
-		let $pianoNote;
-		if (target.nodeName === "PIANO-NOTE") {
-			$pianoNote = target;
-		} else if (target.parentNode.nodeName === "PIANO-NOTE") {
-			$pianoNote = target.parentNode;
-		}
-
+	handleMouse(event) {
+		let $pianoNote = this.getNoteDomfromEvent(event);
 		if (!$pianoNote) return;
 		const note = this.getDomNoteInfo($pianoNote);
 		this.playNote(note);
@@ -225,13 +219,8 @@ class PianoLayout extends HTMLElement {
 		console.log("touch", event.touches);
 		for (let touch of event.touches) {
 			const target = document.elementFromPoint(touch.clientX, touch.clientY);
-			if (
-				target &&
-				(target.nodeName === "PIANO-NOTE" ||
-					target.parentNode.nodeName === "PIANO-NOTE")
-			) {
-				let $pianoNote =
-					target.nodeName === "PIANO-NOTE" ? target : target.parentNode;
+			const $pianoNote = getNoteDomfromEvent(event);
+			if ($pianoNote) {
 				const note = this.getDomNoteInfo($pianoNote);
 				this.playNote(note);
 				// or play chord somehow?
@@ -255,16 +244,20 @@ class PianoLayout extends HTMLElement {
 	}
 
 	playNoteUnderMouse(event) {
+		let $pianoNote = this.getNoteDomfromEvent(event);
+		if (!$pianoNote) return;
+		const note = this.getDomNoteInfo($pianoNote);
+		this.playNote(note);
+	}
+
+	getNoteDomfromEvent(event) {
 		let $pianoNote;
 		if (event.target.nodeName === "PIANO-NOTE") {
 			$pianoNote = event.target;
 		} else if (event.target.parentNode.nodeName === "PIANO-NOTE") {
 			$pianoNote = event.target.parentNode;
 		}
-
-		if (!$pianoNote) return;
-		const note = this.getDomNoteInfo($pianoNote);
-		this.playNote(note);
+		return $pianoNote;
 	}
 
 	createOctaveElement(index) {

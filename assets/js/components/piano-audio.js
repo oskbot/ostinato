@@ -35,8 +35,11 @@ class PianoAudio extends HTMLElement {
 	}
 
 	playNote(event) {
-		const { octave, note } = event;
-		const noteFrequence = this.noteTable[octave][note];
+		/* give default values, because if we want a note to be played, once should! */
+		const { octave = "3", note = "C" } = event;
+		const octaveData = this.noteTable[octave];
+		if (!octaveData) return;
+		const noteFrequence = octaveData[note];
 		if (noteFrequence) {
 			this.playTone(noteFrequence);
 		} else {
