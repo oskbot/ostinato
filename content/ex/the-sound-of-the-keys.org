@@ -4,13 +4,14 @@ Click each keys, and listen to their sound.
 
 #+begin_export html
 <piano-layout
-root-octave="3"
-octaves="2"
-show-octaves="true"
-show-notes="true"
-audio="true"
-keyboard="true"
-></piano-layout>
+  root-octave="3"
+  octaves="2"
+  show-octaves="true"
+  show-notes="true"
+	input-mouse="true"
+  input-keyboard="true"
+  show-keyboard="true"
+  ></piano-layout>
 #+end_export
 #+begin_quote
 As an exercise, try to pronounce the note "name" in the same "pitch"

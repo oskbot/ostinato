@@ -11,7 +11,7 @@ class PianoAudio extends HTMLElement {
 
 		// Create the waveform selector
 		this.waveformSelector = document.createElement("select");
-		["sine", "square", "sawtooth", "triangle"].forEach((type) => {
+		["triangle", "square", "sine", "sawtooth"].forEach((type) => {
 			let option = document.createElement("option");
 			option.value = type;
 			option.text = type;

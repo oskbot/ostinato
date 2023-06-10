@@ -1,4 +1,3 @@
-import PianoAudio from "./piano-audio.js";
 import { keyboardTable } from "../config.js";
 
 class PianoLayout extends HTMLElement {
@@ -9,7 +8,8 @@ class PianoLayout extends HTMLElement {
 			"show-octaves",
 			"show-notes",
 			"convention",
-			"keyboard",
+			"input-keyboard",
+			"input-mouse",
 			"keyboard-language",
 		];
 	}
@@ -35,6 +35,14 @@ class PianoLayout extends HTMLElement {
 		} catch (e) {}
 		return num;
 	}
+	get maxOctave() {
+		let num;
+		try {
+			num = Number(this.getAttribute("root-octave")) || 9;
+		} catch (e) {}
+		return num;
+	}
+
 	/* show octaves */
 	set showOctaves(bool) {
 		this.setAttribute("show-octaves", bool.toString());
@@ -42,8 +50,13 @@ class PianoLayout extends HTMLElement {
 	get showOctaves() {
 		return this.getAttribute("show-octaves") === "true";
 	}
-	get keyboard() {
-		return this.getAttribute("keyboard") === "true";
+
+	/* user inputs */
+	get inputMouse() {
+		return this.getAttribute("input-mouse") === "true";
+	}
+	get inputKeyboard() {
+		return this.getAttribute("input-keyboard") === "true";
 	}
 	get keyboardLanguage() {
 		return (
@@ -66,19 +79,7 @@ class PianoLayout extends HTMLElement {
 	get convention() {
 		return this.getAttribute("convention");
 	}
-	/* audio context (makes sound) */
-	set audio(bool) {
-		this.setAttribute("audio", bool.toString());
-	}
-	get audio() {
-		return this.getAttribute("audio") === "true";
-	}
 
-	get keyboardTable() {
-		return keyboardTable[this.keyboardLanguage];
-	}
-
-	/* when an attribute changed */
 	attributeChangedCallback(attrName, oldVal, newVal) {
 		this.render();
 	}
@@ -86,24 +87,62 @@ class PianoLayout extends HTMLElement {
 	constructor() {
 		super();
 		this.setAttribute("tabindex", "0");
+		this.keyboardTable = keyboardTable[this.keyboardLanguage];
 	}
 
 	connectedCallback() {
-		if (this.audio) {
-			this.addEventListener("notePlay", this.handleNotePlay.bind(this));
-		}
-		if (this.keyboard) {
+		if (this.inputKeyboard) {
 			this.addEventListener("keydown", this.handleKeydown.bind(this));
+		}
+		if (this.inputMouse) {
+			this.addEventListener("click", this.handleMouse.bind(this));
 		}
 		this.render();
 	}
 
+	getDomNoteInfo($note) {
+		const attrs = ["octave", "color", "midi", "name"];
+		const info = {};
+		attrs.forEach((attrName) => {
+			const attrVal = $note.getAttribute(attrName);
+			if (attrName === "name") {
+				info["note"] = attrVal;
+			} else if (attrName === "octave") {
+				try {
+					const attrValAsNum = Number(attrVal);
+					info["octave"] = attrValAsNum;
+				} catch (e) {}
+			} else {
+				info[attrName] = attrVal;
+			}
+		});
+		return info;
+	}
+
+	getKeyboardNoteInfo(key) {
+		/* otherwise we will mutate the keyboardTable object itself */
+		return { ...this.keyboardTable[key] };
+	}
+	keyIsPianoKey(key) {
+		return !!this.keyboardTable[key];
+	}
+
+	/* playing a note (click) */
+	handleMouse(event) {
+		if (event.target.nodeName !== "PIANO-NOTE") return;
+		const $note = event.target;
+		const note = this.getDomNoteInfo($note);
+		this.playNote(note);
+	}
+
 	handleKeydown(event) {
-		console.log("Keydown event:", event); // Add logging here
 		const key = event.key;
-		const note = this.keyboardTable[key];
+		const isPianoKey = this.keyIsPianoKey(key);
+		if (!isPianoKey) return;
+		const note = this.getKeyboardNoteInfo(key);
 		if (note) {
-			this.playNoteFromKey(note);
+			note.octave = note.octave + this.rootOctave;
+			this.playNote(note);
 		} else if (key === "ArrowLeft" || key === "ArrowRight") {
 			this.shiftOctaves(event);
 		} else if (key === "ArrowUp" || key === "ArrowDown") {
@@ -120,18 +159,13 @@ class PianoLayout extends HTMLElement {
 		return $octave;
 	}
 
-	createAudioElement() {
-		const $audio = document.createElement("piano-audio");
-		return $audio;
-	}
-
-	playNoteFromKey(noteKeyData) {
-		const { note, octave } = noteKeyData;
-		const $audio = this.querySelector("piano-audio");
-		$audio.playNote({
-			note,
-			octave: this.rootOctave + octave,
-		});
+	playNote({ note, octave }) {
+		this.dispatchEvent(
+			new CustomEvent("note", {
+				bubbles: true,
+				detail: { note, octave },
+			})
+		);
 	}
 
 	shiftOctaves(event) {
@@ -149,16 +183,11 @@ class PianoLayout extends HTMLElement {
 			this.rootOctave = Math.max(0, this.rootOctave - 1); // lower limit (you can change it)
 			this.render();
 		} else if (event.key === "ArrowUp") {
-			this.rootOctave++; // upper limit (you can change it)
-			this.render();
+			if (this.rootOctave < this.maxOctave) {
+				this.rootOctave++;
+				this.render();
+			}
 		}
-	}
-
-	/* playing a note (click) */
-	handleNotePlay(event) {
-		const $audio = this.querySelector("piano-audio");
-		$audio.playNote(event.detail);
-		this.focus();
 	}
 
 	/* render the component */

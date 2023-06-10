@@ -1,73 +1,59 @@
 class PianoNote extends HTMLElement {
 	static get observedAttributes() {
-		return ['show-info', 'octave', 'name']
+		return ["show-info", "octave", "name"];
 	}
-	/* octaves attr */
 	set octave(num) {
-		this.setAttribute('octave', num)
+		this.setAttribute("octave", num);
 	}
 	get octave() {
-		let num
+		let num;
 		try {
-			num = Number(this.getAttribute('octave'))
-		} catch (e) {
-		}
-		return num
+			num = Number(this.getAttribute("octave"));
+		} catch (e) {}
+		return num;
 	}
 	/* show info */
 	set showInfo(bool) {
-		this.setAttribute('show-info', bool.toString())
+		this.setAttribute("show-info", bool.toString());
 	}
 	get showInfo() {
-		return this.getAttribute('show-info') === 'true'
+		return this.getAttribute("show-info") === "true";
 	}
 	/* note name */
 	set name(str) {
-		this.setAttribute('name', str)
+		this.setAttribute("name", str);
 	}
 	get name() {
-		return this.getAttribute('name')
+		return this.getAttribute("name");
 	}
 	/* note color, on the keyboard layout */
 	set color(str) {
-		this.setAttribute('color', str)
+		this.setAttribute("color", str);
 	}
 	get color() {
-		return this.getAttribute('color')
+		return this.getAttribute("color");
+	}
+	get noPointerEvents() {
+		/* so clicks are disabled, and only the parent "piano-note" can emit */
+		return "none";
 	}
 	attributeChangedCallback(attrName, oldVal, newVal) {
-		this.render()
-	}
-	constructor() {
-		super()
-		this.addEventListener('click', this.handleClick)
-	}
-	connectedCallback() {}
-	disconnectedCallback() {
-		this.removeEventListener('click', this.handleClick)
+		this.render();
 	}
 	render() {
-		this.innerHTML = ''
-		const $key = document.createElement('piano-note-key')
-		this.append($key)
+		this.innerHTML = "";
+		const $key = document.createElement("piano-note-key");
+		$key.style.pointerEvents = this.noPointerEvents;
+		this.append($key);
 		if (this.showInfo) {
-			const $info = document.createElement('piano-note-info')
-			$info.innerText = this.name
-			this.append($info)
+			const $info = document.createElement("piano-note-info");
+			$info.style.pointerEvents = this.noPointerEvents;
+			$info.innerText = this.name;
+			this.append($info);
 		}
-	}
-	handleClick() {
-		const notePlay = new CustomEvent('notePlay', {
-			bubbles: true,
-			detail: {
-				note: this.name,
-				octave: this.octave,
-			}
-		})
-		this.dispatchEvent(notePlay)
 	}
 }
 
-customElements.define('piano-note', PianoNote)
+customElements.define("piano-note", PianoNote);
 
-export default PianoNote
+export default PianoNote;
