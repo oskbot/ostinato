@@ -1,23 +1,31 @@
 import { noteTable } from "../config.js";
 
 class PianoAudio extends HTMLElement {
+	get waveforms() {
+		return ["triangle", "square", "sine", "sawtooth"];
+	}
 	connectedCallback() {
 		this.audioContext = new (window.AudioContext ||
 			window.webkitAudioContext)();
 		this.oscList = [];
 		this.mainGainNode = null;
 		this.noteTable = noteTable;
-		this.oscillatorType = "sine"; // default type
+		this.oscillatorType = this.waveforms[0];
 
 		// Create the waveform selector
 		this.waveformSelector = document.createElement("select");
-		["triangle", "square", "sine", "sawtooth"].forEach((type) => {
+		this.waveforms.forEach((type) => {
 			let option = document.createElement("option");
 			option.value = type;
 			option.text = type;
 			if (type === "sine") option.selected = true;
 			this.waveformSelector.add(option);
 		});
+		let defaultOption = document.createElement("option");
+		defaultOption.text = "sound";
+		defaultOption.disabled = true;
+		defaultOption.selected = true;
+		this.waveformSelector.prepend(defaultOption);
 		this.appendChild(this.waveformSelector);
 
 		// Update the oscillator type when the selected option changes
@@ -29,7 +37,11 @@ class PianoAudio extends HTMLElement {
 	playNote(event) {
 		const { octave, note } = event;
 		const noteFrequence = this.noteTable[octave][note];
-		this.playTone(noteFrequence);
+		if (noteFrequence) {
+			this.playTone(noteFrequence);
+		} else {
+			console.log("unkown note frquence", event, this.noteTable);
+		}
 	}
 
 	playTone(freq) {

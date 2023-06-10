@@ -4,9 +4,16 @@ import PianoNote from "./components/piano-note.js";
 import PianoAudio from "./components/piano-audio.js";
 
 console.log("Piano!");
-const $pianoAudio = document.createElement("piano-audio");
 const $body = document.querySelector("body");
-$body.append($pianoAudio);
+const $pianoApp = document.createElement("piano-app");
+const $details = document.createElement("details");
+const $summary = document.createElement("summary");
+$summary.innerText = "🎹";
+const $pianoAudio = document.createElement("piano-audio");
+$details.append($summary);
+$details.append($pianoAudio);
+$pianoApp.append($details);
+$body.append($pianoApp);
 
 const handlePianoNote = ({ detail }) => {
 	const { note, octave } = detail;
@@ -20,4 +27,6 @@ const handlePianoNote = ({ detail }) => {
 const $pianoWithKeyboardCtrl = document.querySelector(
 	"piano-layout[input-keyboard][input-mouse]"
 );
-$pianoWithKeyboardCtrl.addEventListener("note", handlePianoNote);
+if ($pianoWithKeyboardCtrl) {
+	$pianoWithKeyboardCtrl.addEventListener("note", handlePianoNote);
+}

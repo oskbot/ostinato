@@ -8,7 +8,7 @@ piano-layout {
 	--note-width: 2em;
 	--note-width-black: calc(var(--note-width) * var(--piano-note-width-ratio));
 	background-color: var(--color-piano);
-	display: flex;
+	display: inline-flex;
 
 	/* hollow horizontal overflow scroll, but hide scrollbar */
 	overflow-x: scroll;
@@ -67,14 +67,17 @@ piano-note[color="black"] piano-note-key {
 piano-note {
 	position: relative;
 }
+piano-note[is-playing] piano-note-key,
 piano-note:hover piano-note-key {
 	background-color: var(--color-text-info);
 	outline-offset: 0.2em;
 }
+piano-note[is-playing] piano-note-info,
 piano-note:hover piano-note-info {
 	font-weight: bold;
 	z-index: 2;
 }
+piano-note[is-playing][color="white"] piano-note-info,
 piano-note[color="white"]:hover piano-note-info {
 	color: var(--color-note-white);
 }
@@ -100,7 +103,18 @@ piano-note[color="black"] piano-note-info {
 	text-align: center;
 	transform: translateX(calc(var(--visual-offset) - 50%));
 }
-piano-note[color="white"] piano-note-key { order: 1 }
-piano-note[color="white"] piano-note-info { order: 2 }
-piano-note[color="black"] piano-note-key { order: 2; }
-piano-note[color="black"] piano-note-info { order: 1; }
+piano-note-key {
+	transition: background-color 66ms ease-in-out;
+}
+piano-note[color="white"] piano-note-key {
+	order: 1;
+}
+piano-note[color="white"] piano-note-info {
+	order: 2;
+}
+piano-note[color="black"] piano-note-key {
+	order: 2;
+}
+piano-note[color="black"] piano-note-info {
+	order: 1;
+}

@@ -8,6 +8,7 @@ class PianoLayout extends HTMLElement {
 			"show-octaves",
 			"show-notes",
 			"convention",
+			"show-input-keyboard",
 			"input-keyboard",
 			"input-mouse",
 			"keyboard-language",
@@ -38,7 +39,7 @@ class PianoLayout extends HTMLElement {
 	get maxOctave() {
 		let num;
 		try {
-			num = Number(this.getAttribute("root-octave")) || 9;
+			num = Number(this.getAttribute("max-octave")) || 9;
 		} catch (e) {}
 		return num;
 	}
@@ -64,6 +65,9 @@ class PianoLayout extends HTMLElement {
 			navigator.language.toLowerCase() ||
 			"en-us"
 		);
+	}
+	get showInputKeyboard() {
+		return this.getAttribute("show-input-keyboard") === "true";
 	}
 	/* show octaves */
 	set showNotes(bool) {
@@ -121,7 +125,10 @@ class PianoLayout extends HTMLElement {
 
 	getKeyboardNoteInfo(key) {
 		/* otherwise we will mutate the keyboardTable object itself */
-		return { ...this.keyboardTable[key] };
+		const keyInfo = this.keyboardTable[key];
+		if (keyInfo) {
+			return { ...keyInfo };
+		}
 	}
 
 	keyIsPianoKey(key) {
@@ -145,11 +152,13 @@ class PianoLayout extends HTMLElement {
 	handleKeydown(event) {
 		const key = event.key;
 		const isPianoKey = this.keyIsPianoKey(key);
-		if (!isPianoKey) return;
 		const note = this.getKeyboardNoteInfo(key);
 		if (note) {
 			note.octave = note.octave + this.rootOctave;
 			this.playNote(note);
+			if (this.showInputKeyboard) {
+				this.visualPlayNote(note);
+			}
 		} else if (key === "ArrowLeft" || key === "ArrowRight") {
 			this.shiftOctaves(event);
 		} else if (key === "ArrowUp" || key === "ArrowDown") {
@@ -177,23 +186,20 @@ class PianoLayout extends HTMLElement {
 
 	shiftOctaves(event) {
 		if (event.key === "ArrowLeft") {
-			this.octaves = Math.max(1, this.octaves - 1); // lower limit (you can change it)
-			this.render();
+			this.octaves = Math.max(1, this.octaves - 1);
 		} else if (event.key === "ArrowRight") {
-			this.octaves++; // upper limit (you can change it)
-			this.render();
+			this.octaves = Math.min(this.octaves + 1, this.maxOctave);
 		}
 	}
 
 	moveRootOctave(event) {
 		if (event.key === "ArrowDown") {
-			this.rootOctave = Math.max(0, this.rootOctave - 1); // lower limit (you can change it)
-			this.render();
+			this.rootOctave = Math.max(0, this.rootOctave - 1);
 		} else if (event.key === "ArrowUp") {
-			if (this.rootOctave < this.maxOctave) {
-				this.rootOctave++;
-				this.render();
-			}
+			this.rootOctave = Math.min(
+				this.maxOctave - this.octaves,
+				this.rootOctave + 1
+			);
 		}
 	}
 
@@ -209,6 +215,15 @@ class PianoLayout extends HTMLElement {
 		if (this.audio) {
 			const $audio = this.createAudioElement();
 			this.append($audio);
+		}
+	}
+	visualPlayNote(note) {
+		const { octave, note: name } = note;
+		const noteSelector = `piano-note[octave="${octave}"][name="${name}"]`;
+		const $note = document.querySelector(noteSelector);
+		console.log($note);
+		if ($note && typeof $note.visualPlay === "function") {
+			$note.visualPlay();
 		}
 	}
 }

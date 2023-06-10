@@ -10,7 +10,7 @@ Click each keys, and listen to their sound.
   show-notes="true"
 	input-mouse="true"
   input-keyboard="true"
-  show-keyboard="true"
+  show-input-keyboard="true"
   ></piano-layout>
 #+end_export
 #+begin_quote

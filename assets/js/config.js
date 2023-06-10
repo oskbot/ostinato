@@ -193,6 +193,7 @@ const keyboardTable = {
 		"[": { note: "F", octave: 1 },
 		"=": { note: "F#", octave: 1 },
 		"]": { note: "G", octave: 1 },
+		a: { note: "G#", octave: 1 },
 		z: { note: "A", octave: 1 },
 		s: { note: "A#", octave: 1 },
 		x: { note: "B", octave: 1 },

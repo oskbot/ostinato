@@ -40,6 +40,14 @@ class PianoNote extends HTMLElement {
 	attributeChangedCallback(attrName, oldVal, newVal) {
 		this.render();
 	}
+
+	visualPlay(timeout) {
+		this.setAttribute("is-playing", true);
+		setTimeout(() => {
+			this.removeAttribute("is-playing");
+		}, timeout || 300);
+	}
+
 	render() {
 		this.innerHTML = "";
 		const $key = document.createElement("piano-note-key");
