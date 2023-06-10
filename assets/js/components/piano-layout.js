@@ -110,7 +110,6 @@ class PianoLayout extends HTMLElement {
 	}
 
 	onFocus(e) {
-		console.log(e);
 		if (e.type === "focus") {
 			this.addEventListeners();
 			this.setAttribute("input-active", true);

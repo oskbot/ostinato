@@ -40,3 +40,7 @@ is oppenned, it gives access to the following shortcuts.
 - select export format =C-c C-e= (txt, html etc.)
 - export to =.txt=: =C-c C-e t A=
 - export to =.pdf=: Firefox's "print" page feature ("save file to pdf")
+
+* Licenses
+
+All code and content are [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html).
