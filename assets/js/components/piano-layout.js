@@ -101,57 +101,71 @@ class PianoLayout extends HTMLElement {
 
 		/* first, on focus, we add event listeners for the other ovents */
 		if (this.inputKeyboard || this.inputMouse) {
-			this.addEventListener("blur", this.handleFocus.bind(this));
-			this.addEventListener("focus", this.handleFocus.bind(this));
+			this.focusListener = this.handleFocus.bind(this);
+			this.addEventListener("blur", this.focusListener);
+			this.addEventListener("focus", this.focusListener);
 		}
 		this.render();
 	}
 	disconnectedCallback() {
 		if (this.inputKeyboard || this.inputMouse) {
 			this.removeEventListeners();
-			this.removeEventListener("blur", this.handleFocus.bind(this));
-			this.removeEventListener("focus", this.handleFocus.bind(this));
+			this.removeEventListener("blur", this.focusListener);
+			this.removeEventListener("focus", this.focusListener);
 		}
 	}
 
 	handleFocus(e) {
 		if (e.type === "focus") {
+			console.log("handle focus");
 			this.addEventListeners();
 			this.setAttribute("input-active", true);
 		}
 		if (e.type === "blur") {
+			console.log("handle blur");
 			this.removeEventListeners();
 			this.removeAttribute("input-active");
 		}
 	}
 	addEventListeners() {
 		if (this.inputKeyboard) {
-			this.addEventListener("keydown", this.handleKeydown.bind(this));
+			this.keydownListener = this.handleKeydown.bind(this);
+			this.addEventListener("keydown", this.keydownListener);
 		}
 		if (this.inputMouse) {
-			this.addEventListener("click", this.handleMouseClick.bind(this));
-			this.addEventListener("mousedown", this.handleMouseDown.bind(this));
-			this.addEventListener("mousemove", this.handleMouseMove.bind(this));
-			this.addEventListener("mouseup", this.handleMouseUp.bind(this));
-			this.addEventListener("mouseleave", this.handleMouseUp.bind(this));
-			this.addEventListener("touchstart", this.handleTouchStart.bind(this));
-			this.addEventListener("touchmove", this.handleTouchMove.bind(this));
-			this.addEventListener("touchend", this.handleTouchEnd.bind(this));
+			this.clickListener = this.handleMouseClick.bind(this);
+			this.mousedownListener = this.handleMouseDown.bind(this);
+			this.mousemoveListener = this.handleMouseMove.bind(this);
+			this.mouseupListener = this.handleMouseUp.bind(this);
+			this.mouseleaveListener = this.handleMouseUp.bind(this);
+			this.touchstartListener = this.handleTouchStart.bind(this);
+			this.touchmoveListener = this.handleTouchMove.bind(this);
+			this.touchendListener = this.handleTouchEnd.bind(this);
+
+			this.addEventListener("click", this.clickListener);
+			this.addEventListener("mousedown", this.mousedownListener);
+			this.addEventListener("mousemove", this.mousemoveListener);
+			this.addEventListener("mouseup", this.mouseupListener);
+			this.addEventListener("mouseleave", this.mouseleaveListener);
+			this.addEventListener("touchstart", this.touchstartListener);
+			this.addEventListener("touchmove", this.touchmoveListener);
+			this.addEventListener("touchend", this.touchendListener);
 		}
 	}
+
 	removeEventListeners() {
 		if (this.inputKeyboard) {
-			this.removeEventListener("keydown", this.handleKeydown.bind(this));
+			this.removeEventListener("keydown", this.keydownListener);
 		}
 		if (this.inputMouse) {
-			this.removeEventListener("click", this.handleMouseClick.bind(this));
-			this.removeEventListener("mousedown", this.handleMouseDown.bind(this));
-			this.removeEventListener("mousemove", this.handleMouseMove.bind(this));
-			this.removeEventListener("mouseup", this.handleMouseUp.bind(this));
-			this.removeEventListener("mouseleave", this.handleMouseUp.bind(this));
-			this.removeEventListener("touchstart", this.handleTouchStart.bind(this));
-			this.removeEventListener("touchmove", this.handleTouchMove.bind(this));
-			this.removeEventListener("touchend", this.handleTouchEnd.bind(this));
+			this.removeEventListener("click", this.clickListener);
+			this.removeEventListener("mousedown", this.mousedownListener);
+			this.removeEventListener("mousemove", this.mousemoveListener);
+			this.removeEventListener("mouseup", this.mouseupListener);
+			this.removeEventListener("mouseleave", this.mouseleaveListener);
+			this.removeEventListener("touchstart", this.touchstartListener);
+			this.removeEventListener("touchmove", this.touchmoveListener);
+			this.removeEventListener("touchend", this.touchendListener);
 		}
 	}
 
@@ -198,7 +212,7 @@ class PianoLayout extends HTMLElement {
 		const isPianoKey = this.keyIsPianoKey(key);
 		const note = this.getKeyboardNoteInfo(key);
 		if (note) {
-			event.preventDefault();
+			/* event.preventDefault(); */
 			note.octave = note.octave + this.rootOctave;
 			this.playNote(note);
 		} else if (key === "ArrowLeft" || key === "ArrowRight") {
@@ -209,21 +223,21 @@ class PianoLayout extends HTMLElement {
 	}
 
 	handleTouchStart(event) {
-		this.touchDown = true;
+		this.mouseDown = true;
 		const $pianoNote = this.getNoteDomfromTarget(event.target);
 		if (!$pianoNote) return;
-		event.preventDefault();
 		const note = this.getDomNoteInfo($pianoNote);
 		this.playNote(note);
 	}
 
 	handleTouchMove(event) {
-		if (this.touchDown) {
+		if (this.mouseDown) {
 			const touch = event.touches[0];
 			const targetElement = document.elementFromPoint(
 				touch.clientX,
 				touch.clientY
 			);
+			if (!targetElement) return;
 			const $pianoNote = this.getNoteDomfromTarget(targetElement);
 			if (!$pianoNote) return;
 			event.preventDefault();
@@ -233,7 +247,8 @@ class PianoLayout extends HTMLElement {
 	}
 
 	handleTouchEnd(event) {
-		this.touchDown = false;
+		console.log("touch end");
+		this.mouseDown = false;
 	}
 
 	handleMouseDown(event) {
