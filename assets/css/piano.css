@@ -16,6 +16,16 @@ piano-layout {
 	-ms-overflow-style: none;
 }
 
+piano-layout[input-active][input-keyboard],
+piano-layout[input-active][input-mouse] {
+	opacity: 1;
+}
+
+piano-layout[input-keyboard],
+piano-layout[input-mouse] {
+	opacity: 0.7;
+}
+
 piano-octave {
 	display: flex;
 	flex-direction: column;

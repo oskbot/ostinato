@@ -41,14 +41,22 @@ body {
 piano-app {
 	position: sticky;
 	bottom: 0;
+	z-index: 1;
 }
 piano-app details {
 	display: flex;
 	flex-wrap: wrap;
 }
+piano-app details[open] {
+	background-color: var(--color-bg);
+}
 piano-app summary {
 	padding: calc(var(--size) / 3);
 	cursor: pointer;
+	background-color: var(--color-bg-2);
+}
+piano-audio {
+	padding: calc(var(--size) / 3);
 }
 
 /* links */

@@ -95,17 +95,22 @@ class PianoLayout extends HTMLElement {
 
 	connectedCallback() {
 		this.setAttribute("tabindex", 0);
-		this.addEventListener("blur", this.onFocus.bind(this));
-		this.addEventListener("focus", this.onFocus.bind(this));
+		if (this.inputKeyboard || this.inputMouse) {
+			this.addEventListener("blur", this.onFocus.bind(this));
+			this.addEventListener("focus", this.onFocus.bind(this));
+		}
 		this.render();
 	}
 	disconnectedCallback() {
-		this.removeEventListeners();
-		this.removeEventListener("blur", this.onFocus.bind(this));
-		this.removeEventListener("focus", this.onFocus.bind(this));
+		if (this.inputKeyboard || this.inputMouse) {
+			this.removeEventListeners();
+			this.removeEventListener("blur", this.onFocus.bind(this));
+			this.removeEventListener("focus", this.onFocus.bind(this));
+		}
 	}
 
 	onFocus(e) {
+		console.log(e);
 		if (e.type === "focus") {
 			this.addEventListeners();
 			this.setAttribute("input-active", true);
@@ -249,7 +254,7 @@ class PianoLayout extends HTMLElement {
 	visualPlayNote(note) {
 		const { octave, note: name } = note;
 		const noteSelector = `piano-note[octave="${octave}"][name="${name}"]`;
-		const $note = document.querySelector(noteSelector);
+		const $note = this.querySelector(noteSelector);
 		if ($note && typeof $note.visualPlay === "function") {
 			$note.visualPlay();
 		}
