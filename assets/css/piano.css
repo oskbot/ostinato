@@ -4,8 +4,8 @@ piano-layout {
 	--color-note-outline: inherit;
 	--piano-height: 7em;
 	--piano-note-height-ratio: 0.5;
-	--piano-note-width-ratio: 0.6;
-	--note-width: 2em;
+	--piano-note-width-ratio: 0.7;
+	--note-width: 2.2em;
 	--note-width-black: calc(var(--note-width) * var(--piano-note-width-ratio));
 	background-color: var(--color-piano);
 	display: flex;
