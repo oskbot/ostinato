@@ -96,20 +96,28 @@ class PianoLayout extends HTMLElement {
 	connectedCallback() {
 		this.setAttribute("tabindex", 0);
 		if (this.inputKeyboard || this.inputMouse) {
-			this.addEventListener("blur", this.onFocus.bind(this));
-			this.addEventListener("focus", this.onFocus.bind(this));
+			this.addEventListener("blur", this.handleFocus.bind(this));
+			this.addEventListener("focus", this.handleFocus.bind(this));
+		}
+		if (this.inputMouse) {
+			this.addEventListener("touchstart", this.handleTouch.bind(this));
+			this.addEventListener("touchmove", this.handleTouch.bind(this));
 		}
 		this.render();
 	}
 	disconnectedCallback() {
 		if (this.inputKeyboard || this.inputMouse) {
 			this.removeEventListeners();
-			this.removeEventListener("blur", this.onFocus.bind(this));
-			this.removeEventListener("focus", this.onFocus.bind(this));
+			this.removeEventListener("blur", this.handleFocus.bind(this));
+			this.removeEventListener("focus", this.handleFocus.bind(this));
+		}
+		if (this.inputMouse) {
+			this.removeEventListener("touchstart", this.handleTouch.bind(this));
+			this.removeEventListener("touchmove", this.handleTouch.bind(this));
 		}
 	}
 
-	onFocus(e) {
+	handleFocus(e) {
 		if (e.type === "focus") {
 			this.addEventListeners();
 			this.setAttribute("input-active", true);
@@ -125,6 +133,7 @@ class PianoLayout extends HTMLElement {
 		}
 		if (this.inputMouse) {
 			this.addEventListener("click", this.handleMouse.bind(this));
+			this.a;
 		}
 	}
 	removeEventListeners() {
@@ -196,6 +205,25 @@ class PianoLayout extends HTMLElement {
 			this.shiftOctaves(event);
 		} else if (key === "ArrowUp" || key === "ArrowDown") {
 			this.moveRootOctave(event);
+		}
+	}
+
+	handleTouch(event) {
+		event.preventDefault();
+		console.log("touch", event.touches);
+		for (let touch of event.touches) {
+			const target = document.elementFromPoint(touch.clientX, touch.clientY);
+			if (
+				target &&
+				(target.nodeName === "PIANO-NOTE" ||
+					target.parentNode.nodeName === "PIANO-NOTE")
+			) {
+				let $pianoNote =
+					target.nodeName === "PIANO-NOTE" ? target : target.parentNode;
+				const note = this.getDomNoteInfo($pianoNote);
+				this.playNote(note);
+				// or play chord somehow?
+			}
 		}
 	}
 
