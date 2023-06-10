@@ -1,0 +1,13 @@
+#+begin_src html
+<piano-layout
+  root-octave="3"
+  octaves="2"
+  show-octaves="true"
+  show-notes="true"
+  input-mouse="true"
+  input-keyboard="true"
+  show-input-keyboard="true"
+  tabindex="0"
+  ></piano-layout>
+
+#+end_src

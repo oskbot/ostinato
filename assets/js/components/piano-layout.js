@@ -21,7 +21,7 @@ class PianoLayout extends HTMLElement {
 	get octaves() {
 		let num;
 		try {
-			num = Number(this.getAttribute("octaves"));
+			num = Number(this.getAttribute("octaves")) || 1;
 		} catch (e) {}
 		return num;
 	}
@@ -90,18 +90,46 @@ class PianoLayout extends HTMLElement {
 
 	constructor() {
 		super();
-		this.setAttribute("tabindex", "0");
 		this.keyboardTable = keyboardTable[this.keyboardLanguage];
 	}
 
 	connectedCallback() {
+		this.setAttribute("tabindex", 0);
+		this.addEventListener("blur", this.onFocus.bind(this));
+		this.addEventListener("focus", this.onFocus.bind(this));
+		this.render();
+	}
+	disconnectedCallback() {
+		this.removeEventListeners();
+		this.removeEventListener("blur", this.onFocus.bind(this));
+		this.removeEventListener("focus", this.onFocus.bind(this));
+	}
+
+	onFocus(e) {
+		if (e.type === "focus") {
+			this.addEventListeners();
+			this.setAttribute("input-active", true);
+		}
+		if (e.type === "blur") {
+			this.removeEventListeners();
+			this.removeAttribute("input-active");
+		}
+	}
+	addEventListeners() {
 		if (this.inputKeyboard) {
 			this.addEventListener("keydown", this.handleKeydown.bind(this));
 		}
 		if (this.inputMouse) {
 			this.addEventListener("click", this.handleMouse.bind(this));
 		}
-		this.render();
+	}
+	removeEventListeners() {
+		if (this.inputKeyboard) {
+			this.removeEventListener("keydown", this.handleKeydown.bind(this));
+		}
+		if (this.inputMouse) {
+			this.removeEventListener("click", this.handleMouse.bind(this));
+		}
 	}
 
 	getDomNoteInfo($note) {
@@ -154,6 +182,7 @@ class PianoLayout extends HTMLElement {
 		const isPianoKey = this.keyIsPianoKey(key);
 		const note = this.getKeyboardNoteInfo(key);
 		if (note) {
+			event.preventDefault();
 			note.octave = note.octave + this.rootOctave;
 			this.playNote(note);
 			if (this.showInputKeyboard) {
@@ -221,7 +250,6 @@ class PianoLayout extends HTMLElement {
 		const { octave, note: name } = note;
 		const noteSelector = `piano-note[octave="${octave}"][name="${name}"]`;
 		const $note = document.querySelector(noteSelector);
-		console.log($note);
 		if ($note && typeof $note.visualPlay === "function") {
 			$note.visualPlay();
 		}
