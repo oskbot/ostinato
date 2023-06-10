@@ -102,11 +102,6 @@ class PianoLayout extends HTMLElement {
 			this.addEventListener("blur", this.handleFocus.bind(this));
 			this.addEventListener("focus", this.handleFocus.bind(this));
 		}
-		if (this.inputMouse) {
-			this.addEventListener("touchstart", this.handleTouch.bind(this));
-			this.addEventListener("touchmove", this.handleTouch.bind(this));
-			this.addEventListener("mousedown", this.handleMouseDown.bind(this));
-		}
 		this.render();
 	}
 	disconnectedCallback() {
@@ -114,11 +109,6 @@ class PianoLayout extends HTMLElement {
 			this.removeEventListeners();
 			this.removeEventListener("blur", this.handleFocus.bind(this));
 			this.removeEventListener("focus", this.handleFocus.bind(this));
-		}
-		if (this.inputMouse) {
-			this.removeEventListener("touchstart", this.handleTouch.bind(this));
-			this.removeEventListener("touchmove", this.handleTouch.bind(this));
-			this.removeEventListener("mousedown", this.handleMouseDown.bind(this));
 		}
 	}
 
@@ -142,6 +132,9 @@ class PianoLayout extends HTMLElement {
 			this.addEventListener("mousemove", this.handleMouseMove.bind(this));
 			this.addEventListener("mouseup", this.handleMouseUp.bind(this));
 			this.addEventListener("mouseleave", this.handleMouseUp.bind(this));
+			this.addEventListener("touchstart", this.handleTouchStart.bind(this));
+			this.addEventListener("touchmove", this.handleTouchMove.bind(this));
+			this.addEventListener("touchend", this.handleTouchEnd.bind(this));
 		}
 	}
 	removeEventListeners() {
@@ -154,6 +147,9 @@ class PianoLayout extends HTMLElement {
 			this.removeEventListener("mousemove", this.handleMouseMove.bind(this));
 			this.removeEventListener("mouseup", this.handleMouseUp.bind(this));
 			this.removeEventListener("mouseleave", this.handleMouseUp.bind(this));
+			this.removeEventListener("touchstart", this.handleTouchStart.bind(this));
+			this.removeEventListener("touchmove", this.handleTouchMove.bind(this));
+			this.removeEventListener("touchend", this.handleTouchEnd.bind(this));
 		}
 	}
 
@@ -190,7 +186,7 @@ class PianoLayout extends HTMLElement {
 
 	/* playing a note (click) */
 	handleMouse(event) {
-		let $pianoNote = this.getNoteDomfromEvent(event);
+		let $pianoNote = this.getNoteDomfromTarget(event.target);
 		if (!$pianoNote) return;
 		const note = this.getDomNoteInfo($pianoNote);
 		this.playNote(note);
@@ -214,18 +210,45 @@ class PianoLayout extends HTMLElement {
 		}
 	}
 
-	handleTouch(event) {
+	handleTouchStart(event) {
 		event.preventDefault();
-		console.log("touch", event.touches);
-		for (let touch of event.touches) {
-			const target = document.elementFromPoint(touch.clientX, touch.clientY);
-			const $pianoNote = getNoteDomfromEvent(event);
-			if ($pianoNote) {
-				const note = this.getDomNoteInfo($pianoNote);
-				this.playNote(note);
-				// or play chord somehow?
-			}
+		this.touchDown = true;
+		const $pianoNote = this.getNoteDomfromTarget(event.target);
+		if (!$pianoNote) return;
+		const note = this.getDomNoteInfo($pianoNote);
+		this.playNote(note);
+	}
+
+	handleTouchMove(event) {
+		event.preventDefault();
+		if (this.touchDown) {
+			const touch = event.touches[0];
+			const targetElement = document.elementFromPoint(
+				touch.clientX,
+				touch.clientY
+			);
+			const $pianoNote = this.getNoteDomfromTarget(targetElement);
+			if (!$pianoNote) return;
+			const note = this.getDomNoteInfo($pianoNote);
+			this.playNote(note);
 		}
+	}
+
+	handleTouchEnd(event) {
+		event.preventDefault();
+		this.touchDown = false;
+	}
+
+	playNoteUnderTouch(event) {
+		const touchedNotes = Array.from(event.touches)
+			.map((touch) => {
+				const $pianoNote = this.getNoteDomfromTarget(touch);
+				if (!$pianoNote) return;
+				const note = this.getDomNoteInfo($pianoNote);
+				return note;
+			})
+			.filter((note) => !!note);
+		touchedNotes.forEach((note) => this.playNote(note));
 	}
 
 	handleMouseDown(event) {
@@ -244,20 +267,27 @@ class PianoLayout extends HTMLElement {
 	}
 
 	playNoteUnderMouse(event) {
-		let $pianoNote = this.getNoteDomfromEvent(event);
-		if (!$pianoNote) return;
-		const note = this.getDomNoteInfo($pianoNote);
+		let $note = this.getNoteDomfromTarget(event.target);
+		if ($note.getAttribute("is-playing")) {
+			/* alternatively, this.mouseDown could store the last note */
+			return false;
+		}
+		if (!$note) return;
+		const note = this.getDomNoteInfo($note);
 		this.playNote(note);
 	}
 
-	getNoteDomfromEvent(event) {
+	getNoteDomfromTarget(target) {
 		let $pianoNote;
-		if (event.target.nodeName === "PIANO-NOTE") {
-			$pianoNote = event.target;
-		} else if (event.target.parentNode.nodeName === "PIANO-NOTE") {
-			$pianoNote = event.target.parentNode;
+		if (this.isDomPianoNote(target)) {
+			$pianoNote = target;
+		} else if (this.isDomPianoNote(target.parentNode)) {
+			$pianoNote = target.parentNode;
 		}
 		return $pianoNote;
+	}
+	isDomPianoNote($domElement) {
+		return $domElement.nodeName === "PIANO-NOTE";
 	}
 
 	createOctaveElement(index) {
