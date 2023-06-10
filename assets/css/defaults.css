@@ -32,6 +32,7 @@ body {
 /* emacs generator content */
 #content {
 	padding: 1rem;
+	flex-grow: 1;
 }
 .title {
 	text-align: left;
