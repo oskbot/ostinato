@@ -1,12 +1,10 @@
-default:
+pages:
   image: iquiw/alpine-emacs
+  variables:
+    SSG_ROOT_PATH: "piano"
   before_script:
     - apk update
     - apk add make
-
-pages:
-  variables:
-    SSG_ROOT_PATH: "piano"
   script:
     - make publish-pages
   artifacts:
