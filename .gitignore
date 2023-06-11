@@ -2,3 +2,7 @@
 .git
 public/
 *.html
+
+# added by npm/emacs-ssg deps
+node_modules/
+package-lock.json

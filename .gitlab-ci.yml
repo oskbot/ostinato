@@ -1,12 +1,22 @@
+stages:
+  - site-publish
+  - npm-publish
+
+image: archlinux:latest
+
+services:
+  - docker:dind
+
+before_script:
+  - pacman -Syu --noconfirm
+  - pacman -S --noconfirm nodejs npm emacs
+
 pages:
-  image: iquiw/alpine-emacs
+  stage: site-publish
   variables:
     SSG_ROOT_PATH: "piano"
-  before_script:
-    - apk update
-    - apk add make
   script:
-    - make publish-pages
+    - npm run publish-pages
   artifacts:
     paths:
       - public
@@ -18,10 +28,11 @@ pages:
 # and prefixed by `v`; ex: v0.0.1
 # (only work when tagging from gitlab ui)
 publish-lib:
-  image: node:latest
+  stage: npm-publish
   rules:
     - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/'
   script:
     - npm install
+    - num run build
     - npm set //registry.npmjs.org/:_authToken ${NPM_TOKEN}
     - npm publish --access public --verbose
