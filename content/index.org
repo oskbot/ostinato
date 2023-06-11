@@ -4,11 +4,6 @@
 Self teaching keyboard piano through repetive exercises and
 introduction to music theory.
 
-* Info
-
-- [[mailto:incoming+sctlib-piano-33317124-issue-@incoming.gitlab.com][email]]
-- [[https://gitlab.com/sctlib/piano/][code]]
-
 * How to start
 
 Follow the exercises at will step by step.
@@ -21,3 +16,14 @@ Play on the piano keyboard if you have one.
 2. [[file:ex/keyboard-presentation.org][presentation of the piano layout]]
 3. [[file:ex/the-keys.org][the 12 keys of the piano]]
 4. listen to the [[file:ex/the-sound-of-the-keys.org][sound of the keys]]
+
+
+* piano web-components
+
+The piano layout and the sounds are build and available as [[file:components/index.org][web-components]].
+
+* Info
+
+- [[mailto:incoming+sctlib-piano-33317124-issue-@incoming.gitlab.com][email]]
+- [[https://gitlab.com/sctlib/piano/][code]]
+- [[https://matrix.to/#/#piano:sctlib.org][matrix space]]

@@ -9,7 +9,9 @@ const $pianoApp = document.createElement("piano-app");
 const $details = document.createElement("details");
 const $summary = document.createElement("summary");
 $summary.innerText = "🎹";
+
 const $pianoAudio = document.createElement("piano-audio");
+
 const $pianoLayout = document.createElement("piano-layout");
 $pianoLayout.setAttribute("root-octave", 3);
 $pianoLayout.setAttribute("octaves", 4);
@@ -19,8 +21,23 @@ $pianoLayout.setAttribute("input-mouse", true);
 $pianoLayout.setAttribute("input-keyboard", true);
 $pianoLayout.setAttribute("show-input-keyboard", true);
 
+const onToggleFullscreen = () => {
+	const $fsContainer = document.querySelector("piano-app details");
+	if (window.fullScreen) {
+		document.exitFullscreen();
+	} else {
+		$fsContainer.setAttribute("open", "");
+		$fsContainer.requestFullscreen();
+	}
+};
+
+const $fullscreen = document.createElement("button");
+$fullscreen.addEventListener("click", onToggleFullscreen.bind(this));
+$fullscreen.innerText = "⇱";
+
 $details.append($summary);
 $details.append($pianoAudio);
+$summary.append($fullscreen);
 $details.append($pianoLayout);
 $pianoApp.append($details);
 $body.append($pianoApp);

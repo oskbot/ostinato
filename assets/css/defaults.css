@@ -52,10 +52,33 @@ piano-app details {
 piano-app details[open] {
 	background-color: var(--color-bg);
 }
+
+piano-app details[open]:fullscreen {
+	position: static;
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
+}
+piano-app details[open]:fullscreen summary {
+	display: none;
+}
+piano-app details[open]:fullscreen piano-layout {
+	flex-grow: 1;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-size: 2rem;
+}
+piano-app piano-layout {
+	justify-content: center;
+}
 piano-app summary {
 	padding: calc(var(--size) / 3);
 	cursor: pointer;
 	background-color: var(--color-bg-2);
+	display: flex;
+	justify-content: space-between;
 }
 piano-audio {
 	padding: calc(var(--size) / 3);

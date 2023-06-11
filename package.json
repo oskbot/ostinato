@@ -1,0 +1,31 @@
+{
+  "name": "@sctlib/piano",
+  "version": "0.0.1",
+  "private": false,
+  "description": "a web component for displaying a piano keys layout, and optional interactivity",
+  "type": "module",
+  "main": "./assets/js/index.js",
+  "exports": {
+    ".": "./assets/js/index.js"
+  },
+  "scripts": {
+    "dev": "make watch",
+    "build": "make build",
+    "publish-pages": "make publish-pages",
+    "preview": "make preview",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/sctlib/piano.git"
+  },
+  "keywords": [
+    "web-components"
+  ],
+  "author": "sctlib",
+  "license": "GPL-3.0-or-later",
+  "bugs": {
+    "url": "https://gitlab.com/sctlib/piano/issues"
+  },
+  "homepage": "https://gitlab.com/sctlib/piano#readme"
+}

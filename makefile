@@ -1,9 +1,15 @@
 all : build
-watch :
-	./assets/watch.sh
+
+# watch for changes
+watch:
+	@echo "Listening for changes to rebuild & serve"
+	emacs --batch --no-init-file --load ./.emacs.el --funcall ssg-watch
 build:
-	emacs --batch --no-init-file --load ./.emacs.el --funcall ssg-build
-publish :
-	emacs --batch --no-init-file --load ./.emacs.el --funcall ssg-publish
-serve :
+		emacs --batch --no-init-file --load ./.emacs.el --funcall ssg-build
+	@echo "Project built into the './public' directory"
+publish-pages:
+	emacs --batch --no-init-file --load ./.emacs.el --funcall ssg-publish-pages
+	@echo "Project exported as website"
+preview: build
+	@echo "Now running a local server to preview the most recent build"
 	npx serve public

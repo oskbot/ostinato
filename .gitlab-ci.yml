@@ -1,16 +1,31 @@
 default:
   image: iquiw/alpine-emacs
   before_script:
-  - apk update
-  - apk add make
+    - apk update
+    - apk add make
 
 pages:
   variables:
     SSG_ROOT_PATH: "piano"
   script:
-  - make publish
+    - make publish-pages
   artifacts:
     paths:
-    - public
+      - public
   only:
-  - main
+    - main
+
+# publish to npm registry, when creating a new tag
+# should be equivalent to package.json.version,
+# and prefixed by `v`; ex: v0.0.1
+# (only work when tagging from gitlab ui)
+publish-lib:
+  stage: npm-publish
+  image: node:latest
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+$/'
+  script:
+    - npm install
+    - npm run build
+    - npm set //registry.npmjs.org/:_authToken ${NPM_TOKEN}
+    - npm publish --access public --verbose
