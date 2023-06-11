@@ -59,3 +59,5 @@ if ($allPianoWithInput.length) {
 		$piano.addEventListener("note", handlePianoNote);
 	});
 }
+
+export { PianoLayout, PianoOctave, PianoNote, PianoAudio };
