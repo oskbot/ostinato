@@ -9,7 +9,7 @@
     ".": "./assets/js/index.js"
   },
   "scripts": {
-    "dev": "make watch",
+    "dev": "make watch-sh",
     "build": "make build",
     "publish-pages": "make publish-pages",
     "preview": "make preview",

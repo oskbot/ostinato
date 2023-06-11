@@ -8,13 +8,23 @@ Ressources to find information on the content of this app.
 
 * Development
 
-To develop on the project:
-1. clone this repository
-2. open 2 shells: =make watch= (to watch for changes and rebuild) in
-   one, and =make serve= in the other (to serve the website locally)
+To develop locally on the project:
 
-To public for production (the =public= folder)
-1. =make build=
+1. if you don't have already, install [[https://www.gnu.org/software/emacs/][emacs]] and [[https://www.gnu.org/software/make/][make]] (see if =make -h=
+   outputs)
+1. clone this repository
+2. open 2 shells: =make watch= (to watch for changes, rebuild, and serve
+   the result locally)
+
+To build a =public= folder ready for production deployment
+
+1. =make build= will output a =./public= folder
+1. see the =./gitlab-ci.yml='s =pages= scrip for deployment steps
+
+
+> Additionnaly, the is a =package.json= file, and scripts, which command
+the =makefile= targets (scripts). They are the same and are here for
+convenience since we are deploying the javascript as a npm module
 
 ** Project folder/file structure:
 
@@ -22,11 +32,11 @@ To public for production (the =public= folder)
   introduction, to learn what this project is about, how it works, how
   to contribute etc.
 - =/index.org=, a text file with all the introduction of the project, and the table of content.
-- =/notes/*=, all text notes and code examples for this project
+- =/content/*=, all text content, pages and examples for this project
 - =/.gitlab-ci.yml=, a config file, used to define what commands should be
   called to make a website from this project's content
-- =/publish.el=, the config file used to specify how to use the content
-  (the =index.org= file) to generate a website
+- =/emacs.el=, the config file for [[https://gitlab.com/sctlib/emacs-ssg][emacs-ssg]], the static-site-generator
+  used to make a website out of this project's content
 - =/styles.css= a config file to style the generated website
 - =/.gitignore=, a file to specify which folder/files should never
   appear in this project (used automatically by git)

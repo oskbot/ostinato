@@ -1,21 +1,25 @@
 #!/bin/bash
-## Used for emacs-ssg to listen for changes in a folder and rebuild it as a site/project
 
-# Define a function to run when a SIGINT or SIGQUIT signal is received
-handle_signal() {
-  echo "Received interrupt or quit signal, cleaning up..."
-  # If we have a PID, kill the process
-  if [ -n "$serve_pid" ]; then
-    kill "$serve_pid"
+serve_dir() {
+  local dir=${1:-"public/"}
+  local serve_command=""
+
+  if command -v npx >/dev/null; then
+    echo "Serving with npx..."
+    serve_command="npx serve $dir"
+  elif command -v python3 >/dev/null; then
+    echo "Serving with Python3..."
+    serve_command="python3 -m http.server --directory $dir"
+  elif command -v python >/dev/null; then
+    echo "Serving with Python..."
+    serve_command="python -m SimpleHTTPServer --directory $dir"
+  else
+    echo "No suitable command found to serve the static files. Please install npx or python."
+    exit 1
   fi
-  exit 1
+
+  $serve_command &
 }
-
-# Use the trap command to specify that the handle_signal function
-# should be run when a SIGINT or SIGQUIT signal is received
-trap handle_signal SIGINT SIGQUIT
-
-## Used for emacs-ssg to listen for changes in a folder and rebuild it as a site/project
 
 ## check for external dependencies
 if ! command -v inotifywait >/dev/null; then
@@ -28,15 +32,14 @@ if ! command -v emacs >/dev/null; then
     exit 1
 fi
 
-## watch script
-# start the server, [and]:
-npx serve public/ &
+# start serving the static files
+serve_dir $2
 
-# Save the PID of the process
-serve_pid=$!
+# command to run upon file changes
+run_command=${1:-"emacs --batch --no-init-file --load ./.emacs.el --funcall ssg-build"}
 
-# enter the watch changes loop.
+# watch script
 while true; do
   inotifywait -e modify,create,delete,move -r . --fromfile .inotifyignore && \
-    emacs --batch --no-init-file --load ./.emacs.el --funcall ssg-build
+    $run_command
 done
