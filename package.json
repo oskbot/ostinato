@@ -27,7 +27,7 @@
     "url": "https://gitlab.com/sctlib/piano/issues"
   },
   "homepage": "https://gitlab.com/sctlib/piano#readme",
-  "dependencies": {
-    "@sctlib/emacs-ssg": "^0.0.3"
+  "devDependencies": {
+    "@sctlib/emacs-ssg": "^0.0.4"
   }
 }
