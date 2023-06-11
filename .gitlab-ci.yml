@@ -16,6 +16,7 @@ pages:
   variables:
     SSG_ROOT_PATH: "piano"
   script:
+    - npm install
     - npm run publish-pages
   artifacts:
     paths:
