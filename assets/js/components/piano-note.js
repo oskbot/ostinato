@@ -41,11 +41,11 @@ class PianoNote extends HTMLElement {
 		this.render();
 	}
 
-	visualPlay(timeout) {
+	visualPlay() {
 		this.setAttribute("is-playing", true);
-		setTimeout(() => {
-			this.removeAttribute("is-playing");
-		}, timeout || 300);
+	}
+	visualStop() {
+		this.removeAttribute("is-playing");
 	}
 
 	render() {

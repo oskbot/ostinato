@@ -92,6 +92,14 @@ const generateMidiForNote = ({
 };
 
 const midiNotes = generateChromaticMidiNotes(chromaticScaleNotes);
+const midiMessages = {
+	play: {
+		code: 0x90,
+	},
+	stop: {
+		code: 0x0,
+	},
+};
 
 /* source: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Simple_synth */
 function createNoteTable() {
@@ -239,4 +247,5 @@ export {
 	keyboardTable,
 	generateChromaticMidiNotes as generateMidiNotes,
 	midiNotes,
+	midiMessages,
 };

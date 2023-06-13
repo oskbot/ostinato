@@ -42,13 +42,16 @@ $details.append($pianoLayout);
 $pianoApp.append($details);
 $body.append($pianoApp);
 
-const handlePianoNote = ({ detail }) => {
+const handlePianoNote = ({ detail, target }) => {
 	const { note, octave } = detail;
 	console.log("Piano note event:", note, octave);
-	$pianoAudio.playNote({
-		note,
-		octave,
-	});
+	const isOutputMidi = target.getAttribute("output-midi") === "true";
+	if (true || !isOutputMidi) {
+		$pianoAudio.playNote({
+			note,
+			octave,
+		});
+	}
 };
 
 const $pKeyboards = document.querySelectorAll("piano-layout[input-keyboard]");

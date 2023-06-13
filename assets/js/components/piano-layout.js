@@ -1,4 +1,9 @@
-import { keyboardTable, chromaticScaleNotes } from "../config.js";
+import {
+	keyboardTable,
+	chromaticScaleNotes,
+	midiNotes,
+	midiMessages,
+} from "../config.js";
 
 // displays a piano-layout
 class PianoLayout extends HTMLElement {
@@ -99,8 +104,27 @@ class PianoLayout extends HTMLElement {
 		super();
 		this._userInputListeners = [];
 		this.keyboardTable = null;
-		this.mouseDown = false;
 		this.midi = null;
+		this.midiNotes = {};
+		this.pushdown = false;
+		this.inputListenersMap = {
+			keyboard: {
+				keydown: this.onKeydown,
+				keyup: this.onKeyup,
+			},
+			midi: {
+				midimessage: this.onMidimessage,
+			},
+			mouse: {
+				mousedown: this.onPushdown,
+				mousemove: this.onPushdrag,
+				mouseup: this.onPushup,
+				mouseleave: this.onPushup,
+				touchstart: this.onPushdrag,
+				touchmove: this.onPushdrag,
+				touchend: this.onPushup,
+			},
+		};
 	}
 	async connectedCallback() {
 		if (this.userInputRequested) {
@@ -117,6 +141,8 @@ class PianoLayout extends HTMLElement {
 		}
 		/* for input/output midi, listen/send even when not focused */
 		if (this.inputMidi || this.outputMidi) {
+			this.midiOutput = null;
+			this.midiInput = null;
 			try {
 				this.midi = await navigator.requestMIDIAccess({ sysex: false });
 				this.midi.addEventListener(
@@ -146,23 +172,6 @@ class PianoLayout extends HTMLElement {
 			this.removeAttribute("input-active");
 		}
 	}
-	inputListenersMap = {
-		keyboard: {
-			keydown: this.onKeydown,
-		},
-		midi: {
-			midimessage: this.onMidimessage,
-		},
-		mouse: {
-			mousedown: this.onMousedown,
-			mousemove: this.onMousemove,
-			mouseup: this.onMouseup,
-			mouseleave: this.onMouseleave,
-			touchstart: this.onTouchstart,
-			touchmove: this.onTouchmove,
-			touchend: this.onTouchend,
-		},
-	};
 	async addEventListeners() {
 		const { keyboard, mouse, midi } = this.inputListenersMap;
 		if (this.inputKeyboard) {
@@ -204,67 +213,89 @@ class PianoLayout extends HTMLElement {
 		}
 		console.log(str);
 	}
-	onClick(event) {
-		let $pianoNote = this.getNoteDomfromTarget(event.target);
-		if (!$pianoNote) return;
-		const note = this.getDomNoteInfo($pianoNote);
-		this.playNote(note);
-	}
 	onKeydown(event) {
+		if (
+			event.isComposing ||
+			["OS", "Control", "Alt"].includes(event.key) ||
+			event.ctrlKey ||
+			event.altKey
+		) {
+			return;
+		}
 		const key = event.key;
 		const isPianoKey = this.keyIsPianoKey(key);
-		const note = this.getKeyboardNoteInfo(key);
-		if (note) {
-			/* event.preventDefault(); */
-			note.octave = note.octave + this.rootOctave;
-			this.playNote(note);
+		if (isPianoKey) {
+			event.preventDefault();
+			const keyboardNote = this.getKeyboardNoteInfo(key);
+			if (!keyboardNote) return;
+			const note = this.getKeyboardNoteMidiInfo(keyboardNote);
+			if (note && !event.repeat) {
+				this.playNote(note);
+			}
 		} else if (key === "ArrowLeft" || key === "ArrowRight") {
+			event.preventDefault();
 			this.shiftOctaves(event);
 		} else if (key === "ArrowUp" || key === "ArrowDown") {
+			event.preventDefault();
 			this.moveRootOctave(event);
 		}
 	}
-	onTouchstart(event) {
-		this.mouseDown = true;
+	onKeyup(event) {
+		const key = event.key;
+		const isPianoKey = this.keyIsPianoKey(key);
+		if (!isPianoKey) return;
+		const keyboardNote = this.getKeyboardNoteInfo(key);
+		if (!keyboardNote) return;
+		const note = this.getKeyboardNoteMidiInfo(keyboardNote);
+		if (note) {
+			this.stopNote(note);
+		}
+	}
+	onPushdown(event) {
+		this.pushdown = true;
 		const $pianoNote = this.getNoteDomfromTarget(event.target);
 		if (!$pianoNote) return;
+		event.preventDefault();
 		const note = this.getDomNoteInfo($pianoNote);
+		if (this.midiNotes[note.midi]) return;
 		this.playNote(note);
 	}
-	onTouchmove(event) {
-		if (this.mouseDown) {
+	onPushdrag(event) {
+		if (!this.pushdown) return;
+		let $pianoNote;
+		if (event.touches && event.touches.length) {
 			const touch = event.touches[0];
 			const targetElement = document.elementFromPoint(
 				touch.clientX,
 				touch.clientY
 			);
-			if (!targetElement) return;
-			const $pianoNote = this.getNoteDomfromTarget(targetElement);
-			if (!$pianoNote) return;
-			event.preventDefault();
-			const note = this.getDomNoteInfo($pianoNote);
-			this.playNote(note);
+			$pianoNote = this.getNoteDomfromTarget(targetElement);
+		} else {
+			$pianoNote = this.getNoteDomfromTarget(event.target);
 		}
+		if (!$pianoNote) return;
+		event.preventDefault();
+		const note = this.getDomNoteInfo($pianoNote);
+		if (this.midiNotes[note.midi]) return;
+		this.playNote(note);
 	}
-	onTouchend(event) {
-		this.mouseDown = false;
+	onPushup({ target }) {
+		console.log("stopped dragging");
+		this.pushdown = false;
+		const $pianoNote = this.getNoteDomfromTarget(target);
+		Object.keys(this.midiNotes).forEach((note) => {
+			this.stopNote({ midi: note });
+		});
 	}
-	onMousedown(event) {
-		this.mouseDown = true;
-		this.playNoteUnderMouse(event);
+	getKeyboardNoteMidiInfo(keyboardNote) {
+		const { octave, note } = keyboardNote;
+		const actualOctave = octave + this.rootOctave;
+		return {
+			note,
+			octave: actualOctave,
+			midi: midiNotes[note][actualOctave],
+		};
 	}
-	onMousemove(event) {
-		if (this.mouseDown) {
-			this.playNoteUnderMouse(event);
-		}
-	}
-	onMouseup(event) {
-		this.mouseDown = false;
-	}
-	onMouseleave(event) {
-		this.onMouseup(event);
-	}
-
 	getKeyboardNoteInfo(key) {
 		/* otherwise we will mutate the keyboardTable object itself */
 		const keyInfo = this.keyboardTable[key];
@@ -275,34 +306,23 @@ class PianoLayout extends HTMLElement {
 	keyIsPianoKey(key) {
 		return !!this.keyboardTable[key];
 	}
-
 	getDomNoteInfo($pianoNote) {
-		const attrs = ["octave", "color", "midi", "name"];
+		const attrs = ["octave", "midi", "name"];
 		const info = {};
 		attrs.forEach((attrName) => {
 			const attrVal = $pianoNote.getAttribute(attrName);
 			if (attrName === "name") {
 				info["note"] = attrVal;
-			} else if (attrName === "octave") {
+			} else if (["octave", "midi"].includes(attrName)) {
 				try {
 					const attrValAsNum = Number(attrVal);
-					info["octave"] = attrValAsNum;
+					info[attrName] = attrValAsNum;
 				} catch (e) {}
 			} else {
 				info[attrName] = attrVal;
 			}
 		});
 		return info;
-	}
-	playNoteUnderMouse(event) {
-		let $note = this.getNoteDomfromTarget(event.target);
-		if ($note && $note.getAttribute("is-playing")) {
-			/* alternatively, this.mouseDown could store the last note, to not repeat it? */
-			return false;
-		}
-		if (!$note) return;
-		const note = this.getDomNoteInfo($note);
-		this.playNote(note);
 	}
 	getNoteDomfromTarget(target) {
 		let $pianoNote;
@@ -317,34 +337,60 @@ class PianoLayout extends HTMLElement {
 		return $domElement.nodeName === "PIANO-NOTE";
 	}
 
-	playNote({ note, octave, midi }) {
-		this.visualPlayNote({ note, octave });
+	stopNote(note) {
+		this.midiStopNote(note);
+		this.visualStopNote(note);
+		delete this.midiNotes[note.midi];
+	}
+	playNote(newNote) {
+		const { note, octave, midi } = newNote;
+		const isPlaying = this.midiNotes[midi];
+		if (isPlaying) return;
+		this.midiNotes[midi] = true;
+		console.log("this.midiNotes", this.midiNotes, newNote);
+		this.midiPlayNote({ midi });
+		this.visualPlayNote({ note, octave, midi });
 		this.dispatchEvent(
 			new CustomEvent("note", {
 				bubbles: true,
-				detail: { note, octave, midi },
+				detail: newNote,
 			})
 		);
-		console.log(this.midi);
-		const portID = 1;
-		const noteOnMessage = [0x90, midi, 0x7f]; // note on, C, full velocity
-		chromaticScaleNotes;
-		const output = this.midi.outputs.get(portID);
-		var out = this.midi.outputs.get(
-			"EdwdWOEeFl8yfVjZHUY3O5AeZfHeSwDKoB+HtwqI9a0="
-		);
-		/* debugger; */
-		out.send(noteOnMessage); // sends the message.
 	}
 	visualPlayNote(note) {
-		const { octave, note: name } = note;
-		const noteSelector = `piano-note[octave="${octave}"][name="${name}"]`;
-		const $note = this.querySelector(noteSelector);
+		const $note = this.querySelectorNote(note);
+		console.log($note);
 		if ($note && typeof $note.visualPlay === "function") {
 			$note.visualPlay();
 		}
 	}
-
+	visualStopNote(note) {
+		const $note = this.querySelectorNote(note);
+		if ($note && typeof $note.visualStop === "function") {
+			$note.visualStop();
+		}
+	}
+	querySelectorNote({ octave, name, midi }) {
+		if (midi) {
+			return this.querySelector(`piano-note[midi="${midi}"]`);
+		} else if (octave && name) {
+			return this.querySelector(
+				`piano-note[octave="${octave}"][name="${name}"]`
+			);
+		}
+	}
+	midiPlayNote({ midi }) {
+		if (this.midiOutput) {
+			const noteOnMessage = [midiMessages.play.code, midi, 0x7f];
+			this.midiOutput.send(noteOnMessage);
+		}
+	}
+	midiStopNote({ midi }) {
+		if (this.midiOutput) {
+			const noteOffMessage = [midiMessages.stop.code, midi, 0x7f];
+			this.midiOutput.send(noteOffMessage);
+		}
+	}
 	shiftOctaves(event) {
 		if (event.key === "ArrowLeft") {
 			this.octaves = Math.max(1, this.octaves - 1);
@@ -370,6 +416,12 @@ class PianoLayout extends HTMLElement {
 				const $octave = this.createOctaveElement(index);
 				this.append($octave);
 			});
+		if (this.outputMidi || this.inputMidi) {
+			const $settings = document.createElement("piano-settings");
+			this.outputMidi && $settings.append(this.createSelectMidiOutputElement());
+			this.inputMidi && $settings.append(this.createSelectMidiInputElement());
+			this.append($settings);
+		}
 	}
 	createOctaveElement(index) {
 		const $octave = document.createElement("piano-octave");
@@ -378,6 +430,48 @@ class PianoLayout extends HTMLElement {
 		this.showNotes && $octave.setAttribute("show-notes", true);
 		this.convention && $octave.setAttribute("convention", this.convention);
 		return $octave;
+	}
+	createSelectMidiOutputElement() {
+		if (!this.midi || !this.midi.outputs) return;
+		const rootText = "midi-out";
+		const $outputSelector = document.createElement("select");
+		this.midi.outputs.forEach((output) => {
+			let $option = document.createElement("option");
+			$option.value = output.id;
+			$option.text = `${rootText}@${output.name}`;
+			$outputSelector.append($option);
+		});
+		const $defaultOption = document.createElement("option");
+		$defaultOption.text = rootText;
+		$defaultOption.disabled = true;
+		$defaultOption.selected = true;
+		$outputSelector.prepend($defaultOption);
+		$outputSelector.addEventListener("change", (event) => {
+			const { value } = event.target;
+			this.midiOutput = this.midi.outputs.get(value);
+		});
+		return $outputSelector;
+	}
+	createSelectMidiInputElement() {
+		if (!this.midi || !this.midi.outputs) return;
+		const rootText = "midi-in";
+		const $inputSelector = document.createElement("select");
+		this.midi.inputs.forEach((input) => {
+			let $option = document.createElement("option");
+			$option.value = input.id;
+			$option.text = `${rootText}@${input.name}`;
+			$inputSelector.append($option);
+		});
+		const $defaultOption = document.createElement("option");
+		$defaultOption.text = rootText;
+		$defaultOption.disabled = true;
+		$defaultOption.selected = true;
+		$inputSelector.prepend($defaultOption);
+		$inputSelector.addEventListener("change", (event) => {
+			const { value } = event.target;
+			this.midiInput = this.midi.inputs.get(value);
+		});
+		return $inputSelector;
 	}
 }
 customElements.define("piano-layout", PianoLayout);
