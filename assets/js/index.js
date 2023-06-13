@@ -44,15 +44,23 @@ $details.append($pianoLayout);
 $pianoApp.append($details);
 $body.append($pianoApp);
 
-const handlePianoNote = ({ detail, target }) => {
+const handlePianoNote = ({ detail, target, type: eventType }) => {
 	const { note, octave } = detail;
-	console.log("Piano note event:", note, octave);
+	console.log("Piano note event:", eventType, detail);
 	const isOutputMidi = target.getAttribute("output-midi") === "true";
 	if (true || !isOutputMidi) {
-		$pianoAudio.playNote({
-			note,
-			octave,
-		});
+		if (eventType === "noteon") {
+			$pianoAudio.playNote({
+				note,
+				octave,
+			});
+		}
+		if (eventType === "noteoff") {
+			$pianoAudio.stopNote({
+				note,
+				octave,
+			});
+		}
 	}
 };
 
@@ -61,7 +69,8 @@ const $pMouses = document.querySelectorAll("piano-layout[input-mouse]");
 const $allPianoWithInput = [...$pKeyboards, ...$pMouses];
 if ($allPianoWithInput.length) {
 	$allPianoWithInput.forEach(($piano) => {
-		$piano.addEventListener("note", handlePianoNote);
+		$piano.addEventListener("noteon", handlePianoNote);
+		$piano.addEventListener("noteoff", handlePianoNote);
 	});
 }
 

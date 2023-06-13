@@ -120,7 +120,7 @@ class PianoLayout extends HTMLElement {
 				mousemove: this.onPushdrag,
 				mouseup: this.onPushup,
 				mouseleave: this.onPushup,
-				touchstart: this.onPushdrag,
+				touchstart: this.onPushdown,
 				touchmove: this.onPushdrag,
 				touchend: this.onPushup,
 			},
@@ -204,18 +204,14 @@ class PianoLayout extends HTMLElement {
 		this._userInputListeners.push([event, listener]);
 	}
 	onMidiStatechange(event) {
-		console.log(event.port.name, event.port.manufacturer, event.port.state);
+		console.info("onMidiStatechange", event);
+		this.render();
 	}
 	onMidimessage(event) {
-		let str = `MIDI message received at timestamp ${event.timeStamp}[${event.data.length} bytes]: `;
-		for (const character of event.data) {
-			str += `0x${character.toString(16)} `;
-		}
-		console.log(str);
+		console.log("onMidimessage", event);
 	}
 	onKeydown(event) {
 		if (
-			event.isComposing ||
 			["OS", "Control", "Alt"].includes(event.key) ||
 			event.ctrlKey ||
 			event.altKey
@@ -254,6 +250,7 @@ class PianoLayout extends HTMLElement {
 	onPushdown(event) {
 		this.pushdown = true;
 		const $pianoNote = this.getNoteDomfromTarget(event.target);
+		console.log("stopped dragging", $pianoNote);
 		if (!$pianoNote) return;
 		event.preventDefault();
 		const note = this.getDomNoteInfo($pianoNote);
@@ -280,9 +277,9 @@ class PianoLayout extends HTMLElement {
 		this.playNote(note);
 	}
 	onPushup({ target }) {
-		console.log("stopped dragging");
 		this.pushdown = false;
 		const $pianoNote = this.getNoteDomfromTarget(target);
+		console.log("stopped dragging", $pianoNote, this.midiNotes);
 		if ($pianoNote) {
 		}
 		Object.keys(this.midiNotes).forEach((note) => {
@@ -343,17 +340,22 @@ class PianoLayout extends HTMLElement {
 		this.midiStopNote(note);
 		this.visualStopNote(note);
 		delete this.midiNotes[note.midi];
+		this.dispatchEvent(
+			new CustomEvent("noteoff", {
+				bubbles: true,
+				detail: note,
+			})
+		);
 	}
 	playNote(newNote) {
 		const { note, octave, midi } = newNote;
 		const isPlaying = this.midiNotes[midi];
 		if (isPlaying) return;
 		this.midiNotes[midi] = true;
-		console.log("this.midiNotes", this.midiNotes, newNote);
 		this.midiPlayNote({ midi });
 		this.visualPlayNote({ note, octave, midi });
 		this.dispatchEvent(
-			new CustomEvent("note", {
+			new CustomEvent("noteon", {
 				bubbles: true,
 				detail: newNote,
 			})
@@ -361,7 +363,6 @@ class PianoLayout extends HTMLElement {
 	}
 	visualPlayNote(note) {
 		const $note = this.querySelectorNote(note);
-		console.log($note);
 		if ($note && typeof $note.visualPlay === "function") {
 			$note.visualPlay();
 		}
@@ -473,6 +474,10 @@ class PianoLayout extends HTMLElement {
 		$inputSelector.addEventListener("change", (event) => {
 			const { value } = event.target;
 			this.midiInput = this.midi.inputs.get(value);
+			this.midiInput.addEventListener(
+				"onmessage",
+				this.onMidimessage.bind(this)
+			);
 		});
 		return $inputSelector;
 	}

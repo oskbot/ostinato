@@ -62,8 +62,9 @@ piano-note[color="white"] piano-note-key {
 }
 piano-note[color="black"] {
 	/* we make the black key have it own width,
-	 but "fake a width 0", with negative side-margins */
-	--visual-offset: calc(var(--note-width-black) / 2 * -1);
+	 but "fake a width 0", with negative side-margins;
+	 the -1px seems to fix a layout jump in main piano */
+	--visual-offset: calc(var(--note-width-black) / 2 * -1 - 1px);
 }
 piano-note[color="black"] piano-note-key {
 	position: relative;

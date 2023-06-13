@@ -4,11 +4,6 @@
 Self teaching keyboard piano through repetive exercises and
 introduction to music theory.
 
-#+begin_quote
-This is an ongoing experimental project. Requests, contributions and
-comments are welcome.
-#+end_quote
-
 * How to start
 
 Follow the exercises at will step by step; no rush, enjoy exploring.
@@ -24,11 +19,44 @@ virtual one available across the pages 🎹.
 6. intervals, the distance between notes
 7. the scales
 
-* piano web-components
-The piano layout and the sounds are built and available as
-[[file:components/index.org][web-components]] to re-use on other web-sites.
+* Tools
+
+Because this site is built using the open web APIs built-in most
+web-browsers, as well as the [[https://en.wikipedia.org/wiki/MIDI][MIDI standard]], it is possible to use each
+piano element as midi input and/or output, with other pages, or midi
+devices detected by the browser.
+
+** MIDI
+The midi settings are on the right edge of the piano layout:
+- midi-input: the piano-layout will listen for incoming MIDI messages
+  from the specified source
+- midi-output: the piano-kayout will send MIDI messages to the
+  specified destination
+
+Don't hesitate to refresh each of the browser pages when midi
+input/outputs are not working as expected (and open and let it be known).
+
+** To record notes as MIDI
+- https://pianito.netlify.app is a web-app that can be used to record
+  the notes played on the piano, in MIDI format (and share it via a
+  URL).
+
+** piano web-components
+The pages of this document are built using the piano-layout web
+component and the sounds from the web audio api(s). They are
+available as [[file:components/index.org][web-components]] to re-use on other web-sites.
 
 * Info
-- [[mailto:incoming+sctlib-piano-33317124-issue-@incoming.gitlab.com][email]]
-- [[https://gitlab.com/sctlib/piano/][code]]
-- [[https://matrix.to/#/#piano:sctlib.org][matrix space]]
+
+#+begin_quote
+This is an ongoing experimental project. Requests, contributions and
+comments are welcome. There is inexact information that should be
+rectified.
+#+end_quote
+
+- [[https://matrix.to/#/#piano:sctlib.org][matrix space]] chat
+- [[mailto:incoming+sctlib-piano-33317124-issue-@incoming.gitlab.com][email]] contact
+- [[https://gitlab.com/sctlib/piano/][code on gitlab]] ([[https://www.gnu.org/licenses/gpl-3.0.en.html][GPLv3]])
+- Content & visual assets: Creative Commons
+  [[https://creativecommons.org/licenses/by-nc-sa/4.0/][Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA
+  4.0)]].
