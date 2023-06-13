@@ -1,8 +1,7 @@
 * The notes and keys of the piano
 
 Each the keyboard keys, when pressed, will make a sound, this sound is
-a *musical note* (wikipedia:
-https://en.wikipedia.org/wiki/Musical_note).
+a [[https://en.wikipedia.org/wiki/Musical_note][*musical note* (wikipedia)]].
 
 In addition to a sound, so we can refer to each note (and key on the
 keyboard) by various =naming convention=, such as their name.

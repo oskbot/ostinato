@@ -1,29 +1,34 @@
 #+TITLE: piano
-#+AUTHOR: i4k
+#+AUTHOR: sctlib
 
 Self teaching keyboard piano through repetive exercises and
 introduction to music theory.
 
+#+begin_quote
+This is an ongoing experimental project. Requests, contributions and
+comments are welcome.
+#+end_quote
+
 * How to start
 
-Follow the exercises at will step by step.
+Follow the exercises at will step by step; no rush, enjoy exploring.
 
-Play on the piano keyboard if you have one.
+Play on the piano keyboard if one is available, alternatively use the
+virtual one available across the pages 🎹.
 
-* Exercises
-
-1. [[file:ex/without-a-piano.org][without keyboard]]
-2. [[file:ex/keyboard-presentation.org][presentation of the piano layout]]
-3. [[file:ex/the-keys.org][the 12 keys of the piano]]
-4. listen to the [[file:ex/the-sound-of-the-keys.org][sound of the keys]]
-
+* Exercises & explorations
+1. [[file:ex/without-a-piano.org][without a piano keyboard at home]]
+2. [[file:ex/piano-layout-presentation.org][introduction to the piano layout]]
+3. [[file:ex/the-notes-and-the-keys.org][the 12 keys of the piano, are the music notes]]
+4. [[file:ex/piano-keyboard-note-sound.org][listen to the sound of the notes]]
+6. intervals, the distance between notes
+7. the scales
 
 * piano web-components
-
-The piano layout and the sounds are build and available as [[file:components/index.org][web-components]].
+The piano layout and the sounds are built and available as
+[[file:components/index.org][web-components]] to re-use on other web-sites.
 
 * Info
-
 - [[mailto:incoming+sctlib-piano-33317124-issue-@incoming.gitlab.com][email]]
 - [[https://gitlab.com/sctlib/piano/][code]]
 - [[https://matrix.to/#/#piano:sctlib.org][matrix space]]

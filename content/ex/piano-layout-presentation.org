@@ -1,0 +1,55 @@
+* Presentation of the (piano) keyboard layout
+
+A [[https://en.wikipedia.org/wiki/Piano][piano]], is a [[https://en.wikipedia.org/wiki/Musical_keyboard][musical keyboard]] that generates sounds when its keys are
+pressed (the ones on this page do not).
+
+** The piano layout
+Here is the visual layout of the keys of a piano keyboard.
+#+begin_export html
+<piano-layout id="show-notes" show-notes="true"</piano-layout>
+#+end_export
+#+BEGIN_EXPORT html
+<style>
+blockquote {
+    margin-bottom: 10px;
+    padding: 10px;
+    background-color: #FFF8DC;
+    border-left: 2px solid #ffeb8e;
+    border-left-color: rgb(255, 228, 102);
+    display: block;
+    margin-block-start: 1em;
+    margin-block-end: 1em;
+    margin-inline-start: 40px;
+    margin-inline-end: 40px;
+}
+</style>
+#+END_EXPORT
+#+begin_export css
+piano-layout#show-notes piano-note-info {
+	opacity: 0;
+}
+piano-layout#show-notes piano-note:hover piano-note-info {
+	opacity: 1;
+}
+#+end_export
+#+begin_quote
+A piano layout of 12 keys (12 notes making 12 sounds), some on which
+are of the color black and of the color white.
+#+end_quote
+
+** The piano layout is a pattern that repeats itself
+We can repeat the pattern of the piano layout, for example 2 times.
+#+begin_export html
+<piano-layout
+octaves="2"
+show-octaves="true"
+></piano-layout>
+#+end_export
+#+begin_quote
+This layout, has twice the number of keys, 24. The same "pattern of keys" repeats twice.
+#+end_quote
+
+* checkboxes
+- [ ] do you see the pattern of black and white keys/notes, repeating itself?
+- [ ] do you see the groups of 2 black notes, and the group of 3 black notes?
+- [ ]

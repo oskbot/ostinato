@@ -12,7 +12,7 @@
     "dev": "emacs-ssg watch",
     "build": "emacs-ssg build",
     "publish-pages": "emacs-ssg publish-pages",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "ava"
   },
   "repository": {
     "type": "git",
@@ -28,6 +28,12 @@
   },
   "homepage": "https://gitlab.com/sctlib/piano#readme",
   "devDependencies": {
-    "@sctlib/emacs-ssg": "^0.0.4"
+    "@sctlib/emacs-ssg": "^0.0.4",
+    "ava": "^5.3.0"
+  },
+  "ava": {
+    "files": [
+      "tests/**/*"
+    ]
   }
 }

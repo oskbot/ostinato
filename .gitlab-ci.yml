@@ -17,6 +17,8 @@ pages:
     ESSG_ROOT_PATH: "piano"
   script:
     - npm install
+    - npm run build
+    - npm run test
     - npm run publish-pages
   artifacts:
     paths:
@@ -35,5 +37,6 @@ publish-lib:
   script:
     - npm install
     - npm run build
+    - npm run test
     - npm set //registry.npmjs.org/:_authToken ${NPM_TOKEN}
     - npm publish --access public --verbose

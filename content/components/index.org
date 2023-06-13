@@ -1,10 +1,19 @@
 * site components
 
-All the javascript web components used accross the site.
+All the javascript web components (Custom HTML elements) used accross
+the site. Here are example usages and description of the each
+attributes. First check the [[https://gitlab.com/sctlib/piano/][code documentation]] to learn how to import
+this code in a project.
+
+The markup in the page's DOM is all HTML, and each element is styled
+using CSS and each of the element's attributes (which should describe
+their state and expectible visible content, or interactivity).
 
 ** =<piano-layout>=
+The piano-layout generates the visual layout of a piano.
 
 *** default
+When inserted in a page's HTML, by default, it shows one octave of the piano, from =C= to =C=.
 #+begin_src html
 <piano-layout></piano-layout>
 #+end_src
@@ -12,7 +21,8 @@ All the javascript web components used accross the site.
 <piano-layout></piano-layout>
 #+end_export
 
-*** with octaves
+*** =show-octaves=
+Will show the index number of the octaves displayed.
 #+begin_src html
 <piano-layout
 	show-octaves="true"
@@ -26,7 +36,8 @@ All the javascript web components used accross the site.
 	></piano-layout>
 #+end_export
 
-*** with notes
+*** =show-notes=
+Will show the "name" of the note.
 #+begin_src html
 <piano-layout
 	show-notes="true"
@@ -40,7 +51,10 @@ All the javascript web components used accross the site.
 	></piano-layout>
 #+end_export
 
-*** with notes and octaves in (neo)latin naming convention
+*** naming convention
+By default =english=, the =naming-convention= can also be =latin=
+
+Here in latin.
 #+begin_src html
 <piano-layout
 	show-octaves="true"

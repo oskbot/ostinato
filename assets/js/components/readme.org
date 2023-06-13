@@ -1,0 +1,17 @@
+* midi
+
+docs:
+
+- https://kulak.medium.com/web-midi-api-sending-notes-from-javascript-to-your-synth-1dfee9c57645
+- https://www.midi.org/specifications-old/item/table-1-summary-of-midi-message
+- https://www.w3.org/TR/webmidi/#methods-2
+- https://www.youtube.com/watch?v=dHEBSvTMZYs
+- https://www.smashingmagazine.com/2018/03/web-midi-api/
+- https://www.toptal.com/web/creating-browser-based-audio-applications-controlled-by-midi-hardware
+- https://hisschemoller.github.io/web-bluetooth-midi/
+- https://github.com/hisschemoller/web-bluetooth-midi
+- https://rolandcom.github.io/gokeys-scratch-extension/
+- https://developer.mozilla.org/en-US/docs/Web/API/MIDIInput/midimessage_event
+- https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API
+- https://developer.mozilla.org/en-US/docs/Web/API/MIDIPort
+- https://developer.mozilla.org/en-US/docs/Web/API/MIDIOutput
