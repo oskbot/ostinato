@@ -283,6 +283,8 @@ class PianoLayout extends HTMLElement {
 		console.log("stopped dragging");
 		this.pushdown = false;
 		const $pianoNote = this.getNoteDomfromTarget(target);
+		if ($pianoNote) {
+		}
 		Object.keys(this.midiNotes).forEach((note) => {
 			this.stopNote({ midi: note });
 		});
@@ -381,13 +383,14 @@ class PianoLayout extends HTMLElement {
 	}
 	midiPlayNote({ midi }) {
 		if (this.midiOutput) {
-			const noteOnMessage = [midiMessages.play.code, midi, 0x7f];
+			const noteOnMessage = [midiMessages.play.statusByte, midi, 0x7f];
 			this.midiOutput.send(noteOnMessage);
 		}
 	}
-	midiStopNote({ midi }) {
+	midiStopNote(note) {
+		const { midi } = note;
 		if (this.midiOutput) {
-			const noteOffMessage = [midiMessages.stop.code, midi, 0x7f];
+			const noteOffMessage = [midiMessages.stop.statusByte, midi, 0x00];
 			this.midiOutput.send(noteOffMessage);
 		}
 	}

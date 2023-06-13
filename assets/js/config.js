@@ -94,10 +94,10 @@ const generateMidiForNote = ({
 const midiNotes = generateChromaticMidiNotes(chromaticScaleNotes);
 const midiMessages = {
 	play: {
-		code: 0x90,
+		statusByte: 0x90,
 	},
 	stop: {
-		code: 0x0,
+		statusByte: 0x80,
 	},
 };
 

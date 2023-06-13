@@ -72,6 +72,7 @@ piano-app details[open]:fullscreen piano-layout {
 }
 piano-app piano-layout {
 	/* justify-content: center; */
+	padding: var(--size);
 }
 piano-app summary {
 	padding: calc(var(--size) / 3);
