@@ -438,7 +438,7 @@ class PianoLayout extends HTMLElement {
 		this.midi.outputs.forEach((output) => {
 			let $option = document.createElement("option");
 			$option.value = output.id;
-			$option.text = `${rootText}@${output.name}`;
+			$option.text = `${output.name}@${rootText}`;
 			$outputSelector.append($option);
 		});
 		const $defaultOption = document.createElement("option");
@@ -459,7 +459,7 @@ class PianoLayout extends HTMLElement {
 		this.midi.inputs.forEach((input) => {
 			let $option = document.createElement("option");
 			$option.value = input.id;
-			$option.text = `${rootText}@${input.name}`;
+			$option.text = `${input.name}@${rootText}`;
 			$inputSelector.append($option);
 		});
 		const $defaultOption = document.createElement("option");

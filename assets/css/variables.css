@@ -1,8 +1,9 @@
 /* vars */
-:root {
+:root,
+:host {
 	--font-size: 19px;
 	--font-size-info: 0.8rem;
-	--size: 2em;
+	--size: 1.5em;
 
 	--color-link: blue;
 	--color-link-visited: orange;

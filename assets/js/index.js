@@ -13,10 +13,12 @@ $summary.innerText = "🎹";
 const $pianoAudio = document.createElement("piano-audio");
 
 const $pianoLayout = document.createElement("piano-layout");
-$pianoLayout.setAttribute("root-octave", 2);
+$pianoLayout.setAttribute("root-octave", 3);
 $pianoLayout.setAttribute("octaves", 4);
 $pianoLayout.setAttribute("show-octaves", true);
 $pianoLayout.setAttribute("show-notes", true);
+$pianoLayout.setAttribute("output-midi", true);
+$pianoLayout.setAttribute("input-midi", true);
 $pianoLayout.setAttribute("input-mouse", true);
 $pianoLayout.setAttribute("input-keyboard", true);
 $pianoLayout.setAttribute("show-input-keyboard", true);

@@ -68,10 +68,10 @@ piano-app details[open]:fullscreen piano-layout {
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	font-size: var(--size);
+	font-size: calc(var(--size) * 1.2);
 }
 piano-app piano-layout {
-	justify-content: center;
+	/* justify-content: center; */
 }
 piano-app summary {
 	padding: calc(var(--size) / 3);
@@ -82,6 +82,12 @@ piano-app summary {
 }
 piano-audio {
 	padding: calc(var(--size) / 3);
+}
+piano-settings {
+	display: flex;
+	flex-direction: column;
+	max-width: calc(var(--size) * 4);
+	padding: calc(var(--size) / 2);
 }
 
 /* links */
