@@ -91,7 +91,23 @@ const generateMidiForNote = ({
 		});
 };
 
+const generateMidiNotesMap = (allMidiByNotes) => {
+	const midiNotesMap = {};
+	Object.keys(allMidiByNotes).forEach((noteName, nodeChromaticIndex) => {
+		const noteMidiCodes = allMidiByNotes[noteName];
+		noteMidiCodes.forEach((noteMidiCode, noteOctaveIndex) => {
+			midiNotesMap[noteMidiCode] = {
+				name: noteName,
+				octave: noteOctaveIndex,
+				midi: noteMidiCode,
+			};
+		});
+	});
+	return midiNotesMap;
+};
+
 const midiNotes = generateChromaticMidiNotes(chromaticScaleNotes);
+const midiNotesMap = generateMidiNotesMap(midiNotes);
 const midiMessages = {
 	play: {
 		statusByte: 0x90,
@@ -246,6 +262,8 @@ export {
 	noteTable,
 	keyboardTable,
 	generateChromaticMidiNotes as generateMidiNotes,
+	generateMidiNotesMap,
 	midiNotes,
+	midiNotesMap,
 	midiMessages,
 };

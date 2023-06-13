@@ -2,6 +2,7 @@ import {
 	keyboardTable,
 	chromaticScaleNotes,
 	midiNotes,
+	midiNotesMap,
 	midiMessages,
 } from "../config.js";
 
@@ -279,12 +280,17 @@ class PianoLayout extends HTMLElement {
 	onPushup({ target }) {
 		this.pushdown = false;
 		const $pianoNote = this.getNoteDomfromTarget(target);
-		console.log("stopped dragging", $pianoNote, this.midiNotes);
 		if ($pianoNote) {
+			const note = this.getDomNoteInfo($pianoNote);
+			this.stopNote(note);
 		}
-		Object.keys(this.midiNotes).forEach((note) => {
-			this.stopNote({ midi: note });
+		Object.keys(this.midiNotes).forEach((midiNote) => {
+			const note = this.getMidiNoteInfo(midiNote);
+			this.stopNote({ midi: midiNote });
 		});
+	}
+	getMidiNoteInfo(midiNote) {
+		return midiNotesMap[midiNote];
 	}
 	getKeyboardNoteMidiInfo(keyboardNote) {
 		const { octave, note } = keyboardNote;

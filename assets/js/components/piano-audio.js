@@ -1,9 +1,28 @@
-import { noteTable } from "../config.js";
+import { noteTable, midiNotesMap } from "../config.js";
 import { Synth, AudioSynth, AudioSynthInstrument } from "../libs/audiosynth.js";
 
 class PianoAudio extends HTMLElement {
 	get waveforms() {
 		return ["triangle", "square", "sine", "sawtooth"];
+	}
+
+	get adsr() {
+		/* https://en.wikipedia.org/wiki/Envelope_(music)
+			 While attack, decay, and release refer to time,
+			 sustain refers to level (volume)
+		 */
+		return {
+			attack: 0,
+			decay: 200,
+			sustain: 100,
+			release: 0,
+		};
+	}
+
+	constructor() {
+		super();
+		this.midiNotes = {};
+		this.midiOscillators = {};
 	}
 
 	connectedCallback() {
@@ -18,15 +37,8 @@ class PianoAudio extends HTMLElement {
 		this.mainGainNode = this.audioContext.createGain();
 		this.mainGainNode.connect(this.audioContext.destination);
 		this.mainGainNode.gain.value = INITIAL_VOLUME;
-
-		Synth instanceof AudioSynth; // true
-
-		var testInstance = new AudioSynth();
-		testInstance instanceof AudioSynth; // true
-
-		testInstance === Synth; // true
-
 		Synth.setVolume(INITIAL_VOLUME);
+
 		const piano = Synth.createInstrument("piano");
 		const organ = Synth.createInstrument("organ");
 		const acoustic = Synth.createInstrument("acoustic");
@@ -36,42 +48,23 @@ class PianoAudio extends HTMLElement {
 		this.audioSynthInstrumentNames = this.audioSynthInstruments.map(
 			(instru) => instru.name
 		);
+		this.render();
+	}
 
-		// Create the waveform selector
-		this.waveformSelector = document.createElement("select");
-		[...this.waveforms, ...this.audioSynthInstrumentNames].forEach((type) => {
-			let option = document.createElement("option");
-			option.value = type;
-			option.text = type;
-			if (type === "sine") option.selected = true;
-			this.waveformSelector.add(option);
-		});
-		let defaultOption = document.createElement("option");
-		defaultOption.text = "sound";
-		defaultOption.disabled = true;
-		defaultOption.selected = true;
-		this.waveformSelector.prepend(defaultOption);
-		this.appendChild(this.waveformSelector);
-
-		// Update the oscillator type when the selected option changes
-		this.waveformSelector.addEventListener("change", (event) => {
-			const { value } = event.target;
-			this.oscillatorType = value;
-		});
+	getMidiNoteInfo(midiNote) {
+		return midiNotesMap[midiNote];
 	}
 
 	playNote(event) {
-		const { octave = "3", note = "C" } = event;
-
+		/* give default values, we want a note to be played to get tone  */
+		const { octave = "3", note = "C", midi } = event;
 		if (this.waveforms.includes(this.oscillatorType)) {
-			/* give default values, because if we want a note to be played, once should! */
 			const octaveData = this.noteTable[octave];
 			if (!octaveData) return;
 			const noteFrequence = octaveData[note];
 			if (noteFrequence) {
-				this.playTone(noteFrequence);
-			} else {
-				console.log("unkown note frquence", event, this.noteTable);
+				const oscillator = this.playTone(noteFrequence);
+				this.midiOscillators[midi] = oscillator;
 			}
 		}
 		if (this.audioSynthInstrumentNames.includes(this.oscillatorType)) {
@@ -79,7 +72,23 @@ class PianoAudio extends HTMLElement {
 				this.oscillatorType
 			);
 			const instrument = this.audioSynthInstruments[instrumentIndex];
-			instrument.play(note, octave, 2);
+			instrument.play(note, octave, this.adsr.decay);
+		}
+		this.midiNotes[note.midi] = true;
+	}
+
+	stopNote(noteData) {
+		let note = noteData;
+		if (!noteData.octave || !noteData.note) {
+			note = this.getMidiNoteInfo(noteData.midi);
+			console.log("stop note", note);
+		}
+		if (this.waveforms.includes(this.oscillatorType)) {
+			this.stopOscillator(note);
+		}
+		if (this.audioSynthInstrumentNames.includes(this.oscillatorType)) {
+			/* for now the AudioSynth instruments don't need to be stopped,
+				 as they use "duration" in the instrument.play() wav generation */
 		}
 	}
 
@@ -89,11 +98,70 @@ class PianoAudio extends HTMLElement {
 		osc.frequency.value = freq;
 		osc.connect(this.mainGainNode);
 		osc.start();
-		setTimeout(() => {
-			osc.stop();
-		}, 200);
-
 		return osc;
+	}
+	stopOscillator({ midi }) {
+		const osc = this.midiOscillators[midi];
+		if (!osc) return;
+		/* osc.disconnect(this.mainGainNode); */
+		osc.stop();
+		delete this.midiOscillators[midi];
+	}
+
+	render() {
+		// Create the waveform selector
+		const $waveformSelector = this.createWaveformSelect();
+		this.appendChild($waveformSelector);
+	}
+
+	createWaveformSelect() {
+		const $select = document.createElement("select");
+		[...this.waveforms, ...this.audioSynthInstrumentNames].forEach((type) => {
+			let option = document.createElement("option");
+			option.value = type;
+			option.text = type;
+			if (type === "sine") option.selected = true;
+			$select.add(option);
+		});
+		let defaultOption = document.createElement("option");
+		defaultOption.text = "sound";
+		defaultOption.disabled = true;
+		defaultOption.selected = true;
+		$select.prepend(defaultOption);
+
+		// Update the oscillator type when the selected option changes
+		$select.addEventListener("change", (event) => {
+			const { value } = event.target;
+			this.oscillatorType = value;
+		});
+		return $select;
+	}
+
+	/* (ADSR) https://en.wikipedia.org/wiki/Envelope_(music) */
+	createInputDecay() {
+		if (!this.midi || !this.midi.outputs) return;
+		const rootText = "midi-in";
+		const $inputSelector = document.createElement("select");
+		this.midi.inputs.forEach((input) => {
+			let $option = document.createElement("option");
+			$option.value = input.id;
+			$option.text = `${input.name}@${rootText}`;
+			$inputSelector.append($option);
+		});
+		const $defaultOption = document.createElement("option");
+		$defaultOption.text = rootText;
+		$defaultOption.disabled = true;
+		$defaultOption.selected = true;
+		$inputSelector.prepend($defaultOption);
+		$inputSelector.addEventListener("change", (event) => {
+			const { value } = event.target;
+			this.midiInput = this.midi.inputs.get(value);
+			this.midiInput.addEventListener(
+				"onmessage",
+				this.onMidimessage.bind(this)
+			);
+		});
+		return $inputSelector;
 	}
 }
 

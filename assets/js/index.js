@@ -45,7 +45,7 @@ $pianoApp.append($details);
 $body.append($pianoApp);
 
 const handlePianoNote = ({ detail, target, type: eventType }) => {
-	const { note, octave } = detail;
+	const { note, octave, midi } = detail;
 	console.log("Piano note event:", eventType, detail);
 	const isOutputMidi = target.getAttribute("output-midi") === "true";
 	if (true || !isOutputMidi) {
@@ -53,12 +53,14 @@ const handlePianoNote = ({ detail, target, type: eventType }) => {
 			$pianoAudio.playNote({
 				note,
 				octave,
+				midi,
 			});
 		}
 		if (eventType === "noteoff") {
 			$pianoAudio.stopNote({
 				note,
 				octave,
+				midi,
 			});
 		}
 	}
