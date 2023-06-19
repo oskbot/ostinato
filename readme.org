@@ -74,3 +74,14 @@ Inside the =libs= folder
 
 The rest of the code and content are
 [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html).
+
+* FAQ
+
+Some questions answered.
+
+** computer keyboard not handling many simultaneous keys/notes
+
+Keyboard jamming/ghosting is a limitiation of some physical computer
+keyboards, that limit [[https://en.wikipedia.org/wiki/Key_rollover][key rollover]], when multiple keys are pressed at
+the same time; double test your computer's keyboard(s) with the [[https://www.microsoft.com/applied-sciences/projects/anti-ghosting-demo][microsoft
+anti-ghosting-demo]] project.

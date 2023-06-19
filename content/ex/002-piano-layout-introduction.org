@@ -1,4 +1,4 @@
-* Presentation of the (piano) keyboard layout
+* Introduction to the (piano) keyboard layout
 
 A [[https://en.wikipedia.org/wiki/Piano][piano]], is a [[https://en.wikipedia.org/wiki/Musical_keyboard][musical keyboard]] that generates sounds when its keys are
 pressed (the ones on this page do not).
@@ -6,7 +6,7 @@ pressed (the ones on this page do not).
 ** The piano layout
 Here is the visual layout of the keys of a piano keyboard.
 #+begin_export html
-<piano-layout id="show-notes" show-notes="true"</piano-layout>
+<piano-layout id="show-notes" show-notes="true" ></piano-layout>
 #+end_export
 #+BEGIN_EXPORT html
 <style>
@@ -40,10 +40,7 @@ are of the color black and of the color white.
 ** The piano layout is a pattern that repeats itself
 We can repeat the pattern of the piano layout, for example 2 times.
 #+begin_export html
-<piano-layout
-octaves="2"
-show-octaves="true"
-></piano-layout>
+<piano-layout octaves="2" show-octaves="true"></piano-layout>
 #+end_export
 #+begin_quote
 This layout, has twice the number of keys, 24. The same "pattern of keys" repeats twice.

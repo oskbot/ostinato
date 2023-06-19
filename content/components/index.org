@@ -1,4 +1,4 @@
-* site components
+* components
 
 All the javascript web components (Custom HTML elements) used accross
 the site. Here are example usages and description of the each
@@ -9,65 +9,18 @@ The markup in the page's DOM is all HTML, and each element is styled
 using CSS and each of the element's attributes (which should describe
 their state and expectible visible content, or interactivity).
 
-** =<piano-layout>=
-The piano-layout generates the visual layout of a piano.
+** piano
 
-*** default
-When inserted in a page's HTML, by default, it shows one octave of the piano, from =C= to =C=.
-#+begin_src html
-<piano-layout></piano-layout>
-#+end_src
-#+begin_export html
-<piano-layout></piano-layout>
-#+end_export
+Are related to the piano and its controls (visual, keyboard, mouse,
+touch, midi, audio).
 
-*** =show-octaves=
-Will show the index number of the octaves displayed.
-#+begin_src html
-<piano-layout
-	show-octaves="true"
-	octaves="2"
-	></piano-layout>
-#+end_src
-#+begin_export html
-<piano-layout
-	show-octaves="true"
-	octaves="2"
-	></piano-layout>
-#+end_export
+- [[file:piano-layout.org][piano-layout]]
+- piano-octave
+- piano-note
+- [[file:piano-audio.org][piano-audio]]
 
-*** =show-notes=
-Will show the "name" of the note.
-#+begin_src html
-<piano-layout
-	show-notes="true"
-	octaves="2"
-	></piano-layout>
-#+end_src
-#+begin_export html
-<piano-layout
-	show-notes="true"
-	octaves="2"
-	></piano-layout>
-#+end_export
+** ui
 
-*** naming convention
-By default =english=, the =naming-convention= can also be =latin=
+Unrelated to the piano, used for interactivity across the pages.
 
-Here in latin.
-#+begin_src html
-<piano-layout
-	show-octaves="true"
-	show-notes="true"
-	octaves="2"
-	convention="latin"
-	></piano-layout>
-#+end_src
-#+begin_export html
-<piano-layout
-	show-octaves="true"
-	show-notes="true"
-	octaves="2"
-	convention="latin"
-	></piano-layout>
-#+end_export
+- [[file:checkbox-count.org][checkbox-count]]

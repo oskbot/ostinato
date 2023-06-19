@@ -426,7 +426,8 @@ class PianoLayout extends HTMLElement {
 				const $octave = this.createOctaveElement(index);
 				this.append($octave);
 			});
-		if (this.outputMidi || this.inputMidi) {
+		if (this.midi && (this.outputMidi || this.inputMidi)) {
+			console.log("this.midi", this.midi);
 			const $settings = document.createElement("piano-settings");
 			this.outputMidi && $settings.append(this.createSelectMidiOutputElement());
 			this.inputMidi && $settings.append(this.createSelectMidiInputElement());
@@ -442,7 +443,7 @@ class PianoLayout extends HTMLElement {
 		return $octave;
 	}
 	createSelectMidiOutputElement() {
-		if (!this.midi || !this.midi.outputs) return;
+		if (!this.midi || !this.midi.outputs || !this.midi.outputs.length) return;
 		const rootText = "midi-out";
 		const $outputSelector = document.createElement("select");
 		this.midi.outputs.forEach((output) => {
@@ -463,7 +464,7 @@ class PianoLayout extends HTMLElement {
 		return $outputSelector;
 	}
 	createSelectMidiInputElement() {
-		if (!this.midi || !this.midi.outputs) return;
+		if (!this.midi || !this.midi.inputs || !this.midi.inputs.length) return;
 		const rootText = "midi-in";
 		const $inputSelector = document.createElement("select");
 		this.midi.inputs.forEach((input) => {

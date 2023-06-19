@@ -1,4 +1,4 @@
-#+TITLE: piano
+#+TITLE: Piano
 #+AUTHOR: sctlib
 
 Self teaching keyboard piano through repetive exercises and
@@ -6,57 +6,12 @@ introduction to music theory.
 
 * How to start
 
-Follow the exercises at will step by step; no rush, enjoy exploring.
+- start at exercise 1, move along at a rythm that suits
+- use a keyboard piano (or any other instrument) to play notes
+- don't force anything, it should feel fun, maybe meditative
 
-Play on the piano keyboard if one is available, alternatively use the
-virtual one available across the pages 🎹.
+* Menu
 
-* Exercises & explorations
-1. [[file:ex/without-a-piano.org][without a piano keyboard at home]]
-2. [[file:ex/piano-layout-presentation.org][introduction to the piano layout]]
-3. [[file:ex/the-notes-and-the-keys.org][the 12 keys of the piano, are the music notes]]
-4. [[file:ex/piano-keyboard-note-sound.org][listen to the sound of the notes]]
-6. intervals, the distance between notes
-7. the scales
-
-* Tools
-
-Because this site is built using the open web APIs built-in most
-web-browsers, as well as the [[https://en.wikipedia.org/wiki/MIDI][MIDI standard]], it is possible to use each
-piano element as midi input and/or output, with other pages, or midi
-devices detected by the browser.
-
-** MIDI
-The midi settings are on the right edge of the piano layout:
-- midi-input: the piano-layout will listen for incoming MIDI messages
-  from the specified source
-- midi-output: the piano-kayout will send MIDI messages to the
-  specified destination
-
-Don't hesitate to refresh each of the browser pages when midi
-input/outputs are not working as expected (and open and let it be known).
-
-** To record notes as MIDI
-- https://pianito.netlify.app is a web-app that can be used to record
-  the notes played on the piano, in MIDI format (and share it via a
-  URL).
-
-** piano web-components
-The pages of this document are built using the piano-layout web
-component and the sounds from the web audio api(s). They are
-available as [[file:components/index.org][web-components]] to re-use on other web-sites.
-
-* Info
-
-#+begin_quote
-This is an ongoing experimental project. Requests, contributions and
-comments are welcome. There is inexact information that should be
-rectified.
-#+end_quote
-
-- [[https://matrix.to/#/#piano:sctlib.org][matrix space]] chat
-- [[mailto:incoming+sctlib-piano-33317124-issue-@incoming.gitlab.com][email]] contact
-- [[https://gitlab.com/sctlib/piano/][code on gitlab]] ([[https://www.gnu.org/licenses/gpl-3.0.en.html][GPLv3]])
-- Content & visual assets: Creative Commons
-  [[https://creativecommons.org/licenses/by-nc-sa/4.0/][Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA
-  4.0)]].
+- [[file:ex/index.org][exercises]]
+- [[file:tools.org][tools]]
+- [[file:info.org][info]]

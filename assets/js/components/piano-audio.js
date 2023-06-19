@@ -72,6 +72,7 @@ class PianoAudio extends HTMLElement {
 				this.oscillatorType
 			);
 			const instrument = this.audioSynthInstruments[instrumentIndex];
+			console.log(this.adsr.decay);
 			instrument.play(note, octave, this.adsr.decay);
 		}
 		this.midiNotes[note.midi] = true;
@@ -81,12 +82,16 @@ class PianoAudio extends HTMLElement {
 		let note = noteData;
 		if (!noteData.octave || !noteData.note) {
 			note = this.getMidiNoteInfo(noteData.midi);
-			console.log("stop note", note);
+			console.log("audio stop note", note);
 		}
 		if (this.waveforms.includes(this.oscillatorType)) {
 			this.stopOscillator(note);
 		}
 		if (this.audioSynthInstrumentNames.includes(this.oscillatorType)) {
+			console.log(
+				"this.audioSynthInstrumentNames",
+				this.audioSynthInstrumentNames
+			);
 			/* for now the AudioSynth instruments don't need to be stopped,
 				 as they use "duration" in the instrument.play() wav generation */
 		}
