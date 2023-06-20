@@ -1,6 +1,6 @@
 {
   "name": "@sctlib/piano",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": false,
   "description": "a web component for displaying a piano keys layout, and optional interactivity",
   "type": "module",
