@@ -298,10 +298,16 @@ class PianoLayout extends HTMLElement {
 		const $pianoNote = this.getNoteDomfromTarget(target);
 		if ($pianoNote) {
 			const note = this.getDomNoteInfo($pianoNote);
+			console.log("pushup", note);
 			this.stopNote(note);
 		}
 		Object.keys(this.midiNotes).forEach((midiNote) => {
-			const note = this.getMidiNoteInfo(midiNote);
+			let note;
+			if (this.modalShift) {
+				note = this.getMidiNoteInfo(midiNote - 1);
+			} else {
+				note = this.getMidiNoteInfo(midiNote);
+			}
 			this.stopNote(note);
 		});
 	}
@@ -355,6 +361,7 @@ class PianoLayout extends HTMLElement {
 		return $pianoNote;
 	}
 	isDomPianoNote($domElement) {
+		if (!$domElement) return;
 		return $domElement.nodeName === "PIANO-NOTE";
 	}
 

@@ -67,7 +67,7 @@ class PianoAudio extends HTMLElement {
 			}
 		}
 		if (this.audioSynthInstrumentNames.includes(this.oscillatorType)) {
-			this.playInstrument({ octave, note, midi });
+			this.playInstrument({ octave, name, midi });
 		}
 		this.midiNotes[midi] = true;
 	}
