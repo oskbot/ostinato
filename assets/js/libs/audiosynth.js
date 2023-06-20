@@ -48,6 +48,9 @@ var Synth, AudioSynth, AudioSynthInstrument;
 	setPub("play", function (note, octave, duration) {
 		return this._parent.play(this._soundID, note, octave, duration);
 	});
+	setPub("playLoop", function (note, octave, duration) {
+		return this._parent.playLoop(this._soundID, note, octave, duration);
+	});
 	setPub("generate", function (note, octave, duration) {
 		return this._parent.generate(this._soundID, note, octave, duration);
 	});
@@ -231,7 +234,14 @@ var Synth, AudioSynth, AudioSynthInstrument;
 		var src = this.generate(sound, note, octave, duration);
 		var audio = new Audio(src);
 		audio.play();
-		return true;
+		return audio;
+	});
+	setPub("playLoop", function (sound, note, octave, duration) {
+		var src = this.generate(sound, note, octave, duration);
+		var audio = new Audio(src);
+		audio.loop = true;
+		audio.play();
+		return audio;
 	});
 	setPub("debug", function () {
 		this._debug = true;
