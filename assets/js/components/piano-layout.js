@@ -426,7 +426,6 @@ class PianoLayout extends HTMLElement {
 				this.append($octave);
 			});
 		if (this.midi && (this.outputMidi || this.inputMidi)) {
-			console.log("this.midi", this.midi);
 			const $settings = document.createElement("piano-settings");
 			this.outputMidi && $settings.append(this.createSelectMidiOutputElement());
 			this.inputMidi && $settings.append(this.createSelectMidiInputElement());
