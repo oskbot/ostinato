@@ -16,6 +16,7 @@ class PianoLayout extends HTMLElement {
 			"show-octaves", // it will "show-octave" index
 			"show-notes", // it will "show-notes" names
 			"convention", // using the specified notation "convention"
+			"modal-shift", // root key + N to play N semi-tone above
 			"show-input-keyboard", // and display "keyboard inputs"
 			"keyboard-language", // using the browser language's for keyboard layout
 			"input-keyboard", // if "input-keyboard" is activated
@@ -94,6 +95,18 @@ class PianoLayout extends HTMLElement {
 		const convFound = conventions.includes(convAttr);
 		return convAttr || conventions[0];
 	}
+
+	set modalShift(num) {
+		this.setAttribute("modal-shift", num);
+	}
+	get modalShift() {
+		let num;
+		try {
+			num = Number(this.getAttribute("modal-shift")) || 0;
+		} catch (e) {}
+		return num;
+	}
+
 	get userInputRequested() {
 		return this.inputKeyboard || this.inputMidi || this.inputMouse;
 	}
@@ -219,7 +232,7 @@ class PianoLayout extends HTMLElement {
 		) {
 			return;
 		}
-		const key = event.key;
+		const { key, shiftKey } = event;
 		const isPianoKey = this.keyIsPianoKey(key);
 		if (isPianoKey) {
 			event.preventDefault();
@@ -231,7 +244,11 @@ class PianoLayout extends HTMLElement {
 			}
 		} else if (key === "ArrowLeft" || key === "ArrowRight") {
 			event.preventDefault();
-			this.shiftOctaves(event);
+			if (shiftKey) {
+				this.modalShiftRoot(event);
+			} else {
+				this.shiftOctaves(event);
+			}
 		} else if (key === "ArrowUp" || key === "ArrowDown") {
 			event.preventDefault();
 			this.moveRootOctave(event);
@@ -285,19 +302,19 @@ class PianoLayout extends HTMLElement {
 		}
 		Object.keys(this.midiNotes).forEach((midiNote) => {
 			const note = this.getMidiNoteInfo(midiNote);
-			this.stopNote({ midi: midiNote });
+			this.stopNote(note);
 		});
 	}
 	getMidiNoteInfo(midiNote) {
 		return midiNotesMap[midiNote];
 	}
 	getKeyboardNoteMidiInfo(keyboardNote) {
-		const { octave, note } = keyboardNote;
+		const { octave, name } = keyboardNote;
 		const actualOctave = octave + this.rootOctave;
 		return {
-			note,
+			name,
 			octave: actualOctave,
-			midi: midiNotes[note][actualOctave],
+			midi: midiNotes[name][actualOctave],
 		};
 	}
 	getKeyboardNoteInfo(key) {
@@ -316,7 +333,7 @@ class PianoLayout extends HTMLElement {
 		attrs.forEach((attrName) => {
 			const attrVal = $pianoNote.getAttribute(attrName);
 			if (attrName === "name") {
-				info["note"] = attrVal;
+				info["name"] = attrVal;
 			} else if (["octave", "midi"].includes(attrName)) {
 				try {
 					const attrValAsNum = Number(attrVal);
@@ -341,7 +358,14 @@ class PianoLayout extends HTMLElement {
 		return $domElement.nodeName === "PIANO-NOTE";
 	}
 
-	stopNote(note) {
+	stopNote(noteData) {
+		let note;
+		if (this.modalShift) {
+			const modalNote = this.getMidiNoteInfo(noteData.midi + this.modalShift);
+			note = modalNote;
+		} else {
+			note = noteData;
+		}
 		this.midiStopNote(note);
 		this.visualStopNote(note);
 		delete this.midiNotes[note.midi];
@@ -352,13 +376,20 @@ class PianoLayout extends HTMLElement {
 			})
 		);
 	}
-	playNote(newNote) {
-		const { note, octave, midi } = newNote;
+	playNote(noteData) {
+		let newNote;
+		if (this.modalShift) {
+			const modalNote = this.getMidiNoteInfo(noteData.midi + this.modalShift);
+			newNote = modalNote;
+		} else {
+			newNote = noteData;
+		}
+		const { name, octave, midi } = newNote;
 		const isPlaying = this.midiNotes[midi];
 		if (isPlaying) return;
 		this.midiNotes[midi] = true;
 		this.midiPlayNote({ midi });
-		this.visualPlayNote({ note, octave, midi });
+		this.visualPlayNote({ name, octave, midi });
 		this.dispatchEvent(
 			new CustomEvent("noteon", {
 				bubbles: true,
@@ -398,6 +429,16 @@ class PianoLayout extends HTMLElement {
 		if (this.midiOutput) {
 			const noteOffMessage = [midiMessages.stop.statusByte, midi, 0x00];
 			this.midiOutput.send(noteOffMessage);
+		}
+	}
+	modalShiftRoot(event) {
+		if (event.key === "ArrowLeft") {
+			this.modalShift = Math.max(0, this.modalShift - 1);
+		} else if (event.key === "ArrowRight") {
+			this.modalShift = Math.min(
+				this.modalShift + 1,
+				chromaticScaleNotes.length
+			);
 		}
 	}
 	shiftOctaves(event) {

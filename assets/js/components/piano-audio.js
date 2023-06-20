@@ -54,12 +54,13 @@ class PianoAudio extends HTMLElement {
 		return midiNotesMap[midiNote];
 	}
 
-	playNote({ octave, note, midi }) {
+	playNote({ octave, name, midi }) {
+		console.log("audio play note", octave, name, midi);
 		const { sustain } = this.adsr;
 		if (this.waveforms.includes(this.oscillatorType)) {
 			const octaveData = this.noteTable[octave];
 			if (!octaveData) return;
-			const noteFrequence = octaveData[note];
+			const noteFrequence = octaveData[name];
 			if (noteFrequence) {
 				const oscillator = this.playTone(noteFrequence);
 				this.midiOscillators[midi] = oscillator;
@@ -71,10 +72,9 @@ class PianoAudio extends HTMLElement {
 		this.midiNotes[midi] = true;
 	}
 
-	stopNote(noteData) {
-		let note = noteData;
-		if (!noteData.octave || !noteData.note) {
-			note = this.getMidiNoteInfo(noteData.midi);
+	stopNote(note) {
+		if (!note.octave || !note.name) {
+			note = this.getMidiNoteInfo(note.midi);
 		}
 		if (this.waveforms.includes(this.oscillatorType)) {
 			this.stopTone(note);
@@ -152,7 +152,7 @@ class PianoAudio extends HTMLElement {
 		return { oscillator: osc, gainNode: gainNode };
 	}
 
-	async playInstrument({ note, octave, midi }) {
+	async playInstrument({ name, octave, midi }) {
 		const { attack, decay, sustain, release } = this.adsr;
 		const instrumentIndex = this.audioSynthInstrumentNames.indexOf(
 			this.oscillatorType
@@ -160,7 +160,7 @@ class PianoAudio extends HTMLElement {
 		const instrument = this.audioSynthInstruments[instrumentIndex];
 
 		// Generate a base64 audio file with the instrument
-		const audioData = instrument.play(note, octave, release / 1000);
+		const audioData = instrument.play(name, octave, release / 1000);
 
 		// Convert the base64 audio file to an array buffer
 		const response = await fetch(audioData);

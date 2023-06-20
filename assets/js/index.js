@@ -15,6 +15,7 @@ const $pianoAudio = document.createElement("piano-audio");
 const $pianoLayout = document.createElement("piano-layout");
 $pianoLayout.setAttribute("root-octave", 3);
 $pianoLayout.setAttribute("octaves", 4);
+$pianoLayout.setAttribute("modal-shift", 1);
 $pianoLayout.setAttribute("show-octaves", true);
 $pianoLayout.setAttribute("show-notes", true);
 $pianoLayout.setAttribute("output-midi", true);
@@ -44,21 +45,21 @@ $details.append($pianoLayout);
 $pianoApp.append($details);
 $body.append($pianoApp);
 
-const handlePianoNote = ({ detail, target, type: eventType }) => {
-	const { note, octave, midi } = detail;
-	console.log("Piano note event:", eventType, detail);
+const handlePianoNote = ({ detail: note, target, type: eventType }) => {
+	const { name, octave, midi } = note;
+	console.log("Piano note event:", eventType, note);
 	const isOutputMidi = target.getAttribute("output-midi") === "true";
 	if (true || !isOutputMidi) {
 		if (eventType === "noteon") {
 			$pianoAudio.playNote({
-				note,
+				name,
 				octave,
 				midi,
 			});
 		}
 		if (eventType === "noteoff") {
 			$pianoAudio.stopNote({
-				note,
+				name,
 				octave,
 				midi,
 			});
