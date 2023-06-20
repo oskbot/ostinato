@@ -20,6 +20,7 @@ $pianoLayout.setAttribute("show-octaves", true);
 $pianoLayout.setAttribute("show-notes", true);
 $pianoLayout.setAttribute("output-midi", true);
 $pianoLayout.setAttribute("input-midi", true);
+$pianoLayout.setAttribute("input-midi-clock", true);
 $pianoLayout.setAttribute("input-mouse", true);
 $pianoLayout.setAttribute("input-keyboard", true);
 $pianoLayout.setAttribute("show-input-keyboard", true);

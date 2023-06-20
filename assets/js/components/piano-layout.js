@@ -22,6 +22,7 @@ class PianoLayout extends HTMLElement {
 			"input-keyboard", // if "input-keyboard" is activated
 			"input-mouse", // also for "input-mouse"
 			"input-midi", // and the incoming "input-midi"
+			"input-midi-clock", // does it receive midi clock in
 			"output-midi", // and can also send "output-midi"
 		];
 	}
@@ -63,6 +64,9 @@ class PianoLayout extends HTMLElement {
 	}
 	get inputMidi() {
 		return this.getAttribute("input-midi") === "true";
+	}
+	get inputMidiClock() {
+		return this.getAttribute("input-midi-clock") === "true";
 	}
 	get inputMouse() {
 		return this.getAttribute("input-mouse") === "true";
@@ -126,9 +130,6 @@ class PianoLayout extends HTMLElement {
 				keydown: this.onKeydown,
 				keyup: this.onKeyup,
 			},
-			midi: {
-				midimessage: this.onMidimessage,
-			},
 			mouse: {
 				mousedown: this.onPushdown,
 				mousemove: this.onPushdrag,
@@ -163,6 +164,9 @@ class PianoLayout extends HTMLElement {
 					"statechange",
 					this.onMidiStatechange.bind(this)
 				);
+				/* for (const input of midi.inputs.values()) {
+					 input.onmidimessage = this.onMidimessage;
+					 } */
 			} catch (e) {
 				console.info("Could not get MIDI input authorization", e);
 			}
@@ -191,9 +195,9 @@ class PianoLayout extends HTMLElement {
 		if (this.inputKeyboard) {
 			Object.entries(keyboard).forEach(this.addListenerEntry.bind(this));
 		}
-		if (this.inputMidi) {
-			Object.entries(midi).forEach(this.addListenerEntry.bind(this));
-		}
+		/* if (this.inputMidi) {
+			 Object.entries(midi).forEach(this.addListenerEntry.bind(this));
+			 } */
 		if (this.inputMouse) {
 			Object.entries(mouse).forEach(this.addListenerEntry.bind(this));
 		}
@@ -219,10 +223,32 @@ class PianoLayout extends HTMLElement {
 	}
 	onMidiStatechange(event) {
 		console.info("onMidiStatechange", event);
-		this.render();
 	}
-	onMidimessage(event) {
-		console.log("onMidimessage", event);
+	onMidimessage({ data }) {
+		const midiInfo = {
+			command: data[0] >> 4,
+			note: data[1],
+			velocity: data[2],
+		};
+		if (midiInfo.command === 248) {
+			return this.onMidiClock(data);
+		}
+		if (midiInfo.command === 9 && midiInfo.velocity > 0) {
+			return this.onMidiNoteOnMessage(midiInfo);
+		} else if (midiInfo.command === 8) {
+			return this.onMidiNoteOffMessage(midiInfo);
+		}
+	}
+	onMidiNoteOnMessage({ command, note: midiNote, velocity }) {
+		const note = this.getMidiNoteInfo(midiNote);
+		this.playNote(note);
+	}
+	onMidiNoteOffMessage({ command, note: midiNote, velocity }) {
+		const note = this.getMidiNoteInfo(midiNote);
+		this.stopNote(note);
+	}
+	onMidiClock(data) {
+		/* if (!this.inputMidiClock) return; */
 	}
 	onKeydown(event) {
 		if (
@@ -298,7 +324,6 @@ class PianoLayout extends HTMLElement {
 		const $pianoNote = this.getNoteDomfromTarget(target);
 		if ($pianoNote) {
 			const note = this.getDomNoteInfo($pianoNote);
-			console.log("pushup", note);
 			this.stopNote(note);
 		}
 		Object.keys(this.midiNotes).forEach((midiNote) => {
@@ -310,6 +335,26 @@ class PianoLayout extends HTMLElement {
 			}
 			this.stopNote(note);
 		});
+	}
+	onMidiInputSelect(event) {
+		const { value } = event.target;
+		console.log("select");
+		if (this.midiInput) {
+			this.midiInput.removeEventListener(
+				"midimessage",
+				this.onMidimessage.bind(this)
+			);
+			delete this.midiInput;
+		}
+		this.midiInput = this.midi.inputs.get(value);
+		this.midiInput.addEventListener(
+			"midimessage",
+			this.onMidimessage.bind(this)
+		);
+	}
+	onMidiOutputSelect(event) {
+		const { value } = event.target;
+		this.midiOutput = this.midi.outputs.get(value);
 	}
 	getMidiNoteInfo(midiNote) {
 		return midiNotesMap[midiNote];
@@ -364,7 +409,6 @@ class PianoLayout extends HTMLElement {
 		if (!$domElement) return;
 		return $domElement.nodeName === "PIANO-NOTE";
 	}
-
 	stopNote(noteData) {
 		let note;
 		if (this.modalShift) {
@@ -503,10 +547,10 @@ class PianoLayout extends HTMLElement {
 		$defaultOption.disabled = true;
 		$defaultOption.selected = true;
 		$outputSelector.prepend($defaultOption);
-		$outputSelector.addEventListener("change", (event) => {
-			const { value } = event.target;
-			this.midiOutput = this.midi.outputs.get(value);
-		});
+		$outputSelector.addEventListener(
+			"change",
+			this.onMidiOutputSelect.bind(this)
+		);
 		return $outputSelector;
 	}
 	createSelectMidiInputElement() {
@@ -524,14 +568,10 @@ class PianoLayout extends HTMLElement {
 		$defaultOption.disabled = true;
 		$defaultOption.selected = true;
 		$inputSelector.prepend($defaultOption);
-		$inputSelector.addEventListener("change", (event) => {
-			const { value } = event.target;
-			this.midiInput = this.midi.inputs.get(value);
-			this.midiInput.addEventListener(
-				"onmessage",
-				this.onMidimessage.bind(this)
-			);
-		});
+		$inputSelector.addEventListener(
+			"change",
+			this.onMidiInputSelect.bind(this)
+		);
 		return $inputSelector;
 	}
 }

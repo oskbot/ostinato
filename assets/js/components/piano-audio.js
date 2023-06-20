@@ -55,7 +55,6 @@ class PianoAudio extends HTMLElement {
 	}
 
 	playNote({ octave, name, midi }) {
-		console.log("audio play note", octave, name, midi);
 		const { sustain } = this.adsr;
 		if (this.waveforms.includes(this.oscillatorType)) {
 			const octaveData = this.noteTable[octave];
