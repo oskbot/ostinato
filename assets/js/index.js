@@ -68,6 +68,15 @@ const handlePianoNote = ({ detail: note, target, type: eventType }) => {
 	}
 };
 
+const handleSustainPedal = ({ type: eventType }) => {
+	if (eventType === "sustainon") {
+		$pianoAudio.sustainOn();
+	}
+	if (eventType === "sustainoff") {
+		$pianoAudio.sustainOff();
+	}
+};
+
 const $pKeyboards = document.querySelectorAll("piano-layout[input-keyboard]");
 const $pMouses = document.querySelectorAll("piano-layout[input-mouse]");
 const $allPianoWithInput = [...$pKeyboards, ...$pMouses];
@@ -75,6 +84,8 @@ if ($allPianoWithInput.length) {
 	$allPianoWithInput.forEach(($piano) => {
 		$piano.addEventListener("noteon", handlePianoNote);
 		$piano.addEventListener("noteoff", handlePianoNote);
+		$piano.addEventListener("sustainon", handleSustainPedal);
+		$piano.addEventListener("sustainoff", handleSustainPedal);
 	});
 }
 

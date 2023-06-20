@@ -227,18 +227,31 @@ class PianoLayout extends HTMLElement {
 	onMidimessage({ data }) {
 		const midiInfo = {
 			command: data[0] >> 4,
+			channel: data[0] & 0xf,
+			type: data[0] & 0xf0, // MIDI command type
 			note: data[1],
 			velocity: data[2],
 		};
-		if (midiInfo.command === 248) {
+
+		if (midiInfo.command === 15 && midiInfo.type === 240) {
 			return this.onMidiClock(data);
 		}
+
 		if (midiInfo.command === 9 && midiInfo.velocity > 0) {
 			return this.onMidiNoteOnMessage(midiInfo);
 		} else if (midiInfo.command === 8) {
 			return this.onMidiNoteOffMessage(midiInfo);
+		} else if (midiInfo.command === 11) {
+			if (midiInfo.note === 64) {
+				if (midiInfo.velocity > 63) {
+					this.onMidiSustainOn(midiInfo);
+				} else {
+					this.onMidiSustainOff(midiInfo);
+				}
+			}
 		}
 	}
+
 	onMidiNoteOnMessage({ command, note: midiNote, velocity }) {
 		const note = this.getMidiNoteInfo(midiNote);
 		this.playNote(note);
@@ -246,6 +259,22 @@ class PianoLayout extends HTMLElement {
 	onMidiNoteOffMessage({ command, note: midiNote, velocity }) {
 		const note = this.getMidiNoteInfo(midiNote);
 		this.stopNote(note);
+	}
+	onMidiSustainOn(midiInfo) {
+		this.dispatchEvent(
+			new CustomEvent("sustainon", {
+				bubbles: true,
+				detail: midiInfo,
+			})
+		);
+	}
+	onMidiSustainOff(midiInfo) {
+		this.dispatchEvent(
+			new CustomEvent("sustainoff", {
+				bubbles: true,
+				detail: midiInfo,
+			})
+		);
 	}
 	onMidiClock(data) {
 		/* if (!this.inputMidiClock) return; */

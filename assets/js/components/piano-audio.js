@@ -10,9 +10,14 @@ class PianoAudio extends HTMLElement {
 		return 0.5;
 	}
 
+	get sustainPedalActive() {
+		return Object.keys(this.heldMidiNotes).length > 0;
+	}
+
 	constructor() {
 		super();
 		this.midiNotes = {};
+		this.heldMidiNotes = {};
 		this.midiOscillators = {};
 		this.audioOscillators = {};
 		this.adsr = {
@@ -54,6 +59,19 @@ class PianoAudio extends HTMLElement {
 		return midiNotesMap[midiNote];
 	}
 
+	sustainOn() {
+		console.log("audio sustain on");
+		this.heldMidiNotes = { ...this.midiNotes };
+		console.log(this.heldMidiNotes);
+	}
+	sustainOff() {
+		console.log("audio sustain off");
+		Object.keys(this.heldMidiNotes).forEach((note) => {
+			this.stopNote({ midi: note });
+		});
+		this.heldMidiNotes = {};
+	}
+
 	playNote({ octave, name, midi }) {
 		const { sustain } = this.adsr;
 		if (this.waveforms.includes(this.oscillatorType)) {
@@ -69,18 +87,27 @@ class PianoAudio extends HTMLElement {
 			this.playInstrument({ octave, name, midi });
 		}
 		this.midiNotes[midi] = true;
+		if (this.sustainPedalActive) {
+			this.heldMidiNotes[midi] = true;
+		}
 	}
 
 	stopNote(note) {
 		if (!note.octave || !note.name) {
 			note = this.getMidiNoteInfo(note.midi);
 		}
+		if (this.heldMidiNotes[note.midi]) return;
+
 		if (this.waveforms.includes(this.oscillatorType)) {
 			this.stopTone(note);
 		}
 
 		if (this.audioSynthInstrumentNames.includes(this.oscillatorType)) {
 			this.stopInstrument(note);
+		}
+		if (this.heldMidiNotes[note.midi]) {
+			delete this.heldMidiNotes[note.midi];
+			return;
 		}
 		delete this.midiNotes[note.midi];
 	}
