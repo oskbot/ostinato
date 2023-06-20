@@ -251,7 +251,6 @@ class PianoLayout extends HTMLElement {
 	onPushdown(event) {
 		this.pushdown = true;
 		const $pianoNote = this.getNoteDomfromTarget(event.target);
-		console.log("stopped dragging", $pianoNote);
 		if (!$pianoNote) return;
 		event.preventDefault();
 		const note = this.getDomNoteInfo($pianoNote);
@@ -443,7 +442,7 @@ class PianoLayout extends HTMLElement {
 		return $octave;
 	}
 	createSelectMidiOutputElement() {
-		if (!this.midi || !this.midi.outputs || !this.midi.outputs.length) return;
+		if (!this.midi || !this.midi.outputs.size) return;
 		const rootText = "midi-out";
 		const $outputSelector = document.createElement("select");
 		this.midi.outputs.forEach((output) => {
@@ -464,7 +463,7 @@ class PianoLayout extends HTMLElement {
 		return $outputSelector;
 	}
 	createSelectMidiInputElement() {
-		if (!this.midi || !this.midi.inputs || !this.midi.inputs.length) return;
+		if (!this.midi || !this.midi.inputs.size) return;
 		const rootText = "midi-in";
 		const $inputSelector = document.createElement("select");
 		this.midi.inputs.forEach((input) => {
