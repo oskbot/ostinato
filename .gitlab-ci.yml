@@ -14,7 +14,7 @@ before_script:
 pages:
   stage: site-publish
   variables:
-    ESSG_ROOT_PATH: "piano"
+    ESSG_BASE_FOLDER: "piano"
   script:
     - npm install
     - npm run build
