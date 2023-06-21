@@ -1,6 +1,6 @@
 import {
 	keyboardTable,
-	chromaticScaleNotes,
+	CHROMATIC_SCALE_NOTES,
 	midiNotes,
 	midiNotesMap,
 	midiMessages,
@@ -233,25 +233,31 @@ class PianoLayout extends HTMLElement {
 			velocity: data[2],
 		};
 
-		if (midiInfo.command === 15 && midiInfo.type === 240) {
-			return this.onMidiClock(data);
-		}
-
-		if (midiInfo.command === 9 && midiInfo.velocity > 0) {
-			return this.onMidiNoteOnMessage(midiInfo);
-		} else if (midiInfo.command === 8) {
-			return this.onMidiNoteOffMessage(midiInfo);
-		} else if (midiInfo.command === 11) {
-			if (midiInfo.note === 64) {
-				if (midiInfo.velocity > 63) {
-					this.onMidiSustainOn(midiInfo);
-				} else {
-					this.onMidiSustainOff(midiInfo);
+		switch (midiInfo.type) {
+			case midiMessages.clock.statusByte:
+				return this.onMidiClock(data);
+			case midiMessages.noteOn.statusByte:
+				return midiInfo.velocity > 0
+					? this.onMidiNoteOnMessage(midiInfo)
+					: this.onMidiNoteOffMessage(midiInfo);
+			case midiMessages.noteOff.statusByte:
+				return this.onMidiNoteOffMessage(midiInfo);
+			case midiMessages.programChange.statusByte:
+				return this.onMidiProgramChange(midiInfo);
+			case midiMessages.pitchBend.statusByte:
+				return this.onMidiPitchBend(midiInfo);
+			case midiMessages.polyAftertouch.statusByte:
+				return this.onMidiPolyAftertouch(midiInfo);
+			case midiMessages.channelAftertouch.statusByte:
+				return this.onMidiChannelAftertouch(midiInfo);
+			case midiMessages.controlChange.statusByte:
+				if (midiInfo.note === 64) {
+					return midiInfo.velocity > 63
+						? this.onMidiSustainOn(midiInfo)
+						: this.onMidiSustainOff(midiInfo);
 				}
-			}
 		}
 	}
-
 	onMidiNoteOnMessage({ command, note: midiNote, velocity }) {
 		const note = this.getMidiNoteInfo(midiNote);
 		this.playNote(note);
@@ -279,6 +285,11 @@ class PianoLayout extends HTMLElement {
 	onMidiClock(data) {
 		/* if (!this.inputMidiClock) return; */
 	}
+	onMidiChannelAftertouch() {}
+	onMidiPolyAftertouch() {}
+	onMidiProgramChange() {}
+	onMidiPitchBend() {}
+
 	onKeydown(event) {
 		if (
 			["OS", "Control", "Alt"].includes(event.key) ||
@@ -503,8 +514,7 @@ class PianoLayout extends HTMLElement {
 			this.midiOutput.send(noteOnMessage);
 		}
 	}
-	midiStopNote(note) {
-		const { midi } = note;
+	midiStopNote({ midi }) {
 		if (this.midiOutput) {
 			const noteOffMessage = [midiMessages.stop.statusByte, midi, 0x00];
 			this.midiOutput.send(noteOffMessage);
@@ -516,7 +526,7 @@ class PianoLayout extends HTMLElement {
 		} else if (event.key === "ArrowRight") {
 			this.modalShift = Math.min(
 				this.modalShift + 1,
-				chromaticScaleNotes.length
+				CHROMATIC_SCALE_NOTES.length
 			);
 		}
 	}

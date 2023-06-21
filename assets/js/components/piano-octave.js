@@ -1,4 +1,4 @@
-import { chromaticScaleNotes, midiNotes } from "../config.js";
+import { CHROMATIC_SCALE_NOTES, midiNotes } from "../config.js";
 
 class PianoOctave extends HTMLElement {
 	static get observedAttributes() {
@@ -46,7 +46,7 @@ class PianoOctave extends HTMLElement {
 		this.innerHTML = "";
 		const $octaveMain = document.createElement("piano-octave-main");
 
-		chromaticScaleNotes.forEach((note, noteIndex) => {
+		CHROMATIC_SCALE_NOTES.forEach((note, noteIndex) => {
 			const $note = document.createElement("piano-note");
 			$note.setAttribute("octave", this.index);
 			$note.setAttribute("color", note.color);
