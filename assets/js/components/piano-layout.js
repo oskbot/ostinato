@@ -367,7 +367,6 @@ class PianoLayout extends HTMLElement {
 	}
 	onMidiInputSelect(event) {
 		const { value } = event.target;
-		console.log("select");
 		if (this.midiInput) {
 			this.midiInput.removeEventListener(
 				"midimessage",
