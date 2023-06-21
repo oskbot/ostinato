@@ -1,10 +1,13 @@
+import { keyboardTable, CHROMATIC_SCALE_NOTES } from "../config.js";
+
 import {
-	keyboardTable,
-	CHROMATIC_SCALE_NOTES,
-	midiNotes,
-	midiNotesMap,
-	midiMessages,
-} from "../config.js";
+	MIDI_NOTES,
+	MIDI_MESSAGES,
+	MIDI_NOTES_MAP,
+	getMidimessageInfo,
+	getMidiProgram,
+	getPercussionFromProgram,
+} from "../midi-gm.js";
 
 // displays a piano-layout
 class PianoLayout extends HTMLElement {
@@ -225,47 +228,47 @@ class PianoLayout extends HTMLElement {
 		console.info("onMidiStatechange", event);
 	}
 	onMidimessage({ data }) {
-		const midiInfo = {
-			command: data[0] >> 4,
-			channel: data[0] & 0xf,
-			type: data[0] & 0xf0, // MIDI command type
-			note: data[1],
-			velocity: data[2],
+		// Get the appropriate message type handler and execute it
+		const midiInfo = getMidimessageInfo(data);
+		if (MIDI_MESSAGES.clock === midiInfo.type) return;
+		const messageHandlers = {
+			[MIDI_MESSAGES.clock]: this.onMidiClock.bind(this),
+			[MIDI_MESSAGES.noteOn]: this.onMidiNoteOnOrOffMessage.bind(this),
+			[MIDI_MESSAGES.noteOff]: this.onMidiNoteOffMessage.bind(this),
+			[MIDI_MESSAGES.programChange]: this.onMidiProgramChange.bind(this),
+			[MIDI_MESSAGES.pitchBend]: this.onMidiPitchBend.bind(this),
+			[MIDI_MESSAGES.polyAftertouch]: this.onMidiPolyAftertouch.bind(this),
+			[MIDI_MESSAGES.channelAftertouch]: this.onMidiAftertouch.bind(this),
+			[MIDI_MESSAGES.controlChange]: this.onMidiControlChange.bind(this),
 		};
-
-		switch (midiInfo.type) {
-			case midiMessages.clock.statusByte:
-				return this.onMidiClock(data);
-			case midiMessages.noteOn.statusByte:
-				return midiInfo.velocity > 0
-					? this.onMidiNoteOnMessage(midiInfo)
-					: this.onMidiNoteOffMessage(midiInfo);
-			case midiMessages.noteOff.statusByte:
-				return this.onMidiNoteOffMessage(midiInfo);
-			case midiMessages.programChange.statusByte:
-				return this.onMidiProgramChange(midiInfo);
-			case midiMessages.pitchBend.statusByte:
-				return this.onMidiPitchBend(midiInfo);
-			case midiMessages.polyAftertouch.statusByte:
-				return this.onMidiPolyAftertouch(midiInfo);
-			case midiMessages.channelAftertouch.statusByte:
-				return this.onMidiChannelAftertouch(midiInfo);
-			case midiMessages.controlChange.statusByte:
-				if (midiInfo.note === 64) {
-					return midiInfo.velocity > 63
-						? this.onMidiSustainOn(midiInfo)
-						: this.onMidiSustainOff(midiInfo);
-				}
+		const messageHandler = messageHandlers[midiInfo.type];
+		if (messageHandler) {
+			return messageHandler(midiInfo);
 		}
 	}
-	onMidiNoteOnMessage({ command, note: midiNote, velocity }) {
+	onMidiNoteOnOrOffMessage(midiInfo) {
+		return midiInfo.velocity > 0
+			? this.onMidiNoteOnMessage(midiInfo)
+			: this.onMidiNoteOffMessage(midiInfo);
+	}
+	onMidiNoteOnMessage({ command, channel, dataByte1: midiNote, velocity }) {
 		const note = this.getMidiNoteInfo(midiNote);
+		note.channel = channel;
+		note.velocity = velocity;
 		this.playNote(note);
 	}
-	onMidiNoteOffMessage({ command, note: midiNote, velocity }) {
+
+	onMidiNoteOffMessage({ command, channel, dataByte1: midiNote, velocity }) {
 		const note = this.getMidiNoteInfo(midiNote);
 		this.stopNote(note);
 	}
+
+	onMidiSustain(midiInfo) {
+		return midiInfo.velocity > 63
+			? this.onMidiSustainOn(midiInfo)
+			: this.onMidiSustainOff(midiInfo);
+	}
+
 	onMidiSustainOn(midiInfo) {
 		this.dispatchEvent(
 			new CustomEvent("sustainon", {
@@ -282,13 +285,107 @@ class PianoLayout extends HTMLElement {
 			})
 		);
 	}
-	onMidiClock(data) {
+	onMidiModulation(midiInfo) {
+		this.dispatchEvent(
+			new CustomEvent("modulation", {
+				bubbles: true,
+				detail: midiInfo,
+			})
+		);
+	}
+
+	onMidiVolumeChange(midiInfo) {
+		this.dispatchEvent(
+			new CustomEvent("volumechange", {
+				bubbles: true,
+				detail: midiInfo,
+			})
+		);
+	}
+	onMidiClock(midimessage) {
 		/* if (!this.inputMidiClock) return; */
 	}
-	onMidiChannelAftertouch() {}
-	onMidiPolyAftertouch() {}
-	onMidiProgramChange() {}
-	onMidiPitchBend() {}
+	onMidiAftertouch(midimessage) {
+		console.log(midimessage);
+		this.dispatchEvent(
+			new CustomEvent("aftertouch", {
+				bubbles: true,
+				detail: midimessage,
+			})
+		);
+	}
+	onMidiPolyAftertouch(midimessage) {
+		console.log(midimessage);
+		this.dispatchEvent(
+			new CustomEvent("polyaftertouch", {
+				bubbles: true,
+				detail: midimessage,
+			})
+		);
+	}
+	onMidiPitchBend(midimessage) {
+		console.log(midimessage);
+		this.dispatchEvent(
+			new CustomEvent("pitchben", {
+				bubbles: true,
+				detail: midimessage,
+			})
+		);
+	}
+	onMidiProgramChange(midimessage) {
+		const { dataByte1: program, channel } = midimessage;
+		const instrument = getMidiProgram(program, channel);
+		this.dispatchEvent(
+			new CustomEvent("programchange", {
+				bubbles: true,
+				detail: midimessage,
+			})
+		);
+	}
+	onMidiControlChange(midimessage) {
+		console.log("control change", midimessage);
+		const midiInfo = getMidimessageInfo(midimessage);
+		const controlChangeHandlers = {
+			1: this.onMidiModulation.bind(this),
+			7: this.onMidiVolumeChange.bind(this),
+			10: this.onMidiChannelPan.bind(this),
+			/* 11: this.onMidiExpressionController.bind(this), */
+			/* 16: this.onMidiRibbonController.bind(this), */
+			64: this.onMidiSustain.bind(this),
+			/* 79: this.onMidiSustainLevel.bind(this), */
+			80: this.onMidiDecayGeneric.bind(this),
+			/* 100: this.onMidiRegisteredParameterNumberLSB.bind(this), */
+			/* 101: this.onMidiRegisteredParameterNumberMSB.bind(this), */
+			/* 121: this.onMidiResetAllControllers.bind(this), */
+			/* 123: this.onMidiAllNotes.bind(this), */
+		};
+		const controlChangeHandler = controlChangeHandlers[midiInfo.type];
+		if (controlChangeHandler) {
+			return controlChangeHandler(midiInfo);
+		}
+		this.dispatchEvent(
+			new CustomEvent("controlchange", {
+				bubbles: true,
+				detail: midimessage,
+			})
+		);
+	}
+	onMidiChannelPan(midiInfo) {
+		this.dispatchEvent(
+			new CustomEvent("channelpan", {
+				bubbles: true,
+				detail: midimessage,
+			})
+		);
+	}
+	onMidiDecayGeneric(midiInfo) {
+		this.dispatchEvent(
+			new CustomEvent("decaygeneric", {
+				bubbles: true,
+				detail: midimessage,
+			})
+		);
+	}
 
 	onKeydown(event) {
 		if (
@@ -376,27 +473,31 @@ class PianoLayout extends HTMLElement {
 			this.stopNote(note);
 		});
 	}
-	onMidiInputSelect(event) {
+	async onMidiInputSelect(event) {
 		const { value } = event.target;
 		if (this.midiInput) {
 			this.midiInput.removeEventListener(
 				"midimessage",
 				this.onMidimessage.bind(this)
 			);
-			delete this.midiInput;
+			await this.midiInput.close();
+			this.midiInput = null;
 		}
-		this.midiInput = this.midi.inputs.get(value);
-		this.midiInput.addEventListener(
-			"midimessage",
-			this.onMidimessage.bind(this)
-		);
+		if (!this.midiInput) {
+			this.midiInput = this.midi.inputs.get(value);
+			this.midiInput.addEventListener(
+				"midimessage",
+				this.onMidimessage.bind(this)
+			);
+		}
 	}
 	onMidiOutputSelect(event) {
 		const { value } = event.target;
+		console.log("midi output", value);
 		this.midiOutput = this.midi.outputs.get(value);
 	}
 	getMidiNoteInfo(midiNote) {
-		return midiNotesMap[midiNote];
+		return MIDI_NOTES_MAP[midiNote];
 	}
 	getKeyboardNoteMidiInfo(keyboardNote) {
 		const { octave, name } = keyboardNote;
@@ -404,7 +505,7 @@ class PianoLayout extends HTMLElement {
 		return {
 			name,
 			octave: actualOctave,
-			midi: midiNotes[name][actualOctave],
+			midi: MIDI_NOTES[name][actualOctave],
 		};
 	}
 	getKeyboardNoteInfo(key) {
@@ -467,6 +568,8 @@ class PianoLayout extends HTMLElement {
 		);
 	}
 	playNote(noteData) {
+		/* some note can have that */
+		const { channel, velocity } = noteData;
 		let newNote;
 		if (this.modalShift) {
 			const modalNote = this.getMidiNoteInfo(noteData.midi + this.modalShift);
@@ -474,12 +577,18 @@ class PianoLayout extends HTMLElement {
 		} else {
 			newNote = noteData;
 		}
+		if (channel) {
+			newNote.channel = channel;
+		}
+		if (velocity) {
+			newNote.velocity = velocity;
+		}
 		const { name, octave, midi } = newNote;
 		const isPlaying = this.midiNotes[midi];
 		if (isPlaying) return;
 		this.midiNotes[midi] = true;
 		this.midiPlayNote({ midi });
-		this.visualPlayNote({ name, octave, midi });
+		this.visualPlayNote({ name, octave, midi, velocity, channel });
 		this.dispatchEvent(
 			new CustomEvent("noteon", {
 				bubbles: true,
@@ -490,13 +599,13 @@ class PianoLayout extends HTMLElement {
 	visualPlayNote(note) {
 		const $note = this.querySelectorNote(note);
 		if ($note && typeof $note.visualPlay === "function") {
-			$note.visualPlay();
+			$note.visualPlay(note);
 		}
 	}
 	visualStopNote(note) {
 		const $note = this.querySelectorNote(note);
 		if ($note && typeof $note.visualStop === "function") {
-			$note.visualStop();
+			$note.visualStop(note);
 		}
 	}
 	querySelectorNote({ octave, name, midi }) {
@@ -508,15 +617,15 @@ class PianoLayout extends HTMLElement {
 			);
 		}
 	}
-	midiPlayNote({ midi }) {
+	midiPlayNote({ channel, midi, velocity = 0x7f }) {
 		if (this.midiOutput) {
-			const noteOnMessage = [midiMessages.play.statusByte, midi, 0x7f];
+			const noteOnMessage = [MIDI_MESSAGES.noteOn, midi, velocity];
 			this.midiOutput.send(noteOnMessage);
 		}
 	}
 	midiStopNote({ midi }) {
 		if (this.midiOutput) {
-			const noteOffMessage = [midiMessages.stop.statusByte, midi, 0x00];
+			const noteOffMessage = [MIDI_MESSAGES.noteOff, midi, 0x00];
 			this.midiOutput.send(noteOffMessage);
 		}
 	}

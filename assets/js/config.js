@@ -61,66 +61,6 @@ const CHROMATIC_SCALE_NOTES = [
 		color: "white",
 	},
 ];
-const TOP_MIDI_NOTE = 127;
-
-const generateChromaticMidiNotes = (scaleNotes = CHROMATIC_SCALE_NOTES) => {
-	const octaves = 11;
-	const rootMidiCode = 0; // C-1
-	const offset = scaleNotes.length;
-	const chromaticMidiNotes = {};
-	scaleNotes.forEach((note, noteChromaticIndex) => {
-		const midiNotes = generateMidiForNote({
-			length: octaves,
-			rootMidiCode,
-			scaleOffset: offset,
-			noteOffset: noteChromaticIndex,
-		});
-		chromaticMidiNotes[note.name] = midiNotes;
-	});
-	return chromaticMidiNotes;
-};
-
-const generateMidiForNote = ({
-	length,
-	rootMidiCode,
-	scaleOffset,
-	noteOffset,
-}) => {
-	const allNotes = Array(length)
-		.fill(0)
-		.map((_, index) => {
-			return rootMidiCode + scaleOffset * index + noteOffset;
-		});
-	return allNotes.filter((note) => note <= TOP_MIDI_NOTE);
-};
-
-const generateMidiNotesMap = (allMidiByNotes) => {
-	const midiNotesMap = {};
-	Object.keys(allMidiByNotes).forEach((noteName, nodeChromaticIndex) => {
-		const noteMidiCodes = allMidiByNotes[noteName];
-		noteMidiCodes.forEach((noteMidiCode, noteOctaveIndex) => {
-			midiNotesMap[noteMidiCode] = {
-				octave: noteOctaveIndex,
-				midi: noteMidiCode,
-				name: noteName,
-			};
-		});
-	});
-	return midiNotesMap;
-};
-
-const midiNotes = generateChromaticMidiNotes(CHROMATIC_SCALE_NOTES);
-const midiNotesMap = generateMidiNotesMap(midiNotes);
-const midiMessages = {
-	noteOn: { statusByte: 0x90 },
-	noteOff: { statusByte: 0x80 },
-	clock: { statusByte: 0xf8 },
-	programChange: { statusByte: 0xc0 },
-	pitchBend: { statusByte: 0xe0 },
-	polyAftertouch: { statusByte: 0xa0 },
-	channelAftertouch: { statusByte: 0xd0 },
-	controlChange: { statusByte: 0xb0 },
-};
 
 /* https://en.wikipedia.org/wiki/Equal_temperament */
 /* makes A4 = 440 Hz and then calculates other frequencies relative to this note. In this case, the loop runs from C-1 (MIDI note number 0) to G9 (MIDI note number 127), covering all 128 MIDI note numbers. */
@@ -227,14 +167,4 @@ const keyboardTable = {
 		"-": { name: "C", octave: 3 },
 	},
 };
-export {
-	CHROMATIC_SCALE_NOTES,
-	createNoteTable,
-	noteTable,
-	keyboardTable,
-	generateChromaticMidiNotes as generateMidiNotes,
-	generateMidiNotesMap,
-	midiNotes,
-	midiNotesMap,
-	midiMessages,
-};
+export { CHROMATIC_SCALE_NOTES, createNoteTable, noteTable, keyboardTable };

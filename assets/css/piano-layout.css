@@ -77,7 +77,14 @@ piano-note[color="black"] piano-note-key {
 }
 
 piano-note {
+	/* replaced by js if note velocity data */
+	--note-velocity: 36;
 	position: relative;
+}
+piano-note[is-playing] {
+}
+piano-note[is-playing][velocity] piano-note-key {
+	opacity: calc(2% * var(--note-velocity));
 }
 piano-note[is-playing] piano-note-key,
 piano-note:hover piano-note-key {
@@ -116,7 +123,9 @@ piano-note[color="black"] piano-note-info {
 	transform: translateX(calc(var(--visual-offset) - 50%));
 }
 piano-note-key {
-	transition: background-color 66ms ease-in-out;
+	transition: background-color 66ms ease-out, opacity 200ms ease-out;
+	background-color: transparent;
+	opacity: 1;
 }
 piano-note[color="white"] piano-note-key {
 	order: 1;

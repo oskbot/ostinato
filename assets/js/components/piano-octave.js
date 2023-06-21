@@ -1,4 +1,5 @@
-import { CHROMATIC_SCALE_NOTES, midiNotes } from "../config.js";
+import { CHROMATIC_SCALE_NOTES } from "../config.js";
+import { MIDI_NOTES } from "../midi-gm.js";
 
 class PianoOctave extends HTMLElement {
 	static get observedAttributes() {
@@ -50,7 +51,7 @@ class PianoOctave extends HTMLElement {
 			const $note = document.createElement("piano-note");
 			$note.setAttribute("octave", this.index);
 			$note.setAttribute("color", note.color);
-			$note.setAttribute("midi", midiNotes[note.name][this.index]);
+			$note.setAttribute("midi", MIDI_NOTES[note.name][this.index]);
 			$note.setAttribute("index", noteIndex);
 			if (this.convention === "latin") {
 				$note.setAttribute("name", note.latin);

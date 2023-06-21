@@ -41,11 +41,17 @@ class PianoNote extends HTMLElement {
 		this.render();
 	}
 
-	visualPlay() {
+	visualPlay({ velocity }) {
 		this.setAttribute("is-playing", true);
+		if (velocity) {
+			this.setAttribute("velocity", velocity);
+			this.style.setProperty("--note-velocity", velocity);
+		}
 	}
 	visualStop() {
 		this.removeAttribute("is-playing");
+		this.removeAttribute("velocity");
+		this.style.removeProperty("--note-velocity");
 	}
 
 	render() {

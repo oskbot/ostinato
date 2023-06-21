@@ -1,4 +1,5 @@
-import { noteTable, midiNotesMap } from "../config.js";
+import { noteTable } from "../config.js";
+import { MIDI_NOTES_MAP } from "../midi-gm.js";
 import { Synth, AudioSynth, AudioSynthInstrument } from "../libs/audiosynth.js";
 
 class PianoAudio extends HTMLElement {
@@ -56,7 +57,7 @@ class PianoAudio extends HTMLElement {
 	}
 
 	getMidiNoteInfo(midiNote) {
-		return midiNotesMap[midiNote];
+		return MIDI_NOTES_MAP[midiNote];
 	}
 
 	sustainOn() {
