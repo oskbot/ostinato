@@ -32,6 +32,21 @@ const MIDI_MESSAGES = {
 	systemReset: 0xff,
 };
 
+const MIDI_CONTROL_CHANGES = {
+	modulation: 1,
+	volume: 7,
+	channelPan: 10,
+	expressionController: 11,
+	ribbonController: 16,
+	sustain: 64,
+	sustainLevel: 79,
+	decayGeneric: 80,
+	lsb: 100,
+	msb: 101,
+	resetAllControllers: 121,
+	allNotes: 123,
+};
+
 const MIDI_INSTRUMENTS_MAP = new Map([
 	["acoustic-grand-piano", { category: "piano", name: "Acoustic Grand Piano" }],
 	[
@@ -345,6 +360,7 @@ export {
 	getPercussionFromProgram,
 	getMidimessageInfo,
 	MIDI_MESSAGES,
+	MIDI_CONTROL_CHANGES,
 	MIDI_NOTES,
 	MIDI_NOTES_MAP,
 	generateMidiNotesMap,

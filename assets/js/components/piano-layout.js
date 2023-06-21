@@ -3,6 +3,7 @@ import { keyboardTable, CHROMATIC_SCALE_NOTES } from "../config.js";
 import {
 	MIDI_NOTES,
 	MIDI_MESSAGES,
+	MIDI_CONTROL_CHANGES,
 	MIDI_NOTES_MAP,
 	getMidimessageInfo,
 	getMidiProgram,
@@ -345,19 +346,20 @@ class PianoLayout extends HTMLElement {
 	onMidiControlChange(midimessage) {
 		console.log("control change", midimessage);
 		const midiInfo = getMidimessageInfo(midimessage);
+		const MCC = MIDI_CONTROL_CHANGES;
 		const controlChangeHandlers = {
-			1: this.onMidiModulation.bind(this),
-			7: this.onMidiVolumeChange.bind(this),
-			10: this.onMidiChannelPan.bind(this),
-			/* 11: this.onMidiExpressionController.bind(this), */
-			/* 16: this.onMidiRibbonController.bind(this), */
-			64: this.onMidiSustain.bind(this),
-			/* 79: this.onMidiSustainLevel.bind(this), */
-			80: this.onMidiDecayGeneric.bind(this),
-			/* 100: this.onMidiRegisteredParameterNumberLSB.bind(this), */
-			/* 101: this.onMidiRegisteredParameterNumberMSB.bind(this), */
-			/* 121: this.onMidiResetAllControllers.bind(this), */
-			/* 123: this.onMidiAllNotes.bind(this), */
+			[MCC.modulation]: this.onMidiModulation.bind(this),
+			/* [MCC.volume]: this.onMidiVolumeChange.bind(this), */
+			/* [MCC.channelPan]: this.onMidiChannelPan.bind(this), */
+			/* [MCC.expressionController]: this.onMidiExpressionController.bind(this), */
+			/* [MCC.ribbonController]: this.onMidiRibbonController.bind(this), */
+			[MCC.Sustain]: this.onMidiSustain.bind(this),
+			/* [MCC.sustainLevel]: this.onMidiSustainLevel.bind(this), */
+			/* [MCC.decayGeneric]: this.onMidiDecayGeneric.bind(this), */
+			/* [MCC.lsb]: this.onMidiRegisteredParameterNumberLSB.bind(this), */
+			/* [MCC.msb]: this.onMidiRegisteredParameterNumberMSB.bind(this), */
+			/* [MCC.resetAllControllers]: this.onMidiResetAllControllers.bind(this), */
+			/* [MCC.allNotes]: this.onMidiAllNotes.bind(this), */
 		};
 		const controlChangeHandler = controlChangeHandlers[midiInfo.type];
 		if (controlChangeHandler) {
