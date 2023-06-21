@@ -39,58 +39,6 @@ body {
 	text-align: left;
 }
 
-/* our piano app */
-piano-app {
-	position: sticky;
-	bottom: 0;
-	z-index: 1;
-}
-piano-app details {
-	display: flex;
-	flex-wrap: wrap;
-}
-piano-app details[open] {
-	background-color: var(--color-bg);
-}
-
-piano-app details[open]:fullscreen {
-	position: static;
-	justify-content: center;
-	align-items: center;
-	flex-direction: column;
-}
-piano-app details[open]:fullscreen summary {
-	display: none;
-}
-piano-app details[open]:fullscreen piano-layout {
-	flex-grow: 1;
-	height: 100%;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	font-size: calc(var(--size) * 1.2);
-}
-piano-app piano-layout {
-	/* justify-content: center; */
-	padding: var(--size);
-}
-piano-app summary {
-	padding: calc(var(--size) / 3);
-	cursor: pointer;
-	background-color: var(--color-bg-2);
-	display: flex;
-	justify-content: space-between;
-}
-piano-audio {
-	padding: calc(var(--size) / 3);
-}
-piano-settings {
-	display: flex;
-	flex-direction: column;
-	max-width: calc(var(--size) * 4);
-	padding: calc(var(--size) / 2);
-}
-
 /* links */
 a {
 	color: var(--color-link);

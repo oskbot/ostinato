@@ -2,3 +2,5 @@
 @import "./defaults.css";
 @import "./piano-layout.css";
 @import "./piano-audio.css";
+@import "./piano-vst.css";
+@import "./piano-app.css";
