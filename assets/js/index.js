@@ -15,7 +15,7 @@ const $pianoAudio = document.createElement("piano-audio");
 const $pianoLayout = document.createElement("piano-layout");
 $pianoLayout.setAttribute("root-octave", 3);
 $pianoLayout.setAttribute("octaves", 4);
-$pianoLayout.setAttribute("modal-shift", 1);
+$pianoLayout.setAttribute("modal-shift", 0);
 $pianoLayout.setAttribute("show-octaves", true);
 $pianoLayout.setAttribute("show-notes", true);
 $pianoLayout.setAttribute("output-midi", true);
