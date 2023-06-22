@@ -1,0 +1,11 @@
+midi-sequencer midi-track {
+	margin: calc(var(--size) / 4);
+}
+midi-track {
+	background-color: var(--color-piano);
+	display: flex;
+	/* hollow horizontal overflow scroll, but hide scrollbar */
+	overflow-x: scroll;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
