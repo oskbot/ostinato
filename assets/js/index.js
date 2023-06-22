@@ -5,6 +5,8 @@ import PianoAudio from "./components/piano-audio.js";
 import PianoMidi from "./components/piano-midi.js";
 import PianoVst from "./components/piano-vst.js";
 import PianoApp from "./components/piano-app.js";
+import MidiSequencer from "./components/midi-sequencer.js";
+import MidiStep from "./components/midi-step.js";
 
 console.log("Piano!");
 const $body = document.querySelector("body");
@@ -19,4 +21,5 @@ export {
 	PianoMidi,
 	PianoVst,
 	PianoApp,
+	MidiSequencer,
 };

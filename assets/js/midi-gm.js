@@ -260,8 +260,6 @@ const MIDI_PERCUSSIONS_MAP = new Map([
 	["mute-triangle", { category: "percussions", name: "Mute Triangle" }],
 ]);
 
-console.log(MIDI_INSTRUMENTS_MAP);
-
 function getMidiProgram(program, channel) {
 	if (channel === 9) {
 		const percussion = getPercussionFromProgram(program);

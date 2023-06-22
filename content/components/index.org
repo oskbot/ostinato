@@ -19,6 +19,10 @@ touch, midi, audio).
 - piano-note
 - [[file:piano-audio.org][piano-audio]]
 
+** midi
+
+- [[file:midi-sequencer.org][midi-sequencer]]
+
 ** ui
 
 Unrelated to the piano, used for interactivity across the pages.
