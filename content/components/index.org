@@ -28,3 +28,4 @@ touch, midi, audio).
 Unrelated to the piano, used for interactivity across the pages.
 
 - [[file:checkbox-count.org][checkbox-count]]
+- [[file:html-favicon.org][html-favicon]]
