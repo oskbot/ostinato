@@ -1,90 +1,62 @@
 const DEFAULT_NOTE = {
-	midi: 46,
-	startInBeats: 3.5,
-	durationInBeats: 0.25,
+	midi: null,
+	startInBeats: null,
+	durationInBeats: null,
+	velocity: null,
 };
 
 export default class MidiNote extends HTMLElement {
 	static get observedAttributes() {
-		return ["note"];
-	}
-
-	get note() {
-		try {
-			return JSON.parse(this.getAttribute("note"));
-		} catch (e) {
-			return DEFAULT_NOTE;
-		}
-	}
-
-	set note(newNote) {
-		this.setAttribute("note", JSON.stringify(newNote));
-	}
-
-	constructor() {
-		super();
+		return ["midi", "start-in-beats", "duration-in-beats", "velocity"];
 	}
 
 	connectedCallback() {
 		this.render();
 	}
 
+	attributeChangedCallback() {
+		this.render();
+	}
+
 	handleInputChange(event) {
 		const { name, value } = event.target;
-		const newNote = { ...this.note, [name]: value };
-		this.note = newNote;
-		this.dispatchEvent(new CustomEvent("note", { detail: newNote }));
+		this.setAttribute(name, value);
+		this.dispatchEvent(new CustomEvent("noteChange", { bubbles: true }));
+	}
+
+	handleClearNote() {
+		Object.keys(DEFAULT_NOTE).forEach((key) =>
+			this.setAttribute(key, DEFAULT_NOTE[key])
+		);
+		this.dispatchEvent(new CustomEvent("noteChange", { bubbles: true }));
 	}
 
 	render() {
 		this.innerHTML = "";
-		const $noteForm = this.createNoteElement();
-		this.append($noteForm);
-	}
+		const form = document.createElement("form");
 
-	createInput(name, value, type = "text", min, max) {
-		const $input = document.createElement("input");
-		const $label = document.createElement("label");
-		$label.textContent = `${name[0].toUpperCase()}${name.slice(1)}:`;
-		$input.setAttribute("name", name);
-		$input.setAttribute("type", type);
-		$input.value = value;
-		if (min !== undefined) {
-			$input.setAttribute("min", min);
-		}
-		if (max !== undefined) {
-			$input.setAttribute("max", max);
-		}
-		if (type === "number") {
-			$input.setAttribute("step", "1");
-		}
-		$input.addEventListener("input", this.handleInputChange.bind(this));
-		const $fieldset = document.createElement("fieldset");
-		$fieldset.append($label, $input);
-		return $fieldset;
-	}
+		attributes.forEach((attribute) => {
+			const input = document.createElement("input");
+			input.setAttribute("name", attribute.name);
+			input.setAttribute("type", "number");
+			input.value = this.getAttribute(attribute.name) || "";
+			input.addEventListener("input", this.handleInputChange.bind(this));
 
-	createNoteElement() {
-		const $noteForm = document.createElement("form");
-		$noteForm.addEventListener("submit", (e) => e.preventDefault());
-		$noteForm.appendChild(
-			this.createInput("midi", this.note.midi, "number", 0, 127)
-		);
-		$noteForm.appendChild(
-			this.createInput("startInBeats", this.note.startInBeats, "number", 0)
-		);
-		$noteForm.appendChild(
-			this.createInput(
-				"durationInBeats",
-				this.note.durationInBeats,
-				"number",
-				0
-			)
-		);
-		$noteForm.appendChild(
-			this.createInput("velocity", this.note.velocity, "number", 0, 1)
-		);
-		return $noteForm;
+			const label = document.createElement("label");
+			label.textContent = attribute.label;
+			label.appendChild(input);
+
+			const fieldset = document.createElement("fieldset");
+			fieldset.appendChild(label);
+			form.appendChild(fieldset);
+		});
+
+		const deleteButton = document.createElement("button");
+		deleteButton.innerText = "Clear";
+		deleteButton.addEventListener("click", this.handleClearNote.bind(this));
+		form.appendChild(deleteButton);
+
+		this.appendChild(form);
 	}
 }
 

@@ -1,78 +1,54 @@
-const DEFAULT_CLIP = {
-	lengthInBeats: 4,
-	notes: [],
-};
-
-const DEFAULT_TRACK = {
-	instrument: "",
-	clip: DEFAULT_CLIP,
-};
-
 export default class MidiTrack extends HTMLElement {
 	static get observedAttributes() {
-		return ["track"];
-	}
-
-	get track() {
-		try {
-			return JSON.parse(this.getAttribute("track"));
-		} catch (e) {
-			return {
-				instrument: "",
-				clip: { lengthInBeats: 0, notes: [] },
-			};
-		}
-	}
-
-	set track(newTrack) {
-		this.setAttribute("track", JSON.stringify(newTrack));
-	}
-
-	constructor() {
-		super();
+		return ["grid-size"];
 	}
 
 	connectedCallback() {
 		this.render();
 	}
 
-	onNoteChange(event) {
-		const { detail: newNote } = event;
-		const index = event.target.getAttribute("index");
-		const updatedTrack = { ...this.track };
-		updatedTrack.clip.notes[index] = newNote;
-		this.track = updatedTrack;
-		this.dispatchEvent(new CustomEvent("trackChange", { detail: this.track }));
+	attributeChangedCallback(attrName, oldVal, newVal) {
+		if (attrName === "grid-size") {
+			this.render();
+		}
 	}
 
-	onDelete(event) {
-		const index = event.target.getAttribute("index");
-		this.dispatchEvent(new CustomEvent("delete", { detail: { index } }));
+	handleNoteChange() {
+		this.dispatchEvent(new CustomEvent("trackUpdate", { bubbles: true }));
+	}
+
+	createNote() {
+		const note = document.createElement("midi-note");
+		note.addEventListener("noteChange", this.handleNoteChange.bind(this));
+		return note;
+	}
+
+	handleAddNote() {
+		const note = this.createNote();
+		this.appendChild(note);
+		this.handleNoteChange();
+	}
+
+	handleDeleteNote() {
+		const lastNote = this.lastElementChild;
+		if (lastNote) {
+			lastNote.remove();
+			this.handleNoteChange();
+		}
 	}
 
 	render() {
-		this.innerHTML = ``;
-		const $notes = this.createNotes();
-		$notes.forEach(($note) => {
-			this.append($note);
-		});
-	}
+		this.innerHTML = "";
+		const addButton = document.createElement("button");
+		addButton.innerText = "Add Note";
+		addButton.addEventListener("click", this.handleAddNote.bind(this));
 
-	createNotes() {
-		return this.track.clip.notes.map(this.createNote.bind(this));
-	}
+		const deleteButton = document.createElement("button");
+		deleteButton.innerText = "Delete Note";
+		deleteButton.addEventListener("click", this.handleDeleteNote.bind(this));
 
-	createNote(note, index) {
-		const $note = this.createNewMidiNoteElement(note, index);
-		return $note;
-	}
-
-	createNewMidiNoteElement(note, index) {
-		const $note = document.createElement("midi-note");
-		$note.note = note;
-		$note.setAttribute("index", index);
-		$note.addEventListener("note", this.onNoteChange.bind(this));
-		return $note;
+		this.appendChild(addButton);
+		this.appendChild(deleteButton);
 	}
 }
 

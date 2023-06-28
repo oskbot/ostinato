@@ -1,113 +1,32 @@
-import MidiTrack from "./midi-track.js";
-import MidiNote from "./midi-note.js";
-
-// Default configurations
-const MINUTES_IN_SECONDS = 60;
-const MILLISECONDS_IN_SECONDS = 1000;
-const DEFAULT_BPM = 60;
-const CLOCK_RESOLUTION = 24;
-const INITIAL_SEQUENCE_INDEX = 0;
-const BPM_MIN = 1;
-const BPM_MAX = 240;
-const BPM_STEP = 1;
-const DEFAULT_STEP = 0;
-const DEFAULT_PROJECT = {
-	backlink: "https://learningmusic.ableton.com/make-beats/beat-and-tempo.html",
-	name: "idea_Thu_Jun_22_2023",
-	tempo: 85,
-	tracks: [
-		{
-			instrument: "Kit-Core 909",
-			clip: {
-				lengthInBeats: 4,
-				notes: [
-					{
-						midi: 46,
-						startInBeats: 3.5,
-						durationInBeats: 0.25,
-					},
-					{
-						midi: 42,
-						startInBeats: 2.5,
-						durationInBeats: 0.25,
-					},
-					{
-						midi: 42,
-						startInBeats: 1.5,
-						durationInBeats: 0.25,
-					},
-					{
-						midi: 42,
-						startInBeats: 0.5,
-						durationInBeats: 0.25,
-					},
-					{
-						midi: 39,
-						startInBeats: 3,
-						durationInBeats: 0.25,
-					},
-					{
-						midi: 39,
-						startInBeats: 1,
-						durationInBeats: 0.25,
-					},
-					{
-						midi: 36,
-						startInBeats: 3,
-						durationInBeats: 0.25,
-					},
-					{
-						midi: 36,
-						startInBeats: 2,
-						durationInBeats: 0.25,
-					},
-					{
-						midi: 36,
-						startInBeats: 1,
-						durationInBeats: 0.25,
-					},
-					{
-						midi: 36,
-						startInBeats: 0,
-						durationInBeats: 0.25,
-					},
-				],
-			},
-		},
-	],
-};
-const DEFAULT_TRACK = DEFAULT_PROJECT.tracks[0];
-const DEFAULT_HISTORY = [];
-
 export default class MidiSequencer extends HTMLElement {
 	static get observedAttributes() {
-		return ["bpm", "is-playing", "current-step", "tracks"];
+		return ["bpm", "is-playing", "current-step", "tracks", "grid-size"];
 	}
 
-	set bpm(val) {
-		val = Number(val);
-		if (!isNaN(val) && val >= BPM_MIN && val <= BPM_MAX) {
-			this.setAttribute("bpm", val);
+	set bpm(value) {
+		value = Number(value);
+		if (!isNaN(value) && value >= 1 && value <= 240) {
+			this.setAttribute("bpm", value);
 		} else {
-			this.setAttribute("bpm", DEFAULT_BPM);
+			this.setAttribute("bpm", 60);
 		}
 	}
 
 	get bpm() {
 		let num = Number(this.getAttribute("bpm"));
-		return isNaN(num) ? DEFAULT_BPM : num;
+		return isNaN(num) ? 60 : num;
 	}
 
-	set tracks(val) {
-		this.setAttribute("tracks", JSON.stringify(val));
+	set tracks(value) {
+		this.setAttribute("tracks", JSON.stringify(value));
 	}
 
 	get tracks() {
-		return JSON.parse(this.getAttribute("tracks")) || [DEFAULT_TRACK];
+		return JSON.parse(this.getAttribute("tracks")) || [];
 	}
 
 	get currentStep() {
-		return parseInt(this.getAttribute("current-step")) || DEFAULT_STEP;
+		return parseInt(this.getAttribute("current-step")) || 0;
 	}
 
 	set currentStep(value) {
@@ -126,9 +45,22 @@ export default class MidiSequencer extends HTMLElement {
 		}
 	}
 
+	get gridSize() {
+		let num = Number(this.getAttribute("grid-size"));
+		return isNaN(num) ? 4 : num;
+	}
+
+	set gridSize(val) {
+		val = Number(val);
+		if (!isNaN(val) && val >= 1 && val <= 100) {
+			this.setAttribute("grid-size", val);
+		} else {
+			this.setAttribute("grid-size", 4);
+		}
+	}
+
 	attributeChangedCallback(attrName, oldVal, newVal) {
 		if (attrName === "current-step" && this.isPlaying) {
-			/* otherwise updates all the time */
 			return;
 		}
 		if (attrName === "bpm" && this.isPlaying) {
@@ -138,7 +70,7 @@ export default class MidiSequencer extends HTMLElement {
 		if (attrName === "is-playing") {
 			if (newVal === "true") {
 				if (!this.isPlaying) {
-					this.currentStep = DEFAULT_STEP;
+					this.currentStep = 0;
 					this.startClock();
 				}
 			} else {
@@ -156,11 +88,13 @@ export default class MidiSequencer extends HTMLElement {
 	initializeDefaultProperties() {
 		this.isPlaying = false;
 		this.clockInterval = null;
-		this.clockResolution = CLOCK_RESOLUTION;
+		this.clockResolution = 24;
 		this.currentStep = 0;
-		this.currentTrackIndex = INITIAL_SEQUENCE_INDEX;
-		this.bpm = DEFAULT_BPM;
-		this.tracks = [DEFAULT_TRACK, DEFAULT_TRACK];
+		this.currentTrackIndex = 0;
+		this.bpm = 60;
+		this.tracks = [];
+		this.maxClipLength = 4;
+		this.gridSize = 4;
 	}
 
 	connectedCallback() {
@@ -201,10 +135,8 @@ export default class MidiSequencer extends HTMLElement {
 	}
 
 	startClock() {
-		this.currentStep = DEFAULT_STEP;
-		const intervalDuration =
-			(MINUTES_IN_SECONDS / this.bpm / this.clockResolution) *
-			MILLISECONDS_IN_SECONDS;
+		this.currentStep = 0;
+		const intervalDuration = (60 / this.bpm / this.clockResolution) * 1000;
 		this.clockInterval = setInterval(
 			() => this.advanceStep(),
 			intervalDuration
@@ -226,9 +158,9 @@ export default class MidiSequencer extends HTMLElement {
 	}
 
 	addTrack(track) {
-		const updatedTracks = [...this.tracks, track];
+		const updatedTracks = [...this.tracks];
+		updatedTracks.push(track);
 		this.tracks = updatedTracks;
-		this.render();
 	}
 
 	exportSequencerProject() {
@@ -241,7 +173,7 @@ export default class MidiSequencer extends HTMLElement {
 	}
 
 	importSequencerProject(json) {
-		const { tempo, tracks } = JSON.parse(json) || DEFAULT_PROJECT;
+		const { tempo, tracks } = JSON.parse(json) || {};
 		if (tempo) {
 			this.bpm = tempo;
 		}
@@ -250,7 +182,11 @@ export default class MidiSequencer extends HTMLElement {
 		}
 	}
 
-	onTrack(event) {
+	onTrackAdd(event) {
+		this.addTrack(event.detail.track);
+	}
+
+	onTrackUpdate(event) {
 		const {
 			detail: newTrack,
 			target: { index },
@@ -259,13 +195,7 @@ export default class MidiSequencer extends HTMLElement {
 		updatedTracks[index] = newTrack;
 		this.tracks = updatedTracks;
 	}
-	onTrackAdd() {
-		const newTrack = {
-			instrument: "New Track",
-			clip: { lengthInBeats: 4, notes: [] },
-		};
-		this.addTrack(newTrack);
-	}
+
 	onTrackDelete(event) {
 		const {
 			detail: { index },
@@ -281,7 +211,7 @@ export default class MidiSequencer extends HTMLElement {
 
 	onExport() {
 		const projectJson = this.exportSequencerProject();
-		const filename = "sequencer_project.json";
+		const filename = `sequencer_project_${Date.now()}.json`;
 		const blob = new Blob([projectJson], { type: "application/json" });
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
@@ -293,12 +223,10 @@ export default class MidiSequencer extends HTMLElement {
 	onImport(event) {
 		const file = event.target.files[0];
 		const reader = new FileReader();
-
 		reader.onload = (e) => {
 			const contents = e.target.result;
 			this.importSequencerProject(contents);
 		};
-
 		reader.readAsText(file);
 	}
 
@@ -309,7 +237,9 @@ export default class MidiSequencer extends HTMLElement {
 	onInput(event) {
 		const { name, value } = event.target;
 		if (name === "bpm") {
-			this.bpm = value;
+			this.bpm = parseInt(value);
+		} else if (name === "gridSize") {
+			this.gridSize = parseInt(value);
 		}
 	}
 
@@ -317,46 +247,65 @@ export default class MidiSequencer extends HTMLElement {
 		this.innerHTML = "";
 		const menu = this.createMenu();
 		const tracks = this.createTracks();
-		this.append(menu, ...tracks);
+		const tracksContainer = document.createElement("ol");
+		tracksContainer.style.setProperty("--grid-size", this.gridSize);
+
+		tracksContainer.append(...tracks);
+		this.append(menu, tracksContainer);
 	}
 
 	createMenu() {
-		const $menu = document.createElement("form");
-		$menu.addEventListener("submit", this.onSubmit.bind(this));
+		const menu = document.createElement("form");
+		menu.addEventListener("submit", this.onSubmit.bind(this));
 
-		const $playBtn = document.createElement("button");
-		$playBtn.innerText = this.isPlaying ? "Stop" : "Play";
-		$playBtn.addEventListener("click", this.onPlay.bind(this));
+		const playBtn = document.createElement("button");
+		playBtn.innerText = this.isPlaying ? "Stop" : "Play";
+		playBtn.addEventListener("click", this.onPlay.bind(this));
 
-		const $addTrackBtn = document.createElement("button"); // Add button element
-		$addTrackBtn.innerText = "Add Track"; // Set button text
-		$addTrackBtn.addEventListener("click", this.onTrackAdd.bind(this)); // Add click event listener
+		const addTrackBtn = document.createElement("button");
+		addTrackBtn.innerText = "Add Track";
+		addTrackBtn.addEventListener("click", this.onTrackAdd.bind(this));
 
-		const $exportBtn = document.createElement("button");
-		$exportBtn.innerText = "Export";
-		$exportBtn.addEventListener("click", this.onExport.bind(this));
+		const exportBtn = document.createElement("button");
+		exportBtn.innerText = "Export";
+		exportBtn.addEventListener("click", this.onExport.bind(this));
 
-		const $importLabel = document.createElement("label");
-		$importLabel.innerText = "Import";
-		const $importInput = document.createElement("input");
-		$importInput.setAttribute("title", "Import project");
-		$importInput.setAttribute("placeholder", "Import project");
-		$importInput.setAttribute("type", "file");
-		$importInput.setAttribute("accept", ".json");
-		$importInput.addEventListener("change", this.onImport.bind(this));
-		$importLabel.append($importInput);
+		const importLabel = document.createElement("label");
+		importLabel.innerText = "Import";
+		const importInput = document.createElement("input");
+		importInput.setAttribute("title", "Import project");
+		importInput.setAttribute("placeholder", "Import project");
+		importInput.setAttribute("type", "file");
+		importInput.setAttribute("accept", ".json");
+		importInput.addEventListener("change", this.onImport.bind(this));
+		importLabel.append(importInput);
 
-		const $bpmInput = document.createElement("input");
-		$bpmInput.setAttribute("name", "bpm");
-		$bpmInput.setAttribute("type", "number");
-		$bpmInput.setAttribute("step", BPM_STEP);
-		$bpmInput.setAttribute("min", BPM_MIN);
-		$bpmInput.setAttribute("max", BPM_MAX);
-		$bpmInput.value = this.bpm;
-		$bpmInput.addEventListener("change", this.onInput.bind(this));
+		const bpmInput = document.createElement("input");
+		bpmInput.setAttribute("name", "bpm");
+		bpmInput.setAttribute("type", "number");
+		bpmInput.setAttribute("step", 1);
+		bpmInput.setAttribute("min", 1);
+		bpmInput.setAttribute("max", 240);
+		bpmInput.value = this.bpm;
+		bpmInput.addEventListener("change", this.onInput.bind(this));
 
-		$menu.append($playBtn, $addTrackBtn, $exportBtn, $importLabel, $bpmInput);
-		return $menu;
+		const gridSizeInput = document.createElement("input");
+		gridSizeInput.setAttribute("name", "gridSize");
+		gridSizeInput.setAttribute("type", "number");
+		gridSizeInput.setAttribute("min", 1);
+		gridSizeInput.setAttribute("max", 100);
+		gridSizeInput.value = this.gridSize;
+		gridSizeInput.addEventListener("change", this.onInput.bind(this));
+
+		menu.append(
+			playBtn,
+			addTrackBtn,
+			exportBtn,
+			importLabel,
+			bpmInput,
+			gridSizeInput
+		);
+		return menu;
 	}
 
 	createTracks() {
@@ -364,20 +313,20 @@ export default class MidiSequencer extends HTMLElement {
 	}
 
 	createTrack(track, index) {
-		const $track = document.createElement("midi-track");
-		$track.track = track;
-		$track.setAttribute("index", index);
-		$track.addEventListener("track", this.onTrack.bind(this));
+		const deleteButton = document.createElement("button");
+		deleteButton.innerText = "Delete Track";
+		deleteButton.addEventListener("click", this.onTrackDelete.bind(this));
 
-		const $deleteButton = document.createElement("button");
-		$deleteButton.innerText = "Delete Track";
-		$deleteButton.addEventListener("click", this.onTrackDelete.bind(this));
+		const midiTrack = document.createElement("midi-track");
+		midiTrack.track = track;
+		midiTrack.setAttribute("index", index);
+		midiTrack.setAttribute("grid-size", this.gridSize);
+		midiTrack.addEventListener("trackUpdate", this.onTrackUpdate.bind(this));
 
-		const $trackContainer = document.createElement("div");
-		$trackContainer.classList.add("track-container");
-		$trackContainer.append($track, $deleteButton);
+		const trackContainer = document.createElement("li");
+		trackContainer.append(midiTrack, deleteButton);
 
-		return $trackContainer;
+		return trackContainer;
 	}
 }
 
