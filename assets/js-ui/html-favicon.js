@@ -43,7 +43,6 @@ class HtmlFavicon extends HTMLElement {
 			// silent error, no favicon found
 		}
 		if (matchedHref) {
-			console.log("matchedHref", matchedHref);
 			this.href = matchedHref;
 		}
 		this.render();
@@ -73,7 +72,6 @@ class HtmlFavicon extends HTMLElement {
 		const $existingFavicon = this.head.querySelector(
 			`link[rel="${this.rel}"][href]`
 		);
-		console.log("$existingFavicon", $existingFavicon);
 		if ($existingFavicon) {
 			$existingFavicon.remove();
 		}

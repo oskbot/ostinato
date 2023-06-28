@@ -21,6 +21,8 @@ touch, midi, audio).
 
 ** midi
 
+(these are currently not working...)
+
 - [[file:midi-sequencer.org][midi-sequencer]]
 
 ** ui
@@ -29,3 +31,4 @@ Unrelated to the piano, used for interactivity across the pages.
 
 - [[file:checkbox-count.org][checkbox-count]]
 - [[file:html-favicon.org][html-favicon]]
+- [[file:html-head.org][html-head]]

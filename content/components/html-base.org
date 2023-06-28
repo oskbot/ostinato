@@ -1,0 +1,14 @@
+#+HTML_HEAD: <script type="module" src="/assets/js-ui/html-base.js"></script>
+
+* html-base
+
+Sets the favicon of the site in the head.
+
+#+begin_src html
+<html-base></html-base>
+#+end_src
+
+The exported result can be seen in the DOM (html > head)
+#+begin_export html
+<html-base></html-base>
+#+end_export

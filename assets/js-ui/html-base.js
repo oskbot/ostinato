@@ -31,7 +31,6 @@ class HtmlBase extends HTMLElement {
 	}
 	render() {
 		const $existingBase = this.head.querySelector(`base`);
-		console.log("$existingBase", $existingBase);
 		if ($existingBase) {
 			$existingBase.remove();
 		}

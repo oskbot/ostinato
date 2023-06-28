@@ -8,10 +8,11 @@ import CheckboxCount from "./checkbox-count.js";
 	 piano js library
  */
 const init = () => {
-	const $base = document.createElement("html-base");
-	const $favicon = document.createElement("html-favicon");
-	const $elements = [$base, $favicon];
-	document.querySelector("body").append(...$elements);
+	const headElements = ["html-base", "html-favicon"];
+	const $headElements = headElements.map((el) => {
+		return document.createElement(el);
+	});
+	document.querySelector("head").append(...$headElements);
 };
 
 init();
