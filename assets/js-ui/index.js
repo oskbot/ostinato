@@ -1,3 +1,4 @@
+import HtmlBase from "./html-base.js";
 import HtmlFavicon from "./html-favicon.js";
 import CheckboxCount from "./checkbox-count.js";
 
@@ -7,8 +8,10 @@ import CheckboxCount from "./checkbox-count.js";
 	 piano js library
  */
 const init = () => {
-	const $faviconSetter = document.createElement("html-favicon");
-	document.querySelector("body").append($faviconSetter);
+	const $base = document.createElement("html-base");
+	const $favicon = document.createElement("html-favicon");
+	const $elements = [$base, $favicon];
+	document.querySelector("body").append(...$elements);
 };
 
 init();
