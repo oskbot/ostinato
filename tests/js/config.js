@@ -1,9 +1,10 @@
 import test from "ava";
 import {
 	CHROMATIC_SCALE_NOTES,
-	generateMidiNotes,
 	createNoteTable,
 } from "../../assets/js/config.js";
+
+import { generateMidiNotes } from "../../assets/js/midi-gm.js";
 
 test.before((t) => {
 	t.context.midiNotes = generateMidiNotes();
