@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 200 200">
+	<!-- Source/Credits/Prototype: https://jsbin.com/gimovatace/edit?html,output -->
+  <!-- HTML Tags -->
+  <polyline points="20,80 40,50 20,20" fill="none" stroke="#6C63FF" stroke-width="4"/>
+  <polyline points="180,120 160,150 180,180" fill="none" stroke="#6C63FF" stroke-width="4"/>
+
+  <!-- Piano Keys -->
+  <!-- White keys -->
+  <rect x="60" y="40" width="25" height="120" style="fill:white;stroke:black"/>
+  <rect x="85" y="40" width="25" height="120" style="fill:white;stroke:black"/>
+  <rect x="110" y="40" width="25" height="120" style="fill:white;stroke:black"/>
+
+  <!-- Black keys -->
+  <rect x="80" y="40" width="15" height="80" style="fill:black;stroke:black"/>
+  <rect x="105" y="40" width="15" height="80" style="fill:black;stroke:black"/>
+</svg>
