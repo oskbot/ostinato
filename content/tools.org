@@ -21,6 +21,16 @@ input/outputs are not working as expected (and open and let it be known).
   the notes played on the piano, in MIDI format (and share it via a
   URL).
 
+** To find out the keys from the notes
+
+- https://partoche.netlify.app is a web-app, that works with midi inputs.
+
+If you open the link above in an other page, you can you this current
+page's piano as midi piano, to the =partoche= (and =pianito= apps).
+
+For this, select these app's midi as =output= to this page's main
+ =piano-layout= (at the bottom of the page).
+
 ** piano web-components
 The pages of this document are built using the piano-layout web
 component and the sounds from the web audio api(s). They are
