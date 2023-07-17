@@ -28,6 +28,8 @@ const defineComponents = (
 	}
 };
 
+/* insert html elements in the dom,
+	 from their tag/element name, or config */
 const insertComponents = ({
 	/* list of elements to insert in the DOM (head/body), COMPONENT_TAGS_EX */
 	headElements = [],
@@ -46,7 +48,7 @@ const insertComponents = ({
 		bodyEndElements,
 	}).reduce((acc, [domGroup, domElements]) => {
 		acc[domGroup] = domElements.map((domElement) => {
-			return document.createElement(domElement);
+			return createElement(domElement);
 		});
 		return acc;
 	}, {});
@@ -57,4 +59,37 @@ const insertComponents = ({
 	$body.prepend(...domConfig.bodyStartElements);
 };
 
-export { defineComponents, insertComponents };
+/* create a DOM element, from its tag/element name or config */
+const createElement = (tagOrConfig) => {
+	if (typeof tagOrConfig === "string") {
+		return document.createElement(tagOrConfig);
+	} else if (typeof tagOrConfig === "object") {
+		return createElementFromConfig(tagOrConfig);
+	}
+};
+
+/* create a dom element from a config made of,
+	 its element/tag name, HTML attributes, and innerText */
+const createElementFromConfig = (elementConfig) => {
+	const { element } = elementConfig;
+	const attributes = { ...elementConfig };
+	delete attributes.element;
+	const $element = document.createElement(element);
+	Object.entries(attributes).forEach(([attr, val]) => {
+		if ((attr = "innerHTML")) {
+			/* $element.innerHTML = innerHTML; */
+		} else if ((attr = "innerText")) {
+			$element.innerText = innerText;
+		} else {
+			$element.setAttribute(attr, val);
+		}
+	});
+	return $element;
+};
+
+export {
+	defineComponents,
+	insertComponents,
+	createElementFromConfig,
+	createElement,
+};
