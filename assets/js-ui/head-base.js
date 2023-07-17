@@ -1,4 +1,4 @@
-export default class HtmlBase extends HTMLElement {
+export default class HeadBase extends HTMLElement {
 	static get observedAttributes() {
 		return ["href", "target"];
 	}

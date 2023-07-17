@@ -1,18 +1,18 @@
 import { defineComponents, insertComponents } from "../js-utils/index.js";
 
-import HtmlBase from "./html-base.js";
-import HtmlFavicon from "./html-favicon.js";
-import HtmlMenu from "./html-menu.js";
+import HeadBase from "./head-base.js";
+import HeadFavicon from "./head-favicon.js";
+import BodyMenu from "./body-menu.js";
 import CheckboxCount from "./checkbox-count.js";
 
 const componentDefinitions = {
-	"html-base": HtmlBase,
-	"html-favicon": HtmlFavicon,
-	"html-menu": HtmlMenu,
+	"head-base": HeadBase,
+	"head-favicon": HeadFavicon,
+	"body-menu": BodyMenu,
 	"checkbox-count": CheckboxCount,
 };
 
-/* define all components when importing from here */
+/* auto define all components when importing from here */
 defineComponents(componentDefinitions);
 
 /*
@@ -24,12 +24,13 @@ defineComponents(componentDefinitions);
  */
 const init = () => {
 	insertComponents({
-		headElements: ["html-base", "html-favicon"],
-		bodyStartElements: ["html-menu"],
+		headElements: ["head-base", "head-favicon"],
+		bodyStartElements: ["body-menu"],
 		bodyEndElements: ["piano-app"],
 	});
 };
 
 init();
 
-export { HtmlFavicon, CheckboxCount };
+export { componentDefinitions };
+export default init;

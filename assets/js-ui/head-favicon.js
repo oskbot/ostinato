@@ -1,4 +1,4 @@
-export default class HtmlFavicon extends HTMLElement {
+export default class HeadFavicon extends HTMLElement {
 	static get observedAttributes() {
 		return ["href"];
 	}
