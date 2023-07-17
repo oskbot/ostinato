@@ -1,6 +1,8 @@
+import { createElement, SITE_BASE } from "../js-utils/index.js";
+
 export default class BodyMenu extends HTMLElement {
 	static get observedAttributes() {
-		return ["items"];
+		return ["items", "href"];
 	}
 	get items() {
 		let jsonItems;
@@ -10,6 +12,10 @@ export default class BodyMenu extends HTMLElement {
 			console.warn(e);
 		}
 		return jsonItems || [];
+	}
+	get href() {
+		const baseUrl = SITE_BASE;
+		return this.getAttribute("href") || baseUrl;
 	}
 	constructor() {
 		super();
@@ -25,39 +31,30 @@ export default class BodyMenu extends HTMLElement {
 		this.append(...this.$doms);
 	}
 	_createDoms(menuItems) {
-		const $items = menuItems.map(this._createMenuItem.bind(this));
-		const $menu = document.createElement("menu");
+		const $items = menuItems
+			.map((item) => {
+				if (typeof item === "object") {
+					return createElement({
+						...item,
+						element: "a",
+						href: `${this.href}/${item.href || item}`,
+					});
+				} else {
+					return createElement({
+						element: "a",
+						innerText: item,
+						href: `${this.href}/${item}`,
+					});
+				}
+			})
+			.map(($menuItem) => {
+				/* wrap them in a list */
+				const $li = createElement("li");
+				$li.append($menuItem);
+				return $li;
+			});
+		const $menu = createElement("menu");
 		$menu.append(...$items);
 		return [$menu];
-	}
-	_createMenuItem(menuItem) {
-		console.log("menuItem", menuItem);
-		if (typeof menuItem === "string") {
-			return this._createDefaultMenuItem(menuItem);
-		}
-		if (typeof menuItem === "object") {
-			return this._createConfigMenuItem(menuItem);
-		}
-	}
-	_createDefaultMenuItem(menuItem) {
-		const $dom = document.createElement("li");
-		const $link = document.createElement("a");
-		$link.setAttribute("href", `#${menuItem}`);
-		$link.innerText = menuItem;
-		$dom.append($link);
-		return $dom;
-	}
-	_createConfigMenuItem(itemConfig) {
-		const $dom = document.createElement("li");
-		const $link = document.createElement("a");
-		Object.entries(itemConfig).forEach(([attr, val]) => {
-			if ((attr = "innerText")) {
-				$link.innerText = innerText;
-			} else {
-				$link.setAttribute(attr, val);
-			}
-		});
-		$dom.append($link);
-		return $dom;
 	}
 }

@@ -1,3 +1,5 @@
+import { SITE_BASE } from "../js-utils/index.js";
+
 export default class HeadFavicon extends HTMLElement {
 	static get observedAttributes() {
 		return ["href"];
@@ -72,11 +74,7 @@ export default class HeadFavicon extends HTMLElement {
 	/* so the url is relative to the path of this file, also in /assets,
 	 and the favicon works if deployment on `/piano/` and `/` */
 	_buildSiteHref(href) {
-		const moduleUrlPaths = import.meta.url.split("/");
-		const moduleUrl = moduleUrlPaths
-			.slice(0, moduleUrlPaths.length - 3)
-			.join("/");
-		return moduleUrl + href;
+		return SITE_BASE + href;
 	}
 	render() {
 		const $existingFavicon = this.head.querySelector(

@@ -22,10 +22,24 @@ defineComponents(componentDefinitions);
 	 - it inserts all elements that are not part of the "content",
 	 for example those that should come on all pages (piano-app)
  */
+const menuItems = [
+	"index",
+	"info",
+	"tools",
+	{
+		innerText: "exercises",
+		href: "ex",
+	},
+];
 const init = () => {
 	insertComponents({
 		headElements: ["head-base", "head-favicon"],
-		bodyStartElements: ["body-menu"],
+		bodyStartElements: [
+			{
+				element: "body-menu",
+				items: menuItems,
+			},
+		],
 		bodyEndElements: ["piano-app"],
 	});
 };

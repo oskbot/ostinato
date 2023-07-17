@@ -1,3 +1,20 @@
+/* Utilities to use for static websites;
+	 - where the content is static html (maybe generated from .md or .org etc.),
+	 - there is no js-client-site-router (maybe there could be)
+	 - some UI components can be insert through web-components in different pages
+ */
+
+/* This constant is relative to the project's folder root:
+	 /assets/js-utils/index.js
+	 |---1--|----2---|---3---|
+ */
+const SITE_UTILS_NESTING = 3;
+const SITE_UTILS_PATHS = import.meta.url.split("/");
+const SITE_BASE = SITE_UTILS_PATHS.slice(
+	0,
+	SITE_UTILS_PATHS.length - SITE_UTILS_NESTING
+).join("/");
+
 /* examples of the models */
 const COMPONENT_DEFINITIONS_EX = {
 	"html-element": HTMLElement,
@@ -64,32 +81,37 @@ const createElement = (tagOrConfig) => {
 	if (typeof tagOrConfig === "string") {
 		return document.createElement(tagOrConfig);
 	} else if (typeof tagOrConfig === "object") {
-		return createElementFromConfig(tagOrConfig);
+		return createElementWithAttributes(tagOrConfig);
 	}
 };
 
 /* create a dom element from a config made of,
 	 its element/tag name, HTML attributes, and innerText */
-const createElementFromConfig = (elementConfig) => {
+const createElementWithAttributes = (elementConfig) => {
 	const { element } = elementConfig;
 	const attributes = { ...elementConfig };
 	delete attributes.element;
 	const $element = document.createElement(element);
-	Object.entries(attributes).forEach(([attr, val]) => {
-		if ((attr = "innerHTML")) {
+	Object.entries(attributes).forEach(([attrName, attrVal]) => {
+		if (attrName === "innerHTML") {
 			/* $element.innerHTML = innerHTML; */
-		} else if ((attr = "innerText")) {
-			$element.innerText = innerText;
+		} else if (attrName === "innerText") {
+			$element.innerText = attrVal;
 		} else {
-			$element.setAttribute(attr, val);
+			if (typeof attrVal === "object") {
+				$element.setAttribute(attrName, JSON.stringify(attrVal));
+			} else {
+				$element.setAttribute(attrName, attrVal);
+			}
 		}
 	});
 	return $element;
 };
 
 export {
+	SITE_BASE,
 	defineComponents,
 	insertComponents,
-	createElementFromConfig,
+	createElementWithAttributes,
 	createElement,
 };
