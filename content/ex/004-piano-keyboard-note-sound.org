@@ -2,24 +2,15 @@
 Click each note, key of the piano keyboard, and listen to their sound.
 
 #+begin_export html
-<piano-layout
-  root-octave="3"
-  octaves="2"
-  show-octaves="true"
-  show-notes="true"
-	output-midi="true"
-	input-midi="true"
-	input-mouse="true"
-  input-keyboard="true"
-  show-input-keyboard="true"
-  ></piano-layout>
+<piano-vst></piano-vst>
 #+end_export
 
-Here are displayed 2 =octaves= of the piano. That is, the same pattern
-(of black and white notes), repeats two times.
+Here are displayed a few =octaves= of the piano; starting from the third (3) octave, until the 6th octave.
+
+That is, the same pattern (of black and white notes), repeats 4 times.
 
 The pattern starting from the =C= note, at to the most left of the piano
-layout, repeats a second time.
+layout, repeats 4 times to the right.
 
 #+begin_quote
 As an exercise, you could try to pronounce the note "name" in the same

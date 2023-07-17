@@ -1,4 +1,5 @@
 piano-audio {
+	padding: calc(var(--size) / 3);
 }
 
 piano-audio form {

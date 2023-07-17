@@ -139,3 +139,15 @@ piano-note[color="black"] piano-note-key {
 piano-note[color="black"] piano-note-info {
 	order: 1;
 }
+
+/* the piano settings */
+piano-settings {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	padding: calc(var(--size) / 2);
+}
+piano-settings select {
+	max-width: var(--piano-height);
+}
