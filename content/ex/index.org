@@ -21,10 +21,47 @@ and unlock some new experiences. You should be able to use the
 piano-layout with a touch screen, mouse, keyboard (computer,midi).
 
 * Exercises & explorations
-1. [[file:001-without-a-piano.org][without a piano keyboard]], at home or on the go
-2. [[file:002-piano-layout-introduction.org][introduction to the piano layout]], there are patterns!
-3. [[file:003-the-notes-and-the-keys.org][the 12 keys of the piano]], are the music notes, and have unique names
-4. [[file:004-piano-keyboard-note-sound.org][listen to the sound (pitch) of the notes]], how does it feel?
-6. intervals, the distance between notes
-7. the scales
-8. something
+
+#+begin_export html
+<style>
+	body-menu[name="ex"] menu {
+		list-style: number;
+	}
+</style>
+
+<script type="module">
+import {
+	createElement,
+	deleteElement,
+	getCurrentScript,
+	insertBefore,
+	SITE_BASE,
+} from "../../assets/js-utils/index.js"
+
+const $menu = createElement({
+	element: 'body-menu',
+	name: "ex",
+	items: [
+		{
+			innerText: 'without a piano keyboard',
+			href: `ex/001-without-a-piano`,
+		},
+		{
+			innerText: 'introduction to the piano layout',
+			href: `ex/002-piano-layout-introduction`,
+		},
+		{
+			innerText: 'the 12 keys of the piano',
+			href: `ex/003-the-notes-and-the-keys`,
+		},
+		{
+			innerText: 'listen to the sound (pitch) of the notes',
+			href: `ex/004-piano-keyboard-note-sound`,
+		},
+	],
+})
+const thisScript = getCurrentScript()
+insertBefore($menu, thisScript)
+deleteElement(thisScript)
+</script>
+#+end_export

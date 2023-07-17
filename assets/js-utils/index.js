@@ -108,10 +108,45 @@ const createElementWithAttributes = (elementConfig) => {
 	return $element;
 };
 
+/*
+	 gets the HTML script tag, which is executing the code calling this function
+	 https://stackoverflow.com/questions/403967/how-may-i-reference-the-script-tag-that-loaded-the-currently-executing-script */
+const getCurrentScript = () => {
+	const $scripts = globalThis.document.getElementsByTagName("script");
+	const $me = $scripts[$scripts.length - 1];
+	return $me;
+};
+
+/* utilities to remove element(s) from the DOM, maybe,
+	 for example, a script that inserts DOM content, and can later be removed
+	 (so it cleans the DOM)
+ */
+const deleteElement = ($domElement) => {
+	return $domElement.remove();
+};
+const deleteElements = ($domElements) => {
+	return $domElements.map(deleteElement);
+};
+
+/* insert a DOM element before/after an oter one (from accessing its parent)
+	 https://developer.mozilla.org/en-US/docs/Web/API/Node/insertBefore */
+const insertBefore = (newNode, refNode) => {
+	refNode.parentElement.insertBefore(newNode, refNode);
+};
+/* after does not exist but can be emulated with insertBefore & nextSibling */
+const insertAfter = (newNode, refNode) => {
+	refNode.parentElement.insertBefore(newNode, refNode.nextSibling);
+};
+
 export {
 	SITE_BASE,
 	defineComponents,
 	insertComponents,
 	createElementWithAttributes,
 	createElement,
+	getCurrentScript,
+	deleteElement,
+	deleteElements,
+	insertBefore,
+	insertAfter,
 };
