@@ -1,4 +1,4 @@
-class PianoVst extends HTMLElement {
+export default class PianoVst extends HTMLElement {
 	handlePianoNote({ detail: note, target, type: eventType }) {
 		const { name, octave, midi } = note;
 		const isOutputMidi = target.getAttribute("output-midi") === "true";
@@ -71,7 +71,3 @@ class PianoVst extends HTMLElement {
 		this.append(this.$pianoLayout);
 	}
 }
-
-customElements.define("piano-vst", PianoVst);
-
-export default PianoVst;

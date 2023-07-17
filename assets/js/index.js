@@ -1,3 +1,5 @@
+import { defineComponents } from "../js-utils/index.js";
+
 import PianoLayout from "./components/piano-layout.js";
 import PianoOctave from "./components/piano-octave.js";
 import PianoNote from "./components/piano-note.js";
@@ -7,10 +9,18 @@ import PianoVst from "./components/piano-vst.js";
 import PianoApp from "./components/piano-app.js";
 import MidiSequencer from "./components/midi-sequencer.js";
 
-console.log("Piano!");
-const $body = document.querySelector("body");
-const $pianoApp = document.createElement("piano-app");
-$body.append($pianoApp);
+const componentDefinitions = {
+	"piano-layout": PianoLayout,
+	"piano-octave": PianoOctave,
+	"piano-note": PianoNote,
+	"piano-audio": PianoAudio,
+	"piano-midi": PianoMidi,
+	"piano-vst": PianoVst,
+	"piano-app": PianoApp,
+	"midi-sequencer": MidiSequencer,
+};
+
+defineComponents(componentDefinitions);
 
 export {
 	PianoLayout,

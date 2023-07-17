@@ -51,5 +51,3 @@ export default class MidiTrack extends HTMLElement {
 		this.appendChild(deleteButton);
 	}
 }
-
-customElements.define("midi-track", MidiTrack);

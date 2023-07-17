@@ -33,6 +33,4 @@ class PianoApp extends HTMLElement {
 	}
 }
 
-customElements.define("piano-app", PianoApp);
-
 export default PianoApp;

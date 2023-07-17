@@ -1,4 +1,4 @@
-class CheckboxCount extends HTMLElement {
+export default class CheckboxCount extends HTMLElement {
 	get showGroups() {
 		return this.getAttribute("show-groups") === "true";
 	}
@@ -39,7 +39,3 @@ class CheckboxCount extends HTMLElement {
 		this.innerText = `${this.checked}/${this.total}`;
 	}
 }
-
-customElements.define("checkbox-count", CheckboxCount);
-
-export default CheckboxCount;

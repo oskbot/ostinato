@@ -1,4 +1,4 @@
-class HtmlFavicon extends HTMLElement {
+export default class HtmlFavicon extends HTMLElement {
 	static get observedAttributes() {
 		return ["href"];
 	}
@@ -94,7 +94,3 @@ class HtmlFavicon extends HTMLElement {
 		return $link;
 	}
 }
-
-customElements.define("html-favicon", HtmlFavicon);
-
-export default HtmlFavicon;

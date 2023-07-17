@@ -1,4 +1,4 @@
-class PianoNote extends HTMLElement {
+export default class PianoNote extends HTMLElement {
 	static get observedAttributes() {
 		return ["show-info", "octave", "name"];
 	}
@@ -67,7 +67,3 @@ class PianoNote extends HTMLElement {
 		}
 	}
 }
-
-customElements.define("piano-note", PianoNote);
-
-export default PianoNote;

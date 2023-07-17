@@ -59,5 +59,3 @@ export default class MidiNote extends HTMLElement {
 		this.appendChild(form);
 	}
 }
-
-customElements.define("midi-note", MidiNote);

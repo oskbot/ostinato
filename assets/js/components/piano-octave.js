@@ -1,7 +1,7 @@
 import { CHROMATIC_SCALE_NOTES } from "../config.js";
 import { MIDI_NOTES } from "../midi-gm.js";
 
-class PianoOctave extends HTMLElement {
+export default class PianoOctave extends HTMLElement {
 	static get observedAttributes() {
 		return ["index", "show-info", "show-notes", "convention"];
 	}
@@ -70,7 +70,3 @@ class PianoOctave extends HTMLElement {
 		}
 	}
 }
-
-customElements.define("piano-octave", PianoOctave);
-
-export default PianoOctave;

@@ -329,5 +329,3 @@ export default class MidiSequencer extends HTMLElement {
 		return trackContainer;
 	}
 }
-
-customElements.define("midi-sequencer", MidiSequencer);

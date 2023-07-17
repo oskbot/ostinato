@@ -11,7 +11,7 @@ import {
 } from "../midi-gm.js";
 
 // displays a piano-layout
-class PianoLayout extends HTMLElement {
+export default class PianoLayout extends HTMLElement {
 	static get observedAttributes() {
 		return [
 			"root-octave", // starting from the "root-octave"
@@ -724,6 +724,3 @@ class PianoLayout extends HTMLElement {
 		return $inputSelector;
 	}
 }
-customElements.define("piano-layout", PianoLayout);
-
-export default PianoLayout;

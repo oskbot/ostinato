@@ -1,4 +1,4 @@
-class HtmlBase extends HTMLElement {
+export default class HtmlBase extends HTMLElement {
 	static get observedAttributes() {
 		return ["href", "target"];
 	}
@@ -47,7 +47,3 @@ class HtmlBase extends HTMLElement {
 		return $base;
 	}
 }
-
-customElements.define("html-base", HtmlBase);
-
-export default HtmlBase;

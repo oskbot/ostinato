@@ -1,8 +1,12 @@
 import { noteTable } from "../config.js";
 import { MIDI_NOTES_MAP } from "../midi-gm.js";
-import { Synth, AudioSynth, AudioSynthInstrument } from "../libs/audiosynth.js";
+import {
+	Synth,
+	AudioSynth,
+	AudioSynthInstrument,
+} from "../../libs/audiosynth.js";
 
-class PianoAudio extends HTMLElement {
+export default class PianoAudio extends HTMLElement {
 	get waveforms() {
 		return ["triangle", "square", "sine", "sawtooth"];
 	}
@@ -293,7 +297,3 @@ class PianoAudio extends HTMLElement {
 		return adsrContainer;
 	}
 }
-
-customElements.define("piano-audio", PianoAudio);
-
-export default PianoAudio;
