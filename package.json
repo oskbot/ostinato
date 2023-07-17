@@ -37,6 +37,6 @@
     ]
   },
   "@sctlib/emacs-ssg": {
-    "html-head": "<script type=\"module\" src=\"/assets/js-ui/index.js\"></script>"
+    "html-head": "<script type=\"module\" src=\"/js-ui/index.js\"></script>"
   }
 }

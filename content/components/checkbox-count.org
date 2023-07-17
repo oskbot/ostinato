@@ -1,4 +1,4 @@
-#+HTML_HEAD: <script type="module" src="/assets/js-ui/index.js"></script>
+#+HTML_HEAD: <script type="module" src="/js-ui/index.js"></script>
 
 * org-checkbox-count
 
