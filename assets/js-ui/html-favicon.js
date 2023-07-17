@@ -53,9 +53,10 @@ class HtmlFavicon extends HTMLElement {
 			for (const ext of this.faviconExtensions) {
 				const hrefWithExt = `${nextHref}.${ext}`;
 				try {
-					const response = await fetch(hrefWithExt);
+					const href = this._buildSiteHref(hrefWithExt);
+					const response = await fetch(href);
 					if (response.ok) {
-						matchedHref = hrefWithExt;
+						matchedHref = href;
 						break; // Stop fetching if a favicon is found
 					}
 				} catch (error) {
@@ -67,6 +68,15 @@ class HtmlFavicon extends HTMLElement {
 			}
 		}
 		return matchedHref;
+	}
+	/* so the url is relative to the path of this file, also in /assets,
+	 and the favicon works if deployment on `/piano/` and `/` */
+	_buildSiteHref(href) {
+		const moduleUrlPaths = import.meta.url.split("/");
+		const moduleUrl = moduleUrlPaths
+			.slice(0, moduleUrlPaths.length - 3)
+			.join("/");
+		return moduleUrl + href;
 	}
 	render() {
 		const $existingFavicon = this.head.querySelector(
