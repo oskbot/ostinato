@@ -1,3 +1,4 @@
+/* examples of the models */
 const COMPONENT_DEFINITIONS_EX = {
 	"html-element": HTMLElement,
 };
@@ -6,10 +7,10 @@ const COMPONENT_DEFINITIONS_EX = {
 	 from an entire map of web components html tag name and their class,
 	 and a list of selected components
 	 if not already defined.*/
-function defineComponents(
+const defineComponents = (
 	allComponentDefinitions = COMPONENT_DEFINITIONS_EX,
 	selectedComponents = Object.keys(allComponentDefinitions)
-) {
+) => {
 	/* fill in all components by default if none selected */
 	if (selectedComponents.length === 0) {
 		selectedComponents = [...Object.keys(allComponentDefinitions)];
@@ -25,5 +26,35 @@ function defineComponents(
 			window.customElements.define(componentName, componentClass);
 		}
 	}
-}
-export { defineComponents };
+};
+
+const insertComponents = ({
+	/* list of elements to insert in the DOM (head/body), COMPONENT_TAGS_EX */
+	headElements = [],
+	bodyStartElements = [],
+	bodyEndElements = [],
+	headElement = "head",
+	bodyElement = "body",
+}) => {
+	const $head = document.querySelector(headElement);
+	const $body = document.querySelector(bodyElement);
+
+	/* instanciate each element in their respective list/group */
+	const domConfig = Object.entries({
+		headElements,
+		bodyStartElements,
+		bodyEndElements,
+	}).reduce((acc, [domGroup, domElements]) => {
+		acc[domGroup] = domElements.map((domElement) => {
+			return document.createElement(domElement);
+		});
+		return acc;
+	}, {});
+
+	/* position the elements in the dom where they should */
+	$head.append(...domConfig.headElements);
+	$body.append(...domConfig.bodyEndElements);
+	$body.prepend(...domConfig.bodyStartElements);
+};
+
+export { defineComponents, insertComponents };

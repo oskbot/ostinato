@@ -1,4 +1,4 @@
-import { defineComponents } from "../js-utils/index.js";
+import { defineComponents, insertComponents } from "../js-utils/index.js";
 
 import HtmlBase from "./html-base.js";
 import HtmlFavicon from "./html-favicon.js";
@@ -23,16 +23,11 @@ defineComponents(componentDefinitions);
 	 for example those that should come on all pages (piano-app)
  */
 const init = () => {
-	const headElements = ["html-base", "html-favicon"];
-	const bodyElements = ["html-menu", "piano-app"];
-	const $headElements = headElements.map((el) => {
-		return document.createElement(el);
+	insertComponents({
+		headElements: ["html-base", "html-favicon"],
+		bodyStartElements: ["html-menu"],
+		bodyEndElements: ["piano-app"],
 	});
-	const $bodyElements = bodyElements.map((el) => {
-		return document.createElement(el);
-	});
-	document.querySelector("head").append(...$headElements);
-	document.querySelector("body").append(...$bodyElements);
 };
 
 init();
