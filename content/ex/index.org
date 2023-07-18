@@ -36,7 +36,7 @@ import {
 	getCurrentScript,
 	insertBefore,
 	SITE_BASE,
-} from "../../assets/js-utils/index.js"
+} from "/assets/js-utils/index.js"
 
 const $menu = createElement({
 	element: 'body-menu',
