@@ -20,7 +20,14 @@ virtual one available across the pages 🎹, which can help understand
 and unlock some new experiences. You should be able to use the
 piano-layout with a touch screen, mouse, keyboard (computer,midi).
 
-* Exercises & explorations
+* Exercises
+
+- [[file:./ex/001-without-a-piano.org]]
+- [[file:./ex/002-piano-layout-introduction.org]]
+- [[file:./ex/003-the-notes-and-the-keys.org]]
+- [[file:./ex/004-piano-keyboard-note-sound.org]]
+
+* COMMENT Exercises & explorations
 
 #+begin_export html
 <style>
