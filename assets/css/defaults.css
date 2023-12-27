@@ -29,6 +29,19 @@ body {
 	flex-grow: 1;
 }
 
+body-menu menu {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	list-style-type: none;
+	margin: 0;
+	padding: 0;
+}
+body-menu menu a {
+	display: inline-flex;
+	padding: calc(var(--size) / 2);
+}
+
 /* emacs generator content */
 #content {
 	padding: 1rem;

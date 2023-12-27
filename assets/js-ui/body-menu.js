@@ -37,13 +37,13 @@ export default class BodyMenu extends HTMLElement {
 					return createElement({
 						...item,
 						element: "a",
-						href: `${this.href}/${item.href || item}`,
+						href: `${this.href}/${item.href || item}/`,
 					});
 				} else {
 					return createElement({
 						element: "a",
 						innerText: item,
-						href: `${this.href}/${item}`,
+						href: `${this.href}/${item}/`,
 					});
 				}
 			})
