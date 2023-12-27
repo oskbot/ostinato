@@ -13,5 +13,5 @@ introduction to music theory.
 * Menu
 
 - [[file:ex/index.org][exercises]]
-- [[file:tools.org][tools]]
-- [[file:info.org][info]]
+- [[file:tools/index.org][tools]]
+- [[file:info/index.org][info]]

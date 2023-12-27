@@ -23,7 +23,10 @@ defineComponents(componentDefinitions);
 	 for example those that should come on all pages (piano-app)
  */
 const menuItems = [
-	"index",
+	{
+		innerText: "home",
+		href: ".",
+	},
 	"info",
 	"tools",
 	{
