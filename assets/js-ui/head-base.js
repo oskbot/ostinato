@@ -12,7 +12,8 @@ export default class HeadBase extends HTMLElement {
 		this.setAttribute("href", str || this.defaultHref);
 	}
 	get defaultHref() {
-		return `/`;
+		/* @TODO: (unusable) relative to where this file is located */
+		return new URL("../../../", import.meta.url).pathname;
 	}
 	constructor() {
 		super();

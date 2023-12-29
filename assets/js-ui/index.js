@@ -36,7 +36,10 @@ const menuItems = [
 ];
 const init = () => {
 	insertComponents({
-		headElements: ["head-base", "head-favicon"],
+		headElements: [
+			/* "head-base", */
+			"head-favicon",
+		],
 		bodyStartElements: [
 			{
 				element: "body-menu",
