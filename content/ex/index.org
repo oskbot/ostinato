@@ -22,10 +22,10 @@ piano-layout with a touch screen, mouse, keyboard (computer,midi).
 
 * Exercises
 
-- [[file:ex/001-without-a-piano.org]]
-- [[file:ex/002-piano-layout-introduction.org]]
-- [[file:ex/003-the-notes-and-the-keys.org]]
-- [[file:ex/004-piano-keyboard-note-sound.org]]
+- [[file:001-without-a-piano.org]]
+- [[file:002-piano-layout-introduction.org]]
+- [[file:003-the-notes-and-the-keys.org]]
+- [[file:004-piano-keyboard-note-sound.org]]
 
 * COMMENT Exercises & explorations
 
