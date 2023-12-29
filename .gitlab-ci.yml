@@ -14,9 +14,9 @@ before_script:
   - pacman -Syu --noconfirm
   - pacman -S --noconfirm nodejs npm emacs git
 
-test:
+test-site:
   stage: test
-  scripts:
+  script:
     - npm install
     - npm run build
     - npm run test
