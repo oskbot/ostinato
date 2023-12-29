@@ -1,4 +1,7 @@
+---
+---
 stages:
+  - test
   - site-publish
   - npm-publish
 
@@ -9,7 +12,14 @@ services:
 
 before_script:
   - pacman -Syu --noconfirm
-  - pacman -S --noconfirm nodejs npm emacs
+  - pacman -S --noconfirm nodejs npm emacs git
+
+test:
+  stage: test
+  scripts:
+    - npm install
+    - npm run build
+    - npm run test
 
 pages:
   stage: site-publish
@@ -17,8 +27,6 @@ pages:
     ESSG_BASE_FOLDER: "piano"
   script:
     - npm install
-    - npm run build
-    - npm run test
     - npm run publish-pages
   artifacts:
     paths:
@@ -37,6 +45,5 @@ publish-lib:
   script:
     - npm install
     - npm run build
-    - npm run test
     - npm set //registry.npmjs.org/:_authToken ${NPM_TOKEN}
     - npm publish --access public --verbose
