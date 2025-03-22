@@ -2,6 +2,7 @@ class PianoApp extends HTMLElement {
 	connectedCallback() {
 		this.$pianoApp = document.createElement("piano-vst");
 		this.$details = document.createElement("details");
+		this.$details.setAttribute("open", true);
 		this.$summary = document.createElement("summary");
 		this.$fullscreen = this.createFullscreen();
 		this.render();
@@ -27,7 +28,7 @@ class PianoApp extends HTMLElement {
 			document.exitFullscreen();
 		} else {
 			this.setAttribute("fullscreen", "true");
-			this.$details.setAttribute("open", "");
+			this.$details.removeAttribute("open");
 			this.requestFullscreen();
 		}
 	}
