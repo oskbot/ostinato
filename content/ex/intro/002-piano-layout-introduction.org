@@ -7,6 +7,14 @@ pressed (the ones on this page do not).
 Here is the visual layout of the keys of a piano keyboard.
 #+begin_export html
 <piano-layout id="show-notes" show-notes="true" ></piano-layout>
+<quest-list></quest-list>
+<script type="module">
+  // Register a quest from this section: play any note
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: { id: 'play-one-note', type: 'pressAnyNote', label: 'Play one note of the global piano keys' },
+    bubbles: true
+  }));
+</script>
 #+end_export
 #+BEGIN_EXPORT html
 <style>
@@ -50,3 +58,4 @@ This layout, has twice the number of keys, 24. The same "pattern of keys" repeat
 - [ ] do you see the pattern of black and white keys/notes, repeating itself?
 - [ ] do you see the groups of 2 black notes, and the group of 3 black notes?
 - [ ]
+

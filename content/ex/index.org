@@ -22,53 +22,70 @@ piano-layout with a touch screen, mouse, keyboard (computer,midi).
 
 * Exercises
 
-- [[file:001-without-a-piano.org]]
-- [[file:002-piano-layout-introduction.org]]
-- [[file:003-the-notes-and-the-keys.org]]
-- [[file:004-piano-keyboard-note-sound.org]]
+#+BEGIN_SRC elisp :exports results :results value raw :wrap export html :eval yes
+(require 'seq)
 
-* COMMENT Exercises & explorations
+(defun sct/exercise-files-recursive (dir)
+  "Return absolute paths of exercise .org files under DIR recursively, excluding index.org."
+  (let* ((all (directory-files-recursively dir "\\.org$")))
+    (seq-filter (lambda (f)
+                  (and (string-match-p "\\.org$" f)
+                       (not (string-match-p "/index\\.org$" f))
+                       (string-match-p "^[0-9]" (file-name-nondirectory f))))
+                all)))
 
-#+begin_export html
-<style>
-	body-menu[name="ex"] menu {
-		list-style: number;
-	}
-</style>
+(defun sct/read-title (file)
+  "Read #+TITLE from FILE, fallback to its base name."
+  (with-temp-buffer
+    (insert-file-contents file nil 0 2048)
+    (goto-char (point-min))
+    (if (re-search-forward "^#\\+TITLE:\\s-*\\(.*\\)$" nil t)
+        (string-trim (match-string 1))
+      (file-name-base file))))
 
-<script type="module">
-import {
-	createElement,
-	deleteElement,
-	getCurrentScript,
-	insertBefore,
-	SITE_BASE,
-} from "../assets/js-utils/index.js"
+(defun sct/slug->title (slug)
+  (let ((name (file-name-nondirectory (directory-file-name slug))))
+    (capitalize (replace-regexp-in-string "[-_]" " " name))))
 
-const $menu = createElement({
-	element: 'body-menu',
-	name: "ex",
-	items: [
-		{
-			innerText: 'without a piano keyboard',
-			href: `ex/001-without-a-piano`,
-		},
-		{
-			innerText: 'introduction to the piano layout',
-			href: `ex/002-piano-layout-introduction`,
-		},
-		{
-			innerText: 'the 12 keys of the piano',
-			href: `ex/003-the-notes-and-the-keys`,
-		},
-		{
-			innerText: 'listen to the sound (pitch) of the notes',
-			href: `ex/004-piano-keyboard-note-sound`,
-		},
-	],
-})
-const thisScript = getCurrentScript()
-insertBefore($menu, thisScript)
-deleteElement(thisScript)
-</script>
-#+end_export
+(defun sct/group-by-section (base files)
+  "Group FILES by their first-level subdirectory under BASE.
+Return alist of (section-path . (file1 file2 ...)). Files directly in BASE go under nil key."
+  (let ((tbl (make-hash-table :test 'equal)))
+    (dolist (f files)
+      (let* ((rel (file-relative-name f base))
+             (parts (split-string rel "/" t))
+             (section (if (> (length parts) 1) (car parts) nil)))
+        (push f (gethash section tbl nil))
+        (puthash section (gethash section tbl) tbl)))
+    (let (alist)
+      (maphash (lambda (k v) (push (cons k (sort v #'string-lessp)) alist)) tbl)
+      (sort alist (lambda (a b)
+                    (string-lessp (or (car a) "") (or (car b) ""))))))
+
+(defun sct/exercises->html (base files)
+  "Generate HTML grouped by section (subfolder)."
+  (let* ((groups (sct/group-by-section base files))
+         (html
+          (mapconcat
+           (lambda (entry)
+             (let* ((section (car entry))
+                    (files (cdr entry))
+                    (title (if section (sct/slug->title section) "General"))
+                    (items
+                     (mapconcat
+                      (lambda (f)
+                        (let* ((rel (file-relative-name f base))
+                               (base-html (concat (file-name-sans-extension rel) ".html"))
+                               (t (sct/read-title f)))
+                          (format "  <li><a href=\"%s\">%s</a></li>" base-html t)))
+                      files "\n")))
+               (format "<h3>%s</h3>\n<ul class=\"exercise-list\">\n%s\n</ul>" title items)))
+           groups
+           "\n")))
+    html))
+
+(let* ((base (or (and (buffer-file-name) (file-name-directory (buffer-file-name)))
+                 default-directory))
+       (files (sct/exercise-files-recursive base)))
+  (sct/exercises->html base files))
+#+END_SRC

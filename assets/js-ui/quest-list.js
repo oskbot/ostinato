@@ -1,0 +1,217 @@
+import { MIDI_NOTES, MIDI_NOTES_MAP } from "../js/midi-gm.js";
+
+/*
+  <quest-list quests='[
+    {"id":"press-c1", "type":"pressNote", "note":"C1", "label":"Press C1"}
+  ]'></quest-list>
+
+  Supported quest types (initial):
+  - pressNote: { id, label, midi?: number, note?: "C1" }
+*/
+
+const parseNoteToMidi = (noteStr) => {
+  if (typeof noteStr !== "string") return undefined;
+  // e.g., "C#4" or "C4"
+  const m = noteStr.match(/^([A-G])(#?)(-?\d{1,2})$/i);
+  if (!m) return undefined;
+  const name = m[1].toUpperCase() + (m[2] || "");
+  const octave = parseInt(m[3], 10);
+  const list = MIDI_NOTES[name];
+  if (!list || typeof octave !== "number") return undefined;
+  const midi = list[octave];
+  return midi;
+};
+
+const normalizeTarget = (token) => {
+  if (typeof token === "number") return { kind: "midi", value: token };
+  if (typeof token === "string") {
+    const midi = parseNoteToMidi(token);
+    if (typeof midi === "number") return { kind: "midi", value: midi };
+    // treat as note name any-octave
+    return { kind: "name", value: token.toUpperCase() };
+  }
+  if (token && token.note) {
+    const midi = parseNoteToMidi(token.note);
+    if (typeof midi === "number") return { kind: "midi", value: midi };
+  }
+  if (token && token.name) return { kind: "name", value: String(token.name).toUpperCase() };
+  return null;
+};
+
+export default class QuestList extends HTMLElement {
+  static get observedAttributes() {
+    return ["quests"];
+  }
+
+  constructor() {
+    super();
+    this._quests = [];
+    this._onNoteOn = this.onNoteOn.bind(this);
+    this._onQuestAdd = this.onQuestAdd.bind(this);
+    this._state = {};
+  }
+
+  connectedCallback() {
+    try { this._quests = this.parseQuestsAttr(); } catch (e) {}
+    document.addEventListener("noteon", this._onNoteOn, true);
+    document.addEventListener("quest:add", this._onQuestAdd, true);
+    this.render();
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener("noteon", this._onNoteOn, true);
+    document.removeEventListener("quest:add", this._onQuestAdd, true);
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (name === "quests" && oldVal !== newVal) {
+      try { this._quests = this.parseQuestsAttr(); } catch (e) {}
+      this.render();
+    }
+  }
+
+  set quests(qs) {
+    this._quests = Array.isArray(qs) ? qs : [];
+    this.render();
+  }
+
+  get quests() {
+    return this._quests || [];
+  }
+
+  parseQuestsAttr() {
+    const raw = this.getAttribute("quests");
+    if (!raw) return [];
+    const qs = JSON.parse(raw);
+    return qs.map((q) => this.normalizeQuest(q));
+  }
+
+  normalizeQuest(q) {
+    const quest = { id: q.id || crypto.randomUUID(), type: q.type || "pressNote", label: q.label || "" };
+    if (quest.type === "pressNote") {
+      let midi = q.midi;
+      if (!midi && q.note) midi = parseNoteToMidi(q.note);
+      quest.midi = midi;
+      quest.note = q.note;
+    }
+    if (quest.type === "pressNoteName") {
+      quest.name = (q.name || q.noteName || q.note || "").toUpperCase();
+    }
+    if (quest.type === "sequence") {
+      const tokens = Array.isArray(q.notes) ? q.notes.map(normalizeTarget).filter(Boolean) : [];
+      quest.tokens = tokens;
+    }
+    if (quest.type === "chord") {
+      const tokens = Array.isArray(q.notes) ? q.notes.map(normalizeTarget).filter(Boolean) : [];
+      quest.tokens = tokens;
+      quest.windowMs = Number(q.windowMs || 1000);
+    }
+    quest.done = !!q.done;
+    return quest;
+  }
+
+  markDone(id) {
+    const qs = this.quests.map((q) => (q.id === id ? { ...q, done: true } : q));
+    this._quests = qs;
+    this.render();
+  }
+
+  onNoteOn(ev) {
+    // ev.detail contains { name, octave, midi, ... }
+    const note = ev.detail || {};
+    if (!note || typeof note.midi !== "number") return;
+    // Resolve pending pressNote quests
+    let updated = false;
+    this._quests = this._quests.map((q) => {
+      if (!q.done && q.type === "pressNote") {
+        const midi = q.midi || (q.note ? parseNoteToMidi(q.note) : undefined);
+        if (midi === note.midi) {
+          updated = true;
+          return { ...q, done: true };
+        }
+      }
+      if (!q.done && q.type === "pressAnyNote") {
+        updated = true;
+        return { ...q, done: true };
+      }
+      if (!q.done && q.type === "pressNoteName") {
+        const want = (q.name || q.noteName || q.note || "").toUpperCase();
+        if (want && note.name && note.name.toUpperCase() === want) {
+          updated = true;
+          return { ...q, done: true };
+        }
+      }
+      if (!q.done && q.type === "sequence" && Array.isArray(q.tokens) && q.tokens.length) {
+        const st = this._state[q.id] || { index: 0 };
+        const target = q.tokens[st.index];
+        if (target && this.noteMatchesTarget(note, target)) {
+          st.index += 1;
+          this._state[q.id] = st;
+          if (st.index >= q.tokens.length) {
+            updated = true;
+            return { ...q, done: true };
+          }
+        }
+      }
+      if (!q.done && q.type === "chord" && Array.isArray(q.tokens) && q.tokens.length) {
+        const now = performance.now();
+        const st = this._state[q.id] || { matched: Array(q.tokens.length).fill(null) };
+        // Try to match any unmatched target
+        for (let i = 0; i < q.tokens.length; i++) {
+          if (st.matched[i]) continue;
+          if (this.noteMatchesTarget(note, q.tokens[i])) {
+            st.matched[i] = now;
+            break;
+          }
+        }
+        this._state[q.id] = st;
+        // Check completion within window
+        if (st.matched.every(Boolean)) {
+          const times = st.matched;
+          const span = Math.max.apply(null, times) - Math.min.apply(null, times);
+          if (span <= (q.windowMs || 1000)) {
+            updated = true;
+            return { ...q, done: true };
+          }
+        }
+      }
+      return q;
+    });
+    if (updated) this.render();
+  }
+
+  noteMatchesTarget(note, target) {
+    if (!target) return false;
+    if (target.kind === "midi") return note.midi === target.value;
+    if (target.kind === "name") return (note.name || "").toUpperCase() === target.value;
+    return false;
+  }
+
+  onQuestAdd(ev) {
+    const q = ev.detail || {};
+    const nq = this.normalizeQuest(q);
+    // If already present, replace; else add
+    const idx = this._quests.findIndex((x) => x.id === nq.id);
+    if (idx >= 0) {
+      this._quests[idx] = { ...this._quests[idx], ...nq };
+    } else {
+      this._quests.push(nq);
+    }
+    this.render();
+  }
+
+  render() {
+    this.innerHTML = "";
+    const title = document.createElement("h3");
+    title.innerText = "Quests";
+    const list = document.createElement("ul");
+    this.quests.forEach((q) => {
+      const li = document.createElement("li");
+      const status = q.done ? "[x]" : "[ ]";
+      const label = q.label || q.id;
+      li.innerText = `${status} ${label}`;
+      list.appendChild(li);
+    });
+    this.append(title, list);
+  }
+}

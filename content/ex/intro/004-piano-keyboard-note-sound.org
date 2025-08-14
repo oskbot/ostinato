@@ -3,6 +3,21 @@ Click each note, key of the piano keyboard, and listen to their sound.
 
 #+begin_export html
 <piano-vst></piano-vst>
+<quest-list quests='[
+  {"id":"press-c3","type":"pressNote","note":"C3","label":"Press C3"},
+  {"id":"press-g3","type":"pressNote","note":"G3","label":"Press G3"}
+]'></quest-list>
+<script type="module">
+  // Add sequence and chord quests for practice
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: { id: 'seq-ceg', type: 'sequence', notes: ['C4','E4','G4'], label: 'Play C, then E, then G' },
+    bubbles: true
+  }));
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: { id: 'chord-ceg', type: 'chord', notes: ['C4','E4','G4'], windowMs: 1200, label: 'Play C–E–G together' },
+    bubbles: true
+  }));
+</script>
 #+end_export
 
 Here are displayed a few =octaves= of the piano; starting from the third (3) octave, until the 6th octave.
@@ -20,3 +35,4 @@ recognize a note someone whistles in the street).
 #+end_quote
 
 Each note has a different sound, because of its [[https://en.wikipedia.org/wiki/Pitch_(music)][pitch (wikipedia)]].
+

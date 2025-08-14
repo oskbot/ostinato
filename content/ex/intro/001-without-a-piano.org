@@ -35,3 +35,15 @@ Variations:
 It is possible to practise this a bit everywhere and even for a brief moment.
 Also this can be used later on the keyboard.
 #+end_quote
+
+#+begin_export html
+<quest-list></quest-list>
+<script type="module">
+  // Example non-note quest placeholder (manual check later or future features)
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: { id: 'finger-independence', type: 'text', label: 'Practice finger independence on a table' },
+    bubbles: true
+  }));
+</script>
+#+end_export
+

@@ -4,12 +4,14 @@ import HeadBase from "./head-base.js";
 import HeadFavicon from "./head-favicon.js";
 import BodyMenu from "./body-menu.js";
 import CheckboxCount from "./checkbox-count.js";
+import QuestList from "./quest-list.js";
 
 const componentDefinitions = {
 	"head-base": HeadBase,
 	"head-favicon": HeadFavicon,
 	"body-menu": BodyMenu,
 	"checkbox-count": CheckboxCount,
+	"quest-list": QuestList,
 };
 
 /* auto define all components when importing from here */
