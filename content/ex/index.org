@@ -22,7 +22,7 @@ piano-layout with a touch screen, mouse, keyboard (computer,midi).
 
 * Exercises
 
-#+BEGIN_SRC elisp :exports results :results value raw :wrap export html :eval yes
+#+BEGIN_SRC elisp :exports results :results value raw :wrap "export html" :eval yes
 (require 'seq)
 
 (defun sct/exercise-files-recursive (dir)
@@ -61,6 +61,7 @@ Return alist of (section-path . (file1 file2 ...)). Files directly in BASE go un
       (maphash (lambda (k v) (push (cons k (sort v #'string-lessp)) alist)) tbl)
       (sort alist (lambda (a b)
                     (string-lessp (or (car a) "") (or (car b) ""))))))
+  ) ;; <-- extra ) to close the defun
 
 (defun sct/exercises->html (base files)
   "Generate HTML grouped by section (subfolder)."
@@ -76,8 +77,8 @@ Return alist of (section-path . (file1 file2 ...)). Files directly in BASE go un
                       (lambda (f)
                         (let* ((rel (file-relative-name f base))
                                (base-html (concat (file-name-sans-extension rel) ".html"))
-                               (t (sct/read-title f)))
-                          (format "  <li><a href=\"%s\">%s</a></li>" base-html t)))
+                               (title (sct/read-title f)))
+                          (format "  <li><a href=\"%s\">%s</a></li>" base-html title)))
                       files "\n")))
                (format "<h3>%s</h3>\n<ul class=\"exercise-list\">\n%s\n</ul>" title items)))
            groups
