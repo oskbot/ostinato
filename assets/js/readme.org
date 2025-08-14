@@ -11,3 +11,25 @@
   ></piano-layout>
 
 #+end_src
+
+* Registering custom sounds
+
+You can register new sounds so they appear in the piano sound selector and work with the same play/stop logic as built-ins.
+
+#+begin_src js
+import { soundRegistry } from "@sctlib/piano";
+
+// Register a new oscillator-based sound
+soundRegistry.register({ id: "custom-wave", label: "Custom Wave", kind: "oscillator" });
+
+// Register a new AudioSynth instrument (id must be supported by AudioSynth)
+soundRegistry.register({ id: "my-instrument", label: "My Instrument", kind: "audiosynth" });
+#+end_src
+
+After registration, reload your page. The new entries appear in the sound dropdown of the piano UI.
+
+* Built-in piano synth (no external libs)
+
+A built-in piano-like synth sound is provided via the registry as `piano-synth`. It uses Web Audio (partials, noise burst, filter envelope) and a lightweight generated reverb — no external imports.
+
+It appears automatically in the sound selector once the component is connected.

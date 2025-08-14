@@ -1,16 +1,23 @@
 import { noteTable } from "../config.js";
 import { MIDI_NOTES_MAP } from "../midi-gm.js";
-import {
-	Synth,
-	AudioSynth,
-	AudioSynthInstrument,
-} from "../../libs/audiosynth.js";
+import { soundRegistry } from "../sound-registry.js";
+import { registerPianoSynth } from "../synths/piano.js";
+import { registerWaveSine } from "../synths/wave-sine.js";
+import { registerWaveSquare } from "../synths/wave-square.js";
+import { registerWaveTriangle } from "../synths/wave-triangle.js";
+import { registerWaveSawtooth } from "../synths/wave-sawtooth.js";
+import { registerAudioSynthPiano } from "../synths/as-piano.js";
+import { registerAudioSynthOrgan } from "../synths/as-organ.js";
+import { registerAudioSynthOrgan2 } from "../synths/as-organ2.js";
+import { registerAudioSynthAcoustic } from "../synths/as-acoustic.js";
+import { registerAudioSynthEdm } from "../synths/as-edm.js";
+import { registerFmEpiano } from "../synths/fm-epiano.js";
+import { registerPad } from "../synths/pad.js";
+import { registerBell } from "../synths/bell.js";
+import { registerChipLead } from "../synths/chip-lead.js";
+import { Synth } from "../../libs/audiosynth.js";
 
 export default class PianoAudio extends HTMLElement {
-	get waveforms() {
-		return ["triangle", "square", "sine", "sawtooth"];
-	}
-
 	get MAX_GAIN() {
 		return 0.5;
 	}
@@ -23,14 +30,16 @@ export default class PianoAudio extends HTMLElement {
 		super();
 		this.midiNotes = {};
 		this.heldMidiNotes = {};
-		this.midiOscillators = {};
-		this.audioOscillators = {};
+		this.voices = {}; // active voices by midi
 		this.adsr = {
 			attack: 10,
 			decay: 400,
 			sustain: 600,
 			release: 300,
 		};
+
+		// Selected sound id from the registry
+		this.selectedSoundId = null;
 	}
 
 	connectedCallback() {
@@ -38,26 +47,58 @@ export default class PianoAudio extends HTMLElement {
 
 		this.audioContext = new (window.AudioContext ||
 			window.webkitAudioContext)();
-		this.oscList = [];
 		this.noteTable = noteTable;
-		this.oscillatorType = this.waveforms[0];
+
+		// Register built-in synths
+		registerWaveSine();
+		registerWaveSquare();
+		registerWaveTriangle();
+		registerWaveSawtooth();
+		registerAudioSynthPiano();
+		registerAudioSynthOrgan();
+		registerAudioSynthOrgan2();
+		registerAudioSynthAcoustic();
+		registerAudioSynthEdm();
+		registerPianoSynth();
+		registerFmEpiano();
+		registerPad();
+		registerBell();
+		registerChipLead();
+
+		// Default sound: Piano (synth)
+		this.selectedSoundId = "piano-synth";
 
 		this.mainGainNode = this.audioContext.createGain();
 		this.mainGainNode.connect(this.audioContext.destination);
 		this.mainGainNode.gain.value = INITIAL_VOLUME;
 		Synth.setVolume(INITIAL_VOLUME);
 
-		const piano = Synth.createInstrument("piano");
-		const organ = Synth.createInstrument("organ");
-		const organ2 = Synth.createInstrument("organ2");
-		const acoustic = Synth.createInstrument("acoustic");
-		const edm = Synth.createInstrument("edm");
+		// Create a lightweight global reverb (generated impulse)
+		this.setupReverb();
 
-		this.audioSynthInstruments = [piano, organ, organ2, acoustic, edm];
-		this.audioSynthInstrumentNames = this.audioSynthInstruments.map(
-			(instru) => instru.name
-		);
 		this.render();
+	}
+
+	setupReverb() {
+		const ctx = this.audioContext;
+		const seconds = 1.2;
+		const sampleRate = ctx.sampleRate;
+		const length = Math.floor(sampleRate * seconds);
+		const impulse = ctx.createBuffer(2, length, sampleRate);
+		for (let c = 0; c < 2; c++) {
+			const data = impulse.getChannelData(c);
+			for (let i = 0; i < length; i++) {
+				// simple exponential decay noise IR
+				const t = i / length;
+				data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.0);
+			}
+		}
+		this.reverb = ctx.createConvolver();
+		this.reverb.buffer = impulse;
+		this.reverbWetGain = ctx.createGain();
+		this.reverbWetGain.gain.value = 0.12;
+		this.reverb.connect(this.reverbWetGain);
+		this.reverbWetGain.connect(this.mainGainNode);
 	}
 
 	getMidiNoteInfo(midiNote) {
@@ -77,19 +118,23 @@ export default class PianoAudio extends HTMLElement {
 		this.heldMidiNotes = {};
 	}
 
-	playNote({ octave, name, midi }) {
+	async playNote({ octave, name, midi, velocity }) {
 		const { sustain } = this.adsr;
-		if (this.waveforms.includes(this.oscillatorType)) {
-			const octaveData = this.noteTable[octave];
-			if (!octaveData) return;
-			const noteFrequence = octaveData[name];
-			if (noteFrequence) {
-				const oscillator = this.playTone(noteFrequence);
-				this.midiOscillators[midi] = oscillator;
-			}
-		}
-		if (this.audioSynthInstrumentNames.includes(this.oscillatorType)) {
-			this.playInstrument({ octave, name, midi });
+		const provider = soundRegistry.get(this.selectedSoundId);
+
+		// Common frequency lookup for synth providers
+		let noteFrequence = null;
+		const octaveData = this.noteTable[octave];
+		if (octaveData) noteFrequence = octaveData[name];
+		if (provider && typeof provider.createVoice === "function") {
+			const voice = await provider.createVoice({
+				ctx: this.audioContext,
+				mainGainNode: this.mainGainNode,
+				note: { name, octave, midi, velocity, frequency: noteFrequence },
+				adsr: this.adsr,
+				utils: { reverb: this.reverb, reverbWetGain: this.reverbWetGain },
+			});
+			this.voices[midi] = voice;
 		}
 		this.midiNotes[midi] = true;
 		if (this.sustainPedalActive) {
@@ -103,13 +148,11 @@ export default class PianoAudio extends HTMLElement {
 		}
 		if (this.heldMidiNotes[note.midi]) return;
 
-		if (this.waveforms.includes(this.oscillatorType)) {
-			this.stopTone(note);
+		const voice = this.voices[note.midi];
+		if (voice && typeof voice.stop === "function") {
+			voice.stop(this.audioContext.currentTime);
 		}
-
-		if (this.audioSynthInstrumentNames.includes(this.oscillatorType)) {
-			this.stopInstrument(note);
-		}
+		delete this.voices[note.midi];
 		if (this.heldMidiNotes[note.midi]) {
 			delete this.heldMidiNotes[note.midi];
 			return;
@@ -117,76 +160,22 @@ export default class PianoAudio extends HTMLElement {
 		delete this.midiNotes[note.midi];
 	}
 
-	stopTone({ midi }) {
-		if (!this.midiOscillators[midi]) return;
-		const { oscillator, gainNode } = this.midiOscillators[midi];
-		if (!oscillator) return;
-
-		const { release } = this.adsr;
-		const currentTime = this.audioContext.currentTime;
-
-		gainNode.gain.cancelScheduledValues(currentTime);
-		gainNode.gain.setValueAtTime(gainNode.gain.value, currentTime);
-		gainNode.gain.linearRampToValueAtTime(0, currentTime + release / 1000); // release
-
-		oscillator.stop(currentTime + release / 1000);
-		delete this.midiOscillators[midi];
-	}
-	stopInstrument({ midi }) {
-		if (!this.audioOscillators[midi]) return;
-		const { gainNode, source } = this.audioOscillators[midi];
-		if (gainNode) {
-			const { release } = this.adsr;
-			const currentTime = this.audioContext.currentTime;
-
-			gainNode.gain.cancelScheduledValues(currentTime);
-			gainNode.gain.linearRampToValueAtTime(0, currentTime + release / 1000);
-
-			source.stop(currentTime + release / 1000);
-		}
-
-		delete this.audioOscillators[midi];
-	}
-	playTone(freq) {
-		let osc = this.audioContext.createOscillator();
-		osc.type = this.oscillatorType;
-		osc.frequency.value = freq;
-
-		const gainNode = this.audioContext.createGain();
-		gainNode.gain.value = 0;
-		osc.connect(gainNode);
-		gainNode.connect(this.mainGainNode);
-
-		const { attack, decay, sustain, release } = this.adsr;
-		const currentTime = this.audioContext.currentTime;
-
-		gainNode.gain.setValueAtTime(0, currentTime);
-		gainNode.gain.linearRampToValueAtTime(
-			this.MAX_GAIN,
-			currentTime + attack / 1000
-		);
-		gainNode.gain.linearRampToValueAtTime(
-			this.MAX_GAIN * (sustain / 1000),
-			currentTime + attack / 1000 + decay / 1000
-		);
-		gainNode.gain.linearRampToValueAtTime(
-			0,
-			currentTime +
-				attack / 1000 +
-				decay / 1000 +
-				sustain / 1000 +
-				release / 1000
-		);
-
+	// Voice stopping is handled in stopNote via provider voice.stop
+	playOscillatorVoice({ waveform, frequency, midi, velocity }) {
+		const ctx = this.audioContext;
+		const chain = this.createVoiceChain({ midi, velocity });
+		const osc = ctx.createOscillator();
+		osc.type = waveform || "sine";
+		osc.frequency.value = frequency;
+		osc.connect(chain.input);
 		osc.start();
-
-		return { oscillator: osc, gainNode: gainNode };
+		return { osc, chain };
 	}
 
-	async playInstrument({ name, octave, midi }) {
+	async playInstrument({ name, octave, midi, velocity }) {
 		const { attack, decay, sustain, release } = this.adsr;
 		const instrumentIndex = this.audioSynthInstrumentNames.indexOf(
-			this.oscillatorType
+			this.selectedSoundId,
 		);
 		const instrument = this.audioSynthInstruments[instrumentIndex];
 
@@ -203,69 +192,47 @@ export default class PianoAudio extends HTMLElement {
 		// Create an audio buffer source node
 		const source = this.audioContext.createBufferSource();
 		source.buffer = audioBuffer;
-
-		const gainNode = this.audioContext.createGain();
-		gainNode.gain.value = 0;
-		source.connect(gainNode);
-		gainNode.connect(this.audioContext.destination);
+		const chain = this.createVoiceChain({ midi, velocity: velocity || 100 });
+		source.connect(chain.input);
 		source.start();
-
-		const currentTime = this.audioContext.currentTime;
-		gainNode.gain.linearRampToValueAtTime(
-			this.MAX_GAIN,
-			currentTime + attack / 1000
-		);
-		gainNode.gain.linearRampToValueAtTime(
-			this.MAX_GAIN * (sustain / 1000),
-			currentTime + attack / 1000 + decay / 1000
-		);
-		gainNode.gain.linearRampToValueAtTime(
-			0,
-			currentTime +
-				attack / 1000 +
-				decay / 1000 +
-				sustain / 1000 +
-				release / 1000
-		);
-
-		this.audioOscillators[midi] = { source, gainNode };
+		this.audioOscillators[midi] = { source, chain };
 	}
 
 	onADSR({ target }) {
 		const { name, value } = target;
-		const param = event.target.name;
-		this.adsr[param] = Number(event.target.value);
+		this.adsr[name] = Number(value);
 	}
 
 	render() {
-		// Create the waveform selector
-		const $waveformSelector = this.createWaveformSelect();
-		this.appendChild($waveformSelector);
+		// Create the sound selector (waveforms + instruments from registry)
+		const $soundSelector = this.createSoundSelect();
+		this.appendChild($soundSelector);
 
 		// Create the ADSR input elements
 		const $adsrInputs = this.createADSRInput();
 		this.appendChild($adsrInputs);
 	}
 
-	createWaveformSelect() {
+	createSoundSelect() {
 		const $select = document.createElement("select");
-		[...this.waveforms, ...this.audioSynthInstrumentNames].forEach((type) => {
-			let option = document.createElement("option");
-			option.value = type;
-			option.text = type;
-			if (type === "sine") option.selected = true;
+		// Populate from registry
+		soundRegistry.list().forEach((provider) => {
+			const option = document.createElement("option");
+			option.value = provider.id;
+			option.text = provider.label || provider.id;
+			if (provider.id === this.selectedSoundId) option.selected = true;
 			$select.add(option);
 		});
-		let defaultOption = document.createElement("option");
+		const defaultOption = document.createElement("option");
 		defaultOption.text = "sound";
 		defaultOption.disabled = true;
-		defaultOption.selected = true;
+		defaultOption.selected = false;
 		$select.prepend(defaultOption);
 
-		// Update the oscillator type when the selected option changes
+		// Update the selected sound when the option changes
 		$select.addEventListener("change", (event) => {
 			const { value } = event.target;
-			this.oscillatorType = value;
+			this.selectedSoundId = value;
 		});
 		return $select;
 	}

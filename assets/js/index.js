@@ -8,6 +8,7 @@ import PianoMidi from "./components/piano-midi.js";
 import PianoVst from "./components/piano-vst.js";
 import PianoApp from "./components/piano-app.js";
 import MidiSequencer from "./components/midi-sequencer.js";
+import { soundRegistry, registerDefaultSounds } from "./sound-registry.js";
 
 const componentDefinitions = {
 	"piano-layout": PianoLayout,
@@ -31,4 +32,6 @@ export {
 	PianoVst,
 	PianoApp,
 	MidiSequencer,
+	soundRegistry,
+	registerDefaultSounds,
 };
