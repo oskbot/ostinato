@@ -33,6 +33,7 @@
     "files": ["tests/**/*"]
   },
   "@sctlib/emacs-ssg": {
-    "html-head": "<script type=\"module\" src=\"/js-ui/index.js\"></script>"
+    "html-head": "<script type=\"module\" src=\"/js-ui/index.js\"></script>",
+    "org-confirm-babel-evaluate": false
   }
 }
