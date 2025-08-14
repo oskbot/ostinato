@@ -23,7 +23,7 @@ piano-layout with a touch screen, mouse, keyboard (computer,midi).
 * Exercises
 
 # #+BEGIN_SRC elisp :exports results :results value raw :wrap "export html" :eval yes
-#+BEGIN_SRC elisp :exports results :wrap export html
+#+BEGIN_SRC elisp :exports results :wrap export html :eval yes
 (require 'seq)
 
 (defun sct/exercise-files-recursive (dir)
