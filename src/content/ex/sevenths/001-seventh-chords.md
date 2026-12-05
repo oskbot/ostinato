@@ -6,11 +6,17 @@ Take a triad, stack one more third on top, and the sound changes
 colour. That fourth note is the **seventh**, and it's the door into
 jazz. Three kinds do most of the work:
 
-```
-Cmaj7  C E G B  soft, dreamy
-Dm7    D F A C  mellow, smoky
-G7     G B D F  restless, wants home
-```
+**Cmaj7**, soft and dreamy:
+
+<key-map notes="C E G B"></key-map>
+
+**Dm7**, mellow and smoky:
+
+<key-map notes="D F A C"></key-map>
+
+**G7**, restless, it wants to go home:
+
+<key-map notes="G B D F"></key-map>
 
 Same trick every time: skip a key, play a key, four times.
 

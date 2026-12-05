@@ -8,14 +8,19 @@ you start hearing what's inside them.
 
 Three to start with. Count every key, black ones too:
 
-```
-minor third  3 keys  C → E♭
-  dark, the minor sound
-major third  4 keys  C → E
-  bright, the major sound
-fifth        7 keys  C → G
-  open and strong, a power chord
-```
+A **minor third**, 3 keys up, C to E♭: dark, the minor sound.
+
+<key-map notes="C Eb" marks="1 3" labels="all" play="notes"></key-map>
+
+A **major third**, 4 keys up, C to E: bright, the major sound.
+
+<key-map notes="C E" marks="1 4" labels="all" play="notes"></key-map>
+
+A **fifth**, 7 keys up, C to G: open and strong, a power chord.
+
+<key-map notes="C G" marks="1 7" labels="all" play="notes"></key-map>
+
+The numbers count keys from C, black ones too.
 
 <quest-list title="Play and listen">
 <quest-item type="sequence" quest-id="major-third" notes="C E">Play C, then E: a major third</quest-item>

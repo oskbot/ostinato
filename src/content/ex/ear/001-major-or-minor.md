@@ -9,17 +9,11 @@ chord sounds darker, more inward. Most of your sad songs live in minor.
 The only difference is one note: the middle one, the **third**, sits
 one key lower in minor.
 
-```
-C major: C E G
-  ▌ ▌   ▌
-|C|D|E|F|G|
- ^   ^   ^
+<key-map notes="C E G" marks="root 3rd 5th"></key-map>
 
-C minor: C E♭ G
-  ▌ ▌   ▌    E♭ is the black
-|C|D|E|F|G|  key just left of E
- ^  ^    ^
-```
+<key-map notes="C Eb G" marks="root 3rd 5th"></key-map>
+
+Tap a picture to hear it. E♭ is the black key just left of E.
 
 First with your hands: play C–E–G, then move the E down one key to E♭.
 Hear the light go out?

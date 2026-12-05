@@ -1,0 +1,135 @@
+/*
+  <key-map notes="C E G" marks="1 3 5"></key-map>
+
+  A picture of some piano keys with notes marked: for showing, not for
+  playing (that's <piano-layout>). Tap it to hear the marked notes.
+
+  Attributes:
+    notes    note names to mark, low to high: "C E G", "A C E", "C Eb G", "G B D F".
+             Each one is the next key up with that name, so "G B D F" climbs.
+    marks    words under the marked keys, one per note: "1 3 5" (fingers),
+             "root 3rd 5th"; "_" leaves one blank
+    from     the first key shown (default: the C at or below the first note)
+    octaves  how many octaves to draw (default: as many as the notes need)
+    labels   which white keys show their name: "marked" (default), "all", "none"
+    view     "keys" (default): drawn keys
+             "text": the same, as plain text you can copy into notes
+             "names": just the marked notes, in a row
+    play     "chord" (default), "notes" one by one, or "none"
+  Events out: notes:play { midi, gap }, on tap.
+*/
+import { NAMES, pretty } from "../music/chords.js";
+
+const FLATS = { Db: "C#", Eb: "D#", Fb: "E", Gb: "F#", Ab: "G#", Bb: "A#", Cb: "B" };
+const BLACK = [1, 3, 6, 8, 10];
+const pc = (name) => NAMES.indexOf(FLATS[name] || name);
+
+const STYLE = `
+key-map { display: block; margin: 1.2rem 0; max-width: 32rem; }
+key-map[play]:not([play="none"]), key-map:not([play]) { cursor: pointer; }
+key-map key-row { display: flex; position: relative; height: 6rem; }
+key-map key-row[marks] { margin-bottom: 1.4rem; }
+key-map key-cap { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 0.3rem; border: 1px solid #0002; border-radius: 0 0 0.35rem 0.35rem; background: white; font-size: 0.75rem; color: var(--color-text-info, gray); }
+key-map key-cap[black] { position: absolute; top: 0; height: 60%; background: #222; color: white; z-index: 1; border: 0; padding-bottom: 0.2rem; }
+key-map key-cap[on] { background: var(--color-hint, gold); color: inherit; font-weight: 700; }
+key-map key-cap[black][on] { background: var(--color-hint-deep, orange); }
+key-map key-cap small { position: absolute; top: calc(100% + 0.2rem); font-weight: 600; color: var(--color-accent, teal); white-space: nowrap; }
+key-map key-cap[black] small { top: calc(100% / 0.6 + 0.2rem); }
+key-map[playing] key-cap[on] { filter: brightness(1.08); }
+key-map pre { margin: 0; }
+key-map ol { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; margin: 0; list-style: none; }
+key-map ol li { display: flex; flex-direction: column; align-items: center; min-width: 2.6rem; padding: 0.3rem 0.5rem; border-radius: var(--radius, 0.6rem); background: var(--color-hint, gold); font-weight: 700; }
+key-map ol li small { font-weight: normal; font-size: 0.7rem; }
+`;
+
+export default class KeyMap extends HTMLElement {
+	static get observedAttributes() {
+		return ["notes", "marks", "from", "octaves", "labels", "view"];
+	}
+	connectedCallback() {
+		if (!document.getElementById("key-map-style")) {
+			const s = document.createElement("style");
+			s.id = "key-map-style";
+			s.textContent = STYLE;
+			document.head.append(s);
+		}
+		if (!this._onClick) {
+			this._onClick = () => this.play();
+			this.addEventListener("click", this._onClick);
+		}
+		this.render();
+	}
+	attributeChangedCallback() {
+		this.isConnected && this.render();
+	}
+
+	/* the marked notes as midi, climbing from around middle C */
+	get midi() {
+		const names = (this.getAttribute("notes") || "").split(/\s+/).filter((n) => pc(n) >= 0);
+		let prev = null;
+		return names.map((n) => (prev = prev === null ? 60 + pc(n) : prev + ((pc(n) - (prev % 12) + 12) % 12 || 12)));
+	}
+	get range() {
+		const midi = this.midi;
+		const first = midi[0] ?? 60;
+		const start = this.hasAttribute("from") ? pc(this.getAttribute("from")) : 0;
+		const from = first - ((first - start + 12) % 12);
+		const need = midi.length ? Math.floor((Math.max(...midi) - from) / 12) + 1 : 1;
+		const octaves = Number(this.getAttribute("octaves")) || need;
+		return { from, to: from + octaves * 12 };
+	}
+	render() {
+		const view = this.getAttribute("view") || "keys";
+		const midi = this.midi;
+		const names = (this.getAttribute("notes") || "").split(/\s+/).filter((n) => pc(n) >= 0);
+		const marks = (this.getAttribute("marks") || "").split(/\s+/).filter(Boolean).map((m) => (m === "_" ? "" : m));
+		const labels = this.getAttribute("labels") || "marked";
+		const { from, to } = this.range;
+		const markOf = (m) => marks[midi.indexOf(m)] || "";
+		const nameOf = (m) => (midi.includes(m) ? pretty(names[midi.indexOf(m)]) : NAMES[m % 12]);
+		this.setAttribute("aria-label", `Keys: ${names.map(pretty).join(", ")}`);
+		this.setAttribute("role", "img");
+
+		if (view === "names") {
+			this.innerHTML = `<ol>${midi.map((m) => `<li>${nameOf(m)}${markOf(m) ? `<small>${markOf(m)}</small>` : ""}</li>`).join("")}</ol>`;
+			return;
+		}
+		if (view === "text") {
+			// |C|D|E|: a white key is a letter, a black key sits on the bar after it
+			let keys = "|";
+			const top = [], under = [];
+			for (let m = from; m < to; m++) {
+				const on = midi.includes(m);
+				if (BLACK.includes(m % 12)) {
+					top[keys.length - 1] = on ? "▼" : "▌";
+					if (on) under[keys.length - 1] = "^";
+					continue;
+				}
+				if (on) under[keys.length] = "^";
+				keys += NAMES[m % 12] + "|";
+			}
+			const line = (arr) => Array.from({ length: keys.length }, (_, i) => arr[i] || " ").join("").trimEnd();
+			const marked = midi.map((m) => nameOf(m) + (markOf(m) ? ` (${markOf(m)})` : "")).join("  ");
+			this.innerHTML = `<pre>${line(top)}\n${keys}\n${line(under)}\n${marked}</pre>`;
+			return;
+		}
+		const caps = [];
+		let whites = 0;
+		for (let m = from; m < to; m++) {
+			const on = midi.includes(m);
+			const black = BLACK.includes(m % 12);
+			const label = black ? "" : labels === "all" || (labels === "marked" && on) ? nameOf(m) : "";
+			const mark = on && markOf(m) ? `<small>${markOf(m)}</small>` : "";
+			if (black) caps.push(`<key-cap black ${on ? "on" : ""} style="left: calc(100% / var(--whites) * (${whites} - 0.3)); width: calc(100% / var(--whites) * 0.6)">${on ? `<span>${nameOf(m)}</span>` : ""}${mark}</key-cap>`);
+			else (whites++, caps.push(`<key-cap ${on ? "on" : ""}>${label}${mark}</key-cap>`));
+		}
+		this.innerHTML = `<key-row style="--whites: ${whites}" ${marks.length ? "marks" : ""}>${caps.join("")}</key-row>`;
+	}
+	play() {
+		const how = this.getAttribute("play") || "chord";
+		if (how === "none" || !this.midi.length) return;
+		this.toggleAttribute("playing", true);
+		setTimeout(() => this.removeAttribute("playing"), 600);
+		this.dispatchEvent(new CustomEvent("notes:play", { bubbles: true, detail: { midi: this.midi, gap: how === "notes" ? 350 : 0 } }));
+	}
+}

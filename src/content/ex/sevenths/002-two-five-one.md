@@ -11,11 +11,19 @@ Here's the secret that makes it smooth. Don't jump your hand around.
 Play just two notes of each chord, the **third** and the **seventh**,
 and watch how little they move:
 
-```
-Dm7    F  C
-G7     F  B   C slides down to B
-Cmaj7  E  B   F slides down to E
-```
+**Dm7**
+
+<key-map notes="F C" marks="3rd 7th" from="C" octaves="2"></key-map>
+
+**G7**
+
+<key-map notes="F B" marks="7th 3rd" from="C" octaves="2"></key-map>
+
+**Cmaj7**
+
+<key-map notes="E B" marks="3rd 7th" from="C" octaves="2"></key-map>
+
+Dm7, then G7: the C slides down to B. Then Cmaj7: the F slides down to E.
 
 One finger moves at a time, one key down. That's **voice leading**,
 and it's most of what makes Bill Evans sound like Bill Evans.

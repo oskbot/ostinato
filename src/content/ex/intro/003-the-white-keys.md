@@ -4,10 +4,7 @@ title: "The white keys have names"
 
 Seven names, A to G, then they start again. From C going up:
 
-```
-  ▌ ▌   ▌ ▌ ▌
-|C|D|E|F|G|A|B|C|
-```
+<key-map notes="C D E F G A B C" labels="all" play="notes"></key-map>
 
 You don't need to memorise them all at once. Use the black keys:
 **D** sits between the two. **E** is just right of them. **G** and **A**

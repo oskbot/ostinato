@@ -5,11 +5,7 @@ title: "Twos and threes"
 Look at the black keys, not the white ones. They come in groups: **two**
 black keys, then **three**, then two, then three, over and over.
 
-```
-  two   three   two   three
-  ▌ ▌   ▌ ▌ ▌  ▌ ▌   ▌ ▌ ▌
-|C|D|E|F|G|A|B|C|D|E|F|G|A|B|
-```
+<key-map notes="C# D# F# G# A# C# D# F# G# A#" marks="two _ three _ _ two _ three _ _" labels="all" play="none"></key-map>
 
 That pattern is your map. Every note on the piano is found from it.
 
