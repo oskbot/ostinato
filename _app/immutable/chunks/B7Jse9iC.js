@@ -1,0 +1,3 @@
+import{A as e,I as t,M as n,R as r}from"./CUG8uO44.js";import"./COP_IwHJ.js";import{t as i}from"./CNg5RKCR.js";var a={title:`Lessons`,author:`sctlib`},o=n(`<p>Take them in order, at your own pace. Each one is short and ends in
+music. Use the keyboard at the bottom of the screen, a MIDI keyboard,
+or your computer keys.</p><!>`,1);function s(n){var a=o(),s=r(t(a));i(s,{}),e(n,a)}export{s as default,a as metadata};

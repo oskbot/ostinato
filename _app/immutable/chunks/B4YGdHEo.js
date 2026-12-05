@@ -1,5 +1,0 @@
-import{A as e,B as t,D as n,F as r,G as i,O as a,S as o,W as s,l as c,s as l,w as u,z as d}from"./CkxmhGxl.js";import{t as f}from"./fDIFXkP2.js";import"./BHf6hfte.js";import"./BoVgnyHc.js";var p={title:`info/about`,author:`sctlib`},m=u(`<p>About this project/site. Where it is going: <a>vision</a>.</p><blockquote><p>This is an ongoing experimental project. Requests, contributions and
-comments are welcome. There is inexact information that should be
-rectified.</p></blockquote><ul><li><a href="https://matrix.to/#/#piano:sctlib.org">matrix space</a> chat</li> <li><a href="mailto:incoming+sctlib-piano-33317124-issue-@incoming.gitlab.com">email</a> contact</li> <li><a href="https://gitlab.com/sctlib/piano/">code on gitlab</a> (<a href="https://www.gnu.org/licenses/gpl-3.0.en.html">GPLv3</a>)</li> <li>Content &amp; visual assets: Creative Commons
-[[https://creativecommons.org/licenses/by-nc-sa/4.0/][Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA
-4.0)]].</li></ul>`,1);function h(u,p){t(p,!1),l();var h=m(),g=a(h),_=e(n(g));s(),i(g),s(2),r(e=>c(_,`href`,e),[()=>f(`/info/vision`)]),o(u,h),d()}export{h as default,p as metadata};
