@@ -1,0 +1,315 @@
+/*
+	<jam-band chords='["Am","F","C","G"]' bpm="70" beats="4"></jam-band>
+
+	A small backing band (drums + bass) that loops a chord progression,
+	lights the current and next chord on every piano-layout of the page,
+	and listens to what you play to give musical feedback when you stop.
+*/
+
+const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const midiOf = (name, octave) => 12 * (octave + 1) + NAMES.indexOf(name);
+
+// Chord symbol -> notes, as triads voiced around middle C, with a root in the bass.
+const parseChord = (symbol) => {
+	const m = String(symbol).match(/^([A-G]#?)(m?)$/);
+	if (!m) throw new Error(`jam-band: unknown chord "${symbol}"`);
+	const root = NAMES.indexOf(m[1]);
+	const third = m[2] ? 3 : 4;
+	const pcs = [root, (root + third) % 12, (root + 7) % 12];
+	// right hand: lowest voicing with the root at or above E3 (midi 52)
+	let r = 48 + root;
+	if (r < 52) r += 12;
+	const voicing = [r, r + third, r + 7];
+	return {
+		symbol,
+		label: m[1].replace("#", "♯") + (m[2] ? "m" : ""),
+		names: pcs.map((pc) => NAMES[pc]),
+		voicing,
+		bass: 36 + root, // octave 2
+	};
+};
+
+const STYLE = `
+jam-band { display: block; margin: 1em 0; padding: 1em; border: 2px solid currentColor; border-radius: 0.5em; max-width: 36em; }
+jam-band .jb-chords { display: flex; align-items: baseline; gap: 1em; min-height: 3.5em; }
+jam-band .jb-now { font-size: 3em; font-weight: bold; }
+jam-band .jb-next { font-size: 1.3em; opacity: 0.6; }
+jam-band .jb-beats { display: flex; gap: 0.4em; margin: 0.5em 0; }
+jam-band .jb-beat { width: 0.9em; height: 0.9em; border-radius: 50%; border: 2px solid currentColor; opacity: 0.4; }
+jam-band .jb-beat[on] { background: currentColor; opacity: 1; }
+jam-band .jb-controls { display: flex; flex-wrap: wrap; gap: 1em; align-items: center; }
+jam-band .jb-controls button { font-size: 1.2em; padding: 0.3em 1em; }
+jam-band .jb-feedback { margin-top: 0.8em; font-style: italic; min-height: 1.4em; }
+piano-note[jam-hint="now"] piano-note-key { background-color: #ffd23f !important; box-shadow: inset 0 -0.6em 0 #ff8c00; }
+piano-note[jam-hint="next"] piano-note-key { box-shadow: inset 0 -0.5em 0 #ffd23f; }
+piano-note[jam-hint="bass"] piano-note-key { background-color: #8fd3ff !important; }
+`;
+
+export default class JamBand extends HTMLElement {
+	get chords() {
+		try {
+			return JSON.parse(this.getAttribute("chords")).map(parseChord);
+		} catch (e) {
+			return ["Am", "F", "C", "G"].map(parseChord);
+		}
+	}
+	get beats() {
+		return Number(this.getAttribute("beats")) || 4;
+	}
+
+	connectedCallback() {
+		if (!document.getElementById("jam-band-style")) {
+			const s = document.createElement("style");
+			s.id = "jam-band-style";
+			s.textContent = STYLE;
+			document.head.append(s);
+		}
+		this.bpm = Number(this.getAttribute("bpm")) || 70;
+		this.playing = false;
+		this.hints = true;
+		this._onNoteOn = this.onNoteOn.bind(this);
+		document.addEventListener("noteon", this._onNoteOn, true);
+		this.render();
+	}
+	disconnectedCallback() {
+		document.removeEventListener("noteon", this._onNoteOn, true);
+		this.stop();
+	}
+
+	render() {
+		this.innerHTML = `
+			<div class="jb-chords"><span class="jb-now">${this.chords.map((c) => c.label).join(" ")}</span><span class="jb-next"></span></div>
+			<div class="jb-beats">${Array.from({ length: this.beats }, () => `<span class="jb-beat"></span>`).join("")}</div>
+			<div class="jb-controls">
+				<button class="jb-play">▶ Play with the band</button>
+				<label>tempo <input class="jb-tempo" type="range" min="50" max="130" value="${this.bpm}"> <span class="jb-bpm">${this.bpm}</span></label>
+				<label><input class="jb-hints" type="checkbox" checked> light the keys</label>
+			</div>
+			<div class="jb-feedback"></div>`;
+		this.$now = this.querySelector(".jb-now");
+		this.$next = this.querySelector(".jb-next");
+		this.$beats = [...this.querySelectorAll(".jb-beat")];
+		this.$feedback = this.querySelector(".jb-feedback");
+		this.$play = this.querySelector(".jb-play");
+		this.$play.addEventListener("click", () => (this.playing ? this.stop() : this.start()));
+		this.querySelector(".jb-tempo").addEventListener("input", (e) => {
+			this.bpm = Number(e.target.value);
+			this.querySelector(".jb-bpm").innerText = this.bpm;
+		});
+		this.querySelector(".jb-hints").addEventListener("change", (e) => {
+			this.hints = e.target.checked;
+			if (!this.hints) this.clearHints();
+		});
+	}
+
+	/* audio */
+	start() {
+		this.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+		this.ctx.resume();
+		this.out = this.ctx.createGain();
+		this.out.gain.value = 0.6;
+		this.out.connect(this.ctx.destination);
+		this.noise ||= this.makeNoise();
+		this.playing = true;
+		this.step = -this.beats * 2; // count-in: one bar, in eighth notes
+		this.nextTime = this.ctx.currentTime + 0.1;
+		this.slots = []; // by bar: { chord, onset (perf ms), heard: Set, firstMs }
+		this.startPerf = null;
+		this.$feedback.innerText = "";
+		this.$play.innerText = "■ Stop";
+		this.querySelector(".jb-tempo").disabled = true;
+		this.timer = setInterval(() => this.schedule(), 25);
+	}
+	stop() {
+		if (!this.playing) return;
+		this.playing = false;
+		clearInterval(this.timer);
+		this.uiTimers?.forEach(clearTimeout);
+		this.uiTimers = [];
+		this.out?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+		this.$play.innerText = "▶ Play with the band";
+		this.querySelector(".jb-tempo").disabled = false;
+		this.$beats.forEach((b) => b.removeAttribute("on"));
+		this.clearHints();
+		this.$now.innerText = this.chords.map((c) => c.label).join(" ");
+		this.$next.innerText = "";
+		this.$feedback.innerText = this.feedback();
+	}
+	schedule() {
+		const eighth = 60 / this.bpm / 2;
+		while (this.nextTime < this.ctx.currentTime + 0.12) {
+			this.playStep(this.step, this.nextTime);
+			this.nextTime += eighth;
+			this.step++;
+		}
+	}
+	playStep(step, t) {
+		const beatsPerBar = this.beats;
+		const stepsPerBar = beatsPerBar * 2;
+		const perfAt = performance.now() + (t - this.ctx.currentTime) * 1000;
+		const ui = (fn) => (this.uiTimers ||= []).push(setTimeout(fn, Math.max(0, perfAt - performance.now())));
+		if (step < 0) {
+			// count-in: sticks on every beat
+			if (step % 2 === 0) {
+				this.hat(t, 0.5, 0.08);
+				const beat = (step + stepsPerBar) / 2;
+				ui(() => {
+					this.showBeat(beat);
+					this.$now.innerText = `${beat + 1}…`;
+					this.$next.innerText = `then ${this.chords[0].label}`;
+					if (beat === beatsPerBar - 1) this.showHints(null, this.chords[0]);
+				});
+			}
+			return;
+		}
+		const chords = this.chords;
+		const bar = Math.floor(step / stepsPerBar);
+		const inBar = step % stepsPerBar;
+		const chord = chords[bar % chords.length];
+		const next = chords[(bar + 1) % chords.length];
+		const beat = inBar / 2;
+		// drums: kick on 1, the "and" of 2, and 3; snare on 2 and 4; hats on eighths
+		this.hat(t, inBar % 2 ? 0.12 : 0.2);
+		if (inBar === 0 || inBar === 3 || inBar === 4) this.kick(t);
+		if (inBar === 2 || inBar === 6) this.snare(t);
+		// bass: root on 1 and 3, a pickup on the "and" of 4 toward the next chord
+		if (inBar === 0 || inBar === 4) this.bass(chord.bass, t, eighthSec(this.bpm) * 3.5);
+		if (inBar === stepsPerBar - 1) this.bass(next.bass, t, eighthSec(this.bpm) * 0.9, 0.5);
+		if (step === 0) this.startPerf = perfAt;
+		if (inBar % 2 === 0) {
+			ui(() => {
+				this.showBeat(beat);
+				if (beat === 0) {
+					this.$now.innerText = chord.label;
+					this.$next.innerText = `next ${next.label}`;
+					this.showHints(chord, null);
+				}
+				if (beat === beatsPerBar - 1) this.showHints(chord, next);
+			});
+		}
+	}
+	makeNoise() {
+		const len = this.ctx.sampleRate;
+		const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+		const d = buf.getChannelData(0);
+		for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+		return buf;
+	}
+	env(t, peak, decay) {
+		const g = this.ctx.createGain();
+		g.gain.setValueAtTime(0.0001, t);
+		g.gain.exponentialRampToValueAtTime(peak, t + 0.005);
+		g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+		g.connect(this.out);
+		return g;
+	}
+	kick(t) {
+		const o = this.ctx.createOscillator();
+		o.frequency.setValueAtTime(130, t);
+		o.frequency.exponentialRampToValueAtTime(45, t + 0.15);
+		o.connect(this.env(t, 0.9, 0.35));
+		o.start(t);
+		o.stop(t + 0.4);
+	}
+	snare(t) {
+		const n = this.ctx.createBufferSource();
+		n.buffer = this.noise;
+		const f = this.ctx.createBiquadFilter();
+		f.type = "bandpass";
+		f.frequency.value = 1800;
+		n.connect(f).connect(this.env(t, 0.5, 0.18));
+		n.start(t);
+		n.stop(t + 0.2);
+	}
+	hat(t, peak = 0.15, decay = 0.04) {
+		const n = this.ctx.createBufferSource();
+		n.buffer = this.noise;
+		const f = this.ctx.createBiquadFilter();
+		f.type = "highpass";
+		f.frequency.value = 7000;
+		n.connect(f).connect(this.env(t, peak, decay));
+		n.start(t);
+		n.stop(t + decay + 0.02);
+	}
+	bass(midi, t, dur, level = 0.7) {
+		const o = this.ctx.createOscillator();
+		o.type = "triangle";
+		o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+		const f = this.ctx.createBiquadFilter();
+		f.type = "lowpass";
+		f.frequency.value = 600;
+		const g = this.ctx.createGain();
+		g.gain.setValueAtTime(0.0001, t);
+		g.gain.exponentialRampToValueAtTime(level, t + 0.01);
+		g.gain.setTargetAtTime(0.0001, t + dur, 0.05);
+		o.connect(f).connect(g).connect(this.out);
+		o.start(t);
+		o.stop(t + dur + 0.3);
+	}
+
+	/* keys */
+	showBeat(beat) {
+		this.$beats.forEach((b, i) => (i === beat ? b.setAttribute("on", "") : b.removeAttribute("on")));
+	}
+	clearHints() {
+		document.querySelectorAll("piano-note[jam-hint]").forEach((n) => n.removeAttribute("jam-hint"));
+	}
+	showHints(now, next) {
+		this.clearHints();
+		if (!this.hints) return;
+		const mark = (midi, kind) => document.querySelectorAll(`piano-note[midi="${midi}"]`).forEach((n) => n.setAttribute("jam-hint", kind));
+		if (next) next.voicing.forEach((m) => mark(m, "next"));
+		if (now) {
+			// bass root in octave 2, and 3 when the keyboard starts higher
+			[now.bass, now.bass + 12].filter((m) => !now.voicing.includes(m)).forEach((m) => mark(m, "bass"));
+			now.voicing.forEach((m) => mark(m, "now"));
+		}
+	}
+
+	/* listening */
+	onNoteOn(ev) {
+		const note = ev.detail || {};
+		if (!this.playing || this.startPerf == null || !note.name) return;
+		const now = performance.now();
+		const beatMs = 60000 / this.bpm;
+		const barMs = beatMs * this.beats;
+		// a note up to a third of a beat before a downbeat counts for that chord
+		const bar = Math.floor((now - this.startPerf + beatMs / 3) / barMs);
+		if (bar < 0) return;
+		const chords = this.chords;
+		this.slots[bar] ||= { chord: chords[bar % chords.length], onset: this.startPerf + bar * barMs, heard: new Set(), firstMs: null };
+		this.take(this.slots[bar], note.name, now);
+	}
+	take(slot, name, at) {
+		if (!slot.chord.names.includes(name)) return (slot.wrong = (slot.wrong || 0) + 1);
+		slot.heard.add(name);
+		if (slot.firstMs === null) slot.firstMs = at - slot.onset;
+	}
+	feedback() {
+		// every full bar the band played counts, played along or not
+		const bars = this.startPerf == null ? 0 : Math.floor((performance.now() - this.startPerf) / ((60000 / this.bpm) * this.beats));
+		const chords = this.chords;
+		const slots = Array.from({ length: bars }, (_, i) => this.slots[i] || { chord: chords[i % chords.length], heard: new Set(), firstMs: null });
+		const played = slots.filter((s) => s.heard.size);
+		if (!slots.length) return "";
+		if (!played.length) return "The band played alone that time. Join in on the next round, even with one note.";
+		const lines = [];
+		const full = slots.filter((s) => s.heard.size === 3).length;
+		if (full === slots.length) lines.push("You found every chord.");
+		else {
+			const misses = {};
+			slots.filter((s) => s.heard.size < 3).forEach((s) => (misses[s.chord.label] = (misses[s.chord.label] || 0) + 1));
+			const worst = Object.entries(misses).sort((a, b) => b[1] - a[1])[0][0];
+			lines.push(full ? `Most chords landed; ${worst} kept slipping away. Try it alone a few times, slowly.` : `The chords are still forming. Start with just the bass note, then add the rest.`);
+		}
+		const times = played.map((s) => s.firstMs).filter((x) => x !== null);
+		const avg = times.reduce((a, b) => a + b, 0) / (times.length || 1);
+		const beatMs = 60000 / this.bpm;
+		if (avg > beatMs * 0.35) lines.push("You come in late; feel the chord on the beat, not after it. Look ahead at the next one.");
+		else if (avg < -beatMs * 0.1) lines.push("You're rushing a little. Let the band land first.");
+		else if (full) lines.push("Right on the beat. Nice and steady. Try it with the keys unlit.");
+		return lines.join(" ");
+	}
+}
+
+const eighthSec = (bpm) => 60 / bpm / 2;

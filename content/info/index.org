@@ -1,7 +1,7 @@
 #+TITLE: info/about
 #+AUTHOR: sctlib
 
-About this project/site.
+About this project/site. Where it is going: [[./vision.org][vision]].
 
 #+begin_quote
 This is an ongoing experimental project. Requests, contributions and
