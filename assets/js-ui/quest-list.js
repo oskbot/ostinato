@@ -156,9 +156,11 @@ export default class QuestList extends HTMLElement {
       if (!q.done && q.type === "chord" && Array.isArray(q.tokens) && q.tokens.length) {
         const now = performance.now();
         const st = this._state[q.id] || { matched: Array(q.tokens.length).fill(null) };
-        // Try to match any unmatched target
+        // Forget notes played too long ago, so a fumble or an earlier chord can't block this one
+        const windowMs = q.windowMs || 1000;
+        st.matched = st.matched.map((t) => (t && now - t <= windowMs ? t : null));
+        // Match this note to its target (a repeated note refreshes its time)
         for (let i = 0; i < q.tokens.length; i++) {
-          if (st.matched[i]) continue;
           if (this.noteMatchesTarget(note, q.tokens[i])) {
             st.matched[i] = now;
             break;
