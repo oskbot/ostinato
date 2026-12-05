@@ -6,7 +6,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
 	plugins: [
 		// pages are markdown in src/content; root links like /ex get the base path
-		mdsvex({ extensions: [".md"], links: { base: true } }),
+		mdsvex({ extensions: [".md"], links: { base: { import: "resolve", from: "$app/paths" } } }),
 		sveltekit({
 			extensions: [".svelte", ".md"],
 			adapter: adapter(),
