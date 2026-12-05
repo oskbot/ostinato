@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" href="../favicon.svg" />
+		<link href="../_app/immutable/entry/start.DOI2b6NN.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DvUSuzNC.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CkxmhGxl.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/fDIFXkP2.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CWQVO-oO.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.z8WOizkL.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.CqfXcJxq.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BoVgnyHc.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/2.BGfMno38.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BGtAcnSe.js" rel="modulepreload">
+		<!--1pgso1u--><!----><title>&lt;piano-layout> · ostinato</title>
+		<link href="../_app/immutable/assets/0.DlH1FXR9.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/002-piano-layout-introduction.BmCK4OsF.css" rel="stylesheet">
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><nav class="menu svelte-12qhfyh"><!--[--><a href="../">home</a><a href="../ex">exercises</a><a href="../components">components</a><a href="../tools">tools</a><a href="../info">info</a><!--]--></nav> <main id="content" class="content"><!--[--><!--[-1--><!--[--><!--[0--><h1 class="title">&lt;piano-layout></h1><!--]--> <!--[--><p>The piano-layout generates the visual layout of a piano.</p><h3>default</h3><p>When inserted in a page's HTML, by default, it shows one octave of the piano, from <code>C</code> to <code>C</code>.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">></span></span></code></pre><piano-layout></piano-layout><h3><code>show-octaves</code></h3><p>Will show the index number of the octaves displayed.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-layout</span></span>
+<span class="l">	<span class="tok attr_name">show-octaves</span><span class="tok operator">=</span><span class="tok string">"true"</span></span>
+<span class="l">	<span class="tok attr_name">octaves</span><span class="tok operator">=</span><span class="tok string">"2"</span></span>
+<span class="l">	<span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">></span></span></code></pre><piano-layout show-octaves="true" octaves="2"></piano-layout><ul><li>Also accessible via the shortcur <code>ArrowUp</code> and <code>ArrowDown</code></li></ul><h3><code>show-notes</code></h3><p>Will show the "name" of the note.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-layout</span></span>
+<span class="l">	<span class="tok attr_name">show-notes</span><span class="tok operator">=</span><span class="tok string">"true"</span></span>
+<span class="l">	<span class="tok attr_name">octaves</span><span class="tok operator">=</span><span class="tok string">"2"</span></span>
+<span class="l">	<span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">></span></span></code></pre><piano-layout show-notes="true" octaves="2"></piano-layout><h3><code>naming convention</code></h3><p>By default <code>english</code>, the <code>naming-convention</code> can also be <code>latin</code></p><p>Here in latin.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-layout</span></span>
+<span class="l">	<span class="tok attr_name">show-octaves</span><span class="tok operator">=</span><span class="tok string">"true"</span></span>
+<span class="l">	<span class="tok attr_name">show-notes</span><span class="tok operator">=</span><span class="tok string">"true"</span></span>
+<span class="l">	<span class="tok attr_name">octaves</span><span class="tok operator">=</span><span class="tok string">"2"</span></span>
+<span class="l">	<span class="tok attr_name">convention</span><span class="tok operator">=</span><span class="tok string">"latin"</span></span>
+<span class="l">	<span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">></span></span></code></pre><piano-layout show-octaves="true" show-notes="true" octaves="2" convention="latin"></piano-layout><h3>root-octave</h3><p>A number to increase or decrease the root octave, base root note of the piano-layout.</p><p>Also accessible via the keyboard shortcut <code>ArrowDown</code> and <code>ArrowUp</code>.</p><h3>modal-shift</h3><p>A number, to increase or decrease the root note as played when
+touching the original note with any user input. The number is a "semitone value".</p><p>So as the root note of the layout is always <code>C</code>, a <code>modal-shift</code> of <code>1</code> will
+make the <code>C#</code> note being played when the <code>C</code> note is pressed (mouse, touch, keyboard).</p><p>Also accessible via the keyboard shortcut <code>Shift + ArrowLeft</code> and <code>Shift + ArrowRight</code>.</p><p>It for example allows to play all the note from a major scale, while only playing the white notes.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-layout</span></span>
+<span class="l">	<span class="tok attr_name">show-octaves</span><span class="tok operator">=</span><span class="tok string">"true"</span></span>
+<span class="l">	<span class="tok attr_name">show-notes</span><span class="tok operator">=</span><span class="tok string">"true"</span></span>
+<span class="l">	<span class="tok attr_name">octaves</span><span class="tok operator">=</span><span class="tok string">"2"</span></span>
+<span class="l">	<span class="tok attr_name">modal-shift</span><span class="tok operator">=</span><span class="tok string">"1"</span></span>
+<span class="l">	<span class="tok attr_name">input-mouse</span><span class="tok operator">=</span><span class="tok string">"true"</span></span>
+<span class="l">	<span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">></span></span></code></pre><piano-layout show-octaves="true" show-notes="true" octaves="2" modal-shift="3" input-mouse="true"></piano-layout><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app></piano-app><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_4t99lj = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1796483451589",
+						assets: "/ostinato"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../_app/immutable/entry/start.DOI2b6NN.js").then(async (kit) => {
+						kit.init(__sveltekit_4t99lj);
+						const app = await import("../_app/immutable/entry/app.z8WOizkL.js");
+						kit.start(app, element, {
+							node_ids: [0, 2],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

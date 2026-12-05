@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" href="../favicon.svg" />
+		<link href="../_app/immutable/entry/start.DOI2b6NN.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DvUSuzNC.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CkxmhGxl.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/fDIFXkP2.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CWQVO-oO.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.z8WOizkL.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.CqfXcJxq.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BoVgnyHc.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/2.BGfMno38.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BGtAcnSe.js" rel="modulepreload">
+		<!--1pgso1u--><!----><title>&lt;piano-audio> · ostinato</title>
+		<link href="../_app/immutable/assets/0.DlH1FXR9.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/002-piano-layout-introduction.BmCK4OsF.css" rel="stylesheet">
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><nav class="menu svelte-12qhfyh"><!--[--><a href="../">home</a><a href="../ex">exercises</a><a href="../components">components</a><a href="../tools">tools</a><a href="../info">info</a><!--]--></nav> <main id="content" class="content"><!--[--><!--[-1--><!--[--><!--[0--><h1 class="title">&lt;piano-audio></h1><!--]--> <!--[--><p>The piano-audio generates the sound(s) for the "piano keyboard".</p><p>This element</p><h3>default</h3><p>When inserted in a page's HTML, by default, it shows a HTML select element, to chose the from the available sounds.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-audio</span><span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-audio</span><span class="tok punctuation">></span></span></code></pre><piano-audio></piano-audio><p>It is now possible to start using the element to play notes as audio, and stop them.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-audio</span><span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-audio</span><span class="tok punctuation">></span></span>
+<span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">script</span><span class="tok punctuation">></span></span>
+<span class="l"><span class="tok keyword">const</span> <span class="tok constant">$pianoAudio</span> <span class="tok operator">=</span> <span class="tok identifier">document</span><span class="tok punctuation">.</span><span class="tok function">querySelector</span><span class="tok punctuation">(</span><span class="tok string">"piano-audio"</span><span class="tok punctuation">);</span></span>
+<span class="l"><span class="tok keyword">const</span> <span class="tok constant">note</span> <span class="tok operator">=</span> <span class="tok punctuation">{</span> <span class="tok property">octave</span><span class="tok punctuation">:</span> <span class="tok number">3</span><span class="tok punctuation">,</span> <span class="tok property">midi</span><span class="tok punctuation">:</span> <span class="tok number">46</span><span class="tok punctuation">,</span> <span class="tok property">note</span><span class="tok punctuation">:</span> <span class="tok string">"A#"</span> <span class="tok punctuation">}</span></span>
+<span class="l"><span class="tok identifier">$pianoAudio</span><span class="tok punctuation">.</span><span class="tok function">playNote</span><span class="tok punctuation">(</span><span class="tok identifier">note</span><span class="tok punctuation">);</span></span>
+<span class="l"><span class="tok function">setTimeout</span><span class="tok punctuation">(()</span> <span class="tok operator">=></span> <span class="tok punctuation">{</span></span>
+<span class="l">	<span class="tok identifier">$pianoAudio</span><span class="tok punctuation">.</span><span class="tok function">stopNote</span><span class="tok punctuation">(</span><span class="tok identifier">note</span><span class="tok punctuation">);</span></span>
+<span class="l"><span class="tok punctuation">},</span> <span class="tok number">500</span><span class="tok punctuation">)</span></span>
+<span class="l"><span class="tok punctuation">&lt;/</span><span class="tok tag_name">script</span><span class="tok punctuation">></span></span></code></pre><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app></piano-app><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_4t99lj = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1796483451589",
+						assets: "/ostinato"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../_app/immutable/entry/start.DOI2b6NN.js").then(async (kit) => {
+						kit.init(__sveltekit_4t99lj);
+						const app = await import("../_app/immutable/entry/app.z8WOizkL.js");
+						kit.start(app, element, {
+							node_ids: [0, 2],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>
