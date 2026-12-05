@@ -1,5 +1,0 @@
-import{$ as e,A as t,F as n,I as r,J as i,M as a,R as o,U as s,Y as c,et as l,g as u,m as d,t as f}from"./CUG8uO44.js";import"./COP_IwHJ.js";import"./CkPJBEGu.js";var p={title:`info/about`,author:`sctlib`},m=a(`<p>About this project/site. Where it is going: <a>vision</a>.</p><blockquote><p>This is an ongoing experimental project. Requests, contributions and
-comments are welcome. There is inexact information that should be
-rectified.</p></blockquote><ul><li><a href="https://matrix.to/#/#piano:sctlib.org">matrix space</a> chat</li> <li><a href="mailto:incoming+sctlib-piano-33317124-issue-@incoming.gitlab.com">email</a> contact</li> <li><a href="https://gitlab.com/sctlib/piano/">code on gitlab</a> (<a href="https://www.gnu.org/licenses/gpl-3.0.en.html">GPLv3</a>)</li> <li>Content &amp; visual assets: Creative Commons
-[[https://creativecommons.org/licenses/by-nc-sa/4.0/][Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA
-4.0)]].</li></ul>`,1);function h(a,p){c(p,!1),d();var h=m(),g=r(h),_=o(n(g));e(),l(g),e(2),s(e=>u(_,`href`,e),[()=>f(`/info/vision`)]),t(a,h),i()}export{h as default,p as metadata};

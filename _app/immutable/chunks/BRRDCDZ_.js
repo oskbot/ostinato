@@ -1,0 +1,7 @@
+import{$ as e,B as t,J as n,N as r,R as i,V as a,at as o,et as s,g as c,j as l,m as u,t as d,z as f}from"./VEiij0Fk.js";import"./zbWw6ERM.js";import"./BOwIb7bU.js";var p={title:`Components`},m=r(`<p>All the javascript web components (Custom HTML elements) used accross
+the site. Here are example usages and description of the each
+attributes. First check the <a href="https://gitlab.com/sctlib/piano/">code documentation</a> to learn how to import
+this code in a project.</p><p>The markup in the page's DOM is all HTML, and each element is styled
+using CSS and each of the element's attributes (which should describe
+their state and expectible visible content, or interactivity).</p><h3>piano</h3><p>Are related to the piano and its controls (visual, keyboard, mouse,
+touch, midi, audio).</p><ul><li><a>piano-layout</a></li> <li>piano-octave</li> <li>piano-note</li> <li><a>piano-audio</a></li></ul><h3>midi</h3><p>(these are currently not working...)</p><ul><li><a>midi-sequencer</a></li></ul><h3>ui</h3><p>Unrelated to the piano, used for interactivity across the pages.</p><ul><li><a>checkbox-count</a></li></ul>`,1);function h(r,p){s(p,!1),u();var h=m(),g=a(f(h),4),_=i(g),v=t(_),y=a(_,6),b=t(y);o(g);var x=a(g,3),S=i(x),C=t(S);o(x);var w=a(x,3),T=i(w),E=t(T);o(w),n((e,t,n,r)=>{c(v,`href`,e),c(b,`href`,t),c(C,`href`,n),c(E,`href`,r)},[()=>d(`/components/piano-layout`),()=>d(`/components/piano-audio`),()=>d(`/components/midi-sequencer`),()=>d(`/components/checkbox-count`)]),l(r,h),e()}export{h as default,p as metadata};
