@@ -2,7 +2,7 @@
 title: "Practice — the four chord loop"
 ---
 
-Now chain the shapes: **A minor, F, C, G**, four slow beats on each, round
+Now chain the shapes: **[A minor](/library/chords/Am), [F](/library/chords/F), [C](/library/chords/C), [G](/library/chords/G)**, four slow beats on each, round
 and round. A huge number of songs live on this loop.
 
 ## Play the loop

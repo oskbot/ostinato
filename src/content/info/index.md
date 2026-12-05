@@ -9,7 +9,7 @@ About this project/site. Where it is going: [vision](/info/vision).
 > comments are welcome. There is inexact information that should be
 > rectified.
 
-- [matrix space](https://matrix.to/#/#piano:sctlib.org) chat
+- [#ostinato:matrix.org](https://matrix.to/#/#ostinato:matrix.org), the Matrix chat room
 - [email](mailto:incoming+sctlib-piano-33317124-issue-@incoming.gitlab.com) contact
 - [code on gitlab](https://gitlab.com/sctlib/piano/) ([GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html))
 - Content & visual assets: Creative Commons

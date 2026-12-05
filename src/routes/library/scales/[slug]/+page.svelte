@@ -26,7 +26,12 @@
 	const others = $derived(SCALES.filter((x) => x.family === scale.family));
 </script>
 
-<svelte:head><title>{scale.name} scale · ostinato</title></svelte:head>
+<svelte:head>
+	<title>{scale.name} scale · ostinato</title>
+	<meta property="og:title" content="{scale.name} scale" />
+	<meta name="description" content="{scale.mood}. {scale.about}" />
+	<meta name="ostinato:notes" content={[...buildScale(scale.id, "C").notes, "C"].join(" ")} />
+</svelte:head>
 
 <p class="step"><a href={resolve("/library")}>Library</a> · <a href={resolve("/library/scales")}>scales</a> · {scale.family}</p>
 <scale-view scale={scale.id} {root}></scale-view>

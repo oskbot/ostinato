@@ -2,10 +2,10 @@
 title: "The ii–V–I"
 ---
 
-**Dm7 → G7 → Cmaj7.** This little trip is everywhere in jazz. Whole
+**[Dm7](/library/chords/Dm7) → [G7](/library/chords/G7) → [Cmaj7](/library/chords/Cmaj7).** This little trip is everywhere in jazz. Whole
 standards are made of it, chained in different keys. It's called
 "two–five–one" because D, G and C are the 2nd, 5th and 1st notes of
-the C major scale.
+[the C major scale](/library/scales/major).
 
 Here's the secret that makes it smooth. Don't jump your hand around.
 Play just two notes of each chord, the **third** and the **seventh**,

@@ -6,15 +6,15 @@ Take a triad, stack one more third on top, and the sound changes
 colour. That fourth note is the **seventh**, and it's the door into
 jazz. Three kinds do most of the work:
 
-**Cmaj7**, soft and dreamy:
+**[Cmaj7](/library/chords/Cmaj7)**, soft and dreamy:
 
 <key-map notes="C E G B"></key-map>
 
-**Dm7**, mellow and smoky:
+**[Dm7](/library/chords/Dm7)**, mellow and smoky:
 
 <key-map notes="D F A C"></key-map>
 
-**G7**, restless, it wants to go home:
+**[G7](/library/chords/G7)**, restless, it wants to go home:
 
 <key-map notes="G B D F"></key-map>
 

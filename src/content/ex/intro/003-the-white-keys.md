@@ -18,5 +18,5 @@ sit inside the three.
 <quest-item type="sequence" quest-id="c-to-c" notes="C D E F G A B C">Walk up the white keys from C to C</quest-item>
 </quest-list>
 
-You just played a C major scale, the "do re mi" everyone knows. When it
+You just played a [C major scale](/library/scales/major), the "do re mi" everyone knows. When it
 feels easy, untick "light the keys" and find them on your own.

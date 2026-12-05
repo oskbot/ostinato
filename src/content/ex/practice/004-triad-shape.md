@@ -12,8 +12,8 @@ Slide that shape around the white keys and you get chords for free.
 
 | chord | notes | feel |
 | --- | --- | --- |
-| A minor | A C E | sad, inward |
-| F major | F A C | warm, open |
+| [A minor](/library/chords/Am) | A C E | sad, inward |
+| [F major](/library/chords/F) | F A C | warm, open |
 | C major | C E G | home, plain |
 | G major | G B D | bright, moving |
 

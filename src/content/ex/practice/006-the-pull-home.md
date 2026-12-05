@@ -2,7 +2,7 @@
 title: "Practice — the pull home (A minor, G, F, E)"
 ---
 
-Swap one chord and the loop gets sadder: **A minor, G, F, E major**.
+Swap one chord and the loop gets sadder: **[A minor](/library/chords/Am), [G](/library/chords/G), [F](/library/chords/F), [E major](/library/chords/E)**.
 
 E major is E–G♯–B. The G♯ is the black key between G and A: the first
 black key in these exercises. It's the same triad shape, just with the

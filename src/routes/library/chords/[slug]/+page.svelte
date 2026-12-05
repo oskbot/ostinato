@@ -8,7 +8,12 @@
 	const i = $derived(chords.indexOf(chord));
 </script>
 
-<svelte:head><title>{chord.label} chord · ostinato</title></svelte:head>
+<svelte:head>
+	<title>{chord.label} chord · ostinato</title>
+	<meta property="og:title" content="{chord.label} chord" />
+	<meta name="description" content={chord.about} />
+	<meta name="ostinato:notes" content={chord.notes.join(" ")} />
+</svelte:head>
 
 <p class="step"><a href={resolve("/library")}>Library</a> · chords</p>
 <chord-view name={chord.symbol}></chord-view>

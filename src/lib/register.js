@@ -6,6 +6,7 @@ import JamBand from "./ui/jam-band.js";
 import ChordView from "./ui/chord-view.js";
 import KeyMap from "./ui/key-map.js";
 import ScaleView from "./ui/scale-view.js";
+import LinkPreview from "./ui/link-preview.js";
 import EarQuiz from "./ui/ear-quiz.js";
 import CheckboxCount from "./ui/checkbox-count.js";
 
@@ -18,6 +19,7 @@ const elements = {
 	"ear-quiz": EarQuiz,
 	"key-map": KeyMap,
 	"scale-view": ScaleView,
+	"link-preview": LinkPreview,
 };
 for (const [name, cls] of Object.entries(elements)) {
 	if (!customElements.get(name)) customElements.define(name, cls);

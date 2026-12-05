@@ -3,7 +3,7 @@ title: "Major or minor?"
 ---
 
 Your ears already know this one, they've been listening to music all
-your life. A **major** chord sounds bright and settled. A **minor**
+your life. A **[major](/library/chords/C)** chord sounds bright and settled. A **[minor](/library/chords/Cm)**
 chord sounds darker, more inward. Most of your sad songs live in minor.
 
 The only difference is one note: the middle one, the **third**, sits

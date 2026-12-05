@@ -2,7 +2,7 @@
 title: "Practice — C major triad"
 ---
 
-A triad is a chord of three notes. Let’s start with the C major triad: C–E–G.
+A triad is a chord of three notes. Let’s start with the [C major triad](/library/chords/C): C–E–G.
 
 ## Play the C major triad
 

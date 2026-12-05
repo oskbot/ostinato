@@ -51,6 +51,8 @@
 
 <svelte:head>
 	<title>{data.metadata.title ? `${data.metadata.title} · ostinato` : "ostinato"}</title>
+	{#if data.metadata.title}<meta property="og:title" content={tidyTitle(data.metadata.title)} />{/if}
+	{#if data.metadata.description}<meta name="description" content={data.metadata.description} />{/if}
 </svelte:head>
 
 {#if steps}

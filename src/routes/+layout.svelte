@@ -34,6 +34,8 @@
 
 <!-- the big piano stays mounted while you move between pages -->
 <piano-app></piano-app>
+<!-- previews for links in text, like Wikipedia's -->
+<link-preview></link-preview>
 
 <style>
 	header {
