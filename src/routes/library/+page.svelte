@@ -1,12 +1,16 @@
 <script>
 	import { resolve } from "$app/paths";
 	import { chords } from "#lib/music/library.js";
+	import { SCALES } from "#lib/music/scales.js";
 </script>
 
 <svelte:head><title>Library · ostinato</title></svelte:head>
 
 <h1>Library</h1>
-<p>Everything the lessons use, to look at, hear and play. Chords first; scales, intervals and voicings are coming.</p>
+<p>Everything the lessons use, to look at, hear and play. Intervals and voicings are coming.</p>
+
+<h2>Scales</h2>
+<p><a href={resolve("/library/scales")}>All {SCALES.length} scales</a>: major and minor, the modes, blues, jazz, Ethiopian qenet, Hijaz, Japanese and gamelan scales. Play a riff and find which scale it lives in.</p>
 
 <h2>Chords</h2>
 <ul class="grid">

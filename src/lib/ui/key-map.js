@@ -19,10 +19,9 @@
   Events out: notes:play { midi, gap }, on tap.
 */
 import { NAMES, pretty } from "../music/chords.js";
+import { pcOf as pc } from "../music/scales.js";
 
-const FLATS = { Db: "C#", Eb: "D#", Fb: "E", Gb: "F#", Ab: "G#", Bb: "A#", Cb: "B" };
 const BLACK = [1, 3, 6, 8, 10];
-const pc = (name) => NAMES.indexOf(FLATS[name] || name);
 
 const STYLE = `
 key-map { display: block; margin: 1.2rem 0; max-width: 32rem; }
@@ -74,9 +73,12 @@ export default class KeyMap extends HTMLElement {
 		const first = midi[0] ?? 60;
 		const start = this.hasAttribute("from") ? pc(this.getAttribute("from")) : 0;
 		const from = first - ((first - start + 12) % 12);
-		const need = midi.length ? Math.floor((Math.max(...midi) - from) / 12) + 1 : 1;
-		const octaves = Number(this.getAttribute("octaves")) || need;
-		return { from, to: from + octaves * 12 };
+		const top = midi.length ? Math.max(...midi) : from;
+		const octaves = Number(this.getAttribute("octaves")) || Math.max(1, Math.ceil((top - from) / 12));
+		let to = from + octaves * 12;
+		// a scale ending on its root an octave up: show just that one key more
+		if (top >= to) to = top + 1;
+		return { from, to };
 	}
 	render() {
 		const view = this.getAttribute("view") || "keys";
@@ -120,7 +122,7 @@ export default class KeyMap extends HTMLElement {
 			const black = BLACK.includes(m % 12);
 			const label = black ? "" : labels === "all" || (labels === "marked" && on) ? nameOf(m) : "";
 			const mark = on && markOf(m) ? `<small>${markOf(m)}</small>` : "";
-			if (black) caps.push(`<key-cap black ${on ? "on" : ""} style="left: calc(100% / var(--whites) * (${whites} - 0.3)); width: calc(100% / var(--whites) * 0.6)">${on ? `<span>${nameOf(m)}</span>` : ""}${mark}</key-cap>`);
+			if (black) caps.push(`<key-cap black ${on ? "on" : ""} style="left: calc(100% / var(--whites) * (${whites} - 0.3)); width: calc(100% / var(--whites) * 0.6)">${on && labels !== "none" ? `<span>${nameOf(m)}</span>` : ""}${mark}</key-cap>`);
 			else (whites++, caps.push(`<key-cap ${on ? "on" : ""}>${label}${mark}</key-cap>`));
 		}
 		this.innerHTML = `<key-row style="--whites: ${whites}" ${marks.length ? "marks" : ""}>${caps.join("")}</key-row>`;

@@ -19,7 +19,7 @@ export const QUALITIES = {
 };
 const INTERVALS = { 0: "root", 3: "minor third", 4: "major third", 6: "flat fifth", 7: "fifth", 9: "sixth", 10: "flat seventh", 11: "major seventh" };
 
-export const pretty = (n) => n.replace("#", "♯").replace(/^([A-G])b/, "$1♭");
+export const pretty = (n) => n.replace(/^([A-G])##/, "$1𝄪").replace(/^([A-G])bb/, "$1𝄫").replace("#", "♯").replace(/^([A-G])b/, "$1♭");
 
 /** "Am" -> { symbol, root, quality, notes, steps, voicing (midi), bass (midi) } */
 export const parseChord = (symbol) => {
