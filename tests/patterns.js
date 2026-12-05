@@ -1,5 +1,5 @@
 import test from "ava";
-import { DRUMS, BASS, PIANO, FEELS, GM_DRUMS, LEVELS, find, drumHits, hitsAt, toggleStep, swungStep, bassNotes, pianoNotes, toneMidi } from "../src/lib/music/patterns.js";
+import { DRUMS, BASS, PIANO, FEELS, DRUM_NAMES, LEVELS, find, drumHits, hitsAt, toggleStep, swungStep, bassNotes, pianoNotes, toneMidi, parseRows, formatRows } from "../src/lib/music/patterns.js";
 import { parseChord } from "../src/lib/music/chords.js";
 
 test("drum patterns are pure data: GM percussion keys, 16 steps of . x X o", (t) => {
@@ -7,7 +7,7 @@ test("drum patterns are pure data: GM percussion keys, 16 steps of . x X o", (t)
 	for (const p of DRUMS) {
 		t.true(p.swing >= 0.5 && p.swing < 1, p.id);
 		for (const [key, line] of Object.entries(p.rows)) {
-			t.truthy(GM_DRUMS[key], `${p.id}: ${key} is a GM percussion key`);
+			t.truthy(DRUM_NAMES[key], `${p.id}: ${key} is a GM percussion key`);
 			t.is(line.length, 16, `${p.id} ${key}`);
 			t.true([...line].every((c) => c in LEVELS), `${p.id} ${key}`);
 		}
@@ -24,6 +24,7 @@ test("bass and piano patterns stay inside the bar", (t) => {
 		t.is(find(DRUMS, feel.drums).id, feel.drums);
 		t.is(find(BASS, feel.bass).id, feel.bass);
 		t.is(find(PIANO, feel.piano).id, feel.piano);
+		for (const program of Object.values(feel.programs)) t.true(Number.isInteger(program) && program >= 0 && program < 128);
 	}
 });
 test("rock: the band's groove, step by step", (t) => {
@@ -64,4 +65,10 @@ test("piano: the chord as voiced, on the pattern's steps", (t) => {
 	const notes = pianoNotes(find(PIANO, "charleston"), dm7, dm7);
 	t.deepEqual(notes.filter((n) => n.step === 0).map((n) => n.midi), dm7.voicing);
 	t.deepEqual([...new Set(notes.map((n) => n.step))], [0, 6]);
+});
+test("drum rows read from HTML without braces, and back", (t) => {
+	const rock = find(DRUMS, "rock").rows;
+	t.deepEqual(parseRows(formatRows(rock)), rock);
+	t.deepEqual(parseRows("38:....X... 36:X......."), { 38: "....X...", 36: "X......." });
+	t.deepEqual(parseRows('{"42":"x.x."}'), { 42: "x.x." });
 });

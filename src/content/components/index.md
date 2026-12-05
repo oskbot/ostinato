@@ -32,3 +32,9 @@ touch, midi, audio).
 Unrelated to the piano, used for interactivity across the pages.
 
 - [checkbox-count](/components/checkbox-count)
+
+### groovebox
+
+The band, in parts: drum steps, piano roll, notes as names, chord symbols, staff or MIDI.
+
+- [groovebox parts](/components/groovebox): `<note-view>`, `<step-grid>`, `<piano-roll>`, `<jam-band>`

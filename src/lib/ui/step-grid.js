@@ -1,18 +1,18 @@
 /*
-  <step-grid rows='{"42":"X.x.X.x.X.x.X.x.","38":"....X.......X...","36":"X.....x.X......."}' step="4"></step-grid>
+  <step-grid rows="42:X.x.X.x.X.x.X.x. 38:....X.......X... 36:X.....x.X......." step="4"></step-grid>
 
   A drum machine's step grid: one row per sound, one button per step.
   Tap a step to switch it on or off.
 
   Attributes:
-    rows    the pattern, JSON: General MIDI percussion key -> one character per step,
-            "." rest, "x" hit, "X" accent, "o" ghost (see src/lib/music/patterns.js)
+    rows    the pattern: "key:steps" per sound, by General MIDI percussion key, one character per step
+            ("." rest, "x" hit, "X" accent, "o" ghost; see src/lib/music/patterns.js), or the same as JSON
     step    the step playing now, lit; leave out (or -1) when stopped
     labels  "names" (default: Kick, Snare, Hat) or "midi" (36, 38, 42)
   Events out: step:toggle { key, step, on, rows } (rows: the whole new pattern)
   Rows go cymbals on top, kick at the bottom, like on the machines.
 */
-import { LEVELS, drumName, toggleStep, GM_DRUMS } from "../music/patterns.js";
+import { LEVELS, drumName, toggleStep, DRUM_NAMES, parseRows, formatRows } from "../music/patterns.js";
 
 const STYLE = `
 step-grid { display: block; container-type: inline-size; }
@@ -39,14 +39,10 @@ export default class StepGrid extends HTMLElement {
 		return ["rows", "step", "labels"];
 	}
 	get rows() {
-		try {
-			return JSON.parse(this.getAttribute("rows")) || {};
-		} catch (e) {
-			return {};
-		}
+		return parseRows(this.getAttribute("rows"));
 	}
 	set rows(rows) {
-		this.setAttribute("rows", JSON.stringify(rows));
+		this.setAttribute("rows", formatRows(rows));
 	}
 	connectedCallback() {
 		if (!document.getElementById("step-grid-style")) {
@@ -82,7 +78,7 @@ export default class StepGrid extends HTMLElement {
 						return `<button name="step" value="${i}" aria-pressed="${on}" ${on ? `level="${c}"` : ""} ${Math.floor(i / 4) % 2 ? "beat-odd" : ""} aria-label="${name}, step ${i + 1}"></button>`;
 					})
 					.join("");
-				return `<step-row key="${key}"><b title="${GM_DRUMS[key] || name} (${key})">${midi ? key : name}</b><step-cells>${cells}</step-cells></step-row>`;
+				return `<step-row key="${key}"><b title="${DRUM_NAMES[key] || name} (${key})">${midi ? key : name}</b><step-cells>${cells}</step-cells></step-row>`;
 			})
 			.join("");
 		this.$now = [];
@@ -104,7 +100,7 @@ export default class StepGrid extends HTMLElement {
 		button.setAttribute("aria-pressed", on);
 		on ? button.setAttribute("level", rows[key][step]) : button.removeAttribute("level");
 		this._self = true;
-		this.setAttribute("rows", JSON.stringify(rows));
+		this.setAttribute("rows", formatRows(rows));
 		this._self = false;
 		this.dispatchEvent(new CustomEvent("step:toggle", { bubbles: true, detail: { key, step, on, rows } }));
 	}

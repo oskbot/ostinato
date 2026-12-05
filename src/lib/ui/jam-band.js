@@ -24,9 +24,9 @@
 */
 
 import { parseChord as parse } from "../music/chords.js";
-import { DRUMS, BASS, PIANO, FEELS, find, hitsAt, swungStep, bassNotes, pianoNotes } from "../music/patterns.js";
+import { DRUMS, BASS, PIANO, FEELS, find, hitsAt, swungStep, bassNotes, pianoNotes, formatRows } from "../music/patterns.js";
 import { VIEWS, describe } from "../music/notation.js";
-import * as sounds from "../band/sounds.js";
+import { engine } from "../band/sounds.js";
 
 // Chord symbol -> { label, names, voicing (right hand, from E3 up), bass (octave 2) }
 const parseChord = (symbol) => {
@@ -60,7 +60,7 @@ const PARTS = [
 const STYLE = `
 jam-band { display: block; margin: 1.5rem 0; padding: 0.8rem 0.7rem; border-radius: var(--radius, 0.6rem); background: white; box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08); }
 jam-band jam-chords { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; min-height: 3.5rem; padding: 0.2rem 0; background: white; }
-jam-band[playing] jam-chords { position: sticky; top: 0; z-index: 4; }
+jam-band[playing] jam-chords { position: sticky; top: 0; z-index: 4; box-shadow: 0 -0.7rem 0 white; /* covers the scroller's own padding above it */ }
 jam-band jam-chord[now] { font-size: 2.6rem; font-weight: 700; line-height: 1.1; }
 jam-band jam-chord[next] { font-size: 1.3rem; opacity: 0.5; }
 jam-band jam-beats { display: flex; gap: 0.5rem; margin-left: auto; align-self: center; }
@@ -253,7 +253,7 @@ export default class JamBand extends HTMLElement {
 	}
 	renderParts() {
 		this.querySelectorAll("jam-part select").forEach((s) => (s.value = this.parts[s.name].id));
-		this.$grid.setAttribute("rows", JSON.stringify(this.parts.drums.rows));
+		this.$grid.setAttribute("rows", formatRows(this.parts.drums.rows));
 		this.setView(this.view);
 		this.showBar(this.bar ?? 0);
 	}
@@ -292,20 +292,40 @@ export default class JamBand extends HTMLElement {
 	}
 
 	/* audio */
+	/*
+		the band plays through the page's <piano-audio> when there is one: the same
+		context, clock, volume, limiter and reverb as the keys you play. Else its own.
+	*/
 	audio() {
-		this.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
-		this.ctx.resume();
-		if (!this.out) {
-			this.out = this.ctx.createGain();
-			this.out.connect(this.ctx.destination);
+		const pa = document.querySelector("piano-audio");
+		const ctx = pa?.audioContext || (this.ownCtx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }));
+		if (ctx !== this.ctx) {
+			this.ctx = ctx;
+			this.out = ctx.createGain();
+			if (pa?.mainGainNode) {
+				this.out.connect(pa.mainGainNode);
+				const send = ctx.createGain();
+				send.gain.value = 0.15;
+				if (pa.reverb) this.out.connect(send).connect(pa.reverb);
+			} else {
+				const master = ctx.createGain();
+				master.gain.value = 0.3;
+				const limiter = ctx.createDynamicsCompressor();
+				this.out.connect(master).connect(limiter).connect(ctx.destination);
+			}
+			this.sound = engine(ctx, this.out);
 		}
-		this.out.gain.cancelScheduledValues(this.ctx.currentTime);
-		this.out.gain.setValueAtTime(0.6, this.ctx.currentTime);
-		return this.ctx;
+		ctx.resume();
+		this.out.gain.cancelScheduledValues(ctx.currentTime);
+		this.out.gain.setValueAtTime(1, ctx.currentTime);
+		return ctx;
+	}
+	get programs() {
+		return (FEELS[this.feel] || FEELS.rock).programs;
 	}
 	audition(key) {
 		const ctx = this.audio();
-		sounds.drum(ctx, this.out, key, ctx.currentTime + 0.01, 0.8);
+		this.sound.drum(key, ctx.currentTime + 0.01, 0.8);
 	}
 	start() {
 		// make sure the right hand's keys are on screen
@@ -400,7 +420,7 @@ export default class JamBand extends HTMLElement {
 	}
 	playStep(n, t) {
 		const S = this.stepsPerBar;
-		const ctx = this.ctx, out = this.out;
+		const ctx = this.ctx, sound = this.sound;
 		const chords = this._chords;
 		const perfAt = performance.now() + (t - ctx.currentTime) * 1000;
 		if (n < 0) {
@@ -408,7 +428,7 @@ export default class JamBand extends HTMLElement {
 			const inBar = n + this.countSteps;
 			if (inBar % 4) return;
 			const beat = inBar / 4;
-			sounds.drum(ctx, out, 37, t, 0.9);
+			sound.drum(37, t, 0.9);
 			this.cue(t, () => {
 				this.showBeat(beat);
 				this.$now.innerText = `${beat + 1}…`;
@@ -422,9 +442,10 @@ export default class JamBand extends HTMLElement {
 		const inBar = n % S;
 		const { chord, next, bass, piano } = this.barNotes(bar);
 		const stepSec = 60 / this.bpm / 4;
-		if (!this.muted.has("drums")) for (const h of hitsAt(this.parts.drums.rows, inBar)) sounds.drum(ctx, out, h.key, t, h.level);
-		if (!this.muted.has("bass")) for (const b of bass) if (b.step === inBar) sounds.bass(ctx, out, b.midi, t, b.len * stepSec * 0.92, b.level);
-		if (!this.muted.has("piano")) for (const p of piano) if (p.step === inBar) sounds.keys(ctx, out, p.midi, t, p.len * stepSec * 0.95, p.level);
+		const programs = this.programs;
+		if (!this.muted.has("drums")) for (const h of hitsAt(this.parts.drums.rows, inBar)) sound.drum(h.key, t, h.level);
+		if (!this.muted.has("bass")) for (const b of bass) if (b.step === inBar) sound.note(programs.bass, b.midi, t, b.len * stepSec * 0.92, b.level);
+		if (!this.muted.has("piano")) for (const p of piano) if (p.step === inBar) sound.note(programs.piano, p.midi, t, p.len * stepSec * 0.95, p.level);
 		if (n === 0) this.startPerf = perfAt;
 		this.cue(
 			t,

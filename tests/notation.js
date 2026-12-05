@@ -1,5 +1,5 @@
 import test from "ava";
-import { toMidi, spell, staffNote, detectChord, describe, momentText, staffLayout, noteValue, degree } from "../src/lib/music/notation.js";
+import { toMidi, spell, staffNote, detectChord, describe, momentText, staffLayout, noteValue, degree, parseTimed, formatTimed } from "../src/lib/music/notation.js";
 import { parseChord } from "../src/lib/music/chords.js";
 import { find, BASS, PIANO, bassNotes, pianoNotes } from "../src/lib/music/patterns.js";
 
@@ -70,4 +70,11 @@ test("staff layout: clef, ledger lines, seconds, stems", (t) => {
 	// F# is written with a sharp
 	t.is(staffLayout([{ step: 12, len: 4, midi: 42 }], { clef: "bass", chord: "Dm7" }).moments[0].heads[0].acc, 1);
 	t.is(noteValue(2).flags, 1);
+});
+test("timed notes read from HTML without braces, and back", (t) => {
+	const walk = [{ midi: 38, step: 0, len: 4 }, { midi: 41, step: 4, len: 4 }];
+	t.deepEqual(parseTimed("38@0+4 41@4+4"), walk);
+	t.deepEqual(parseTimed(formatTimed(walk)), walk);
+	t.deepEqual(parseTimed("C E G"), [60, 64, 67].map((midi) => ({ step: 0, len: 16, midi })));
+	t.deepEqual(parseTimed(JSON.stringify(walk)), walk);
 });

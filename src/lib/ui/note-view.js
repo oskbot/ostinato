@@ -1,6 +1,6 @@
 /*
   <note-view notes="A C E" view="staff"></note-view>
-  <note-view notes='[{"step":0,"len":4,"midi":38},{"step":4,"len":4,"midi":41}]' chord="Dm7" clef="bass" view="chord"></note-view>
+  <note-view notes="38@0+4 41@4+4 45@8+4 42@12+4" chord="Dm7" clef="bass" view="chord"></note-view>
 
   Notes written down, in the view you pick:
     names  English note names: A C E            (default)
@@ -10,14 +10,15 @@
 
   Attributes:
     notes  note names ("C E G", one chord, climbing from middle C; "C4 Bb3" with octaves),
-           midi numbers ("60 64 67"), or timed notes as JSON [{ step, len, midi }], 16 steps a bar
+           midi numbers ("60 64 67"), or timed notes, 16 steps a bar: "midi@step+len" words
+           ("38@0+4 41@4+4", a walking bass in quarters) or JSON [{ step, len, midi }]
     chord  a chord symbol: spells the notes (Bb in Gm) and gives the degrees
     clef   "treble", "bass", or left out to pick from the notes
     steps  steps in the bar (default 16)
     view   names | midi | chord | staff
 */
 import { parseChord, pretty } from "../music/chords.js";
-import { toMidi, describe, staffLayout } from "../music/notation.js";
+import { parseTimed, describe, staffLayout } from "../music/notation.js";
 
 const STYLE = `
 note-view { display: block; min-width: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -113,16 +114,7 @@ export default class NoteView extends HTMLElement {
 		if (this.isConnected && before !== after) this.render();
 	}
 	get events() {
-		const raw = (this.getAttribute("notes") || "").trim();
-		const steps = Number(this.getAttribute("steps")) || 16;
-		if (raw.startsWith("[")) {
-			try {
-				return JSON.parse(raw);
-			} catch (e) {
-				return [];
-			}
-		}
-		return toMidi(raw).map((midi) => ({ step: 0, len: steps, midi }));
+		return parseTimed(this.getAttribute("notes"), Number(this.getAttribute("steps")) || 16);
 	}
 	render() {
 		const events = this.events;

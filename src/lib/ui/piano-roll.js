@@ -1,19 +1,19 @@
 /*
-  <piano-roll notes='[{"step":0,"len":6,"midi":45},{"step":8,"len":6,"midi":45}]' chord="Am" step="3"></piano-roll>
+  <piano-roll notes="45@0+6 45@8+6 41@14+2" chord="Am" step="3"></piano-roll>
 
   One bar of notes as a piano roll: time runs left to right in steps,
   pitch bottom to top. Folded, like in a DAW: only the pitches that
   play get a row, so it stays small on a phone.
 
   Attributes:
-    notes  JSON [{ step, len, midi, level? }], 16 steps to a bar
+    notes  "midi@step+len" words, 16 steps to a bar: "45@0+6 45@8+6 41@14+2"; or JSON [{ step, len, midi, level? }]
     steps  steps in the bar (default 16)
     step   the step playing now: a playhead, and the notes sounding are lit
     chord  a chord symbol, to spell the notes (Bb, not A#) and give degrees
     view   how notes are labelled: "names" (default), "midi", "chord" (degrees: 1 ♭3 5)
 */
 import { parseChord, pretty } from "../music/chords.js";
-import { spell, degree } from "../music/notation.js";
+import { spell, degree, parseTimed, formatTimed } from "../music/notation.js";
 
 const BLACK = [1, 3, 6, 8, 10];
 
@@ -34,14 +34,10 @@ export default class PianoRoll extends HTMLElement {
 		return ["notes", "steps", "step", "chord", "view"];
 	}
 	get notes() {
-		try {
-			return JSON.parse(this.getAttribute("notes")) || [];
-		} catch (e) {
-			return [];
-		}
+		return parseTimed(this.getAttribute("notes"));
 	}
 	set notes(notes) {
-		this.setAttribute("notes", JSON.stringify(notes));
+		this.setAttribute("notes", formatTimed(notes));
 	}
 	connectedCallback() {
 		if (!document.getElementById("piano-roll-style")) {

@@ -164,3 +164,25 @@ export const staffLayout = (events, { clef, chord } = {}) => {
 	});
 	return { clef, moments };
 };
+
+/**
+  timed notes from an attribute: JSON, or "midi@step+len" words, "38@0+4 41@4+4" (no braces,
+  so it fits any HTML page); a word without @ is a note at step 0 lasting the whole bar
+*/
+export const parseTimed = (text, steps = 16) => {
+	const s = String(text || "").trim();
+	if (s.startsWith("[")) {
+		try {
+			return JSON.parse(s);
+		} catch (e) {
+			return [];
+		}
+	}
+	if (!s.includes("@")) return toMidi(s).map((midi) => ({ step: 0, len: steps, midi }));
+	return s.split(/\s+/).flatMap((w) => {
+		const m = w.match(/^(\d+)@(\d+)(?:\+(\d+))?$/);
+		return m ? [{ midi: Number(m[1]), step: Number(m[2]), len: Number(m[3] || 1) }] : [];
+	});
+};
+/** timed notes -> the attribute form */
+export const formatTimed = (events) => events.map((e) => `${e.midi}@${e.step}+${e.len}`).join(" ");

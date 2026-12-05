@@ -15,19 +15,10 @@
   swing: where the off-beat eighth lands inside its beat: 0.5 straight, 2/3 triplet swing.
 */
 
-/* General MIDI percussion, keys 35–81 */
-export const GM_DRUMS = {
-	35: "Acoustic Bass Drum", 36: "Bass Drum 1", 37: "Side Stick", 38: "Acoustic Snare", 39: "Hand Clap",
-	40: "Electric Snare", 41: "Low Floor Tom", 42: "Closed Hi-Hat", 43: "High Floor Tom", 44: "Pedal Hi-Hat",
-	45: "Low Tom", 46: "Open Hi-Hat", 47: "Low-Mid Tom", 48: "Hi-Mid Tom", 49: "Crash Cymbal 1",
-	50: "High Tom", 51: "Ride Cymbal 1", 52: "Chinese Cymbal", 53: "Ride Bell", 54: "Tambourine",
-	55: "Splash Cymbal", 56: "Cowbell", 57: "Crash Cymbal 2", 58: "Vibraslap", 59: "Ride Cymbal 2",
-	60: "Hi Bongo", 61: "Low Bongo", 62: "Mute Hi Conga", 63: "Open Hi Conga", 64: "Low Conga",
-	65: "High Timbale", 66: "Low Timbale", 67: "High Agogo", 68: "Low Agogo", 69: "Cabasa",
-	70: "Maracas", 71: "Short Whistle", 72: "Long Whistle", 73: "Short Guiro", 74: "Long Guiro",
-	75: "Claves", 76: "Hi Wood Block", 77: "Low Wood Block", 78: "Mute Cuica", 79: "Open Cuica",
-	80: "Mute Triangle", 81: "Open Triangle",
-};
+import { GM_DRUMS } from "../piano/synths/gm-names.js";
+
+/* General MIDI percussion, keys 35–81, named as the spec does (the same list the GM drum kit plays) */
+export const DRUM_NAMES = Object.fromEntries(GM_DRUMS.map((d) => [d.key, d.name]));
 /* what a drummer calls them, for row labels on a phone */
 export const DRUM_SHORT = {
 	35: "Kick 2", 36: "Kick", 37: "Stick", 38: "Snare", 39: "Clap", 40: "Snare 2", 41: "Floor tom", 42: "Hat",
@@ -35,7 +26,7 @@ export const DRUM_SHORT = {
 	49: "Crash", 50: "High tom", 51: "Ride", 53: "Bell", 54: "Tambourine", 56: "Cowbell", 57: "Crash 2",
 	59: "Ride 2", 70: "Shaker", 75: "Clave",
 };
-export const drumName = (key) => DRUM_SHORT[key] || GM_DRUMS[key] || `Drum ${key}`;
+export const drumName = (key) => DRUM_SHORT[key] || DRUM_NAMES[key] || `Drum ${key}`;
 
 export const LEVELS = { ".": 0, x: 0.7, X: 1, o: 0.35 };
 
@@ -88,10 +79,10 @@ export const PIANO = [
 	{ id: "offbeats", name: "Off-beats", notes: [2, 6, 10, 14].map((s) => [s, "chord", 2, 0.35]) },
 ];
 
-/* each feel brings its band */
+/* each feel brings its band, and the General MIDI programs it plays bass and piano on */
 export const FEELS = {
-	rock: { drums: "rock", bass: "roots", piano: "whole" },
-	swing: { drums: "swing", bass: "walk", piano: "charleston" },
+	rock: { drums: "rock", bass: "roots", piano: "whole", programs: { bass: 33, piano: 4 } }, // finger bass, electric piano
+	swing: { drums: "swing", bass: "walk", piano: "charleston", programs: { bass: 32, piano: 0 } }, // upright bass, grand piano
 };
 
 export const find = (list, id) => list.find((p) => p.id === id) || list[0];
@@ -150,3 +141,18 @@ export const pianoNotes = (pattern, chord, next) =>
 	pattern.notes.flatMap(([step, tone, len, level]) =>
 		(tone === "chord" ? chord.voicing : [toneMidi(tone, chord, next) + 24]).map((midi) => ({ step, len, level, midi })),
 	);
+
+/* drum rows from an attribute: JSON, or "42:X.x.X.x. 38:....X..." (no braces, so it fits any HTML page) */
+export const parseRows = (text) => {
+	const s = String(text || "").trim();
+	if (s.startsWith("{")) {
+		try {
+			return JSON.parse(s);
+		} catch (e) {
+			return {};
+		}
+	}
+	return Object.fromEntries(s.split(/\s+/).filter((w) => /^\d+:[.xXo]+$/.test(w)).map((w) => w.split(":")).map(([k, line]) => [Number(k), line]));
+};
+/* drum rows -> the attribute form */
+export const formatRows = (rows) => Object.entries(rows).map(([k, line]) => `${k}:${line}`).join(" ");
