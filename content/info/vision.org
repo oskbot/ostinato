@@ -1,7 +1,13 @@
 #+TITLE: Vision
 
-The piano is an orchestra, and silence is part of it. This app is a
-place to learn that by playing, from the first chord on.
+Ostinato: Italian for "stubborn", the figure that keeps coming back
+while everything else moves over it. That is how music is learned, by
+coming back to a few bars until they sing.
+
+Ostinato is a place to learn to play music by playing it, from the
+first chord on, with a band around you. It starts with the piano, an
+orchestra under ten fingers, and will grow to other instruments and
+voices.
 
 * A band, not a test
 Today the app asks for a chord and ticks a box. It should feel like
