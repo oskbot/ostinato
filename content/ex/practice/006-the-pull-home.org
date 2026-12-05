@@ -1,0 +1,38 @@
+#+TITLE: Practice — the pull home (A minor, G, F, E)
+
+Swap one chord and the loop gets sadder: *A minor, G, F, E major*.
+
+E major is E–G♯–B. The G♯ is the black key between G and A: the first
+black key in these exercises. It's the same triad shape, just with the
+middle note nudged up.
+
+* Play the descent
+#+begin_export html
+<piano-layout octaves="2" root-octave="3" show-notes="true"></piano-layout>
+<quest-list></quest-list>
+<script type="module">
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"pull-am","type":"chord","notes":["A","C","E"],"windowMs":1200,"label":"1. A minor (A–C–E)"},
+    bubbles: true
+  }));
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"pull-g","type":"chord","notes":["G","B","D"],"windowMs":1200,"label":"2. G major (G–B–D)"},
+    bubbles: true
+  }));
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"pull-f","type":"chord","notes":["F","A","C"],"windowMs":1200,"label":"3. F major (F–A–C)"},
+    bubbles: true
+  }));
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"pull-e","type":"chord","notes":["E","G#","B"],"windowMs":1200,"label":"4. E major (E–G♯–B)"},
+    bubbles: true
+  }));
+</script>
+#+end_export
+
+* Listen to the pull
+Stop on E major and wait. Hear how it leans back toward A minor? That
+pull is why this descent shows up from flamenco to moody rock. Let it
+hang a moment, then fall home to A minor and go round again.
+
+Play it slow and soft. Sad music doesn't need to be loud.

@@ -1,0 +1,42 @@
+#+TITLE: Practice — one shape, many chords
+
+The triad from the C major exercise is a shape your hand can carry
+anywhere: thumb on any white key, then *play one, skip one, play one,
+skip one, play one*.
+
+Slide that shape around the white keys and you get chords for free.
+
+* Four chords, one shape
+| chord   | notes | feel           |
+|---------+-------+----------------|
+| A minor | A C E | sad, inward    |
+| F major | F A C | warm, open     |
+| C major | C E G | home, plain    |
+| G major | G B D | bright, moving |
+
+#+begin_export html
+<piano-layout octaves="2" root-octave="3" show-notes="true"></piano-layout>
+<quest-list></quest-list>
+<script type="module">
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"chord-a-minor","type":"chord","notes":["A","C","E"],"windowMs":1200,"label":"Play A minor (A–C–E)"},
+    bubbles: true
+  }));
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"chord-f-major","type":"chord","notes":["F","A","C"],"windowMs":1200,"label":"Play F major (F–A–C)"},
+    bubbles: true
+  }));
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"chord-c-major-any","type":"chord","notes":["C","E","G"],"windowMs":1200,"label":"Play C major (C–E–G)"},
+    bubbles: true
+  }));
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"chord-g-major","type":"chord","notes":["G","B","D"],"windowMs":1200,"label":"Play G major (G–B–D)"},
+    bubbles: true
+  }));
+</script>
+#+end_export
+
+Listen to the difference between A minor and C major: they share two
+notes (C and E), yet one leans sad and one feels like home. That one
+note is the whole story.

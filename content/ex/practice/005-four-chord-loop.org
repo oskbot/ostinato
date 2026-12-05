@@ -1,0 +1,49 @@
+#+TITLE: Practice — the four chord loop
+
+Now chain the shapes: *A minor, F, C, G*, four slow beats on each, round
+and round. A huge number of songs live on this loop.
+
+* Play the loop
+#+begin_export html
+<piano-layout octaves="2" root-octave="3" show-notes="true"></piano-layout>
+<quest-list></quest-list>
+<script type="module">
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"loop-am","type":"chord","notes":["A","C","E"],"windowMs":1200,"label":"1. A minor"},
+    bubbles: true
+  }));
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"loop-f","type":"chord","notes":["F","A","C"],"windowMs":1200,"label":"2. F major"},
+    bubbles: true
+  }));
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"loop-c","type":"chord","notes":["C","E","G"],"windowMs":1200,"label":"3. C major"},
+    bubbles: true
+  }));
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"loop-g","type":"chord","notes":["G","B","D"],"windowMs":1200,"label":"4. G major"},
+    bubbles: true
+  }));
+</script>
+#+end_export
+
+* Add a bass
+With the left hand, play only the bottom note of each chord (A, F, C, G),
+low on the keyboard. The left hand is the bassist, the right hand the
+guitarist.
+
+#+begin_export html
+<piano-layout octaves="2" root-octave="3" show-notes="true"></piano-layout>
+<quest-list></quest-list>
+<script type="module">
+  document.dispatchEvent(new CustomEvent('quest:add', {
+    detail: {"id":"loop-bass","type":"sequence","notes":["A2","F2","C3","G2"],"label":"Bass line: A, F, C, G (low)"},
+    bubbles: true
+  }));
+</script>
+#+end_export
+
+* Leave space
+Don't fill it up and don't rush. Press the chord, let it ring, and
+listen to it fade before moving on. Then hum anything over the loop:
+that is jamming.
