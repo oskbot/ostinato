@@ -8,6 +8,7 @@ import KeyMap from "./ui/key-map.js";
 import ScaleView from "./ui/scale-view.js";
 import EarQuiz from "./ui/ear-quiz.js";
 import CheckboxCount from "./ui/checkbox-count.js";
+import GmSounds from "./ui/gm-sounds.js";
 
 const elements = {
 	"quest-list": QuestList,
@@ -18,6 +19,7 @@ const elements = {
 	"ear-quiz": EarQuiz,
 	"key-map": KeyMap,
 	"scale-view": ScaleView,
+	"gm-sounds": GmSounds,
 };
 for (const [name, cls] of Object.entries(elements)) {
 	if (!customElements.get(name)) customElements.define(name, cls);
