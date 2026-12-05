@@ -1,0 +1,57 @@
+# ostinato
+
+Learn to play music by playing it, with a band around you. It starts with the piano.
+The why and where we're going: [src/content/info/vision.md](src/content/info/vision.md).
+
+Forked from [sctlib/piano](https://gitlab.com/sctlib/piano); its history is kept, and the `sctlib-upstream` branch follows it.
+
+## Develop
+
+```sh
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # static site in ./build
+npm test
+```
+
+For GitHub Pages under a sub path: `BASE_PATH=/ostinato npm run build`.
+
+## Where things are
+
+- `src/content/**.md`: every page, in markdown (mdsvex). The file path is the url: `src/content/ex/practice/007-jam-with-the-band.md` is `/ex/practice/007-jam-with-the-band`. Frontmatter `title` is the page title.
+- `src/lib/piano/`: the instrument web components (`<piano-layout>`, `<piano-app>`, `<piano-vst>`, `<piano-audio>`, MIDI, synths).
+- `src/lib/ui/`: learning web components (`<quest-list>`, `<quest-item>`, `<jam-band>`, `<checkbox-count>`).
+- `src/lib/register.js`: defines every element; loaded once on the client.
+- `src/routes/`: the SvelteKit shell (menu, page loader). Kept thin.
+- `static/`: files served as they are.
+
+## Writing a page
+
+Plain markdown, with the components dropped in as HTML:
+
+```html
+<piano-layout octaves="3" root-octave="2" show-notes="true"></piano-layout>
+<quest-list></quest-list>
+<quest-item type="chord" notes="A C E">Play A minor</quest-item>
+<jam-band chords='["Am","F","C","G"]' bpm="70"></jam-band>
+```
+
+Quest types: `pressNote` (`note="C4"`), `pressNoteName` (`name="C"`), `sequence` and `chord` (`notes="A C E"`, any octave, or with one like `C4`; chords take `window-ms`), `pressAnyNote`, `text`. Gotcha: the octave labels here run one higher than standard (MIDI 60 is `C5`).
+
+## Code style: web components
+
+The components are the product; the site is one place that uses them. We'll publish them on npm so anyone can use them in any page, with or without a framework.
+
+- Every reusable piece is a custom element, written in plain JS (or Svelte compiled with `customElement`, no shadow DOM), with no dependency on SvelteKit.
+- The API is HTML: attributes in, DOM events out (`noteon`, `quest:add`), properties for what can't be a string.
+- Classless. Style elements by their tag and their state attributes: `jam-band[playing]`, `jam-beat[on]`, `piano-note[jam-hint="now"]`. Inner parts are named elements (`<jam-chord now>`) or native ones with `name` (`<button name="play">`), not classes.
+- State that matters to styling is reflected as an attribute.
+- Elements work in any order on the page and survive being removed and added again (client-side navigation does both).
+
+## Licenses
+
+Code: GPLv3. Content: CC BY-NC-SA 4.0. `src/lib/libs/audiosynth*.js` is from [keithwhor/audiosynth](https://github.com/keithwhor/audiosynth).
+
+## FAQ
+
+Pressing many keys on the computer keyboard drops notes? Some keyboards limit [key rollover](https://en.wikipedia.org/wiki/Key_rollover).

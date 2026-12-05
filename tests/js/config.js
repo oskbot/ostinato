@@ -2,9 +2,9 @@ import test from "ava";
 import {
 	CHROMATIC_SCALE_NOTES,
 	createNoteTable,
-} from "../../assets/js/config.js";
+} from "../../src/lib/piano/config.js";
 
-import { generateMidiNotes } from "../../assets/js/midi-gm.js";
+import { generateMidiNotes } from "../../src/lib/piano/midi-gm.js";
 
 test.before((t) => {
 	t.context.midiNotes = generateMidiNotes();

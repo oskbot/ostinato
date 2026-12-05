@@ -1,39 +1,35 @@
 {
-  "name": "@sctlib/piano",
-  "version": "0.0.3",
-  "private": false,
-  "description": "a web component for displaying a piano keys layout, and optional interactivity",
+  "name": "ostinato",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Learn to play music by playing it, with a band around you. Starts with the piano.",
   "type": "module",
-  "main": "assets/js/index.js",
-  "exports": {
-    ".": "./assets/js/index.js"
-  },
-  "scripts": {
-    "dev": "emacs-ssg watch",
-    "build": "emacs-ssg-el build",
-    "publish-pages": "emacs-ssg-el publish-pages",
-    "test": "ava"
-  },
+  "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@gitlab.com/sctlib/piano.git"
+    "url": "git+https://github.com/internet4000/ostinato.git"
   },
-  "keywords": ["web-components"],
-  "author": "sctlib",
-  "license": "GPL-3.0-or-later",
-  "bugs": {
-    "url": "https://gitlab.com/sctlib/piano/issues"
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "ava"
   },
-  "homepage": "https://gitlab.com/sctlib/piano#readme",
   "devDependencies": {
-    "@sctlib/emacs-ssg": "^0.0.12",
-    "ava": "^5.3.0"
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "ava": "^5.3.0",
+    "mdsvex": "^1.2.0",
+    "svelte": "^5.60.2",
+    "vite": "^8.4.1"
   },
   "ava": {
-    "files": ["tests/**/*"]
+    "files": [
+      "tests/**/*"
+    ]
   },
-  "@sctlib/emacs-ssg": {
-    "html-head": "<script type=\"module\" src=\"/js-ui/index.js\"></script>",
-    "org-confirm-babel-evaluate": false
+  "imports": {
+    "#lib/*": "./src/lib/*"
   }
 }
