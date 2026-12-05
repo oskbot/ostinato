@@ -1,10 +1,8 @@
 /* <piano-app>: the instrument dock, always at the bottom, full width,
    keys sized so the shown octaves fit the screen exactly */
 piano-app {
-	position: fixed;
-	left: 0;
-	right: 0;
-	bottom: 0;
+	flex: none;
+	position: relative;
 	z-index: 10;
 	display: flex;
 	flex-direction: column;
@@ -48,7 +46,7 @@ piano-app piano-vst {
 piano-app piano-layout {
 	--note-width: min(3.2rem, calc((100vw - 0.5rem) / var(--white-keys, 14)));
 	justify-content: center;
-	--piano-height: clamp(7rem, 22vh, 11rem);
+	--piano-height: clamp(8rem, 30dvh, 18rem);
 	--piano-note-height-ratio: 0.6;
 	--color-note-outline: #3a362f;
 	padding: 0 0.25rem 0.25rem;
@@ -75,7 +73,18 @@ piano-app select {
 /* landscape phone: short screen, keep the keys but slimmer */
 @media (orientation: landscape) and (max-height: 500px) {
 	piano-app piano-layout {
-		--piano-height: 38vh;
+		--piano-height: 40dvh;
+	}
+	piano-app > menu {
+		padding-block: 0.15rem;
+	}
+	piano-app > menu button {
+		min-height: 2rem;
+		padding-block: 0;
+	}
+	/* a phone on its side: the page and the keys, nothing else */
+	body > div > header:has(+ #content) {
+		display: none !important;
 	}
 }
 piano-app piano-note[show-info="true"] {

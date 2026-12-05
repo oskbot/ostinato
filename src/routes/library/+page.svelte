@@ -1,0 +1,45 @@
+<script>
+	import { resolve } from "$app/paths";
+	import { chords } from "#lib/music/library.js";
+</script>
+
+<svelte:head><title>Library · ostinato</title></svelte:head>
+
+<h1>Library</h1>
+<p>Everything the lessons use, to look at, hear and play. Chords first; scales, intervals and voicings are coming.</p>
+
+<h2>Chords</h2>
+<ul class="grid">
+	{#each chords as c}
+		<li>
+			<a href={resolve(`/library/chords/${c.slug}`)}><strong>{c.label}</strong><small>{c.notes.join(" ").replaceAll("#", "♯")}</small></a>
+		</li>
+	{/each}
+</ul>
+
+<style>
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+		gap: 0.6rem;
+		padding: 0;
+		list-style: none;
+	}
+	.grid a {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 0.9rem 0.4rem;
+		border-radius: var(--radius);
+		background: white;
+		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
+		color: inherit;
+		text-decoration: none;
+	}
+	.grid strong {
+		font-size: 1.8rem;
+	}
+	.grid small {
+		color: var(--color-text-info);
+	}
+</style>

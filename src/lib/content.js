@@ -20,3 +20,19 @@ export const loadPage = (path) => {
 /** pages under a folder, e.g. "ex/practice", sorted by file name */
 export const pagesIn = (folder) =>
 	pages.filter((p) => p.path.startsWith(folder + "/") && p.path !== folder).sort((a, b) => a.path.localeCompare(b.path));
+
+/** the path, in order: every lesson step */
+export const PATH_SECTIONS = ["ex/intro", "ex/practice", "ex/theory"];
+export const pathSteps = () => PATH_SECTIONS.flatMap(pagesIn);
+
+/** where to pick up: the step you were on, or the one after it once it's done */
+export const continueStep = (progress) => {
+	const steps = pathSteps();
+	const i = steps.findIndex((p) => p.path === progress?.last);
+	if (i < 0) return null;
+	const done = (p) => !!progress.steps?.[p.path]?.done;
+	return done(steps[i]) ? steps.slice(i + 1).find((p) => !done(p)) || null : steps[i];
+};
+
+/** "Practice — the four chord loop" reads better as "The four chord loop" */
+export const tidyTitle = (t = "") => t.replace(/^Practice —\s*/, "").replace(/^./, (c) => c.toUpperCase());

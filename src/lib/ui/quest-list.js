@@ -129,6 +129,7 @@ export default class QuestList extends HTMLElement {
   onNoteOn(ev) {
     // ev.detail contains { name, octave, midi, ... }
     const note = ev.detail || {};
+    if (note.demo) return; // the page playing it for you does not count
     if (!note || typeof note.midi !== "number") return;
     // Resolve pending pressNote quests
     let updated = false;

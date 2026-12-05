@@ -157,3 +157,29 @@ a.start {
 	font-size: 1.15rem;
 	text-decoration: none;
 }
+
+/* the app shell: always the whole screen, edge to edge.
+   header on top, the page scrolls in the middle, the piano at the bottom */
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+}
+body {
+	height: 100dvh;
+}
+body > div {
+	display: flex !important;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
+#content {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	max-width: none;
+	margin: 0;
+	padding: 0.5rem clamp(1.1rem, 5vw, 4rem) 2rem;
+}

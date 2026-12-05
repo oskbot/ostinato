@@ -2,10 +2,14 @@
 	import "#lib/css/index.css";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
+	import { afterNavigate } from "$app/navigation";
+	// the page scrolls inside main, so a new page starts at its top
+	afterNavigate(({ type }) => type !== "popstate" && document.getElementById("content")?.scrollTo(0, 0));
 
 	let { children } = $props();
 	const menu = [
 		["Learn", "/ex"],
+		["Library", "/library"],
 		["About", "/info"],
 	];
 	const here = $derived(page.url.pathname);
@@ -33,10 +37,8 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		max-width: 40rem;
-		width: 100%;
-		margin: 0 auto;
-		padding: 0.6rem 1.1rem;
+		flex: none;
+		padding: 0.5rem clamp(1.1rem, 5vw, 4rem);
 	}
 	header a {
 		color: inherit;

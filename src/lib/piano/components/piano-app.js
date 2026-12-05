@@ -42,13 +42,34 @@ export default class PianoApp extends HTMLElement {
 		this.querySelector('[name="sound"]').addEventListener("click", () => this.toggleAttribute("settings"));
 		this._onResize = () => this.fit();
 		window.addEventListener("resize", this._onResize);
+		// anything on the page can ask to hear notes: notes:play { midi: [..], gap }
+		this._onPlay = (e) => this.playNotes(e.detail);
+		document.addEventListener("notes:play", this._onPlay);
 		// piano-vst builds its keyboard on connect
 		queueMicrotask(() => this.fit());
 	}
 	disconnectedCallback() {
 		window.removeEventListener("resize", this._onResize);
+		document.removeEventListener("notes:play", this._onPlay);
 	}
 
+	/* a demo: played on the keys so you see and hear it; quests ignore notes marked demo */
+	playNotes({ midi = [], gap = 0, duration = 1400 } = {}) {
+		const $l = this.$layout;
+		if (!$l) return;
+		this.removeAttribute("folded");
+		const low = Math.floor(Math.min(...midi) / 12);
+		const high = Math.floor(Math.max(...midi) / 12);
+		if (low < this.rootOctave || high >= this.rootOctave + this.octaves) {
+			this.setAttribute("root-octave", Math.max(MIN_OCTAVE, low));
+			this.fit();
+		}
+		midi.forEach((m, i) => {
+			const note = () => ({ ...$l.getMidiNoteInfo(m), demo: true });
+			setTimeout(() => $l.playNote(note()), i * gap);
+			setTimeout(() => $l.stopNote(note()), i * gap + duration);
+		});
+	}
 	get $layout() {
 		return this.querySelector("piano-layout");
 	}

@@ -1,18 +1,10 @@
 <script>
 	import { resolve } from "$app/paths";
-	import { pagesIn } from "#lib/content.js";
+	import { pagesIn, tidyTitle } from "#lib/content.js";
+	import { chordsInLesson } from "#lib/music/library.js";
+	import { markDone, visit, subscribe } from "#lib/store/progress.js";
 	let { data } = $props();
 	const Page = $derived(data.component);
-	const tidy = (t = "") => t.replace(/^Practice —\s*/, "").replace(/^./, (c) => c.toUpperCase());
-	// when every quest on the page is done, the way on lights up
-	let ready = $state(false);
-	$effect(() => {
-		data.path;
-		ready = false;
-		const on = () => (ready = true);
-		document.addEventListener("quests:complete", on);
-		return () => document.removeEventListener("quests:complete", on);
-	});
 
 	// a step on the path gets a way on to the next one
 	const steps = $derived.by(() => {
@@ -23,6 +15,34 @@
 		if (i < 0) return null;
 		return { prev: list[i - 1], next: list[i + 1], n: i + 1, of: list.length, folder: folder.split("/").at(-1) };
 	});
+
+	// progress: remember where you are; a step is done when its quests are,
+	// when you got through a round with the band, or (a page to read) when you move on
+	let done = $state(false);
+	let justDone = $state(false);
+	$effect(() => {
+		const path = data.path;
+		if (!steps) return;
+		justDone = false;
+		visit(path);
+		const unsub = subscribe((s) => (done = !!s.steps[path]?.done));
+		const finish = () => {
+			justDone = true;
+			markDone(path);
+		};
+		const onJam = (e) => e.detail?.passed && finish();
+		document.addEventListener("quests:complete", finish);
+		document.addEventListener("jam:end", onJam);
+		return () => {
+			unsub();
+			document.removeEventListener("quests:complete", finish);
+			document.removeEventListener("jam:end", onJam);
+		};
+	});
+	const onNext = () => {
+		const hasTask = document.querySelector("#content quest-list, #content jam-band");
+		if (!hasTask) markDone(data.path);
+	};
 </script>
 
 <svelte:head>
@@ -30,33 +50,73 @@
 </svelte:head>
 
 {#if steps}
-	<p class="step">{steps.folder} · step {steps.n} of {steps.of}</p>
+	<p class="step">
+		{steps.folder} · step {steps.n} of {steps.of}
+		{#if done}<span class="done">✓ done</span>{/if}
+	</p>
 {/if}
 {#if data.metadata.title}
-	<h1 class="title">{steps ? tidy(data.metadata.title) : data.metadata.title}</h1>
+	<h1 class="title">{steps ? tidyTitle(data.metadata.title) : data.metadata.title}</h1>
 {/if}
 <Page />
+
+{#if chordsInLesson(data.path).length}
+	<nav class="chords" aria-label="Chords in this lesson">
+		<small>In the library</small>
+		{#each chordsInLesson(data.path) as c}<a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a>{/each}
+	</nav>
+{/if}
 
 {#if steps}
 	<nav class="steps">
 		{#if steps.next}
-			<a class="next" class:ready href={resolve(`/${steps.next.path}`)}><small>{ready ? "Nice. On to the next one" : "Next"}</small>{tidy(steps.next.title)}</a>
+			<a class="next" class:ready={justDone} onclick={onNext} href={resolve(`/${steps.next.path}`)}
+				><small>{justDone ? "Nice. On to the next one" : "Next"}</small>{tidyTitle(steps.next.title)}</a
+			>
 		{:else}
-			<a class="next" href={resolve("/ex")}><small>Done with {steps.folder}</small>Back to all lessons</a>
+			<a class="next" class:ready={justDone} onclick={onNext} href={resolve("/ex")}
+				><small>{justDone ? "Nice. That's the last one here" : `End of ${steps.folder}`}</small>Back to all lessons</a
+			>
 		{/if}
 		{#if steps.prev}
-			<a href={resolve(`/${steps.prev.path}`)}>‹ {tidy(steps.prev.title)}</a>
+			<a href={resolve(`/${steps.prev.path}`)}>‹ {tidyTitle(steps.prev.title)}</a>
 		{/if}
 	</nav>
 {/if}
 
 <style>
+	.chords {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 2rem;
+	}
+	.chords small {
+		width: 100%;
+		color: var(--color-text-info);
+	}
+	.chords a {
+		min-width: 3rem;
+		padding: 0.5rem 0.8rem;
+		text-align: center;
+		border-radius: var(--radius);
+		background: white;
+		box-shadow: 0 0.1rem 0.3rem rgb(0 0 0 / 0.08);
+		color: inherit;
+		text-decoration: none;
+		font-weight: 600;
+	}
 	.step {
 		margin: 0;
 		font-size: 0.8rem;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
 		color: var(--color-text-info);
+	}
+	.step .done {
+		margin-left: 0.5rem;
+		color: var(--color-done);
 	}
 	.steps {
 		display: flex;

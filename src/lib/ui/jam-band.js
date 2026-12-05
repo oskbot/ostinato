@@ -4,6 +4,8 @@
 	A small backing band (drums + bass) that loops a chord progression,
 	lights the current and next chord on every piano-layout of the page,
 	and listens to what you play to give musical feedback when you stop.
+	Events: jam:end { bars, full, passed } when it stops; passed is a full
+	round of the loop with every chord found.
 */
 
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -140,6 +142,9 @@ export default class JamBand extends HTMLElement {
 		this.$now.innerText = this.chords.map((c) => c.label).join(" ");
 		this.$next.innerText = "";
 		this.$feedback.innerText = this.feedback();
+		// tell the page how it went: a full round of the loop with every chord found is a pass
+		const r = this.result || {};
+		this.dispatchEvent(new CustomEvent("jam:end", { bubbles: true, detail: r }));
 	}
 	schedule() {
 		const eighth = 60 / this.bpm / 2;
@@ -275,7 +280,7 @@ export default class JamBand extends HTMLElement {
 	/* listening */
 	onNoteOn(ev) {
 		const note = ev.detail || {};
-		if (!this.playing || this.startPerf == null || !note.name) return;
+		if (note.demo || !this.playing || this.startPerf == null || !note.name) return;
 		const now = performance.now();
 		const beatMs = 60000 / this.bpm;
 		const barMs = beatMs * this.beats;
@@ -297,10 +302,12 @@ export default class JamBand extends HTMLElement {
 		const chords = this.chords;
 		const slots = Array.from({ length: bars }, (_, i) => this.slots[i] || { chord: chords[i % chords.length], heard: new Set(), firstMs: null });
 		const played = slots.filter((s) => s.heard.size);
+		this.result = { bars: slots.length, full: 0, passed: false };
 		if (!slots.length) return "";
 		if (!played.length) return "The band played alone that time. Join in on the next round, even with one note.";
 		const lines = [];
 		const full = slots.filter((s) => s.heard.size === 3).length;
+		this.result = { bars: slots.length, full, passed: full === slots.length && slots.length >= chords.length };
 		if (full === slots.length) lines.push("You found every chord.");
 		else {
 			const misses = {};
