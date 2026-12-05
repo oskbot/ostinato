@@ -5,7 +5,7 @@ and round. A huge number of songs live on this loop.
 
 * Play the loop
 #+begin_export html
-<piano-layout octaves="2" root-octave="3" show-notes="true"></piano-layout>
+<piano-layout octaves="3" root-octave="2" show-notes="true"></piano-layout>
 <quest-list></quest-list>
 <script type="module">
   document.dispatchEvent(new CustomEvent('quest:add', {
@@ -33,8 +33,6 @@ low on the keyboard. The left hand is the bassist, the right hand the
 guitarist.
 
 #+begin_export html
-<piano-layout octaves="2" root-octave="3" show-notes="true"></piano-layout>
-<quest-list></quest-list>
 <script type="module">
   document.dispatchEvent(new CustomEvent('quest:add', {
     detail: {"id":"loop-bass","type":"sequence","notes":["A2","F2","C3","G2"],"label":"Bass line: A, F, C, G (low)"},

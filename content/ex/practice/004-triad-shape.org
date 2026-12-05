@@ -15,7 +15,7 @@ Slide that shape around the white keys and you get chords for free.
 | G major | G B D | bright, moving |
 
 #+begin_export html
-<piano-layout octaves="2" root-octave="3" show-notes="true"></piano-layout>
+<piano-layout octaves="3" root-octave="2" show-notes="true"></piano-layout>
 <quest-list></quest-list>
 <script type="module">
   document.dispatchEvent(new CustomEvent('quest:add', {

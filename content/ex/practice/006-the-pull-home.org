@@ -8,7 +8,7 @@ middle note nudged up.
 
 * Play the descent
 #+begin_export html
-<piano-layout octaves="2" root-octave="3" show-notes="true"></piano-layout>
+<piano-layout octaves="3" root-octave="2" show-notes="true"></piano-layout>
 <quest-list></quest-list>
 <script type="module">
   document.dispatchEvent(new CustomEvent('quest:add', {

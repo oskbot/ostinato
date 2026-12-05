@@ -10,7 +10,7 @@ No stickers needed: the black keys already are the labels.
 Find a C without looking at the note names, then another one higher up.
 
 #+begin_export html
-<piano-layout octaves="2" root-octave="3" show-notes="true"></piano-layout>
+<piano-layout octaves="3" root-octave="2" show-notes="true"></piano-layout>
 <quest-list></quest-list>
 <script type="module">
   document.dispatchEvent(new CustomEvent('quest:add', {
@@ -30,8 +30,6 @@ Then try landing on an F straight away: it's the white key just left of
 a group of three.
 
 #+begin_export html
-<piano-layout octaves="2" root-octave="3" show-notes="true"></piano-layout>
-<quest-list></quest-list>
 <script type="module">
   document.dispatchEvent(new CustomEvent('quest:add', {
     detail: {"id":"find-f","type":"pressNoteName","name":"F","label":"Press any F"},
