@@ -1,0 +1,30 @@
+---
+title: "The ii–V–I"
+---
+
+**Dm7 → G7 → Cmaj7.** This little trip is everywhere in jazz. Whole
+standards are made of it, chained in different keys. It's called
+"two–five–one" because D, G and C are the 2nd, 5th and 1st notes of
+the C major scale.
+
+Here's the secret that makes it smooth. Don't jump your hand around.
+Play just two notes of each chord, the **third** and the **seventh**,
+and watch how little they move:
+
+```
+Dm7    F  C
+G7     F  B   C slides down to B
+Cmaj7  E  B   F slides down to E
+```
+
+One finger moves at a time, one key down. That's **voice leading**,
+and it's most of what makes Bill Evans sound like Bill Evans.
+
+<quest-list title="Guide tones">
+<quest-item type="chord" quest-id="ii" notes="F C" window-ms="1200">Dm7: F and C</quest-item>
+<quest-item type="chord" quest-id="v" notes="F B" window-ms="1200">G7: F and B</quest-item>
+<quest-item type="chord" quest-id="i" notes="E B" window-ms="1200">Cmaj7: E and B</quest-item>
+</quest-list>
+
+Then add the root in the left hand, low: D, then G, then C. Three
+notes, and it already sounds like a record.

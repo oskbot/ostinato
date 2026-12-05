@@ -1,0 +1,120 @@
+/*
+  <ear-quiz kinds="major minor" rounds="8"></ear-quiz>
+
+  Ear training: it plays a chord you can't see, you say what it was.
+  Wrong answers play both chords side by side, so you hear the difference.
+
+  Attributes:
+    kinds   chord kinds to tell apart: major minor 7 maj7 m7 (default "major minor")
+    rounds  how many in a go (default 8)
+  Events out:
+    notes:play { midi, gap, hidden: true }  the keyboard plays it without lighting keys
+    quiz:end { right, total, passed }       passed is 3 out of 4 or better
+*/
+import { parseChord, pretty } from "../music/chords.js";
+
+const KINDS = {
+	major: { suffix: "", label: "Major", hint: "bright, settled" },
+	minor: { suffix: "m", label: "Minor", hint: "dark, inward" },
+	7: { suffix: "7", label: "Dominant 7", hint: "restless, bluesy" },
+	maj7: { suffix: "maj7", label: "Major 7", hint: "dreamy, soft" },
+	m7: { suffix: "m7", label: "Minor 7", hint: "mellow, smoky" },
+};
+// roots that keep the chord in a comfortable middle range
+const ROOTS = ["C", "D", "E", "F", "G", "A", "Bb", "Eb", "Ab"];
+
+const STYLE = `
+ear-quiz { display: block; margin: 1.5rem 0; padding: 1rem 1.1rem; border-radius: var(--radius, 0.6rem); background: white; box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08); }
+ear-quiz header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.8rem; }
+ear-quiz header output { color: var(--color-text-info, gray); font-size: 0.9rem; }
+ear-quiz button { min-height: 3rem; font-size: 1.05rem; font-weight: 600; border: 0; border-radius: var(--radius, 0.6rem); }
+ear-quiz button[name="listen"] { width: 100%; background: var(--color-accent, teal); color: white; font-size: 1.15rem; }
+ear-quiz menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.6rem; padding: 0; margin: 0.8rem 0 0; }
+ear-quiz menu button { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.5rem; background: var(--color-bg-2, #eee); color: inherit; }
+ear-quiz menu button small { font-weight: normal; font-size: 0.75rem; opacity: 0.7; }
+ear-quiz menu button[right] { background: var(--color-done, green); color: white; }
+ear-quiz menu button[wrong] { background: #c8553d; color: white; }
+ear-quiz menu button:disabled:not([right]):not([wrong]) { opacity: 0.5; }
+ear-quiz p { margin: 0.8rem 0 0; min-height: 1.5em; }
+ear-quiz[waiting] menu { opacity: 0.4; pointer-events: none; }
+`;
+
+export default class EarQuiz extends HTMLElement {
+	get kinds() {
+		return (this.getAttribute("kinds") || "major minor").split(/\s+/).filter((k) => KINDS[k]);
+	}
+	get rounds() {
+		return Number(this.getAttribute("rounds")) || 8;
+	}
+	connectedCallback() {
+		if (!document.getElementById("ear-quiz-style")) {
+			const s = document.createElement("style");
+			s.id = "ear-quiz-style";
+			s.textContent = STYLE;
+			document.head.append(s);
+		}
+		this.reset();
+	}
+	reset() {
+		this.right = 0;
+		this.round = 0;
+		this.current = null;
+		this.innerHTML = `
+			<header><strong>Listen</strong><output>${this.rounds} to go</output></header>
+			<button name="listen">▶ Play a chord</button>
+			<menu>${this.kinds.map((k) => `<button name="answer" value="${k}">${KINDS[k].label}<small>${KINDS[k].hint}</small></button>`).join("")}</menu>
+			<p></p>`;
+		this.$listen = this.querySelector('[name="listen"]');
+		this.$out = this.querySelector("output");
+		this.$say = this.querySelector("p");
+		this.$listen.addEventListener("click", () => (this.current ? this.play(this.current) : this.next()));
+		this.querySelectorAll('[name="answer"]').forEach((b) => b.addEventListener("click", () => this.answer(b)));
+		this.toggleAttribute("waiting", true);
+	}
+	next() {
+		if (this.round >= this.rounds) return this.reset();
+		const kind = this.kinds[Math.floor(Math.random() * this.kinds.length)];
+		const root = ROOTS[Math.floor(Math.random() * ROOTS.length)];
+		this.current = { kind, chord: parseChord(root + KINDS[kind].suffix) };
+		this.querySelectorAll('[name="answer"]').forEach((b) => (b.disabled = false, b.removeAttribute("right"), b.removeAttribute("wrong")));
+		this.$say.textContent = "What did you hear?";
+		this.$listen.textContent = "↻ Hear it again";
+		this.toggleAttribute("waiting", false);
+		this.play(this.current);
+	}
+	play({ chord }, gap = 0) {
+		this.dispatchEvent(new CustomEvent("notes:play", { bubbles: true, detail: { midi: chord.voicing, gap, hidden: true, duration: 1600 } }));
+	}
+	answer($b) {
+		if (!this.current) return;
+		const { kind, chord } = this.current;
+		const ok = $b.value === kind;
+		this.round++;
+		if (ok) this.right++;
+		this.querySelectorAll('[name="answer"]').forEach((b) => {
+			b.disabled = true;
+			if (b.value === kind) b.toggleAttribute("right", true);
+		});
+		if (!ok) $b.toggleAttribute("wrong", true);
+		const name = chord.label;
+		if (ok) {
+			this.$say.textContent = `Yes: ${name}, ${chord.quality}. ${chord.notes.map(pretty).join("–")}.`;
+			this.play(this.current, 120);
+		} else {
+			// play what you said, then what it was, so the difference sticks
+			const said = parseChord(chord.root + KINDS[$b.value].suffix);
+			this.$say.textContent = `It was ${name}, ${chord.quality}. Listen: yours, then that one.`;
+			this.play({ chord: said });
+			const was = this.current;
+			setTimeout(() => this.play(was), 1500);
+		}
+		this.current = null;
+		this.$out.textContent = `${this.right} of ${this.round} · ${this.rounds - this.round} to go`;
+		if (this.round >= this.rounds) {
+			const passed = this.right / this.rounds >= 0.75;
+			this.$say.textContent += passed ? ` That's ${this.right} of ${this.rounds}. Your ears are working.` : ` ${this.right} of ${this.rounds}. Go again; it comes faster than you think.`;
+			this.$listen.textContent = "Again";
+			this.dispatchEvent(new CustomEvent("quiz:end", { bubbles: true, detail: { right: this.right, total: this.rounds, passed } }));
+		} else this.$listen.textContent = "▶ Next chord";
+	}
+}

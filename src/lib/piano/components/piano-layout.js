@@ -443,6 +443,8 @@ export default class PianoLayout extends HTMLElement {
 		if (!$note || !this.contains($note)) return;
 		event.preventDefault();
 		if (down) try { this.setPointerCapture(event.pointerId); } catch (e) {}
+		// preventDefault above stops the browser focusing us; focus by hand so the computer keys play
+		if (down && document.activeElement !== this) this.focus({ preventScroll: true });
 		const note = this.getDomNoteInfo($note);
 		if (prev === note.midi) return;
 		if (prev !== undefined && prev !== null) this.releasePointerNote(prev, event.pointerId);

@@ -1,0 +1,26 @@
+---
+title: "Add a fourth note"
+---
+
+Take a triad, stack one more third on top, and the sound changes
+colour. That fourth note is the **seventh**, and it's the door into
+jazz. Three kinds do most of the work:
+
+```
+Cmaj7  C E G B  soft, dreamy
+Dm7    D F A C  mellow, smoky
+G7     G B D F  restless, wants home
+```
+
+Same trick every time: skip a key, play a key, four times.
+
+<quest-list title="Your turn">
+<quest-item type="chord" quest-id="cmaj7" notes="C E G B" window-ms="1500">Play Cmaj7 (C–E–G–B)</quest-item>
+<quest-item type="chord" quest-id="dm7" notes="D F A C" window-ms="1500">Play Dm7 (D–F–A–C)</quest-item>
+<quest-item type="chord" quest-id="g7" notes="G B D F" window-ms="1500">Play G7 (G–B–D–F)</quest-item>
+</quest-list>
+
+Now with your ears. These three are hard to tell apart at first; listen
+for the mood, not the notes.
+
+<ear-quiz kinds="maj7 m7 7" rounds="9"></ear-quiz>

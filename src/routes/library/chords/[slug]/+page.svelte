@@ -18,7 +18,7 @@
 <h2>Your turn</h2>
 {#key chord.symbol}
 	<quest-list title="Play it">
-		<quest-item type="chord" quest-id="lib-{chord.slug}" notes={chord.notes.join(" ")} window-ms="1200"
+		<quest-item type="chord" quest-id="lib-{chord.slug}" notes={chord.sharps.join(" ")} window-ms="1200"
 			>Play {chord.label} ({chord.notes.join("–").replaceAll("#", "♯")}), any octave</quest-item
 		>
 	</quest-list>

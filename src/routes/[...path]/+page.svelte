@@ -1,6 +1,6 @@
 <script>
 	import { resolve } from "$app/paths";
-	import { pagesIn, tidyTitle } from "#lib/content.js";
+	import { pagesIn, tidyTitle, stageOf, PATH_SECTIONS } from "#lib/content.js";
 	import { chordsInLesson } from "#lib/music/library.js";
 	import { markDone, visit, subscribe } from "#lib/store/progress.js";
 	let { data } = $props();
@@ -13,7 +13,9 @@
 		const list = pagesIn(folder);
 		const i = list.findIndex((p) => p.path === data.path);
 		if (i < 0) return null;
-		return { prev: list[i - 1], next: list[i + 1], n: i + 1, of: list.length, folder: folder.split("/").at(-1) };
+		// at the end of a stage, the next one starts
+		const after = !list[i + 1] && pagesIn(PATH_SECTIONS[PATH_SECTIONS.indexOf(folder) + 1] || "")[0];
+		return { prev: list[i - 1], next: list[i + 1] || after, newStage: !!after, n: i + 1, of: list.length, folder: stageOf(data.path)?.title || folder.split("/").at(-1) };
 	});
 
 	// progress: remember where you are; a step is done when its quests are,
@@ -33,14 +35,16 @@
 		const onJam = (e) => e.detail?.passed && finish();
 		document.addEventListener("quests:complete", finish);
 		document.addEventListener("jam:end", onJam);
+		document.addEventListener("quiz:end", onJam);
 		return () => {
 			unsub();
 			document.removeEventListener("quests:complete", finish);
 			document.removeEventListener("jam:end", onJam);
+			document.removeEventListener("quiz:end", onJam);
 		};
 	});
 	const onNext = () => {
-		const hasTask = document.querySelector("#content quest-list, #content jam-band");
+		const hasTask = document.querySelector("#content quest-list, #content jam-band, #content ear-quiz");
 		if (!hasTask) markDone(data.path);
 	};
 </script>
@@ -71,7 +75,7 @@
 	<nav class="steps">
 		{#if steps.next}
 			<a class="next" class:ready={justDone} onclick={onNext} href={resolve(`/${steps.next.path}`)}
-				><small>{justDone ? "Nice. On to the next one" : "Next"}</small>{tidyTitle(steps.next.title)}</a
+				><small>{steps.newStage ? (justDone ? "Nice. " : "") + "Next: " + stageOf(steps.next.path)?.title : justDone ? "Nice. On to the next one" : "Next"}</small>{tidyTitle(steps.next.title)}</a
 			>
 		{:else}
 			<a class="next" class:ready={justDone} onclick={onNext} href={resolve("/ex")}

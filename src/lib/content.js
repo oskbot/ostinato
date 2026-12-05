@@ -21,8 +21,18 @@ export const loadPage = (path) => {
 export const pagesIn = (folder) =>
 	pages.filter((p) => p.path.startsWith(folder + "/") && p.path !== folder).sort((a, b) => a.path.localeCompare(b.path));
 
-/** the path, in order: every lesson step */
-export const PATH_SECTIONS = ["ex/intro", "ex/practice", "ex/theory"];
+/** the path, in order. Stages without a folder yet are where it's going. */
+export const STAGES = [
+	{ folder: "ex/intro", title: "Find your way", about: "Make a sound, read the black keys like a map, name every white key." },
+	{ folder: "ex/practice", title: "First chords", about: "One hand shape, four chords, and a band to play them with." },
+	{ folder: "ex/ear", title: "Hear it", about: "Tell major from minor with your eyes shut. Intervals, the bricks chords are made of." },
+	{ folder: "ex/sevenths", title: "Into jazz", about: "Seventh chords, the ii–V–I, and your first swing." },
+	{ title: "Standards", about: "Lead sheets, Autumn Leaves, the blues, left hand shells under a melody." },
+	{ title: "Voicings", about: "Rootless voicings, voice leading, playing with a bass player." },
+	{ title: "Bill Evans", about: "Waltz for Debby, Peace Piece: touch, space and reharmonisation." },
+];
+export const PATH_SECTIONS = STAGES.filter((s) => s.folder).map((s) => s.folder);
+export const stageOf = (path) => STAGES.find((s) => s.folder && path.startsWith(s.folder + "/"));
 export const pathSteps = () => PATH_SECTIONS.flatMap(pagesIn);
 
 /** where to pick up: the step you were on, or the one after it once it's done */

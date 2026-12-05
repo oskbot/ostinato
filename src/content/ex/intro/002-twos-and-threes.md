@@ -1,0 +1,26 @@
+---
+title: "Twos and threes"
+---
+
+Look at the black keys, not the white ones. They come in groups: **two**
+black keys, then **three**, then two, then three, over and over.
+
+```
+  two   three   two   three
+  ▌ ▌   ▌ ▌ ▌  ▌ ▌   ▌ ▌ ▌
+|C|D|E|F|G|A|B|C|D|E|F|G|A|B|
+```
+
+That pattern is your map. Every note on the piano is found from it.
+
+The white key just **left of the two** black keys is **C**. Every one of
+them, high or low, is a C.
+
+<quest-list title="Find them">
+<quest-item type="pressNoteName" quest-id="find-c" name="C">Find a C: just left of the two black keys</quest-item>
+<quest-item type="sequence" quest-id="two-cs" notes="C4 C5">Play a low C, then the next C up</quest-item>
+<quest-item type="pressNoteName" quest-id="find-f" name="F">Find an F: just left of the three black keys</quest-item>
+</quest-list>
+
+Hear how the two Cs sound like the same note, one high, one low? That's
+an **octave**. The piano is the same twelve notes, again and again.

@@ -8,27 +8,29 @@
 	round of the loop with every chord found.
 */
 
-const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-const midiOf = (name, octave) => 12 * (octave + 1) + NAMES.indexOf(name);
+import { parseChord as parse } from "../music/chords.js";
 
-// Chord symbol -> notes, as triads voiced around middle C, with a root in the bass.
+// Chord symbol -> { label, names, voicing (right hand, from E3 up), bass (octave 2) }
 const parseChord = (symbol) => {
-	const m = String(symbol).match(/^([A-G]#?)(m?)$/);
-	if (!m) throw new Error(`jam-band: unknown chord "${symbol}"`);
-	const root = NAMES.indexOf(m[1]);
-	const third = m[2] ? 3 : 4;
-	const pcs = [root, (root + third) % 12, (root + 7) % 12];
-	// right hand: lowest voicing with the root at or above E3 (midi 52)
-	let r = 48 + root;
-	if (r < 52) r += 12;
-	const voicing = [r, r + third, r + 7];
-	return {
-		symbol,
-		label: m[1].replace("#", "♯") + (m[2] ? "m" : ""),
-		names: pcs.map((pc) => NAMES[pc]),
-		voicing,
-		bass: 36 + root, // octave 2
-	};
+	const c = parse(symbol);
+	if (!c) throw new Error(`jam-band: unknown chord "${symbol}"`);
+	return { ...c, names: c.sharps };
+};
+
+// voice-lead: each chord takes the inversion nearest the one before,
+// so the hand barely moves (root position for the first chord)
+const inversions = (v) => v.map((_, i) => [...v.slice(i), ...v.slice(0, i).map((m) => m + 12)]);
+const voiceLead = (chords) => {
+	let prev = null;
+	return chords.map((c) => {
+		if (prev) {
+			const options = inversions(c.voicing).flatMap((v) => [v, v.map((m) => m - 12)]).filter((v) => v[0] >= 50 && v.at(-1) <= 79);
+			const cost = (v) => v.reduce((sum, m, i) => sum + Math.abs(m - (prev[i] ?? prev.at(-1))), 0);
+			c = { ...c, voicing: options.sort((a, b) => cost(a) - cost(b))[0] || c.voicing };
+		}
+		prev = c.voicing;
+		return c;
+	});
 };
 
 const STYLE = `
@@ -51,11 +53,22 @@ jam-band jam-feedback:empty { display: none; }
 
 export default class JamBand extends HTMLElement {
 	get chords() {
+		let chords;
 		try {
-			return JSON.parse(this.getAttribute("chords")).map(parseChord);
+			chords = JSON.parse(this.getAttribute("chords")).map(parseChord);
 		} catch (e) {
-			return ["Am", "F", "C", "G"].map(parseChord);
+			chords = ["Am", "F", "C", "G"].map(parseChord);
 		}
+		return this.hasAttribute("voice-lead") ? voiceLead(chords) : chords;
+	}
+	static get observedAttributes() {
+		return ["chords", "feel"];
+	}
+	attributeChangedCallback(name, before, after) {
+		if (!this.$play || before === after) return;
+		this.stop();
+		if (name === "feel") this.feel = after || "rock";
+		this.render();
 	}
 	get beats() {
 		return Number(this.getAttribute("beats")) || 4;
@@ -69,6 +82,7 @@ export default class JamBand extends HTMLElement {
 			document.head.append(s);
 		}
 		this.bpm = Number(this.getAttribute("bpm")) || 70;
+		this.feel = this.getAttribute("feel") || "rock";
 		this.playing = false;
 		this.hints = true;
 		this._onNoteOn = this.onNoteOn.bind(this);
@@ -110,6 +124,8 @@ export default class JamBand extends HTMLElement {
 
 	/* audio */
 	start() {
+		// make sure the right hand's keys are on screen
+		this.dispatchEvent(new CustomEvent("notes:show", { bubbles: true, detail: { midi: this.chords.flatMap((c) => c.voicing) } }));
 		this.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
 		this.ctx.resume();
 		this.out = this.ctx.createGain();
@@ -179,13 +195,8 @@ export default class JamBand extends HTMLElement {
 		const chord = chords[bar % chords.length];
 		const next = chords[(bar + 1) % chords.length];
 		const beat = inBar / 2;
-		// drums: kick on 1, the "and" of 2, and 3; snare on 2 and 4; hats on eighths
-		this.hat(t, inBar % 2 ? 0.12 : 0.2);
-		if (inBar === 0 || inBar === 3 || inBar === 4) this.kick(t);
-		if (inBar === 2 || inBar === 6) this.snare(t);
-		// bass: root on 1 and 3, a pickup on the "and" of 4 toward the next chord
-		if (inBar === 0 || inBar === 4) this.bass(chord.bass, t, eighthSec(this.bpm) * 3.5);
-		if (inBar === stepsPerBar - 1) this.bass(next.bass, t, eighthSec(this.bpm) * 0.9, 0.5);
+		if (this.feel === "swing") this.swing(chord, next, inBar, t);
+		else this.rock(chord, next, inBar, t, stepsPerBar);
 		if (step === 0) this.startPerf = perfAt;
 		if (inBar % 2 === 0) {
 			ui(() => {
@@ -213,6 +224,33 @@ export default class JamBand extends HTMLElement {
 		g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
 		g.connect(this.out);
 		return g;
+	}
+	// rock: kick on 1, the "and" of 2, and 3; snare on 2 and 4; hats on eighths;
+	// bass root on 1 and 3, a pickup on the "and" of 4 toward the next chord
+	rock(chord, next, inBar, t, stepsPerBar) {
+		this.hat(t, inBar % 2 ? 0.12 : 0.2);
+		if (inBar === 0 || inBar === 3 || inBar === 4) this.kick(t);
+		if (inBar === 2 || inBar === 6) this.snare(t);
+		if (inBar === 0 || inBar === 4) this.bass(chord.bass, t, eighthSec(this.bpm) * 3.5);
+		if (inBar === stepsPerBar - 1) this.bass(next.bass, t, eighthSec(this.bpm) * 0.9, 0.5);
+	}
+	// swing: ride on every beat plus the swung "and" of 2 and 4, hi-hat foot on 2 and 4,
+	// and a walking bass: root, third, fifth, then a half step into the next root
+	swing(chord, next, inBar, t) {
+		const e = eighthSec(this.bpm);
+		const beat = inBar / 2;
+		if (inBar % 2 === 0) {
+			this.ride(t, beat % 2 ? 0.16 : 0.11);
+			if (beat % 2) this.hat(t, 0.06, 0.03);
+			const third = chord.voicing[1] - chord.voicing[0];
+			const walk = [chord.bass, chord.bass + third, chord.bass + 7, next.bass + (next.bass > chord.bass ? -1 : 1)];
+			this.bass(walk[beat % 4], t, e * 1.8, beat === 0 ? 0.75 : 0.6);
+		} else if (inBar === 3 || inBar === 7) {
+			this.ride(t + e / 3, 0.08); // the skip, played late: that is the swing
+		}
+	}
+	ride(t, peak) {
+		this.hat(t, peak, 0.25);
 	}
 	kick(t) {
 		const o = this.ctx.createOscillator();
@@ -306,12 +344,12 @@ export default class JamBand extends HTMLElement {
 		if (!slots.length) return "";
 		if (!played.length) return "The band played alone that time. Join in on the next round, even with one note.";
 		const lines = [];
-		const full = slots.filter((s) => s.heard.size === 3).length;
+		const full = slots.filter((s) => s.heard.size === s.chord.names.length).length;
 		this.result = { bars: slots.length, full, passed: full === slots.length && slots.length >= chords.length };
 		if (full === slots.length) lines.push("You found every chord.");
 		else {
 			const misses = {};
-			slots.filter((s) => s.heard.size < 3).forEach((s) => (misses[s.chord.label] = (misses[s.chord.label] || 0) + 1));
+			slots.filter((s) => s.heard.size < s.chord.names.length).forEach((s) => (misses[s.chord.label] = (misses[s.chord.label] || 0) + 1));
 			const worst = Object.entries(misses).sort((a, b) => b[1] - a[1])[0][0];
 			lines.push(full ? `Most chords landed; ${worst} kept slipping away. Try it alone a few times, slowly.` : `The chords are still forming. Start with just the bass note, then add the rest.`);
 		}

@@ -14,9 +14,10 @@ plug in a MIDI keyboard. No account, no scores, just play.
 
 <ContinueButton />
 
-Never touched a piano? <a href={resolve("/ex/intro/001-without-a-piano")}>Begin with the keys and the notes</a>.
+## The way
 
-<ExerciseList sections={["ex/practice"]} />
+From your first note to playing like Bill Evans, one small step at a
+time. Every step ends in music. Here's the whole road; read the
+<a href={resolve("/info/vision")}>why</a>.
 
-Where this is going: from your first chord all the way to playing like
-Bill Evans. Read the <a href={resolve("/info/vision")}>vision</a>.
+<ExerciseList />

@@ -20,10 +20,11 @@ For GitHub Pages under a sub path: `BASE_PATH=/ostinato npm run build`.
 
 - `src/content/**.md`: every page, in markdown (mdsvex). The file path is the url: `src/content/ex/practice/007-jam-with-the-band.md` is `/ex/practice/007-jam-with-the-band`. Frontmatter `title` is the page title.
 - `src/lib/piano/`: the instrument web components (`<piano-layout>`, `<piano-app>`, `<piano-vst>`, `<piano-audio>`, MIDI, synths).
-- `src/lib/ui/`: learning web components (`<quest-list>`, `<quest-item>`, `<jam-band>`, `<chord-view>`, `<checkbox-count>`).
+- `src/lib/ui/`: learning web components (`<quest-list>`, `<quest-item>`, `<jam-band chords feel="rock|swing" voice-lead>`, `<ear-quiz kinds rounds>`, `<chord-view>`, `<checkbox-count>`).
 - `src/lib/music/`: music as data. `chords.js` parses and voices chord symbols; `library.js` lists the library entries and the lessons that use them.
 - `src/lib/store/progress.js`: your progress, on this device (localStorage key `org.internet4000.ostinato.progress`). A step is done when its quests are, or after a full round with the band.
-- Events between components: `noteon`/`noteoff` from the keyboard, `quest:done` and `quests:complete` from `<quest-list>`, `jam:end` from `<jam-band>`, and `notes:play { midi, gap }` from anything that wants the keyboard at the bottom to play something (notes it plays are marked `demo` and do not count for quests).
+- Events between components: `noteon`/`noteoff` from the keyboard, `quest:done` and `quests:complete` from `<quest-list>`, `jam:end` from `<jam-band>`, `quiz:end` from `<ear-quiz>`, `notes:play { midi, gap, hidden }` from anything that wants the keyboard at the bottom to play something (notes it plays are marked `demo` and do not count; `hidden` sounds them without lighting keys), and `notes:show { midi }` to move the keyboard so those notes are on screen. The computer keyboard plays the dock from anywhere on the page, except while typing in a field.
+- The path is `STAGES` in `src/lib/content.js`: one folder of lessons per stage, and the stages still to come.
 - `src/lib/register.js`: defines every element; loaded once on the client.
 - `src/routes/`: the SvelteKit shell (menu, page loader). Kept thin.
 - `static/`: files served as they are.

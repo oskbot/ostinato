@@ -1,0 +1,30 @@
+---
+title: "Distances between notes"
+---
+
+An **interval** is the distance between two notes, counted in keys,
+black and white. Chords are just intervals stacked up, so this is how
+you start hearing what's inside them.
+
+Three to start with. Count every key, black ones too:
+
+```
+minor third  3 keys  C → E♭
+  dark, the minor sound
+major third  4 keys  C → E
+  bright, the major sound
+fifth        7 keys  C → G
+  open and strong, a power chord
+```
+
+<quest-list title="Play and listen">
+<quest-item type="sequence" quest-id="major-third" notes="C E">Play C, then E: a major third</quest-item>
+<quest-item type="sequence" quest-id="minor-third" notes="C D#">Play C, then E♭: a minor third</quest-item>
+<quest-item type="sequence" quest-id="fifth" notes="C G">Play C, then G: a fifth</quest-item>
+<quest-item type="chord" quest-id="power" notes="E B" window-ms="1200">Play E and B together: the power chord</quest-item>
+</quest-list>
+
+That last one, root and fifth with no third, is what a grunge guitar
+plays. It's neither major nor minor, which is why it sounds so raw.
+A major chord is a major third with a minor third on top. Minor is the
+other way round.

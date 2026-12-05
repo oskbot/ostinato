@@ -3,6 +3,10 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { afterNavigate } from "$app/navigation";
+	import { onMount } from "svelte";
+	// define the web components once Svelte has hydrated the page, so they never
+	// change the server-rendered markup under it
+	onMount(() => import("#lib/register.js"));
 	// the page scrolls inside main, so a new page starts at its top
 	afterNavigate(({ type }) => type !== "popstate" && document.getElementById("content")?.scrollTo(0, 0));
 
