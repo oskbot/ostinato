@@ -15,13 +15,13 @@
 		<link href="../_app/immutable/chunks/VEiij0Fk.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/C76toIkX.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../_app/immutable/entry/app.B0fUQEEc.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/0.CwHNB34N.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.BDr0xY9T.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.TwaixqVS.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BOwIb7bU.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DyzzKCWn.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/2.kSLbq5GV.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/2.CGrIYTXo.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DrQYNUvS.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/DEBhtl9M.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/WmDAtfm1.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/24GI_T4g.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Cxu1O96o.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/CmUHKkLx.js" rel="modulepreload">
@@ -39,21 +39,27 @@
 <span class="l"><span class="tok function">setTimeout</span><span class="tok punctuation">(()</span> <span class="tok operator">=></span> <span class="tok punctuation">{</span></span>
 <span class="l">	<span class="tok identifier">$pianoAudio</span><span class="tok punctuation">.</span><span class="tok function">stopNote</span><span class="tok punctuation">(</span><span class="tok identifier">note</span><span class="tok punctuation">);</span></span>
 <span class="l"><span class="tok punctuation">},</span> <span class="tok number">500</span><span class="tok punctuation">)</span></span>
-<span class="l"><span class="tok punctuation">&lt;/</span><span class="tok tag_name">script</span><span class="tok punctuation">></span></span></code></pre><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app></piano-app> <link-preview></link-preview><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+<span class="l"><span class="tok punctuation">&lt;/</span><span class="tok tag_name">script</span><span class="tok punctuation">></span></span></code></pre><h3>General MIDI</h3><p>All 128 General MIDI programs and the drum kit are built in, synthesized with the Web Audio API (no recordings). Pick one with an attribute:</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-audio</span> <span class="tok attr_name">program</span><span class="tok operator">=</span><span class="tok string">"40"</span><span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-audio</span><span class="tok punctuation">></span> <span class="tok comment">&lt;!-- Violin --></span></span>
+<span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-audio</span> <span class="tok attr_name">sound</span><span class="tok operator">=</span><span class="tok string">"gm-drums"</span><span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-audio</span><span class="tok punctuation">></span> <span class="tok comment">&lt;!-- the channel 10 kit on the keys --></span></span></code></pre><p>From any page: <code>document.dispatchEvent(new CustomEvent("sound:select", { detail: { program: 40 } }))</code>. When the sound changes, <code>&lt;piano-audio></code> fires <code>sound:change { id, program, name, family }</code>.</p><p>Raw MIDI, on any of the 16 channels, goes in through <code>midiMessage</code>:</p><pre class="twinkleplop language-js" data-language="js"><code><span class="l"><span class="tok identifier">$pianoAudio</span><span class="tok punctuation">.</span><span class="tok function">midiMessage</span><span class="tok punctuation">([</span><span class="tok number">0xc1</span><span class="tok punctuation">,</span> <span class="tok number">56</span><span class="tok punctuation">]);</span>      <span class="tok comment">// channel 2: Trumpet</span></span>
+<span class="l"><span class="tok identifier">$pianoAudio</span><span class="tok punctuation">.</span><span class="tok function">midiMessage</span><span class="tok punctuation">([</span><span class="tok number">0x91</span><span class="tok punctuation">,</span> <span class="tok number">67</span><span class="tok punctuation">,</span> <span class="tok number">90</span><span class="tok punctuation">]);</span>  <span class="tok comment">// play G4, velocity 90</span></span>
+<span class="l"><span class="tok identifier">$pianoAudio</span><span class="tok punctuation">.</span><span class="tok function">midiMessage</span><span class="tok punctuation">([</span><span class="tok number">0x99</span><span class="tok punctuation">,</span> <span class="tok number">38</span><span class="tok punctuation">,</span> <span class="tok number">120</span><span class="tok punctuation">]);</span> <span class="tok comment">// channel 10: acoustic snare</span></span>
+<span class="l"><span class="tok identifier">$pianoAudio</span><span class="tok punctuation">.</span><span class="tok function">midiMessage</span><span class="tok punctuation">([</span><span class="tok number">0xb1</span><span class="tok punctuation">,</span> <span class="tok number">64</span><span class="tok punctuation">,</span> <span class="tok number">127</span><span class="tok punctuation">]);</span> <span class="tok comment">// sustain pedal down</span></span>
+<span class="l"><span class="tok identifier">$pianoAudio</span><span class="tok punctuation">.</span><span class="tok function">midiMessage</span><span class="tok punctuation">([</span><span class="tok number">0xe1</span><span class="tok punctuation">,</span> <span class="tok number">0</span><span class="tok punctuation">,</span> <span class="tok number">96</span><span class="tok punctuation">]);</span>   <span class="tok comment">// pitch bend up</span></span>
+<span class="l"><span class="tok identifier">$pianoAudio</span><span class="tok punctuation">.</span><span class="tok function">midiMessage</span><span class="tok punctuation">([</span><span class="tok number">0xb1</span><span class="tok punctuation">,</span> <span class="tok number">123</span><span class="tok punctuation">,</span> <span class="tok number">0</span><span class="tok punctuation">]);</span>  <span class="tok comment">// all notes off, held ones too</span></span></code></pre><p>Understood: note on/off with velocity, program change, channel 10 drums, CC1 modulation, CC7 volume, CC10 pan, CC11 expression, CC64 sustain, CC91 reverb, CC120/123 all off, CC121 reset, RPN 0 bend range, pitch bend. Every sound is listed on <a href="../tools/sounds">the sounds page</a>.</p><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app></piano-app> <link-preview></link-preview><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
 			
 			<script>
 				{
-					__sveltekit_juw25v = {
+					__sveltekit_pupcl0 = {
 						base: new URL("..", location).pathname.slice(0, -1),
-						version: "1796506650609",
+						version: "1796507373962",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../_app/immutable/entry/start.f5zdDAzz.js").then(async (kit) => {
-						kit.init(__sveltekit_juw25v);
-						const app = await import("../_app/immutable/entry/app.B0fUQEEc.js");
+						kit.init(__sveltekit_pupcl0);
+						const app = await import("../_app/immutable/entry/app.BDr0xY9T.js");
 						kit.start(app, element, {
 							node_ids: [0, 2],
 							data: [null,null],
