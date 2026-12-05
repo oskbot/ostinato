@@ -59,8 +59,18 @@ quest-list[complete] > header strong::after {
 	color: var(--color-done);
 }
 quest-list > label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
 	font-size: 0.85rem;
 	color: var(--color-text-info);
+}
+quest-list > label input {
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+	accent-color: var(--color-accent);
 }
 quest-list[complete] > label {
 	display: none;

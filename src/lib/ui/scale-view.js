@@ -27,7 +27,7 @@ scale-view ol[name="pattern"] li { background: none; padding: 0; font-size: 0.75
 scale-view menu { display: flex; gap: 0.6rem; padding: 0; margin: 0.8rem 0; }
 scale-view menu button { flex: 1; min-height: 3rem; font-size: 1rem; font-weight: 600; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: white; }
 scale-view menu button[name="down"] { background: var(--color-bg-2, #eee); color: inherit; }
-scale-view fieldset { display: flex; gap: 0.35rem; overflow-x: auto; padding: 0 0 0.3rem; margin: 0.4rem 0 0; border: 0; scrollbar-width: none; }
+scale-view fieldset { display: flex; min-inline-size: 0; max-width: 100%; gap: 0.35rem; overflow-x: auto; padding: 0 0 0.3rem; margin: 0.4rem 0 0; border: 0; scrollbar-width: none; }
 scale-view fieldset legend { float: left; font-size: 0.8rem; color: var(--color-text-info, gray); margin-right: 0.3rem; align-self: center; }
 scale-view fieldset button { flex: none; min-width: 2.8rem; min-height: 2.6rem; border: 0; border-radius: 99rem; background: var(--color-bg-2, #eee); font-weight: 600; color: inherit; }
 scale-view fieldset button[aria-pressed="true"] { background: var(--color-text, #222); color: white; }
@@ -82,7 +82,10 @@ export default class ScaleView extends HTMLElement {
 					this.dispatchEvent(new CustomEvent("scale:root", { bubbles: true, detail: { root: b.value } }));
 				}),
 		);
-		this.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+		// bring the chosen key into view inside the picker, never scrolling the page
+		const $on = this.querySelector('[aria-pressed="true"]');
+		const $row = $on?.parentElement;
+		if ($row) requestAnimationFrame(() => ($row.scrollLeft = $on.offsetLeft - ($row.clientWidth - $on.offsetWidth) / 2));
 	}
 	play(andDown) {
 		const m = this.scale.midi;

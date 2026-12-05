@@ -100,6 +100,11 @@ pre {
 /* mobile first: nothing makes the page scroll sideways */
 html, body { overflow-x: clip; }
 main, nav, piano-app { min-width: 0; max-width: 100%; }
+/* the page only ever scrolls up and down; wide things scroll inside themselves */
+#content { overflow-x: hidden; overflow-wrap: break-word; }
+fieldset { min-inline-size: 0; }
+img, svg, video, canvas, iframe { max-width: 100%; height: auto; }
+pre, table { overflow-x: auto; }
 main { box-sizing: border-box; }
 
 /* reading on a phone: one calm column, room under it for the dock */

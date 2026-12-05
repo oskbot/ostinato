@@ -105,7 +105,7 @@
 	}
 	.chords {
 		display: grid;
-		grid-template-columns: repeat(7, 1fr);
+		grid-template-columns: repeat(auto-fit, minmax(3.6rem, 1fr));
 		gap: 0.25rem;
 		padding: 0;
 		list-style: none;

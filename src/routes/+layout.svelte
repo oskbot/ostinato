@@ -40,9 +40,9 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: 0.4rem;
 		flex: none;
-		padding: 0.5rem clamp(1.1rem, 5vw, 4rem);
+		padding: 0.4rem clamp(0.8rem, 5vw, 4rem);
 	}
 	header a {
 		color: inherit;
@@ -54,11 +54,17 @@
 	}
 	nav {
 		display: flex;
-		gap: 0.3rem;
+		gap: 0.1rem;
+		min-width: 0;
 	}
+	/* thumb-sized tabs that still fit a 320px phone */
 	nav a {
-		padding: 0.45rem 0.8rem;
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0 clamp(0.5rem, 3vw, 0.9rem);
 		border-radius: 999px;
+		white-space: nowrap;
 	}
 	nav a[aria-current] {
 		background: var(--color-bg-2);
