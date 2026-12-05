@@ -1,8 +1,6 @@
 ---
-
+title: "Introduction to the (piano) keyboard layout"
 ---
-
-## Introduction to the (piano) keyboard layout
 
 A [piano](https://en.wikipedia.org/wiki/Piano), is a [musical keyboard](https://en.wikipedia.org/wiki/Musical_keyboard) that generates sounds when its keys are
 pressed (the ones on this page do not).

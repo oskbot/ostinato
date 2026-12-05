@@ -1,37 +1,75 @@
-class PianoApp extends HTMLElement {
+/*
+  <piano-app> the instrument dock: a keyboard that fills the width of the
+  screen, with a small bar to move up and down octaves, pick a sound,
+  and fold it away.
+
+  Attributes:
+  - root-octave: lowest octave shown (default 4, so the middle sits under your hands)
+  - octaves: how many to show; left out, it fits the screen (2 on a phone)
+  - folded: keys hidden, only the bar shows
+
+  Events: noteon / noteoff bubble up from the keyboard, as everywhere.
+*/
+const MIN_OCTAVE = 1;
+const MAX_OCTAVE = 7;
+
+export default class PianoApp extends HTMLElement {
+	get rootOctave() {
+		return Number(this.getAttribute("root-octave")) || 4;
+	}
+	get octaves() {
+		const fixed = Number(this.getAttribute("octaves"));
+		if (fixed) return fixed;
+		const w = this.clientWidth || window.innerWidth;
+		return w < 640 ? 2 : w < 1100 ? 3 : 4;
+	}
+
 	connectedCallback() {
-		this.$pianoApp = document.createElement("piano-vst");
-		this.$details = document.createElement("details");
-		this.$details.setAttribute("open", true);
-		this.$summary = document.createElement("summary");
-		this.$fullscreen = this.createFullscreen();
-		this.render();
+		if (this.$vst) return;
+		this.innerHTML = `
+			<menu>
+				<button name="down" title="Lower octave" aria-label="Lower octave">‹</button>
+				<button name="up" title="Higher octave" aria-label="Higher octave">›</button>
+				<button name="fold" title="Hide the keys" aria-label="Hide the keys"></button>
+				<button name="sound" title="Sound and MIDI" aria-label="Sound and MIDI">⚙︎</button>
+			</menu>`;
+		this.$vst = document.createElement("piano-vst");
+		this.append(this.$vst);
+		this.$fold = this.querySelector('[name="fold"]');
+		this.querySelector('[name="down"]').addEventListener("click", () => this.shift(-1));
+		this.querySelector('[name="up"]').addEventListener("click", () => this.shift(1));
+		this.$fold.addEventListener("click", () => this.toggleAttribute("folded"));
+		this.querySelector('[name="sound"]').addEventListener("click", () => this.toggleAttribute("settings"));
+		this._onResize = () => this.fit();
+		window.addEventListener("resize", this._onResize);
+		// piano-vst builds its keyboard on connect
+		queueMicrotask(() => this.fit());
 	}
-	createFullscreen() {
-		const $fullscreen = document.createElement("button");
-		$fullscreen.title = `Fullscreen`;
-		$fullscreen.addEventListener("click", this.onToggleFullscreen.bind(this));
-		$fullscreen.innerText = "⇱";
-		return $fullscreen;
+	disconnectedCallback() {
+		window.removeEventListener("resize", this._onResize);
 	}
-	render() {
-		this.innerHTML = "";
-		this.$summary.innerText = "🎹";
-		this.$summary.title = "Piano";
-		this.$summary.append(this.$fullscreen);
-		this.$details.append(this.$summary);
-		this.$details.append(this.$pianoApp);
-		this.append(this.$details);
+
+	get $layout() {
+		return this.querySelector("piano-layout");
 	}
-	onToggleFullscreen() {
-		if (window.fullScreen) {
-			document.exitFullscreen();
-		} else {
-			this.setAttribute("fullscreen", "true");
-			this.$details.removeAttribute("open");
-			this.requestFullscreen();
-		}
+	shift(by) {
+		const root = Math.max(MIN_OCTAVE, Math.min(MAX_OCTAVE - this.octaves + 1, this.rootOctave + by));
+		this.setAttribute("root-octave", root);
+		this.fit();
+	}
+	fit() {
+		const $l = this.$layout;
+		if (!$l) return;
+		const octaves = this.octaves;
+		this.style.setProperty("--white-keys", octaves * 7);
+		if ($l.getAttribute("octaves") != octaves) $l.setAttribute("octaves", octaves);
+		if ($l.getAttribute("root-octave") != this.rootOctave) $l.setAttribute("root-octave", this.rootOctave);
+		this.$fold.textContent = this.hasAttribute("folded") ? "▴" : "▾";
+	}
+	static get observedAttributes() {
+		return ["folded"];
+	}
+	attributeChangedCallback() {
+		this.$fold && this.fit();
 	}
 }
-
-export default PianoApp;

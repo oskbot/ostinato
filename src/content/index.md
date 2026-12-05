@@ -1,19 +1,21 @@
 ---
-title: "Piano"
-author: "sctlib"
+title: "Learn piano by playing"
 ---
 
-Self teaching keyboard piano through repetive exercises and
-introduction to music theory.
+<script>
+	import ExerciseList from "#lib/ExerciseList.svelte";
+	import { resolve } from "$app/paths";
+</script>
 
-## How to start
+Short steps that each end in music: a chord, a loop, a jam with a band.
+The keyboard at the bottom of the screen is yours on every page, or
+plug in a MIDI keyboard. No account, no scores, just play.
 
-- start at exercise 1, move along at a rythm that suits
-- use a keyboard piano (or any other instrument) to play notes
-- don't force anything, it should feel fun, maybe meditative
+<a class="start" href={resolve("/ex/practice/001-triad-c-major")}>Start with your first chord</a>
 
-## Menu
+Never touched a piano? <a href={resolve("/ex/intro/001-without-a-piano")}>Begin with the keys and the notes</a>.
 
-- [exercises](/ex)
-- [tools](/tools)
-- [info](/info)
+<ExerciseList sections={["ex/practice"]} />
+
+Where this is going: from your first chord all the way to playing like
+Bill Evans. Read the <a href={resolve("/info/vision")}>vision</a>.

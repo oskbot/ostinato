@@ -8,7 +8,6 @@ glows at the bottom of its keys just before it comes, and the bass note
 is blue.
 
 <jam-band chords='["Am","F","C","G"]' bpm="70"></jam-band>
-<piano-layout octaves="3" root-octave="3" show-notes="true"></piano-layout>
 
 ## How to play along
 
@@ -18,6 +17,6 @@ is blue.
 - Miss one? The band doesn't stop, so neither do you. Catch the next.
 - When it feels easy, untick "light the keys" and play from memory.
 
-Use the big keyboard at the bottom of the page, or a computer or MIDI
-keyboard plugged into it, so you hear yourself with the band. When you
-stop, the band tells you how it went.
+Play on the keyboard at the bottom of the screen, or plug in a MIDI
+keyboard (Android and desktop), so you hear yourself with the band.
+When you stop, the band tells you how it went.

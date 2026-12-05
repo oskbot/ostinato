@@ -1,0 +1,67 @@
+/* <quest-list>: the "your turn" card. Only the current quest listens;
+   its keys light up on the keyboard */
+quest-list {
+	display: block;
+	margin: 1.5rem 0;
+	padding: 1rem 1.1rem;
+	border-radius: var(--radius);
+	background: white;
+	box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
+	border-left: 0.35rem solid var(--color-hint);
+}
+quest-list[complete] {
+	border-left-color: var(--color-done);
+}
+quest-list > header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin-bottom: 0.5rem;
+}
+quest-list > header output {
+	color: var(--color-text-info);
+	font-size: 0.85rem;
+}
+quest-list > ol {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 0.6rem;
+}
+quest-list > ol li {
+	display: flex;
+	gap: 0.6rem;
+	align-items: baseline;
+	color: var(--color-text-info);
+}
+quest-list > ol li::before {
+	content: "○";
+	flex: none;
+	width: 1.1em;
+}
+quest-list > ol li[current] {
+	color: var(--color-text);
+	font-weight: 600;
+	font-size: 1.1rem;
+}
+quest-list > ol li[current]::before {
+	content: "▸";
+	color: var(--color-hint-deep);
+}
+quest-list > ol li[done] {
+	color: var(--color-done);
+}
+quest-list > ol li[done]::before {
+	content: "✓";
+}
+quest-list[complete] > header strong::after {
+	content: " — done, nice.";
+	font-weight: normal;
+	color: var(--color-done);
+}
+quest-list > label {
+	font-size: 0.85rem;
+	color: var(--color-text-info);
+}
+quest-list[complete] > label {
+	display: none;
+}

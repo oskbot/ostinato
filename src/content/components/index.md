@@ -1,8 +1,6 @@
 ---
-
+title: "Components"
 ---
-
-## components
 
 All the javascript web components (Custom HTML elements) used accross
 the site. Here are example usages and description of the each

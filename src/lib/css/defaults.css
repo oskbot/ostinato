@@ -96,3 +96,64 @@ pre {
 html, body { overflow-x: clip; }
 main, nav, piano-app { min-width: 0; max-width: 100%; }
 main { box-sizing: border-box; }
+
+/* reading on a phone: one calm column, room under it for the dock */
+html {
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	line-height: 1.5;
+	-webkit-text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent;
+}
+#content {
+	width: 100%;
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 0.5rem 1.1rem calc(var(--dock-height) + 2rem);
+}
+h1 {
+	font-size: 1.9rem;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+	margin: 0.5rem 0 1rem;
+	text-wrap: balance;
+}
+h2 {
+	font-size: 1.3rem;
+	margin-top: 2rem;
+}
+h3 {
+	font-size: 1.05rem;
+}
+ul,
+ol {
+	padding-left: 1.3rem;
+}
+li {
+	margin: 0.3rem 0;
+}
+button,
+input,
+select {
+	font: inherit;
+}
+input[type="checkbox"] {
+	width: 1.2rem;
+	height: 1.2rem;
+	accent-color: var(--color-accent);
+	vertical-align: -0.2rem;
+}
+input[type="range"] {
+	accent-color: var(--color-accent);
+}
+a.start {
+	display: block;
+	margin: 1.5rem 0 1rem;
+	padding: 0.9rem 1.1rem;
+	border-radius: var(--radius);
+	background: var(--color-accent);
+	color: white;
+	text-align: center;
+	font-weight: 600;
+	font-size: 1.15rem;
+	text-decoration: none;
+}

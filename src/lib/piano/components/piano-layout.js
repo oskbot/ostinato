@@ -134,15 +134,7 @@ export default class PianoLayout extends HTMLElement {
 				keydown: this.onKeydown,
 				keyup: this.onKeyup,
 			},
-			mouse: {
-				mousedown: this.onPushdown,
-				mousemove: this.onPushdrag,
-				mouseup: this.onPushup,
-				mouseleave: this.onPushup,
-				touchstart: this.onPushdown,
-				touchmove: this.onPushdrag,
-				touchend: this.onPushup,
-			},
+			mouse: {},
 		};
 	}
 	async connectedCallback() {
@@ -157,6 +149,17 @@ export default class PianoLayout extends HTMLElement {
 			this.focusListener = this.handleFocus.bind(this);
 			this.addEventListener("blur", this.focusListener.bind(this));
 			this.addEventListener("focus", this.focusListener.bind(this));
+		}
+		/* mouse, touch and pen: always on, one note per finger, so chords
+		   work on a touchscreen; sliding a finger glides across keys */
+		if (this.inputMouse && !this._pointers) {
+			this._pointers = new Map();
+			this.addEventListener("pointerdown", this.onPointer.bind(this));
+			this.addEventListener("pointermove", this.onPointer.bind(this));
+			for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) {
+				this.addEventListener(t, this.onPointerEnd.bind(this));
+			}
+			this.addEventListener("contextmenu", (e) => e.target.closest?.("piano-note") && e.preventDefault());
 		}
 		/* for input/output midi, listen/send even when not focused */
 		if (this.inputMidi || this.outputMidi) {
@@ -430,6 +433,34 @@ export default class PianoLayout extends HTMLElement {
 			this.stopNote(note);
 		}
 	}
+	onPointer(event) {
+		const down = event.type === "pointerdown";
+		if (!down && !this._pointers.has(event.pointerId)) return;
+		if (!down && event.pointerType === "mouse" && !event.buttons) return;
+		const $el = down ? event.target : document.elementFromPoint(event.clientX, event.clientY);
+		const $note = this.getNoteDomfromTarget($el);
+		const prev = this._pointers.get(event.pointerId);
+		if (!$note || !this.contains($note)) return;
+		event.preventDefault();
+		if (down) try { this.setPointerCapture(event.pointerId); } catch (e) {}
+		const note = this.getDomNoteInfo($note);
+		if (prev === note.midi) return;
+		if (prev !== undefined && prev !== null) this.releasePointerNote(prev, event.pointerId);
+		this._pointers.set(event.pointerId, note.midi);
+		this.playNote(note);
+	}
+	onPointerEnd(event) {
+		if (!this._pointers?.has(event.pointerId)) return;
+		const midi = this._pointers.get(event.pointerId);
+		this._pointers.delete(event.pointerId);
+		this.releasePointerNote(midi, event.pointerId);
+	}
+	releasePointerNote(midi, pointerId) {
+		// another finger may still hold the same key
+		for (const [id, m] of this._pointers) if (id !== pointerId && m === midi) return;
+		const note = this.getMidiNoteInfo(midi);
+		note && this.stopNote({ ...note });
+	}
 	onPushdown(event) {
 		this.pushdown = true;
 		const $pianoNote = this.getNoteDomfromTarget(event.target);
@@ -540,6 +571,7 @@ export default class PianoLayout extends HTMLElement {
 	}
 	getNoteDomfromTarget(target) {
 		let $pianoNote;
+		if (!target) return;
 		if (this.isDomPianoNote(target)) {
 			$pianoNote = target;
 		} else if (this.isDomPianoNote(target.parentNode)) {

@@ -57,12 +57,20 @@ export default class QuestList extends HTMLElement {
     document.querySelectorAll("quest-item").forEach((item) => this.addQuest(QuestItem.read(item)));
     document.addEventListener("noteon", this._onNoteOn, true);
     document.addEventListener("quest:add", this._onQuestAdd, true);
+    this._relight = new MutationObserver(() => {
+      if (this._relighting) return;
+      this._relighting = true;
+      requestAnimationFrame(() => { this._relighting = false; this.showHints(this.hasAttribute("no-hints") ? null : this.current); });
+    });
+    this._relight.observe(document.body, { childList: true, subtree: true });
     this.render();
   }
 
   disconnectedCallback() {
     document.removeEventListener("noteon", this._onNoteOn, true);
     document.removeEventListener("quest:add", this._onQuestAdd, true);
+    this.showHints(null);
+    this._relight?.disconnect();
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -124,7 +132,9 @@ export default class QuestList extends HTMLElement {
     if (!note || typeof note.midi !== "number") return;
     // Resolve pending pressNote quests
     let updated = false;
+    const current = this.current;
     this._quests = this._quests.map((q) => {
+      if (q !== current) return q;
       if (!q.done && q.type === "pressNote") {
         const midi = q.midi || (q.note ? parseNoteToMidi(q.note) : undefined);
         if (midi === note.midi) {
@@ -181,7 +191,18 @@ export default class QuestList extends HTMLElement {
       }
       return q;
     });
-    if (updated) this.render();
+    if (updated) {
+      this.dispatchEvent(new CustomEvent("quest:done", { bubbles: true, detail: { id: current.id } }));
+      this.render();
+      if (this.complete) this.dispatchEvent(new CustomEvent("quests:complete", { bubbles: true }));
+    }
+  }
+
+  get current() {
+    return this._quests.find((q) => !q.done);
+  }
+  get complete() {
+    return this._quests.length > 0 && this._quests.every((q) => q.done);
   }
 
   noteMatchesTarget(note, target) {
@@ -208,22 +229,61 @@ export default class QuestList extends HTMLElement {
   }
 
   render() {
-    // render into our own box, leaving any <quest-item> children in place
-    this.$box?.remove();
-    this.$box = document.createElement("div");
-    const title = document.createElement("h3");
-    title.innerText = "Quests";
-    const list = document.createElement("ul");
-    this.quests.forEach((q) => {
-      const li = document.createElement("li");
-      const status = q.done ? "[x]" : "[ ]";
-      const label = q.label || q.id;
-      li.innerText = `${status} ${label}`;
-      list.appendChild(li);
-    });
-    this.$box.append(title, list);
-    this.append(this.$box);
+    // render into our own parts, leaving any <quest-item> children in place
+    if (!this.$list) {
+      this.$head = document.createElement("header");
+      this.$head.innerHTML = `<strong>${this.getAttribute("title") || "Your turn"}</strong> <output></output>`;
+      this.$list = document.createElement("ol");
+      this.$hints = document.createElement("label");
+      this.$hints.innerHTML = `<input type="checkbox" name="hints" checked> light the keys`;
+      this.$hints.querySelector("input").addEventListener("change", (e) => {
+        this.toggleAttribute("no-hints", !e.target.checked);
+        this.render();
+      });
+      this.append(this.$head, this.$list, this.$hints);
+    }
+    const current = this.current;
+    const done = this.quests.filter((q) => q.done).length;
+    this.$head.querySelector("output").value = `${done} of ${this.quests.length}`;
+    this.$list.replaceChildren(
+      ...this.quests.map((q) => {
+        const li = document.createElement("li");
+        li.textContent = q.label || q.id;
+        if (q.done) li.setAttribute("done", "");
+        if (q === current) li.setAttribute("current", "");
+        return li;
+      })
+    );
+    this.toggleAttribute("complete", this.complete);
+    this.showHints(this.hasAttribute("no-hints") ? null : current);
   }
+
+  /* light the keys of the current quest on every keyboard on the page */
+  showHints(q) {
+    document.querySelectorAll("piano-note[quest-hint]").forEach((n) => n.removeAttribute("quest-hint"));
+    if (!q) return;
+    const tokens = q.tokens || (q.midi ? [{ kind: "midi", value: q.midi }] : q.name ? [{ kind: "name", value: q.name }] : []);
+    if (!tokens.length) return;
+    document.querySelectorAll("piano-layout").forEach((layout) => {
+      const notes = [...layout.querySelectorAll("piano-note[midi]")].sort((a, b) => a.getAttribute("midi") - b.getAttribute("midi"));
+      if (q.type === "pressNoteName") {
+        notes.filter((n) => n.getAttribute("name")?.toUpperCase() === tokens[0].value).forEach((n) => n.setAttribute("quest-hint", ""));
+        return;
+      }
+      // named notes: one voicing, rising from the first fitting root near the middle
+      let floor = 56;
+      if (notes.length && Number(notes.at(-1).getAttribute("midi")) < floor + 12) floor = Number(notes[0].getAttribute("midi"));
+      for (const t of tokens) {
+        const hit = notes.find((n) =>
+          t.kind === "midi" ? Number(n.getAttribute("midi")) === t.value
+            : n.getAttribute("name")?.toUpperCase() === t.value && Number(n.getAttribute("midi")) >= floor);
+        if (!hit) continue;
+        hit.setAttribute("quest-hint", "");
+        if (t.kind === "name") floor = Number(hit.getAttribute("midi")) + 1;
+      }
+    });
+  }
+
 }
 
 /*

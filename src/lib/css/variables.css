@@ -1,20 +1,27 @@
 /* vars */
 :root,
 :host {
-	--font-size: 19px;
-	--font-size-info: 0.8rem;
+	--font-size: 18px;
+	--font-size-info: 0.7rem;
 	--size: 1.5em;
 
-	--color-link: blue;
-	--color-link-visited: orange;
-	--color-text: black;
-	--color-text-info: purple;
-	--color-bg: turquoise;
-	--color-bg-2: cadetblue;
-	--color-code: lightgray;
+	--color-text: #1d1b16;
+	--color-text-info: #6b6457;
+	--color-bg: #f7f3ea;
+	--color-bg-2: #ebe4d6;
+	--color-accent: #127c74;
+	--color-link: var(--color-accent);
+	--color-link-visited: #4f6f6b;
+	--color-code: #ebe4d6;
+	--color-hint: #ffcf3f;
+	--color-hint-deep: #e98a00;
+	--color-bass: #7cc4f2;
+	--color-done: #2e9b5f;
 
-	--color-piano: transparent;
-	--color-note-white: white;
-	--color-note-black: black;
-	--color-note-outline: black;
+	--color-piano: #1d1b16;
+	--color-note-white: #fffdf8;
+	--color-note-black: #24211c;
+	--color-note-outline: #b9b0a0;
+	--radius: 0.6rem;
+	--dock-height: 11rem;
 }

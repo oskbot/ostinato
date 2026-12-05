@@ -30,19 +30,21 @@ const parseChord = (symbol) => {
 };
 
 const STYLE = `
-jam-band { display: block; margin: 1em 0; padding: 1em; border: 2px solid currentColor; border-radius: 0.5em; max-width: 36em; }
-jam-band jam-chords { display: flex; align-items: baseline; gap: 1em; min-height: 3.5em; }
-jam-band jam-chord[now] { font-size: 3em; font-weight: bold; }
-jam-band jam-chord[next] { font-size: 1.3em; opacity: 0.6; }
-jam-band jam-beats { display: flex; gap: 0.4em; margin: 0.5em 0; }
-jam-band jam-beat { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 50%; border: 2px solid currentColor; opacity: 0.4; }
-jam-band jam-beat[on] { background: currentColor; opacity: 1; }
-jam-band menu { display: flex; flex-wrap: wrap; gap: 1em; align-items: center; padding: 0; }
-jam-band menu button { font-size: 1.2em; padding: 0.3em 1em; }
-jam-band jam-feedback { display: block; margin-top: 0.8em; font-style: italic; min-height: 1.4em; }
-piano-note[jam-hint="now"] piano-note-key { background-color: #ffd23f !important; box-shadow: inset 0 -0.6em 0 #ff8c00; }
-piano-note[jam-hint="next"] piano-note-key { box-shadow: inset 0 -0.5em 0 #ffd23f; }
-piano-note[jam-hint="bass"] piano-note-key { background-color: #8fd3ff !important; }
+jam-band { display: block; margin: 1.5rem 0; padding: 1rem 1.1rem; border-radius: var(--radius, 0.6rem); background: white; box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08); }
+jam-band[playing] { position: sticky; top: 0.5rem; z-index: 5; }
+jam-band jam-chords { display: flex; align-items: baseline; gap: 1rem; min-height: 3.5rem; }
+jam-band jam-chord[now] { font-size: 2.6rem; font-weight: 700; line-height: 1.1; }
+jam-band jam-chord[next] { font-size: 1.3rem; opacity: 0.5; }
+jam-band jam-beats { display: flex; gap: 0.5rem; margin: 0.6rem 0 0.9rem; }
+jam-band jam-beat { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid currentColor; opacity: 0.3; }
+jam-band jam-beat[on] { background: var(--color-hint-deep, orange); border-color: var(--color-hint-deep, orange); opacity: 1; }
+jam-band menu { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; padding: 0; margin: 0; }
+jam-band menu button[name="play"] { flex: 1 1 100%; font-size: 1.15rem; font-weight: 600; padding: 0.75rem 1rem; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: white; }
+jam-band[playing] menu button[name="play"] { background: var(--color-text, black); }
+jam-band menu label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; }
+jam-band menu input[name="tempo"] { width: 7rem; }
+jam-band jam-feedback { display: block; margin-top: 0.8rem; font-style: italic; }
+jam-band jam-feedback:empty { display: none; }
 `;
 
 export default class JamBand extends HTMLElement {

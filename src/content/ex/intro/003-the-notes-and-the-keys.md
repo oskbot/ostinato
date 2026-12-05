@@ -1,8 +1,6 @@
 ---
-
+title: "The notes and keys of the piano"
 ---
-
-## The notes and keys of the piano
 
 Each the keyboard keys, when pressed, will make a sound, this sound is
  a [*musical note* (wikipedia)](https://en.wikipedia.org/wiki/Musical_note).

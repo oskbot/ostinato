@@ -1,8 +1,6 @@
 ---
-
+title: "Each note, makes a sound"
 ---
-
-## Each note, makes a sound
 
 Click each note, key of the piano keyboard, and listen to their sound.
 

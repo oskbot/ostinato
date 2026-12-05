@@ -8,5 +8,5 @@ export const entries = () => pages.map((p) => ({ path: p.path }));
 export const load = async ({ params }) => {
 	const mod = await loadPage(params.path);
 	if (!mod) error(404, "No such page");
-	return { component: mod.default, metadata: mod.metadata || {} };
+	return { component: mod.default, metadata: mod.metadata || {}, path: params.path };
 };

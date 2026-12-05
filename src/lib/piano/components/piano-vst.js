@@ -41,10 +41,10 @@ export default class PianoVst extends HTMLElement {
 	}
 	createPianoLayout() {
 		const $pianoLayout = document.createElement("piano-layout");
-		$pianoLayout.setAttribute("root-octave", 3);
-		$pianoLayout.setAttribute("octaves", 4);
+		$pianoLayout.setAttribute("root-octave", 4);
+		$pianoLayout.setAttribute("octaves", 2);
 		$pianoLayout.setAttribute("modal-shift", 0);
-		$pianoLayout.setAttribute("show-octaves", true);
+		$pianoLayout.setAttribute("show-octaves", false);
 		$pianoLayout.setAttribute("show-notes", true);
 		$pianoLayout.setAttribute("output-midi", true);
 		$pianoLayout.setAttribute("input-midi", true);

@@ -1,8 +1,6 @@
 ---
-
+title: "Without a piano"
 ---
-
-## Without a piano
 
 While you might not yet have a piano, it is possible to start
 training, activate these connections between the brain and fingers.

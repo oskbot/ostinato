@@ -20,10 +20,7 @@ piano-layout[input-active][input-mouse] {
 	opacity: 1;
 }
 
-piano-layout[input-keyboard],
-piano-layout[input-mouse] {
-	opacity: 0.7;
-}
+
 piano-layout[input-active][input-mouse] {
 	user-select: none;
 }
@@ -86,18 +83,15 @@ piano-note[is-playing] {
 piano-note[is-playing][velocity] piano-note-key {
 	opacity: calc(2% * var(--note-velocity));
 }
-piano-note[is-playing] piano-note-key,
-piano-note:hover piano-note-key {
+piano-note[is-playing] piano-note-key {
 	background-color: var(--color-text-info);
 	outline-offset: 0.2em;
 }
-piano-note[is-playing] piano-note-info,
-piano-note:hover piano-note-info {
+piano-note[is-playing] piano-note-info {
 	font-weight: bold;
 	z-index: 2;
 }
-piano-note[is-playing][color="white"] piano-note-info,
-piano-note[color="white"]:hover piano-note-info {
+piano-note[is-playing][color="white"] piano-note-info {
 	color: var(--color-note-white);
 }
 piano-note[show-info="true"] {
@@ -161,4 +155,46 @@ piano-layout {
 	--note-width: clamp(1.9rem, calc((100vw - 2rem) / 14), 2.6rem);
 	-webkit-overflow-scrolling: touch;
 	touch-action: pan-x;
+}
+
+/* keys that look like keys */
+piano-note[color="white"] piano-note-key {
+	border-radius: 0 0 0.35rem 0.35rem;
+}
+piano-note[color="black"] piano-note-key {
+	border-radius: 0 0 0.25rem 0.25rem;
+	border-color: var(--color-note-black);
+}
+@media (hover: hover) {
+	piano-note:hover piano-note-key {
+		filter: brightness(0.93);
+	}
+}
+piano-note[is-playing] piano-note-key {
+	background-color: var(--color-accent) !important;
+	box-shadow: none !important;
+}
+piano-note[color="white"] piano-note-info {
+	bottom: 0.3rem;
+	color: var(--color-text-info);
+	pointer-events: none;
+}
+piano-note[color="black"] piano-note-info {
+	display: none;
+}
+piano-note-info {
+	pointer-events: none;
+}
+
+/* the keys to play now: lit by <quest-list> and <jam-band> */
+piano-note[quest-hint] piano-note-key,
+piano-note[jam-hint="now"] piano-note-key {
+	background-color: var(--color-hint) !important;
+	box-shadow: inset 0 -0.6em 0 var(--color-hint-deep);
+}
+piano-note[jam-hint="next"] piano-note-key {
+	box-shadow: inset 0 -0.5em 0 var(--color-hint);
+}
+piano-note[jam-hint="bass"] piano-note-key {
+	background-color: var(--color-bass) !important;
 }
