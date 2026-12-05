@@ -5,6 +5,9 @@ import QuestList, { QuestItem } from "./ui/quest-list.js";
 import JamBand from "./ui/jam-band.js";
 import ChordView from "./ui/chord-view.js";
 import KeyMap from "./ui/key-map.js";
+import StepGrid from "./ui/step-grid.js";
+import PianoRoll from "./ui/piano-roll.js";
+import NoteView from "./ui/note-view.js";
 import ScaleView from "./ui/scale-view.js";
 import LinkPreview from "./ui/link-preview.js";
 import EarQuiz from "./ui/ear-quiz.js";
@@ -22,6 +25,9 @@ const elements = {
 	"scale-view": ScaleView,
 	"link-preview": LinkPreview,
 	"gm-sounds": GmSounds,
+	"step-grid": StepGrid,
+	"piano-roll": PianoRoll,
+	"note-view": NoteView,
 };
 for (const [name, cls] of Object.entries(elements)) {
 	if (!customElements.get(name)) customElements.define(name, cls);

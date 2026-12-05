@@ -41,6 +41,7 @@ export const parseChord = (symbol) => {
 		label: pretty(m[1] + (m[2] || "")) + (m[3] || "").replace("b5", "♭5"),
 		root: m[1] + (m[2] || ""),
 		quality: q.name,
+		steps: q.steps,
 		mood: q.mood,
 		notes: pcs.map((pc) => names[pc]),
 		sharps: pcs.map((pc) => NAMES[pc]), // as the keyboard names them, for matching what you play
