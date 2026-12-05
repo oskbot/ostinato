@@ -672,6 +672,16 @@ export default class PianoLayout extends HTMLElement {
 			this.inputMidi && $settings.append(this.createSelectMidiInputElement());
 			this.append($settings);
 		}
+		requestAnimationFrame(() => this.centerOn());
+	}
+	/* on a narrow screen the keys scroll sideways: open on middle C
+	   (MIDI 60, or the "center-midi" attribute), not on the lowest key */
+	centerOn(midi = Number(this.getAttribute("center-midi")) || 60) {
+		if (this.scrollWidth <= this.clientWidth) return;
+		const $note = this.querySelector(`piano-note[midi="${midi}"]`);
+		if (!$note) return;
+		const left = $note.getBoundingClientRect().left - this.getBoundingClientRect().left + this.scrollLeft;
+		this.scrollLeft = left - this.clientWidth / 2;
 	}
 	createOctaveElement(index) {
 		const $octave = document.createElement("piano-octave");

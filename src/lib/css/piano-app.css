@@ -46,3 +46,20 @@ piano-app piano-settings {
 	max-width: calc(var(--size) * 4);
 	padding: calc(var(--size) / 2);
 }
+
+/* never wider than the screen */
+piano-app,
+piano-app details,
+piano-app details > *,
+piano-vst {
+	max-width: 100%;
+	min-width: 0;
+}
+piano-app details > piano-vst {
+	flex: 1 1 100%;
+}
+/* details content isn't a sized box in every browser; pin to the screen */
+piano-app piano-vst {
+	width: 100vw;
+	max-width: 100vw;
+}

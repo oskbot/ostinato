@@ -91,3 +91,8 @@ pre {
 .outline-4 {
 	margin-bottom: var(--size);
 }
+
+/* mobile first: nothing makes the page scroll sideways */
+html, body { overflow-x: clip; }
+main, nav, piano-app { min-width: 0; max-width: 100%; }
+main { box-sizing: border-box; }

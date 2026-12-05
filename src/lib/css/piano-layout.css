@@ -151,3 +151,14 @@ piano-settings {
 piano-settings select {
 	max-width: var(--piano-height);
 }
+
+/* mobile first: a layout never pushes the page wider than the screen;
+   it scrolls sideways inside itself, and keys grow to fill small screens
+   (about two octaves across a phone, thumb sized) */
+piano-layout {
+	max-width: 100%;
+	min-width: 0;
+	--note-width: clamp(1.9rem, calc((100vw - 2rem) / 14), 2.6rem);
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-x;
+}
