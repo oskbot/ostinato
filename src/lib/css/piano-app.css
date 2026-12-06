@@ -243,3 +243,18 @@ piano-app > form[name="settings"] > piano-midi::before {
 piano-app > form[name="settings"] > piano-audio::before { content: "Sound"; }
 piano-app > form[name="settings"] > piano-midi::before { content: "MIDI keyboard"; }
 piano-app > form[name="settings"] > piano-midi p[name="status"] { flex: 1 1 12rem; }
+/* transposed: the bar says so, a tap opens the settings to change it back */
+piano-app > menu button[name="key"] {
+	padding: 0 0.7rem;
+	font-size: 0.9rem;
+	font-weight: 600;
+	background: var(--color-hint, gold);
+	color: #111;
+}
+piano-app > menu button[hidden] { display: none; }
+piano-app output[name="transpose"] {
+	min-width: 6.5rem;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+piano-app > form[name="settings"] button[hidden] { display: none; }

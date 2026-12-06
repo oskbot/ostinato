@@ -306,7 +306,7 @@ export default class PianoLayout extends HTMLElement {
 	/* ---- moving around (focused standalone keyboard) ---- */
 
 	modalShiftRoot(event) {
-		this.modalShift = Math.max(0, Math.min(12, this.modalShift + (event.key === "ArrowLeft" ? -1 : 1)));
+		this.modalShift = Math.max(-11, Math.min(11, this.modalShift + (event.key === "ArrowLeft" ? -1 : 1)));
 	}
 	shiftOctaves(event) {
 		this.octaves = Math.max(1, Math.min(this.maxOctave, this.octaves + (event.key === "ArrowLeft" ? -1 : 1)));

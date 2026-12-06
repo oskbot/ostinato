@@ -199,7 +199,7 @@ export default class JamBand extends HTMLElement {
 		this.innerHTML = `
 			<jam-chords><jam-chord now>${chords.map((c) => c.label).join(" ")}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
 			<menu>
-				<button name="play">▶ Play with the band</button>
+				<button name="play" aria-keyshortcuts="Space">▶ Play with the band</button>
 				<label>tempo <input name="tempo" type="range" min="50" max="130" value="${this.bpm}"> <output name="bpm">${this.bpm}</output></label>
 			</menu>
 			<jam-feedback></jam-feedback>

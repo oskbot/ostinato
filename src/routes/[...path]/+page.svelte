@@ -76,11 +76,11 @@
 {#if steps}
 	<nav class="steps">
 		{#if steps.next}
-			<a class="next" class:ready={justDone} onclick={onNext} href={resolve(`/${steps.next.path}`)}
+			<a class="next" class:ready={justDone} onclick={onNext} aria-keyshortcuts="Enter" href={resolve(`/${steps.next.path}`)}
 				><small>{steps.newStage ? (justDone ? "Nice. " : "") + "Next: " + stageOf(steps.next.path)?.title : justDone ? "Nice. On to the next one" : "Next"}</small>{tidyTitle(steps.next.title)}</a
 			>
 		{:else}
-			<a class="next" class:ready={justDone} onclick={onNext} href={resolve("/ex")}
+			<a class="next" class:ready={justDone} onclick={onNext} aria-keyshortcuts="Enter" href={resolve("/ex")}
 				><small>{justDone ? "Nice. That's the last one here" : `End of ${steps.folder}`}</small>Back to all lessons</a
 			>
 		{/if}
