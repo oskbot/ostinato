@@ -55,6 +55,10 @@ The components are the product; the site is one place that uses them. We'll publ
 - State that matters to styling is reflected as an attribute.
 - Elements work in any order on the page and survive being removed and added again (client-side navigation does both).
 
+## Sources
+
+- [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/) (Gotham, Gullings, Hamm, Hughes, Jarvis, Lavengood, Peterson; VIVA Pressbooks): a free, open music theory textbook, from fundamentals through jazz and pop harmony. Downloads: [PDF](https://viva.pressbooks.pub/openmusictheory/open/download?type=pdf), [WordPress XML](https://viva.pressbooks.pub/openmusictheory/open/download?type=wxr). Use it to check the library and the path, and to link out from them. Its license (believed CC BY-SA 4.0) needs confirming on the site before quoting or adapting any text.
+
 ## Licenses
 
 Code: GPLv3. Content: CC BY-NC-SA 4.0. `src/lib/libs/audiosynth*.js` is from [keithwhor/audiosynth](https://github.com/keithwhor/audiosynth).
