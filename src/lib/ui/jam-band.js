@@ -79,6 +79,10 @@ jam-band jam-bars button, jam-band jam-views button { flex: 1 1 0; min-width: 0;
 jam-band jam-views button { font-size: 0.85rem; }
 jam-band jam-bars button[now] { background: var(--color-hint, gold); }
 jam-band jam-views button[aria-pressed="true"] { background: var(--color-text, black); color: white; }
+jam-band details[name="band"] { margin-top: 0.6rem; border-top: 1px solid var(--color-bg-2, #eee); }
+jam-band details[name="band"] > summary { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
+jam-band details[name="band"] > summary::after { content: "▾"; margin-left: auto; transition: transform 0.15s; }
+jam-band details[name="band"][open] > summary::after { transform: rotate(180deg); }
 jam-band jam-part { display: block; margin-top: 0.9rem; }
 jam-band jam-part header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; margin-bottom: 0.35rem; }
 jam-band jam-part header b { font-size: 1rem; margin-right: auto; }
@@ -193,6 +197,7 @@ export default class JamBand extends HTMLElement {
 			</menu>
 			<jam-feedback></jam-feedback>
 			<jam-bars role="group" aria-label="Bars">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="Bar ${i + 1}, ${c.label}">${c.label}</button>`).join("")}</jam-bars>
+			<details name="band"${this.hasAttribute("open") ? " open" : ""}><summary>The band: drums, bass, piano</summary>
 			<jam-views role="group" aria-label="Write the notes as">${VIEWS.map((v) => `<button name="view" value="${v.id}" aria-pressed="${v.id === this.view}">${v.name}</button>`).join("")}</jam-views>
 			${PARTS.map(
 				(p) => `<jam-part name="${p.id}">
@@ -202,7 +207,8 @@ export default class JamBand extends HTMLElement {
 				</header>
 				${p.id === "drums" ? "<step-grid></step-grid>" : `<note-view clef="${p.id === "bass" ? "bass" : "treble"}"></note-view><piano-roll></piano-roll>`}
 			</jam-part>`,
-			).join("")}`;
+			).join("")}
+			</details>`;
 		this.$now = this.querySelector("jam-chord[now]");
 		this.$next = this.querySelector("jam-chord[next]");
 		this.$beats = [...this.querySelectorAll("jam-beat")];

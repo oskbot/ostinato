@@ -51,7 +51,7 @@ Each row is `key:steps`, by General MIDI percussion key; `.` rest, `x` hit, `X` 
 ### `<jam-band>`: all of it, playing
 
 ```html
-<jam-band chords='["Dm7","G7","Cmaj7","Cmaj7"]' feel="swing" voice-lead notation="staff" mute=""></jam-band>
+<jam-band chords='["Dm7","G7","Cmaj7","Cmaj7"]' feel="swing" voice-lead notation="staff" mute="" open></jam-band>
 ```
 
-<jam-band chords='["Dm7","G7","Cmaj7","Cmaj7"]' bpm="90" feel="swing" voice-lead notation="staff" mute=""></jam-band>
+<jam-band chords='["Dm7","G7","Cmaj7","Cmaj7"]' bpm="90" feel="swing" voice-lead notation="staff" mute="" open></jam-band>
