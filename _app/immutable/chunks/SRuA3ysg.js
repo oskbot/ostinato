@@ -1,9 +1,0 @@
-import{G as e,H as t,I as n,P as r,Q as i,U as a,ct as o,it as s,lt as c,m as l,rt as u,t as d,v as f}from"./Hvhv1cN-.js";import"./CH0RF-sW.js";import"./C-AM2CCD.js";var p={title:`About`,description:`A free place to learn music by playing it, from the first note to jazz harmony.`},m=n(`<p>Ostinato is a place to learn music by playing it, from your first note
-to the harmony of Bill Evans. It starts with the piano. It's free, it
-works on a phone, and your progress stays on your device: there is no
-account.</p><p>Read where it is going in the <a>vision</a>. No piano at
-home? Try <a>without a piano</a>.</p><p>The keyboard at the bottom of every page is a real instrument. Plug in
-a MIDI keyboard on Android or a computer and it plays the app too
-(iPhones and iPads can't use MIDI in the browser yet). The ⚙︎ button
-on the keyboard picks the sound.</p><p>It's being built in the open, and a lot is still to come. If something
-is wrong, unclear or missing, say so:</p><ul><li>Talk in the Matrix room, <a href="https://matrix.to/#/#ostinato:matrix.org">#ostinato:matrix.org</a></li> <li>Read and change the code on <a href="https://github.com/internet4000/ostinato">GitHub</a>, under the <a href="https://www.gnu.org/licenses/gpl-3.0.en.html">GPLv3</a></li> <li>The lessons and pictures are <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></li></ul><p>How it works, from MIDI keyboards to the components: the <a>docs</a>.</p><p>Ostinato grew out of <a href="https://gitlab.com/sctlib/piano">sctlib/piano</a>.</p>`,1);function h(n,p){s(p,!1),l();var h=m(),g=e(a(h)),_=e(t(g)),v=e(_,2);o(),c(g);var y=e(g,4),b=e(t(y));o(),c(y),o(),i((e,t,n)=>{f(_,`href`,e),f(v,`href`,t),f(b,`href`,n)},[()=>d(`/info/vision`),()=>d(`/info/without-a-piano`),()=>d(`/docs`)]),r(n,h),u()}export{h as default,p as metadata};
