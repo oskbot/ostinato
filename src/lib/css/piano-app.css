@@ -134,14 +134,27 @@ piano-app select {
 /* landscape phone: short screen, keep the keys but slimmer */
 @media (orientation: landscape) and (max-height: 500px) {
 	piano-app piano-layout {
-		--piano-height: 40dvh;
+		--piano-height: 46dvh;
 	}
-	piano-app > menu {
-		padding-block: 0.15rem;
+	/* the buttons move to a rail beside the keys, so the height goes to the page */
+	piano-app:not([folded]) {
+		flex-direction: row;
+		padding-left: env(safe-area-inset-left);
 	}
-	piano-app > menu button {
-		min-height: 2rem;
-		padding-block: 0;
+	piano-app:not([folded]) > menu {
+		flex-direction: column;
+		justify-content: flex-start;
+		padding: 0.2rem;
+	}
+	piano-app:not([folded]) > menu > * {
+		margin: 0 !important;
+	}
+	piano-app:not([folded]) > menu output[name="notes"] {
+		display: none;
+	}
+	piano-app:not([folded]) > :not(menu) {
+		flex: 1 1 auto;
+		min-width: 0;
 	}
 	/* a phone on its side: the page and the keys, nothing else */
 	body > div > header:has(+ #content) {
