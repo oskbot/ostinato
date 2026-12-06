@@ -1,73 +1,106 @@
+/*
+  <piano-vst> the instrument: a <piano-layout> wired to a <piano-audio> synth,
+  with <piano-midi> for picking a MIDI keyboard.
+
+  Keys played on screen, on the computer keyboard or from code reach the synth
+  as playNote / stopNote. A MIDI keyboard's raw messages go to the synth's
+  midiMessage() when it has one (velocity, pedal, program, pitch bend all
+  in one place), else as notes and sustain.
+
+  The synth hears a note before anything else on the page does: it listens
+  on window, in the capture phase, ahead of lessons listening on document.
+*/
 export default class PianoVst extends HTMLElement {
-	handlePianoNote({ detail: note, target, type: eventType }) {
-		const { name, octave, midi } = note;
-		const isOutputMidi = target.getAttribute("output-midi") === "true";
-		if (true || !isOutputMidi) {
-			if (eventType === "noteon") {
-				this.$pianoAudio.playNote({
-					name,
-					octave,
-					midi,
-				});
-			}
-			if (eventType === "noteoff") {
-				this.$pianoAudio.stopNote({
-					name,
-					octave,
-					midi,
-				});
-			}
+	constructor() {
+		super();
+		this.onNote = this.onNote.bind(this);
+		this.onMidi = this.onMidi.bind(this);
+		this.onSustain = this.onSustain.bind(this);
+		this.onFirstTouch = this.onFirstTouch.bind(this);
+		this._pedal = false; // sustain pedal down (when the synth takes notes, not MIDI)
+		this._sustained = new Map(); // midi -> note let go while the pedal is down
+	}
+	get audioTakesMidi() {
+		return typeof this.$pianoAudio?.midiMessage === "function";
+	}
+	onNote({ type, target, detail }) {
+		if (target !== this.$pianoLayout || !detail) return;
+		// a MIDI keyboard's notes already reached the synth as raw bytes
+		if (detail.source === "midi" && this.audioTakesMidi) return;
+		const { name, octave, midi, velocity, channel } = detail;
+		const note = { name, octave, midi, velocity, channel };
+		const audio = this.$pianoAudio;
+		if (type === "noteon") {
+			// struck again under the pedal: end the ringing one first
+			if (this._sustained.delete(midi)) audio.stopNote(note);
+			audio.playNote(note);
+		} else if (this._pedal) {
+			this._sustained.set(midi, note);
+		} else {
+			audio.stopNote(note);
 		}
 	}
-	handleSustainPedal({ type: eventType }) {
-		if (eventType === "sustainon") {
-			this.$pianoAudio.sustainOn();
-		}
-		if (eventType === "sustainoff") {
-			this.$pianoAudio.sustainOff();
-		}
+	onMidi({ target, detail }) {
+		if (target !== this.$pianoLayout || !this.audioTakesMidi) return;
+		this.$pianoAudio.midiMessage(detail.data);
+	}
+	/* the pedal, for a synth that only takes notes: hold back note offs until it lifts */
+	onSustain({ type, target }) {
+		if (target !== this.$pianoLayout || this.audioTakesMidi) return;
+		this._pedal = type === "sustainon";
+		if (!this._pedal) this.releaseSustained();
+	}
+	releaseSustained() {
+		for (const note of this._sustained.values()) this.$pianoAudio.stopNote(note);
+		this._sustained.clear();
+	}
+	/* browsers start audio suspended until a gesture; wake it on the very first touch */
+	onFirstTouch() {
+		const ctx = this.$pianoAudio?.audioContext;
+		if (ctx && ctx.state !== "running") ctx.resume?.();
+	}
+	/* stop everything, held notes and pedal included */
+	panic() {
+		this.$pianoLayout?.releaseAll();
+		this._pedal = false;
+		this.releaseSustained();
+		const audio = this.$pianoAudio;
+		if (!audio) return;
+		if (typeof audio.allNotesOff === "function") audio.allNotesOff();
+		else if (this.audioTakesMidi) for (let ch = 0; ch < 16; ch++) audio.midiMessage(new Uint8Array([0xb0 | ch, 123, 0]));
 	}
 	connectedCallback() {
-		this.$pianoAudio = this.createPianoAudio();
-		this.$pianoMidi = this.createPianoMidi();
-		this.$pianoLayout = this.createPianoLayout();
-		this.render();
+		if (!this.$pianoLayout) {
+			this.$pianoAudio = this.querySelector("piano-audio") || document.createElement("piano-audio");
+			this.$pianoMidi = this.querySelector("piano-midi") || document.createElement("piano-midi");
+			this.$pianoLayout = this.querySelector("piano-layout") || this.createPianoLayout();
+			this.append(this.$pianoAudio, this.$pianoMidi, this.$pianoLayout);
+		}
+		for (const t of ["noteon", "noteoff"]) window.addEventListener(t, this.onNote, true);
+		window.addEventListener("midimessage", this.onMidi, true);
+		for (const t of ["sustainon", "sustainoff"]) window.addEventListener(t, this.onSustain, true);
+		this.addEventListener("pointerdown", this.onFirstTouch, true);
+		window.addEventListener("keydown", this.onFirstTouch, true);
 	}
-	createPianoAudio() {
-		return document.createElement("piano-audio");
-	}
-	createPianoMidi() {
-		return document.createElement("piano-midi");
+	disconnectedCallback() {
+		for (const t of ["noteon", "noteoff"]) window.removeEventListener(t, this.onNote, true);
+		window.removeEventListener("midimessage", this.onMidi, true);
+		for (const t of ["sustainon", "sustainoff"]) window.removeEventListener(t, this.onSustain, true);
+		this.removeEventListener("pointerdown", this.onFirstTouch, true);
+		window.removeEventListener("keydown", this.onFirstTouch, true);
 	}
 	createPianoLayout() {
-		const $pianoLayout = document.createElement("piano-layout");
-		$pianoLayout.setAttribute("root-octave", 4);
-		$pianoLayout.setAttribute("octaves", 2);
-		$pianoLayout.setAttribute("modal-shift", 0);
-		$pianoLayout.setAttribute("show-octaves", false);
-		$pianoLayout.setAttribute("show-notes", true);
-		$pianoLayout.setAttribute("output-midi", true);
-		$pianoLayout.setAttribute("input-midi", true);
-		$pianoLayout.setAttribute("input-midi-clock", true);
-		$pianoLayout.setAttribute("input-mouse", true);
-		$pianoLayout.setAttribute("input-keyboard", true);
-		$pianoLayout.setAttribute("show-input-keyboard", true);
-		$pianoLayout.addEventListener("noteon", this.handlePianoNote.bind(this));
-		$pianoLayout.addEventListener("noteoff", this.handlePianoNote.bind(this));
-		$pianoLayout.addEventListener(
-			"sustainon",
-			this.handleSustainPedal.bind(this)
-		);
-		$pianoLayout.addEventListener(
-			"sustainoff",
-			this.handleSustainPedal.bind(this)
-		);
-		return $pianoLayout;
-	}
-	render() {
-		this.innerHTML = "";
-		this.append(this.$pianoAudio);
-		this.append(this.$pianoMidi);
-		this.append(this.$pianoLayout);
+		const $l = document.createElement("piano-layout");
+		const attrs = {
+			"root-octave": 4,
+			octaves: 2,
+			"show-notes": true,
+			"output-midi": true,
+			"input-midi": true,
+			"input-mouse": true,
+			"input-keyboard": true,
+		};
+		for (const [k, v] of Object.entries(attrs)) $l.setAttribute(k, v);
+		return $l;
 	}
 }

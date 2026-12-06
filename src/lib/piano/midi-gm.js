@@ -42,8 +42,11 @@ const MIDI_CONTROL_CHANGES = {
 	sustain: 64,
 	sustainLevel: 79,
 	decayGeneric: 80,
+	sostenuto: 66,
+	softPedal: 67,
 	lsb: 100,
 	msb: 101,
+	allSoundOff: 120,
 	resetAllControllers: 121,
 	allNotes: 123,
 };
