@@ -25,7 +25,15 @@ Without MIDI, the keys on screen and your [computer keys](/docs/keys) play as al
 
 ## When nothing happens
 
-**On Linux, try this first.** Many systems don't load the kernel's MIDI part until something asks for it, and browsers don't ask. In a terminal:
+**On Linux, is your browser a Snap?** Ubuntu installs Chromium and Firefox as Snaps, which are kept away from MIDI until you let them in. Check with `snap list | grep -E "chromium|firefox"`. If yours is there:
+
+```sh
+sudo snap connect chromium:alsa
+```
+
+(or `firefox:alsa`), then quit the browser completely (`pkill -f chromium`) and open it again.
+
+**On Linux, also try this.** Many systems don't load the kernel's MIDI part until something asks for it, and browsers don't ask. In a terminal:
 
 ```sh
 sudo modprobe snd-seq
