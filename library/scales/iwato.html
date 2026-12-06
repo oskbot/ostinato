@@ -3,12 +3,14 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f2f2f2" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 		<script>
 			try {
 				var t = localStorage.getItem("ostinato:theme");
 				if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+				var c = localStorage.getItem("ostinato:colors");
+				if (c === "tinted" || c === "deuteranopia" || c === "tritanopia") document.documentElement.dataset.colors = c;
 				if (localStorage.getItem("ostinato:open") === "on") document.documentElement.setAttribute("data-open", "");
 			} catch (e) {}
 		</script>
@@ -23,8 +25,8 @@
 		<link href="../../_app/immutable/chunks/Hvhv1cN-.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BDl2xY5R.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../../_app/immutable/entry/app.q6xtsX-A.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/0.BABWLID1.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.BvpvZ9bM.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.CS7Pp6VM.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/C-AM2CCD.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BGdZXrMG.js" rel="modulepreload">
@@ -34,25 +36,25 @@
 		<link href="../../_app/immutable/chunks/BsljA0wV.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BD4WQW-R.js" rel="modulepreload">
 		<!--nbjoz6--><meta property="og:title" content="Iwato scale"/> <meta name="description" content="dark, eerie. A Japanese pentatonic with a flat second and flat fifth."/> <meta name="ostinato:notes" content="C Db F Gb Bb C"/><!----><title>Iwato scale · ostinato</title>
-		<link href="../../_app/immutable/assets/0.DaLCjp-o.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/0.CftJLrze.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/9.C7f-_-4a.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><main id="content" class="content"><!--[--><!--[-1--><!--[--><p class="step svelte-nbjoz6"><a href="../../library" class="svelte-nbjoz6">Library</a> · <a href="../../library/scales" class="svelte-nbjoz6">scales</a> · Japan and Indonesia</p> <scale-view scale="iwato" root="C"></scale-view> <p>A Japanese pentatonic with a flat second and flat fifth.</p> <!--[-1--><!--]--> <!----><quest-list title="Your turn"><quest-item type="sequence" quest-id="scale-iwato" notes="C C# F F# A# C">Play C iwato up: C D♭ F G♭ B♭ C</quest-item></quest-list><!----> <!--[0--><h2>Same keys, another home</h2> <ul class="chips svelte-nbjoz6"><!--[--><!--]--> <!--[--><li><a href="../../library/scales/ambassel?key=F" class="svelte-nbjoz6">F ambassel</a></li><li><a href="../../library/scales/tizita-minor?key=Bb" class="svelte-nbjoz6">B♭ tizita (minor)</a></li><!--]--></ul> <p class="aka svelte-nbjoz6">These use exactly the keys of C iwato, starting somewhere else. Hear how the home note changes the mood.</p><!--]--> <!--[-1--><!--]--> <nav class="more svelte-nbjoz6"><!--[--><a href="../../library/scales/hirajoshi" class="svelte-nbjoz6">Hirajoshi</a><a href="../../library/scales/in-sen" class="svelte-nbjoz6">In sen</a><a href="../../library/scales/iwato" aria-current="page" class="svelte-nbjoz6">Iwato</a><a href="../../library/scales/pelog" class="svelte-nbjoz6">Pelog (approximate)</a><a href="../../library/scales/slendro" class="svelte-nbjoz6">Slendro (approximate)</a><!--]--></nav><!--]--><!--]--><!--]--><!----></main> <piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button> <fieldset name="keys"><legend>Computer keys</legend> <p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p> <key-shortcuts list=""></key-shortcuts></fieldset> <p><a href="../../docs/midi">Help with MIDI keyboards</a> · <a href="../../docs/keys">computer keys</a></p></piano-app> <nav id="site-menu" popover="" aria-label="ostinato" class="svelte-12qhfyh"><a href="../../" class="svelte-12qhfyh"><strong>ostinato</strong></a> <!--[--><a href="../../ex" class="svelte-12qhfyh">Lessons</a><a href="../../library" data-full="" class="svelte-12qhfyh">Library</a><a href="../../progress" class="svelte-12qhfyh">Your progress</a><a href="../../docs" class="svelte-12qhfyh">Docs</a><a href="../../info" class="svelte-12qhfyh">About</a><!--]--> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Look</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Auto</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Light</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Dark</button><!--]--></fieldset> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Show</legend> <button type="button" aria-pressed="true" class="svelte-12qhfyh">Lessons</button> <button type="button" aria-pressed="false" class="svelte-12qhfyh">Everything</button></fieldset></nav> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><main id="content" class="content"><!--[--><!--[-1--><!--[--><p class="step svelte-nbjoz6"><a href="../../library" class="svelte-nbjoz6">Library</a> · <a href="../../library/scales" class="svelte-nbjoz6">scales</a> · Japan and Indonesia</p> <scale-view scale="iwato" root="C"></scale-view> <p>A Japanese pentatonic with a flat second and flat fifth.</p> <!--[-1--><!--]--> <!----><quest-list title="Your turn"><quest-item type="sequence" quest-id="scale-iwato" notes="C C# F F# A# C">Play C iwato up: C D♭ F G♭ B♭ C</quest-item></quest-list><!----> <!--[0--><h2>Same keys, another home</h2> <ul class="chips svelte-nbjoz6"><!--[--><!--]--> <!--[--><li><a href="../../library/scales/ambassel?key=F" class="svelte-nbjoz6">F ambassel</a></li><li><a href="../../library/scales/tizita-minor?key=Bb" class="svelte-nbjoz6">B♭ tizita (minor)</a></li><!--]--></ul> <p class="aka svelte-nbjoz6">These use exactly the keys of C iwato, starting somewhere else. Hear how the home note changes the mood.</p><!--]--> <!--[-1--><!--]--> <nav class="more svelte-nbjoz6"><!--[--><a href="../../library/scales/hirajoshi" class="svelte-nbjoz6">Hirajoshi</a><a href="../../library/scales/in-sen" class="svelte-nbjoz6">In sen</a><a href="../../library/scales/iwato" aria-current="page" class="svelte-nbjoz6">Iwato</a><a href="../../library/scales/pelog" class="svelte-nbjoz6">Pelog (approximate)</a><a href="../../library/scales/slendro" class="svelte-nbjoz6">Slendro (approximate)</a><!--]--></nav><!--]--><!--]--><!--]--><!----></main> <piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button> <fieldset name="keys"><legend>Computer keys</legend> <p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p> <key-shortcuts list=""></key-shortcuts></fieldset> <p><a href="../../docs/midi">Help with MIDI keyboards</a> · <a href="../../docs/keys">computer keys</a></p></piano-app> <nav id="site-menu" popover="" aria-label="ostinato" class="svelte-12qhfyh"><a href="../../" class="svelte-12qhfyh"><strong>ostinato</strong></a> <!--[--><a href="../../ex" class="svelte-12qhfyh">Lessons</a><a href="../../library" data-full="" class="svelte-12qhfyh">Library</a><a href="../../progress" class="svelte-12qhfyh">Your progress</a><a href="../../docs" class="svelte-12qhfyh">Docs</a><a href="../../info" class="svelte-12qhfyh">About</a><!--]--> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Look</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Auto</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Light</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Dark</button><!--]--></fieldset> <fieldset name="colors" class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Colors</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Standard</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Warm</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Red–green safe</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Blue–yellow safe</button><!--]--></fieldset> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Show</legend> <button type="button" aria-pressed="true" class="svelte-12qhfyh">Lessons</button> <button type="button" aria-pressed="false" class="svelte-12qhfyh">Everything</button></fieldset></nav> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
 			
 			<script>
 				{
-					__sveltekit_1drr86p = {
+					__sveltekit_bcezj = {
 						base: new URL("../..", location).pathname.slice(0, -1),
-						version: "1796569336414",
+						version: "1796570332751",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../../_app/immutable/entry/start.DQqP2Gi7.js").then(async (kit) => {
-						kit.init(__sveltekit_1drr86p);
-						const app = await import("../../_app/immutable/entry/app.q6xtsX-A.js");
+						kit.init(__sveltekit_bcezj);
+						const app = await import("../../_app/immutable/entry/app.BvpvZ9bM.js");
 						kit.start(app, element, {
 							node_ids: [0, 9],
 							data: [null,null],

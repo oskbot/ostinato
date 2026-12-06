@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="theme-color" content="#f2f2f2" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+		<script>
+			try {
+				var t = localStorage.getItem("ostinato:theme");
+				if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+				var c = localStorage.getItem("ostinato:colors");
+				if (c === "tinted" || c === "deuteranopia" || c === "tritanopia") document.documentElement.dataset.colors = c;
+				if (localStorage.getItem("ostinato:open") === "on") document.documentElement.setAttribute("data-open", "");
+			} catch (e) {}
+		</script>
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<link rel="icon" href="../favicon.svg" />
+		<link href="../_app/immutable/entry/start.DQqP2Gi7.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BMZAU5Fp.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/D1Yw6NDl.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/Hvhv1cN-.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BDl2xY5R.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.BvpvZ9bM.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.CS7Pp6VM.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/C-AM2CCD.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BGdZXrMG.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/2.DoNnzSJO.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BGlOFTAV.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BAorI6W3.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BsljA0wV.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BD4WQW-R.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/D6s8cOYB.js" rel="modulepreload">
+		<!--1pgso1u--><!--[0--><meta property="og:title" content="Colors"/><!--]--> <!--[0--><meta name="description" content="Light, dark, and colors made for reading and for colour blindness, from the Modus themes."/><!--]--><!----><title>Colors · ostinato</title>
+		<link href="../_app/immutable/assets/0.CftJLrze.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/ExerciseList.CBTTqfYr.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/content.B_PFtE3b.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/progress.ffdkgc7O.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/2.B803RB1P.css" rel="stylesheet">
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><main id="content" class="content"><!--[--><!--[-1--><!--[--><!--[-1--><!--]--> <!--[0--><h1 class="title">Colors</h1><!--]--> <!--[--><p>Pick them in the ☰ menu. <strong><strong>Look</strong></strong> is light, dark, or Auto to follow your device. <strong><strong>Colors</strong></strong> changes the palette:</p><table><thead><tr><th>Colors</th><th>For</th></tr></thead><tbody><tr><td>Standard</td><td>white paper, black ink</td></tr><tr><td>Warm</td><td>a softer, ochre paper; a night-sky blue in the dark</td></tr><tr><td>Red–green safe</td><td>deuteranopia and protanopia: done is blue, wrong is orange</td></tr><tr><td>Blue–yellow safe</td><td>tritanopia: the keys to play light up pink-red, done is cyan</td></tr></tbody></table><p>The colors come from Protesilaos Stavrou's <a href="https://protesilaos.com/emacs/modus-themes">Modus themes</a>, made for Emacs to the highest contrast standard (WCAG AAA, 7:1 for text) and tuned for colour blindness. The piano keeps its own black and white keys in every one.</p><p>Colour never carries meaning on its own here: done steps also get a ✓, the current one a ▸, wrong answers say so in words, and screen readers hear all of it.</p><h2>For developers</h2><p>Everything uses the CSS variables in <code>src/lib/css/variables.css</code> (<code>--color-text</code>, <code>--color-bg</code>, <code>--color-hint</code>…), set from <code>html[data-theme]</code> and <code>html[data-colors]</code>. That file is generated from the Modus palettes by <code>tools/modus.mjs</code>; don't edit it by hand.</p><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button> <fieldset name="keys"><legend>Computer keys</legend> <p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p> <key-shortcuts list=""></key-shortcuts></fieldset> <p><a href="../docs/midi">Help with MIDI keyboards</a> · <a href="../docs/keys">computer keys</a></p></piano-app> <nav id="site-menu" popover="" aria-label="ostinato" class="svelte-12qhfyh"><a href="../" class="svelte-12qhfyh"><strong>ostinato</strong></a> <!--[--><a href="../ex" class="svelte-12qhfyh">Lessons</a><a href="../library" data-full="" class="svelte-12qhfyh">Library</a><a href="../progress" class="svelte-12qhfyh">Your progress</a><a href="../docs" class="svelte-12qhfyh">Docs</a><a href="../info" class="svelte-12qhfyh">About</a><!--]--> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Look</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Auto</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Light</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Dark</button><!--]--></fieldset> <fieldset name="colors" class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Colors</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Standard</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Warm</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Red–green safe</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Blue–yellow safe</button><!--]--></fieldset> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Show</legend> <button type="button" aria-pressed="true" class="svelte-12qhfyh">Lessons</button> <button type="button" aria-pressed="false" class="svelte-12qhfyh">Everything</button></fieldset></nav> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_bcezj = {
+						base: new URL("..", location).pathname.slice(0, -1),
+						version: "1796570332751",
+						assets: "/ostinato"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../_app/immutable/entry/start.DQqP2Gi7.js").then(async (kit) => {
+						kit.init(__sveltekit_bcezj);
+						const app = await import("../_app/immutable/entry/app.BvpvZ9bM.js");
+						kit.start(app, element, {
+							node_ids: [0, 2],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

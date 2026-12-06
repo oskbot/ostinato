@@ -3,12 +3,14 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f2f2f2" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 		<script>
 			try {
 				var t = localStorage.getItem("ostinato:theme");
 				if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+				var c = localStorage.getItem("ostinato:colors");
+				if (c === "tinted" || c === "deuteranopia" || c === "tritanopia") document.documentElement.dataset.colors = c;
 				if (localStorage.getItem("ostinato:open") === "on") document.documentElement.setAttribute("data-open", "");
 			} catch (e) {}
 		</script>
@@ -23,23 +25,23 @@
 		<link href="../../_app/immutable/chunks/Hvhv1cN-.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BDl2xY5R.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../../_app/immutable/entry/app.q6xtsX-A.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/0.BABWLID1.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.BvpvZ9bM.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.CS7Pp6VM.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/C-AM2CCD.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BGdZXrMG.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/2.ta5FXM9G.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/2.DoNnzSJO.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BGlOFTAV.js" rel="modulepreload">
-		<link href="../../_app/immutable/chunks/CR7Rz9vZ.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BAorI6W3.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BsljA0wV.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BD4WQW-R.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/D6s8cOYB.js" rel="modulepreload">
 		<!--1pgso1u--><!--[0--><meta property="og:title" content="&lt;piano-app>"/><!--]--> <!--[0--><meta name="description" content="The keyboard dock at the bottom of every page: keys across the width, octaves, sound and MIDI settings."/><!--]--><!----><title>&lt;piano-app> · ostinato</title>
-		<link href="../../_app/immutable/assets/0.DaLCjp-o.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/0.CftJLrze.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/ExerciseList.CBTTqfYr.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/content.B_PFtE3b.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/progress.ffdkgc7O.css" rel="stylesheet">
-		<link href="../../_app/immutable/assets/2.CCLFFXIv.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/2.B803RB1P.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><main id="content" class="content"><!--[--><!--[-1--><!--[--><!--[-1--><!--]--> <!--[0--><h1 class="title">&lt;piano-app></h1><!--]--> <!--[--><p>The instrument dock: thumb-sized keys across the full width of the screen, a bar to move octaves and transpose, the sound and MIDI settings behind ⚙︎, and a fold. The site has one, at the bottom, kept between pages.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-app</span><span class="tok punctuation">></span></span>
@@ -48,21 +50,21 @@
 <span class="l"><span class="tok identifier">document</span><span class="tok punctuation">.</span><span class="tok function">dispatchEvent</span><span class="tok punctuation">(</span><span class="tok keyword">new</span> <span class="tok class_name">CustomEvent</span><span class="tok punctuation">(</span><span class="tok string">"notes:play"</span><span class="tok punctuation">,</span> <span class="tok punctuation">{</span> <span class="tok property">detail</span><span class="tok punctuation">:</span> <span class="tok punctuation">{</span> <span class="tok property">midi</span><span class="tok punctuation">:</span> <span class="tok punctuation">[</span><span class="tok number">60</span><span class="tok punctuation">,</span> <span class="tok number">64</span><span class="tok punctuation">,</span> <span class="tok number">67</span><span class="tok punctuation">],</span> <span class="tok property">gap</span><span class="tok punctuation">:</span> <span class="tok number">300</span><span class="tok punctuation">,</span> <span class="tok property">duration</span><span class="tok punctuation">:</span> <span class="tok number">1400</span> <span class="tok punctuation">}</span> <span class="tok punctuation">}));</span></span>
 <span class="l"><span class="tok comment">// hidden: true plays without lighting (ear training)</span></span>
 <span class="l"><span class="tok comment">// move the dock so these keys are on screen</span></span>
-<span class="l"><span class="tok identifier">document</span><span class="tok punctuation">.</span><span class="tok function">dispatchEvent</span><span class="tok punctuation">(</span><span class="tok keyword">new</span> <span class="tok class_name">CustomEvent</span><span class="tok punctuation">(</span><span class="tok string">"notes:show"</span><span class="tok punctuation">,</span> <span class="tok punctuation">{</span> <span class="tok property">detail</span><span class="tok punctuation">:</span> <span class="tok punctuation">{</span> <span class="tok property">midi</span><span class="tok punctuation">:</span> <span class="tok punctuation">[</span><span class="tok number">57</span><span class="tok punctuation">,</span> <span class="tok number">60</span><span class="tok punctuation">,</span> <span class="tok number">64</span><span class="tok punctuation">]</span> <span class="tok punctuation">}</span> <span class="tok punctuation">}));</span></span></code></pre><p>Notes it plays this way carry <code>demo: true</code>, so exercises don't count them as yours. Shortcuts are on <a href="../../docs/keys">computer keys</a>.</p><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button> <fieldset name="keys"><legend>Computer keys</legend> <p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p> <key-shortcuts list=""></key-shortcuts></fieldset> <p><a href="../../docs/midi">Help with MIDI keyboards</a> · <a href="../../docs/keys">computer keys</a></p></piano-app> <nav id="site-menu" popover="" aria-label="ostinato" class="svelte-12qhfyh"><a href="../../" class="svelte-12qhfyh"><strong>ostinato</strong></a> <!--[--><a href="../../ex" class="svelte-12qhfyh">Lessons</a><a href="../../library" data-full="" class="svelte-12qhfyh">Library</a><a href="../../progress" class="svelte-12qhfyh">Your progress</a><a href="../../docs" class="svelte-12qhfyh">Docs</a><a href="../../info" class="svelte-12qhfyh">About</a><!--]--> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Look</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Auto</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Light</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Dark</button><!--]--></fieldset> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Show</legend> <button type="button" aria-pressed="true" class="svelte-12qhfyh">Lessons</button> <button type="button" aria-pressed="false" class="svelte-12qhfyh">Everything</button></fieldset></nav> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+<span class="l"><span class="tok identifier">document</span><span class="tok punctuation">.</span><span class="tok function">dispatchEvent</span><span class="tok punctuation">(</span><span class="tok keyword">new</span> <span class="tok class_name">CustomEvent</span><span class="tok punctuation">(</span><span class="tok string">"notes:show"</span><span class="tok punctuation">,</span> <span class="tok punctuation">{</span> <span class="tok property">detail</span><span class="tok punctuation">:</span> <span class="tok punctuation">{</span> <span class="tok property">midi</span><span class="tok punctuation">:</span> <span class="tok punctuation">[</span><span class="tok number">57</span><span class="tok punctuation">,</span> <span class="tok number">60</span><span class="tok punctuation">,</span> <span class="tok number">64</span><span class="tok punctuation">]</span> <span class="tok punctuation">}</span> <span class="tok punctuation">}));</span></span></code></pre><p>Notes it plays this way carry <code>demo: true</code>, so exercises don't count them as yours. Shortcuts are on <a href="../../docs/keys">computer keys</a>.</p><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button> <fieldset name="keys"><legend>Computer keys</legend> <p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p> <key-shortcuts list=""></key-shortcuts></fieldset> <p><a href="../../docs/midi">Help with MIDI keyboards</a> · <a href="../../docs/keys">computer keys</a></p></piano-app> <nav id="site-menu" popover="" aria-label="ostinato" class="svelte-12qhfyh"><a href="../../" class="svelte-12qhfyh"><strong>ostinato</strong></a> <!--[--><a href="../../ex" class="svelte-12qhfyh">Lessons</a><a href="../../library" data-full="" class="svelte-12qhfyh">Library</a><a href="../../progress" class="svelte-12qhfyh">Your progress</a><a href="../../docs" class="svelte-12qhfyh">Docs</a><a href="../../info" class="svelte-12qhfyh">About</a><!--]--> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Look</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Auto</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Light</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Dark</button><!--]--></fieldset> <fieldset name="colors" class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Colors</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Standard</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Warm</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Red–green safe</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Blue–yellow safe</button><!--]--></fieldset> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Show</legend> <button type="button" aria-pressed="true" class="svelte-12qhfyh">Lessons</button> <button type="button" aria-pressed="false" class="svelte-12qhfyh">Everything</button></fieldset></nav> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
 			
 			<script>
 				{
-					__sveltekit_1drr86p = {
+					__sveltekit_bcezj = {
 						base: new URL("../..", location).pathname.slice(0, -1),
-						version: "1796569336414",
+						version: "1796570332751",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../../_app/immutable/entry/start.DQqP2Gi7.js").then(async (kit) => {
-						kit.init(__sveltekit_1drr86p);
-						const app = await import("../../_app/immutable/entry/app.q6xtsX-A.js");
+						kit.init(__sveltekit_bcezj);
+						const app = await import("../../_app/immutable/entry/app.BvpvZ9bM.js");
 						kit.start(app, element, {
 							node_ids: [0, 2],
 							data: [null,null],
