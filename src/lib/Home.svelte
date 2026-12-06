@@ -23,17 +23,18 @@
 	const openAll = async () => (await import("#lib/store/open.js")).setOpen(true);
 </script>
 
+<!-- a first visit is one button; the rest shows up as you go -->
 {#if next}
 	<a class="start" href={resolve(`/${next.path}`)}><small>Pick up where you left off</small>{tidyTitle(next.title)}</a>
 {:else}
-	<a class="start" href={resolve("/ex/intro/001-make-a-sound")}>Start learning</a>
+	<a class="start first" href={resolve("/ex/intro/001-make-a-sound")}>Start learning</a>
 {/if}
 
 {#if begun}
 	<ExerciseList />
 {:else}
 	<details class="door">
-		<summary>I already play: jump to a level</summary>
+		<summary>I already play</summary>
 		<ol>
 			{#each levels as stage, n}
 				<li>
@@ -41,10 +42,10 @@
 				</li>
 			{/each}
 		</ol>
+		<a href={resolve("/progress")}>I have a save code</a>
+		<button type="button" data-guided onclick={openAll}>Open everything</button>
 	</details>
-	<a class="door" href={resolve("/progress")}>I have a save code</a>
 {/if}
-<button class="door" type="button" data-guided onclick={openAll}>Open everything<span>The library of chords and scales, every lesson, all the tools</span></button>
 
 <style>
 	.start small {
@@ -53,6 +54,32 @@
 		font-weight: normal;
 		opacity: 0.8;
 	}
+	/* first visit: the one thing to do, big, in the middle */
+	.start.first {
+		max-width: 24rem;
+		margin-inline: auto;
+		padding: 1.4rem 1rem;
+		font-size: 1.5rem;
+	}
+	details.door {
+		margin-top: 1.5rem;
+		text-align: center;
+		color: var(--color-text-info);
+	}
+	details.door[open] {
+		text-align: left;
+	}
+	details.door > a,
+	details.door > button {
+		display: inline-block;
+		margin: 0.8rem 1rem 0 0;
+		padding: 0.4rem 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-decoration: underline;
+	}
 	.door {
 		display: block;
 		width: 100%;
@@ -60,7 +87,6 @@
 		padding: 0.8rem 1rem;
 		border: 0;
 		border-radius: var(--radius);
-		background: var(--color-bg-2);
 		color: inherit;
 		font: inherit;
 		text-align: left;
@@ -72,7 +98,7 @@
 		font-size: 0.85rem;
 		color: var(--color-text-info);
 	}
-	:global(html[data-open]) .door[data-guided] {
+	:global(html[data-open]) [data-guided] {
 		display: none;
 	}
 	details.door summary {

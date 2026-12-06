@@ -64,7 +64,7 @@
 		{#if done}<span class="done">✓ done</span>{/if}
 	</p>
 {/if}
-{#if data.metadata.title}
+{#if data.metadata.title && data.metadata.heading !== false}
 	<h1 class="title">{steps ? tidyTitle(data.metadata.title) : data.metadata.title}</h1>
 {/if}
 <Page />

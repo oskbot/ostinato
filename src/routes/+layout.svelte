@@ -102,7 +102,7 @@
 </script>
 
 <main id="content" class="content">
-	{@render children()}
+	<div class="page">{@render children()}</div>
 </main>
 
 <!-- the big piano stays mounted while you move between pages; the way

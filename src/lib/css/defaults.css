@@ -194,6 +194,18 @@ body > div {
 	padding: calc(1rem + env(safe-area-inset-top)) clamp(1.1rem, 5vw, 4rem) 2rem;
 }
 
+/* the page sits in the middle, where the eye goes first: centered across,
+   and up and down while it's short; a long page starts at the top and scrolls */
+#content {
+	display: flex;
+	flex-direction: column;
+}
+#content > .page {
+	width: 100%;
+	max-width: 42rem;
+	margin: auto;
+}
+
 /* guided (first visit): only the lessons. html[data-open] shows the whole app */
 html:not([data-open]) [data-full] {
 	display: none !important;
