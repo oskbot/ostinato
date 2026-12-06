@@ -9,6 +9,7 @@ How the app works, and how it's built. If something here is wrong or missing, sa
 
 - [A MIDI keyboard](/docs/midi): plug one in, and what to do when it stays silent
 - [Computer keys](/docs/keys): play with the letters, and the shortcuts
+- [Colors](/docs/colors): light and dark, and colors for colour blindness
 - [Your data](/docs/data): what stays on your device, and moving it to another one
 
 ## Building with it

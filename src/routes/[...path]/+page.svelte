@@ -149,7 +149,7 @@
 	}
 	.steps .next.ready {
 		background: var(--color-done);
-		box-shadow: 0 0 0 0.3rem rgb(46 155 95 / 0.25);
+		box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--color-done) 25%, transparent);
 		animation: nudge 600ms var(--ease-spring) 2;
 	}
 	.steps .next {

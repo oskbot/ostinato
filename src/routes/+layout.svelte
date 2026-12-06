@@ -94,8 +94,10 @@
 	const here = $derived(page.url.pathname);
 	// light, dark, or follow the device; the menu closes when you go somewhere
 	let look = $state("auto");
-	onMount(() => import("#lib/store/theme.js").then(({ theme }) => (look = theme())));
+	let tone = $state("standard");
+	onMount(() => import("#lib/store/theme.js").then(({ theme, colors }) => ((look = theme()), (tone = colors()))));
 	const pick = async (t) => ((look = t), (await import("#lib/store/theme.js")).setTheme(t));
+	const pickColors = async (c) => ((tone = c), (await import("#lib/store/theme.js")).setColors(c));
 	afterNavigate(() => document.getElementById("site-menu")?.hidePopover?.());
 </script>
 
@@ -123,6 +125,12 @@
 		<legend>Look</legend>
 		{#each [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] as [t, label]}
 			<button type="button" aria-pressed={look === t} onclick={() => pick(t)}>{label}</button>
+		{/each}
+	</fieldset>
+	<fieldset name="colors">
+		<legend>Colors</legend>
+		{#each [["standard", "Standard"], ["tinted", "Warm"], ["deuteranopia", "Red–green safe"], ["tritanopia", "Blue–yellow safe"]] as [c, label]}
+			<button type="button" aria-pressed={tone === c} onclick={() => pickColors(c)}>{label}</button>
 		{/each}
 	</fieldset>
 	<fieldset>
@@ -211,6 +219,17 @@
 		padding: 0.6rem 0 0;
 		border: 0;
 		border-top: 1px solid var(--color-bg-2);
+	}
+	#site-menu fieldset[name="colors"] {
+		flex-wrap: wrap;
+	}
+	#site-menu fieldset[name="colors"] legend {
+		float: none;
+		width: 100%;
+		padding-bottom: 0.3rem;
+	}
+	#site-menu fieldset[name="colors"] button {
+		flex: 1 1 40%;
 	}
 	#site-menu legend {
 		float: left;

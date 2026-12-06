@@ -68,7 +68,7 @@ quest-list > ol li[current] {
 }
 quest-list > ol li[current]::before {
 	content: "▸";
-	color: var(--color-hint-deep);
+	color: var(--color-text);
 }
 quest-list > ol li[done] {
 	color: var(--color-done);

@@ -71,7 +71,7 @@ quest-list[complete] {
 	animation: glow 900ms ease-out;
 }
 @keyframes glow {
-	30% { box-shadow: 0 0 0 0.4rem rgb(46 155 95 / 0.3); }
+	30% { box-shadow: 0 0 0 0.4rem color-mix(in srgb, var(--color-done) 30%, transparent); }
 }
 
 /* the chord to play now lands with the beat */
