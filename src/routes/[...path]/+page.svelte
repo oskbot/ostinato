@@ -22,10 +22,13 @@
 	// when you got through a round with the band, or (a page to read) when you move on
 	let done = $state(false);
 	let justDone = $state(false);
+	// a page with something to do keeps Next quiet until it's done
+	let hasTask = $state(false);
 	$effect(() => {
 		const path = data.path;
 		if (!steps) return;
 		justDone = false;
+		hasTask = !!document.querySelector("#content quest-list, #content jam-band, #content ear-quiz");
 		visit(path);
 		const unsub = subscribe((s) => (done = !!s.steps[path]?.done));
 		const finish = () => {
@@ -76,11 +79,11 @@
 {#if steps}
 	<nav class="steps">
 		{#if steps.next}
-			<a class="next" class:ready={justDone} onclick={onNext} aria-keyshortcuts="Enter" href={resolve(`/${steps.next.path}`)}
+			<a class="next" class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} aria-keyshortcuts="Enter" href={resolve(`/${steps.next.path}`)}
 				><small>{steps.newStage ? (justDone ? "Nice. " : "") + "Next: " + stageOf(steps.next.path)?.title : justDone ? "Nice. On to the next one" : "Next"}</small>{tidyTitle(steps.next.title)}</a
 			>
 		{:else}
-			<a class="next" class:ready={justDone} onclick={onNext} aria-keyshortcuts="Enter" href={resolve("/ex")}
+			<a class="next" class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} aria-keyshortcuts="Enter" href={resolve("/ex")}
 				><small>{justDone ? "Nice. That's the last one here" : `End of ${steps.folder}`}</small>Back to all lessons</a
 			>
 		{/if}
@@ -155,6 +158,19 @@
 	.steps .next:active {
 		transform: scale(0.97);
 	}
+	/* not yet: the exercise is what matters, Next waits at the side */
+	.steps .next.quiet {
+		align-self: flex-start;
+		padding: 0.6rem 0;
+		background: none;
+		color: var(--color-text-info);
+		font-size: 1rem;
+		font-weight: normal;
+	}
+	.steps .next.quiet small { display: none; }
+	.steps .next.quiet::after { content: " ›"; }
+	.steps .next.quiet { flex-direction: row; gap: 0.3rem; }
+	.steps .next.quiet::before { content: "Next:"; }
 	.steps .next small {
 		font-weight: normal;
 		font-size: 0.8rem;

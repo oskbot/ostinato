@@ -50,6 +50,12 @@ export default class QuestList extends HTMLElement {
     this._quests = [];
     this._onNoteOn = this.onNoteOn.bind(this);
     this._onQuestAdd = this.onQuestAdd.bind(this);
+    this._onQuestRemove = (e) => {
+      if (!this._quests.some((q) => q.from === e.detail?.from)) return;
+      this._quests = this._quests.filter((q) => q.from !== e.detail.from);
+      this._state = {};
+      this.render();
+    };
     this._state = {};
     this._onHints = (e) => {
       this.toggleAttribute("no-hints", !e.detail.on);
@@ -60,9 +66,11 @@ export default class QuestList extends HTMLElement {
   connectedCallback() {
     try { this._quests = this.parseQuestsAttr(); } catch (e) {}
     // pick up <quest-item>s already on the page (they also announce themselves)
-    document.querySelectorAll("quest-item").forEach((item) => this.addQuest(QuestItem.read(item)));
+    // only this page's: while pages swap, the old one is still in the document
+    this.scope().querySelectorAll("quest-item").forEach((item) => this.addQuest({ ...QuestItem.read(item), from: item }));
     document.addEventListener("noteon", this._onNoteOn, true);
     document.addEventListener("quest:add", this._onQuestAdd, true);
+    document.addEventListener("quest:remove", this._onQuestRemove);
     document.addEventListener("hints:change", this._onHints);
     if (!this.hasAttribute("no-hints") && !hintsOn()) this.setAttribute("no-hints", "");
     this._relight = new MutationObserver(() => {
@@ -77,6 +85,7 @@ export default class QuestList extends HTMLElement {
   disconnectedCallback() {
     document.removeEventListener("noteon", this._onNoteOn, true);
     document.removeEventListener("quest:add", this._onQuestAdd, true);
+    document.removeEventListener("quest:remove", this._onQuestRemove);
     document.removeEventListener("hints:change", this._onHints);
     this.showHints(null);
     this._relight?.disconnect();
@@ -107,6 +116,7 @@ export default class QuestList extends HTMLElement {
 
   normalizeQuest(q) {
     const quest = { id: q.id || crypto.randomUUID(), type: q.type || "pressNote", label: q.label || "" };
+    if (q.from) quest.from = q.from;
     if (quest.type === "pressNote") {
       let midi = q.midi;
       if (!midi && q.note) midi = parseNoteToMidi(q.note);
@@ -229,7 +239,14 @@ export default class QuestList extends HTMLElement {
     return false;
   }
 
+  /* the page this list belongs to */
+  scope() {
+    return this.closest("#content, article, main") || document;
+  }
+
   onQuestAdd(ev) {
+    const from = ev.detail?.from;
+    if (from && !this.scope().contains(from)) return;
     this.addQuest(ev.detail || {});
     this.render();
   }
@@ -246,6 +263,8 @@ export default class QuestList extends HTMLElement {
   }
 
   render() {
+    // quests whose <quest-item> left with the last page are not ours
+    this._quests = this._quests.filter((q) => !q.from || q.from.isConnected);
     // render into our own parts, leaving any <quest-item> children in place
     if (!this.$list) {
       this.$head = document.createElement("header");
@@ -326,6 +345,10 @@ export class QuestItem extends HTMLElement {
   }
   connectedCallback() {
     this.hidden = true;
-    document.dispatchEvent(new CustomEvent("quest:add", { detail: this.quest }));
+    document.dispatchEvent(new CustomEvent("quest:add", { detail: { ...this.quest, from: this } }));
+  }
+  // leaving with its page: the list lets go of it
+  disconnectedCallback() {
+    document.dispatchEvent(new CustomEvent("quest:remove", { detail: { from: this } }));
   }
 }
