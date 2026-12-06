@@ -79,6 +79,11 @@ export default class PianoMidi extends HTMLElement {
 			case "idle":
 				return "Plug in a MIDI keyboard to play the keys below with it.";
 			case "pending":
+				// Firefox can sit here without asking: its question hides behind an icon in the address bar
+				clearTimeout(this._slow);
+				this._slow = setTimeout(() => {
+					if (midiAccess.state === "pending") this.$status.textContent = "Still waiting. No question showed up? Look for a small icon at the left of the address bar and allow MIDI there. Firefox may refuse MIDI on shared addresses like github.io; Chrome or Edge work.";
+				}, 6000);
 				return "Waiting for the browser to allow MIDI…";
 			case "denied":
 				return "MIDI was not allowed. Allow it for this site in the browser's settings, then try again. Firefox asks you to add a small site permission add-on first.";
