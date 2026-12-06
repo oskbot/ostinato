@@ -57,7 +57,7 @@ The components are the product; the site is one place that uses them. We'll publ
 
 ## Sources
 
-- [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/) (Gotham, Gullings, Hamm, Hughes, Jarvis, Lavengood, Peterson; VIVA Pressbooks): a free, open music theory textbook, from fundamentals through jazz and pop harmony. Downloads: [PDF](https://viva.pressbooks.pub/openmusictheory/open/download?type=pdf), [WordPress XML](https://viva.pressbooks.pub/openmusictheory/open/download?type=wxr). Use it to check the library and the path, and to link out from them. Its license (believed CC BY-SA 4.0) needs confirming on the site before quoting or adapting any text.
+- [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/) (Gotham, Gullings, Hamm, Hughes, Jarvis, Lavengood, Peterson; VIVA Pressbooks): a free, open music theory textbook, from fundamentals through jazz and pop harmony. Downloads: [PDF](https://viva.pressbooks.pub/openmusictheory/open/download?type=pdf), [WordPress XML](https://viva.pressbooks.pub/openmusictheory/open/download?type=wxr). Use it to check the library and the path, and to link out from them. The book is CC BY-SA, with exceptions: "Composing with Twelve Tones" is all rights reserved, "Fragile, Absent, and Emergent Tonics" is CC BY-NC-SA, and many images and audio carry their own licenses. Our content is CC BY-NC-SA, and BY-SA text cannot be relicensed with NC, so we take facts and ideas, write our own words, and link to the chapter; no copied text or media. A local copy is in /home/osk/piano/sources on r4box.
 
 ## Licenses
 
