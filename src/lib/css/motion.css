@@ -1,0 +1,124 @@
+/* how it feels: instant on touch, soft on release, nothing jumps.
+   All motion goes when the device asks for less. */
+:root {
+	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--ease-spring: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* keys: down the moment you touch, light fades out when you let go */
+piano-note-key {
+	transition: background-color 220ms ease-out, box-shadow 220ms ease-out, transform 120ms var(--ease-out), opacity 200ms ease-out;
+	transform-origin: top center;
+}
+piano-note[is-playing] piano-note-key {
+	transition: none;
+	transform: scaleY(0.985);
+}
+piano-note[color="white"][is-playing] piano-note-key {
+	box-shadow: inset 0 0.35rem 0.5rem rgb(0 0 0 / 0.18) !important;
+}
+/* a key lit by a lesson glows in, not snaps */
+piano-note[quest-hint] piano-note-key,
+piano-note[jam-hint] piano-note-key {
+	animation: key-lit 260ms var(--ease-out);
+}
+@keyframes key-lit {
+	from { filter: brightness(1.25) saturate(0.6); }
+}
+
+/* buttons and cards give under the finger */
+button, summary, a.start, select, label:has(> input[type="checkbox"]) {
+	transition: transform 120ms var(--ease-out), background-color 160ms ease-out, color 160ms ease-out, box-shadow 200ms ease-out;
+}
+button:active, a.start:active, summary:active {
+	transform: scale(0.96);
+	transition-duration: 40ms;
+}
+a:active { opacity: 0.7; }
+
+/* the dock slides up when it opens */
+piano-app:not([folded]) piano-vst {
+	animation: dock-in 260ms var(--ease-out);
+}
+@keyframes dock-in {
+	from { transform: translateY(1.5rem); opacity: 0; }
+}
+piano-app[settings] piano-audio,
+piano-app[settings] piano-midi {
+	animation: fade-down 200ms var(--ease-out);
+}
+@keyframes fade-down {
+	from { transform: translateY(-0.4rem); opacity: 0; }
+}
+
+/* one step at a time: the next one slides in, done dots pop */
+quest-list > ol li[current] {
+	animation: step-in 320ms var(--ease-out);
+}
+@keyframes step-in {
+	from { transform: translateX(1.2rem); opacity: 0; }
+}
+quest-list > ol li[done] {
+	animation: pop 360ms var(--ease-spring);
+}
+@keyframes pop {
+	0% { transform: scale(0.3); }
+	60% { transform: scale(1.35); }
+}
+quest-list {
+	transition: border-color 300ms ease-out, box-shadow 300ms ease-out;
+}
+quest-list[complete] {
+	animation: glow 900ms ease-out;
+}
+@keyframes glow {
+	30% { box-shadow: 0 0 0 0.4rem rgb(46 155 95 / 0.3); }
+}
+
+/* the chord to play now lands with the beat */
+jam-band jam-chord[now] {
+	display: inline-block;
+	animation: chord-in 180ms var(--ease-out);
+}
+@keyframes chord-in {
+	from { transform: translateY(0.3rem); opacity: 0.4; }
+}
+jam-band jam-beat {
+	transition: background-color 80ms, border-color 80ms, opacity 80ms, transform 120ms var(--ease-spring);
+}
+jam-band jam-beat[on] {
+	transform: scale(1.25);
+	transition-duration: 0s;
+}
+jam-band details[name="band"][open] > :not(summary) {
+	animation: fade-down 240ms var(--ease-out);
+}
+
+/* the way on, when you earned it */
+@keyframes nudge {
+	0%, 100% { transform: none; }
+	40% { transform: translateY(-0.2rem) scale(1.02); }
+}
+
+/* pages cross-fade and rise a little; header and dock stay put */
+@view-transition { navigation: auto; }
+::view-transition-old(content) {
+	animation: 140ms ease-in both page-out;
+}
+::view-transition-new(content) {
+	animation: 260ms var(--ease-out) both page-in;
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(0.6rem); } }
+#content { view-transition-name: content; }
+piano-app { view-transition-name: dock; }
+body > div > header { view-transition-name: header; }
+::view-transition-group(dock),
+::view-transition-group(header) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+		animation: none !important;
+		transition-duration: 0s !important;
+	}
+}

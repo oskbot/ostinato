@@ -2,7 +2,7 @@
 	import "#lib/css/index.css";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import { afterNavigate } from "$app/navigation";
+	import { afterNavigate, onNavigate } from "$app/navigation";
 	import { onMount } from "svelte";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
@@ -11,6 +11,17 @@
 	afterNavigate(({ type }) => {
 		if (type !== "popstate") document.getElementById("content")?.scrollTo(0, 0);
 		folded = false;
+	});
+
+	// pages glide into each other where the browser can
+	onNavigate((nav) => {
+		if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		return new Promise((done) => {
+			document.startViewTransition(async () => {
+				done();
+				await nav.complete;
+			});
+		});
 	});
 
 	// the keys take a third of a phone: open them where you play, fold them

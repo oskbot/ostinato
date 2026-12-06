@@ -147,6 +147,13 @@
 	.steps .next.ready {
 		background: var(--color-done);
 		box-shadow: 0 0 0 0.3rem rgb(46 155 95 / 0.25);
+		animation: nudge 600ms var(--ease-spring) 2;
+	}
+	.steps .next {
+		transition: background-color 300ms ease-out, box-shadow 300ms ease-out, transform 120ms var(--ease-out);
+	}
+	.steps .next:active {
+		transform: scale(0.97);
 	}
 	.steps .next small {
 		font-weight: normal;

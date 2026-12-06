@@ -1,3 +1,4 @@
+import { hintsOn, setHints } from "../store/hints.js";
 import { MIDI_NOTES, MIDI_NOTES_MAP } from "../piano/midi-gm.js";
 
 /*
@@ -49,6 +50,12 @@ export default class QuestList extends HTMLElement {
     this._onNoteOn = this.onNoteOn.bind(this);
     this._onQuestAdd = this.onQuestAdd.bind(this);
     this._state = {};
+    this._onHints = (e) => {
+      this.toggleAttribute("no-hints", !e.detail.on);
+      const box = this.$hints?.querySelector("input");
+      if (box) box.checked = e.detail.on;
+      this.showHints(e.detail.on ? this.current : null);
+    };
   }
 
   connectedCallback() {
@@ -57,6 +64,8 @@ export default class QuestList extends HTMLElement {
     document.querySelectorAll("quest-item").forEach((item) => this.addQuest(QuestItem.read(item)));
     document.addEventListener("noteon", this._onNoteOn, true);
     document.addEventListener("quest:add", this._onQuestAdd, true);
+    document.addEventListener("hints:change", this._onHints);
+    if (!this.hasAttribute("no-hints") && !hintsOn()) this.setAttribute("no-hints", "");
     this._relight = new MutationObserver(() => {
       if (this._relighting) return;
       this._relighting = true;
@@ -69,6 +78,7 @@ export default class QuestList extends HTMLElement {
   disconnectedCallback() {
     document.removeEventListener("noteon", this._onNoteOn, true);
     document.removeEventListener("quest:add", this._onQuestAdd, true);
+    document.removeEventListener("hints:change", this._onHints);
     this.showHints(null);
     this._relight?.disconnect();
   }
@@ -236,11 +246,8 @@ export default class QuestList extends HTMLElement {
       this.$head.innerHTML = `<strong>${this.getAttribute("title") || "Your turn"}</strong> <output></output>`;
       this.$list = document.createElement("ol");
       this.$hints = document.createElement("label");
-      this.$hints.innerHTML = `<input type="checkbox" name="hints" checked> light the keys`;
-      this.$hints.querySelector("input").addEventListener("change", (e) => {
-        this.toggleAttribute("no-hints", !e.target.checked);
-        this.render();
-      });
+      this.$hints.innerHTML = `<input type="checkbox" name="hints"${this.hasAttribute("no-hints") ? "" : " checked"}> light the keys`;
+      this.$hints.querySelector("input").addEventListener("change", (e) => setHints(e.target.checked));
       this.append(this.$head, this.$list, this.$hints);
     }
     const current = this.current;
