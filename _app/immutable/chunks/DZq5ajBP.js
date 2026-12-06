@@ -9,4 +9,4 @@ the notes played on the piano, in MIDI format (and share it via a
 URL).</li></ul><h3>To find out the keys from the notes</h3><ul><li>https://partoche.netlify.app is a web-app, that works with midi inputs.</li></ul><p>If you open the link above in an other page, you can you this current
 page's piano as midi piano, to the <code>partoche</code> (and <code>pianito</code> apps).</p><p>For this, select these app's midi as <code>output</code> to this page's main <code>piano-layout</code> (at the bottom of the page).</p><h3>piano web-components</h3><p>The pages of this document are built using the piano-layout web
 component and the sounds from the web audio api(s). They are
-available as <a>web-components</a> to re-use on other web-sites.</p>`,1);function h(n,p){s(p,!1),l();var h=m(),g=e(a(h),12),_=e(t(g));o(),c(g),i(e=>f(_,`href`,e),[()=>d(`/components`)]),r(n,h),u()}export{h as default,p as metadata};
+available as <a>web-components</a> to re-use on other web-sites.</p>`,1);function h(n,p){s(p,!1),l();var h=m(),g=e(a(h),12),_=e(t(g));o(),c(g),i(e=>f(_,`href`,e),[()=>d(`/docs/components`)]),r(n,h),u()}export{h as default,p as metadata};

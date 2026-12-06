@@ -1,1 +1,0 @@
-import{G as e,I as t,P as n,U as r}from"./Hvhv1cN-.js";import"./CH0RF-sW.js";import{t as i}from"./Bky4vlid.js";var a={title:`Lessons`,author:`sctlib`},o=t(`<p>In order, at your own pace.</p><!>`,1);function s(t){var a=o(),s=e(r(a));i(s,{}),n(t,a)}export{s as default,a as metadata};
