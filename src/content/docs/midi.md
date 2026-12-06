@@ -25,6 +25,15 @@ Without MIDI, the keys on screen and your [computer keys](/docs/keys) play as al
 
 ## When nothing happens
 
+**On Linux, try this first.** Many systems don't load the kernel's MIDI part until something asks for it, and browsers don't ask. In a terminal:
+
+```sh
+sudo modprobe snd-seq
+aconnect -i
+```
+
+If your keyboard is in the list `aconnect -i` prints, the computer sees it. Now quit the browser completely (every window) and open it again: it looks for MIDI only once, when it starts. To load it at every start: `echo snd-seq | sudo tee /etc/modules-load.d/midi.conf`.
+
 **"Waiting for the browser to allow MIDI…" and no question.** Firefox shows its question as a small icon at the left of the address bar, easy to miss. Click it and allow. Check that `dom.webmidi.enabled` is `true` in `about:config`; some Linux builds turn it off. Firefox may refuse MIDI altogether on shared addresses like `github.io`; Chrome or Edge work there.
 
 **"MIDI was not allowed."** You, or the browser, said no once and it remembers. Open the site settings (the icon left of the address) and allow MIDI, then press the button again.
@@ -35,7 +44,7 @@ Without MIDI, the keys on screen and your [computer keys](/docs/keys) play as al
 - Check that the computer sees it at all: `aconnect -l` on Linux, Audio MIDI Setup on a Mac. If it isn't there, try another cable or port; some cables only charge.
 - Another program holding the keyboard (a DAW, a synth) can keep it from the browser on some systems. Close it and reload.
 
-**"The browser couldn't reach the computer's MIDI system"**, or Chrome's `InvalidStateError: Platform dependent initialization failed`. On Linux, browsers talk to MIDI through the ALSA sequencer, the file `/dev/snd/seq`. If `ls -l /dev/snd/seq` says it isn't there, its kernel module isn't loaded: `sudo modprobe snd-seq` loads it now, and `echo snd-seq | sudo tee /etc/modules-load.d/midi.conf` at every start. Firefox needs it too, and without it may never ask at all. A Flatpak or Snap browser can't see it even when it's there.
+**"The browser couldn't reach the computer's MIDI system"**, or Chrome's `InvalidStateError: Platform dependent initialization failed`. On Linux, browsers talk to MIDI through the ALSA sequencer, the file `/dev/snd/seq`. If `ls -l /dev/snd/seq` says it isn't there, its kernel module isn't loaded: `sudo modprobe snd-seq` loads it now, and `echo snd-seq | sudo tee /etc/modules-load.d/midi.conf` at every start. Then quit the browser completely and open it again. Firefox needs it too, and without it may never ask at all. A Flatpak or Snap browser can't see it even when it's there.
 
 **"The browser couldn't open MIDI (…)."** The words in brackets come from the browser. Share them in the [Matrix room](https://matrix.to/#/#ostinato:matrix.org) and we'll look.
 

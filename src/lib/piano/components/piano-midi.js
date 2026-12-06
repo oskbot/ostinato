@@ -90,7 +90,7 @@ export default class PianoMidi extends HTMLElement {
 			case "failed":
 				// Chrome on Linux: it couldn't open the ALSA sequencer, /dev/snd/seq
 				if (midiAccess.error?.name === "InvalidStateError" && /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent))
-					return "The browser couldn't reach the computer's MIDI system. On Linux, check that /dev/snd/seq exists (sudo modprobe snd-seq loads it), and that the browser isn't a Flatpak or Snap.";
+					return "The browser couldn't reach the computer's MIDI system. In a terminal run: sudo modprobe snd-seq. Then quit the browser completely and open it again. (A Flatpak or Snap browser can't reach MIDI at all.)";
 				return `The browser couldn't open MIDI (${midiAccess.error?.name || "error"}: ${midiAccess.error?.message || "no reason given"}).`;
 			default: {
 				if (!inputs.length) return "MIDI is on, but the browser sees no keyboard. Plug one in and it shows up here. On Linux, a browser installed as a Flatpak or Snap can't see MIDI devices.";
