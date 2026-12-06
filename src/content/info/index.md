@@ -1,5 +1,5 @@
 ---
-title: "About ostinato"
+title: "About"
 description: "A free place to learn music by playing it, from the first note to jazz harmony."
 ---
 

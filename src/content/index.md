@@ -14,6 +14,10 @@ plug in a MIDI keyboard. No account, no scores, just play.
 
 <ContinueButton />
 
+Or wander the <a href={resolve("/library")}>library</a>: chords,
+intervals and scales to see, hear and play. Every one you play yourself
+gets collected there.
+
 ## The way
 
 From your first note to playing like Bill Evans, one small step at a
