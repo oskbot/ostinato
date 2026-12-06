@@ -2,25 +2,25 @@
 title: "Distances between notes"
 ---
 
-An **interval** is the distance between two notes, counted in keys,
+An **[interval](/library/intervals)** is the distance between two notes, counted in keys,
 black and white. Chords are just intervals stacked up, so this is how
 you start hearing what's inside them.
 
 Three to start with. Count every key, black ones too:
 
-A **minor third**, 3 keys up, C to E♭: dark, the minor sound.
+A **[minor third](/library/intervals/minor-3rd)**, 3 keys up, C to E♭: dark, the minor sound.
 
-<key-map notes="C Eb" marks="1 3" labels="all" play="notes"></key-map>
+<key-map notes="C Eb" marks="0 3" labels="all" play="notes"></key-map>
 
-A **major third**, 4 keys up, C to E: bright, the major sound.
+A **[major third](/library/intervals/major-3rd)**, 4 keys up, C to E: bright, the major sound.
 
-<key-map notes="C E" marks="1 4" labels="all" play="notes"></key-map>
+<key-map notes="C E" marks="0 4" labels="all" play="notes"></key-map>
 
-A **fifth**, 7 keys up, C to G: open and strong, a power chord.
+A **[fifth](/library/intervals/perfect-5th)**, 7 keys up, C to G: open and strong, a power chord.
 
-<key-map notes="C G" marks="1 7" labels="all" play="notes"></key-map>
+<key-map notes="C G" marks="0 7" labels="all" play="notes"></key-map>
 
-The numbers count keys from C, black ones too.
+The numbers count keys up from C, black ones too. There are twelve of these distances in an octave; the [intervals](/library/intervals) page has them all, each with a tune you know.
 
 <quest-list title="Play and listen">
 <quest-item type="sequence" quest-id="major-third" notes="C E">Play C, then E: a major third</quest-item>

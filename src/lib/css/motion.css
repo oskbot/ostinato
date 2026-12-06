@@ -94,6 +94,14 @@ jam-band details[name="band"][open] > :not(summary) {
 	animation: fade-down 240ms var(--ease-out);
 }
 
+/* a preview card rises from just above the keys */
+link-preview[open] article {
+	animation: card-up 220ms var(--ease-out);
+}
+@keyframes card-up {
+	from { transform: translateY(0.8rem); opacity: 0; }
+}
+
 /* the way on, when you earned it */
 @keyframes nudge {
 	0%, 100% { transform: none; }
