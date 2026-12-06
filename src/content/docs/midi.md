@@ -35,6 +35,8 @@ Without MIDI, the keys on screen and your [computer keys](/docs/keys) play as al
 - Check that the computer sees it at all: `aconnect -l` on Linux, Audio MIDI Setup on a Mac. If it isn't there, try another cable or port; some cables only charge.
 - Another program holding the keyboard (a DAW, a synth) can keep it from the browser on some systems. Close it and reload.
 
+**"The browser couldn't reach the computer's MIDI system"**, or Chrome's `InvalidStateError: Platform dependent initialization failed`. On Linux, browsers talk to MIDI through the ALSA sequencer, the file `/dev/snd/seq`. If `ls -l /dev/snd/seq` says it isn't there, its kernel module isn't loaded: `sudo modprobe snd-seq` loads it now, and `echo snd-seq | sudo tee /etc/modules-load.d/midi.conf` at every start. Firefox needs it too, and without it may never ask at all. A Flatpak or Snap browser can't see it even when it's there.
+
 **"The browser couldn't open MIDI (…)."** The words in brackets come from the browser. Share them in the [Matrix room](https://matrix.to/#/#ostinato:matrix.org) and we'll look.
 
 **It's connected but keys play nothing.** Check the keyboard is picked in the settings (not **None**), and that the keyboard's own local volume or MIDI out isn't off.
