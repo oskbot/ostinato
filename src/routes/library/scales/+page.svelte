@@ -25,7 +25,7 @@
 <h1>Scales</h1>
 <p>A scale is a set of notes a piece of music lives in. Here they all start on C so you can compare them; open one to hear it and move it to any key.</p>
 
-<section class="finder">
+<section class="finder" data-plays>
 	<h2>Find a scale</h2>
 	{#if heard.length}
 		<p><strong>{heard.map(pretty).join(" ")}</strong> is in {found.length} scale{found.length === 1 ? "" : "s"}. <button onclick={() => (heard = [])}>Clear</button></p>

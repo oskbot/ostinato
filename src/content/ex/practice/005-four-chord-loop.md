@@ -7,7 +7,6 @@ and round. A huge number of songs live on this loop.
 
 ## Play the loop
 
-<piano-layout octaves="3" root-octave="2" show-notes="true"></piano-layout>
 <quest-list></quest-list>
 <quest-item type="chord" quest-id="loop-am" notes="A C E" window-ms="1200">1. A minor</quest-item>
 <quest-item type="chord" quest-id="loop-f" notes="F A C" window-ms="1200">2. F major</quest-item>

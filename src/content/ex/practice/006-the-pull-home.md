@@ -10,7 +10,6 @@ middle note nudged up.
 
 ## Play the descent
 
-<piano-layout octaves="3" root-octave="2" show-notes="true"></piano-layout>
 <quest-list></quest-list>
 <quest-item type="chord" quest-id="pull-am" notes="A C E" window-ms="1200">1. A minor (A–C–E)</quest-item>
 <quest-item type="chord" quest-id="pull-g" notes="G B D" window-ms="1200">2. G major (G–B–D)</quest-item>

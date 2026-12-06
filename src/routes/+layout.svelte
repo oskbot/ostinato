@@ -8,7 +8,39 @@
 	// change the server-rendered markup under it
 	onMount(() => import("#lib/register.js"));
 	// the page scrolls inside main, so a new page starts at its top
-	afterNavigate(({ type }) => type !== "popstate" && document.getElementById("content")?.scrollTo(0, 0));
+	afterNavigate(({ type }) => {
+		if (type !== "popstate") document.getElementById("content")?.scrollTo(0, 0);
+		folded = false;
+	});
+
+	// the keys take a third of a phone: open them where you play, fold them
+	// where you read. Folding them yourself on a playing page sticks.
+	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, chord-view, gm-sounds, step-grid, piano-layout, [data-plays]";
+	let folded = false;
+	function dock() {
+		const app = document.querySelector("piano-app");
+		if (!app) return;
+		const home = page.url.pathname === resolve("/");
+		const plays = home || !!document.getElementById("content")?.querySelector(PLAYS);
+		app.toggleAttribute("folded", !plays || folded);
+	}
+	onMount(() => {
+		const app = document.querySelector("piano-app");
+		const onClick = (e) => {
+			if (e.target.closest?.('[name="fold"]')) requestAnimationFrame(() => (folded = app.hasAttribute("folded")));
+		};
+		app?.addEventListener("click", onClick);
+		// decide again whenever the page's content changes
+		let queued = false;
+		const watch = new MutationObserver(() => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(() => ((queued = false), dock()));
+		});
+		watch.observe(document.getElementById("content"), { childList: true, subtree: true });
+		customElements.whenDefined("piano-app").then(dock);
+		return () => (app?.removeEventListener("click", onClick), watch.disconnect());
+	});
 
 	let { children } = $props();
 	const menu = [

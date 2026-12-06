@@ -35,10 +35,9 @@ For GitHub Pages under a sub path: `BASE_PATH=/ostinato npm run build`.
 
 ## Writing a page
 
-Plain markdown, with the components dropped in as HTML:
+Plain markdown, with the components dropped in as HTML. No CSS in pages: no `<style>`, `style=` or `class=` (`tests/content.js` checks). Pages look right because the app shell, the page shell and the components style themselves; if a page needs a look, it belongs in a component or the shell. The keyboard at the bottom is the instrument, so a lesson needs no keyboard of its own: the dock opens on pages that play (quests, the band, quizzes) and folds on pages you read.
 
 ```html
-<piano-layout octaves="3" root-octave="2" show-notes="true"></piano-layout>
 <quest-list></quest-list>
 <quest-item type="chord" notes="A C E">Play A minor</quest-item>
 <jam-band chords='["Am","F","C","G"]' bpm="70"></jam-band>

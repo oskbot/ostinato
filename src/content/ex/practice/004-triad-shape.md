@@ -17,7 +17,6 @@ Slide that shape around the white keys and you get chords for free.
 | C major | C E G | home, plain |
 | G major | G B D | bright, moving |
 
-<piano-layout octaves="3" root-octave="2" show-notes="true"></piano-layout>
 <quest-list></quest-list>
 <quest-item type="chord" quest-id="chord-a-minor" notes="A C E" window-ms="1200">Play A minor (A–C–E)</quest-item>
 <quest-item type="chord" quest-id="chord-f-major" notes="F A C" window-ms="1200">Play F major (F–A–C)</quest-item>

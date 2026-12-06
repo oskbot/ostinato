@@ -22,11 +22,32 @@ quest-list > header output {
 	color: var(--color-text-info);
 	font-size: 0.85rem;
 }
+/* one thing at a time: the current step, big; the rest a row of dots */
 quest-list > ol {
 	list-style: none;
 	padding: 0;
-	margin: 0 0 0.6rem;
+	margin: 0 0 0.4rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
 }
+quest-list > ol li:not([current]) {
+	font-size: 0;
+	width: 0.7rem;
+	height: 0.7rem;
+	border-radius: 50%;
+	background: var(--color-bg-2);
+}
+quest-list > ol li:not([current])::before { content: none; }
+quest-list > ol li[done] { background: var(--color-done); }
+quest-list > ol li[current] {
+	order: -1;
+	flex: 1 0 100%;
+	min-height: 2.75rem;
+	align-items: center;
+}
+quest-list[complete] > ol li { width: 1.1rem; height: 1.1rem; }
 quest-list > ol li {
 	display: flex;
 	gap: 0.6rem;
