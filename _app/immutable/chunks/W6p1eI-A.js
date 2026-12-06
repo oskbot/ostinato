@@ -1,4 +1,4 @@
-import{B as e,H as t,M as n,P as r,Y as i,at as a,et as o,g as s,m as c,ot as l,t as u,tt as d,z as f}from"./CeHHVGu4.js";import"./lAkn8Y_o.js";import"./BCVmygW_.js";var p={title:`About ostinato`,description:`A free place to learn music by playing it, from the first note to jazz harmony.`},m=r(`<p>Ostinato is a place to learn music by playing it, from your first note
+import{B as e,H as t,M as n,P as r,Y as i,at as a,et as o,g as s,m as c,ot as l,t as u,tt as d,z as f}from"./CeHHVGu4.js";import"./lAkn8Y_o.js";import"./BCVmygW_.js";var p={title:`About`,description:`A free place to learn music by playing it, from the first note to jazz harmony.`},m=r(`<p>Ostinato is a place to learn music by playing it, from your first note
 to the harmony of Bill Evans. It starts with the piano. It's free, it
 works on a phone, and your progress stays on your device: there is no
 account.</p><p>Read where it is going in the <a>vision</a>. No piano at
