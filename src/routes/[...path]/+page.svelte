@@ -67,7 +67,7 @@
 <Page />
 
 {#if chordsInLesson(data.path).length}
-	<nav class="chords" aria-label="Chords in this lesson">
+	<nav class="chords" aria-label="Chords in this lesson" data-full>
 		<small>In the library</small>
 		{#each chordsInLesson(data.path) as c}<a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a>{/each}
 	</nav>

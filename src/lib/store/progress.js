@@ -40,6 +40,14 @@ export const visit = (path) => {
 };
 export const isDone = (path, state = read()) => !!state.steps[path]?.done;
 export const reset = () => write(empty());
+/** mark many steps done at once (jumping ahead, or a code from another device) */
+export const markAll = (paths, last = null) => {
+	const state = read();
+	const now = new Date().toISOString();
+	for (const p of paths) if (!state.steps[p]?.done) state.steps[p] = { ...state.steps[p], done: now };
+	if (last) state.last = last;
+	return write(state);
+};
 
 /** subscribe(fn): fn(state) now and on every change; returns unsubscribe */
 export const subscribe = (fn) => {

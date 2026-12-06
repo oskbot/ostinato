@@ -73,11 +73,23 @@
 	});
 
 	let { children } = $props();
+	// guided shows the lessons; open shows everything (data-full hides the rest)
 	const menu = [
-		["Learn", "/ex"],
-		["Library", "/library"],
+		["Lessons", "/ex"],
+		["Library", "/library", "full"],
+		["Your progress", "/progress"],
 		["About", "/info"],
 	];
+	let open = $state(false);
+	onMount(() => import("#lib/store/open.js").then(({ subscribe }) => subscribe((o) => (open = o))));
+	const setOpen = async (o) => (await import("#lib/store/open.js")).setOpen(o);
+	// the whole path done: everything opens, like the end of a game
+	onMount(async () => {
+		const [{ subscribe }, { pathSteps }, o] = await Promise.all([import("#lib/store/progress.js"), import("#lib/content.js"), import("#lib/store/open.js")]);
+		return subscribe((s) => {
+			if (!o.isOpen() && pathSteps().every((p) => s.steps[p.path]?.done)) o.setOpen(true);
+		});
+	});
 	const here = $derived(page.url.pathname);
 	// light, dark, or follow the device; the menu closes when you go somewhere
 	let look = $state("auto");
@@ -95,14 +107,19 @@
 <piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button></piano-app>
 <nav id="site-menu" popover aria-label="ostinato">
 	<a href={resolve("/")} aria-current={here === resolve("/") ? "page" : undefined}><strong>ostinato</strong></a>
-	{#each menu as [label, href]}
-		<a href={resolve(href)} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
+	{#each menu as [label, href, full]}
+		<a href={resolve(href)} data-full={full ? "" : undefined} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
 	{/each}
 	<fieldset>
 		<legend>Look</legend>
 		{#each [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] as [t, label]}
 			<button type="button" aria-pressed={look === t} onclick={() => pick(t)}>{label}</button>
 		{/each}
+	</fieldset>
+	<fieldset>
+		<legend>Show</legend>
+		<button type="button" aria-pressed={!open} onclick={() => setOpen(false)}>Lessons</button>
+		<button type="button" aria-pressed={open} onclick={() => setOpen(true)}>Everything</button>
 	</fieldset>
 </nav>
 <!-- previews for links in text, like Wikipedia's -->

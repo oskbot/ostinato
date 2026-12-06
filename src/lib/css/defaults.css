@@ -193,3 +193,8 @@ body > div {
 	margin: 0;
 	padding: calc(1rem + env(safe-area-inset-top)) clamp(1.1rem, 5vw, 4rem) 2rem;
 }
+
+/* guided (first visit): only the lessons. html[data-open] shows the whole app */
+html:not([data-open]) [data-full] {
+	display: none !important;
+}

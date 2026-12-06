@@ -9,6 +9,7 @@
 			try {
 				var t = localStorage.getItem("ostinato:theme");
 				if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+				if (localStorage.getItem("ostinato:open") === "on") document.documentElement.setAttribute("data-open", "");
 			} catch (e) {}
 		</script>
 		<meta name="apple-mobile-web-app-capable" content="yes" />
