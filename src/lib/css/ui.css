@@ -166,3 +166,35 @@ instrument-pick button[aria-pressed="true"] { border-color: var(--color-text); }
 instrument-pick button[aria-pressed="true"] strong::after { content: " ✓"; }
 instrument-pick[picked] button[aria-pressed="false"] { opacity: 0.6; }
 instrument-pick > p[name="said"]:empty { display: none; }
+/* <ai-chat>: a key form until there's a key, then a conversation */
+ai-chat { display: flex; flex-direction: column; gap: 0.6rem; }
+ai-chat[ready] > form[name="key"],
+ai-chat:not([ready]) > form[name="ask"],
+ai-chat:not([ready]) > details[name="ai-settings"] { display: none; }
+ai-chat form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; margin: 0; }
+ai-chat form p { margin: 0; flex-basis: 100%; }
+ai-chat label { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 10rem; }
+ai-chat form[name="ask"] label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ai-chat input, ai-chat textarea, ai-chat select {
+	font: inherit; padding: 0.6rem 0.7rem; min-height: 2.75rem; width: 100%; box-sizing: border-box;
+	border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg); color: inherit; resize: none;
+}
+ai-chat button {
+	font: inherit; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: var(--radius);
+	background: var(--color-accent); color: var(--color-on-accent);
+}
+ai-chat[busy] form[name="ask"] button { opacity: 0.5; }
+ai-chat > ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+ai-chat > ol:empty { display: none; }
+ai-chat > ol li { padding: 0.5rem 0.8rem; border-radius: var(--radius); max-width: 85%; }
+ai-chat > ol li[role="user"] { align-self: flex-end; background: var(--color-bg-2); }
+ai-chat > ol li[role="assistant"] { align-self: flex-start; background: var(--color-bg); }
+ai-chat > ol li[role="tool"] { align-self: flex-start; font-size: 0.8rem; color: var(--color-text-info); padding: 0 0.8rem; }
+ai-chat > ol li[role="tool"]::before { content: "♪ "; }
+ai-chat > ol li[role="alert"] { color: var(--color-wrong); }
+ai-chat details { font-size: 0.9rem; }
+ai-chat details[open] { display: flex; flex-direction: column; gap: 0.5rem; }
+ai-chat details summary { color: var(--color-text-info); cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; }
+ai-chat details label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; }
+ai-chat details input[type="checkbox"] { width: auto; min-height: 0; }
+ai-chat details button[name="forget"] { background: var(--color-bg-2); color: inherit; align-self: flex-start; }

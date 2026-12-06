@@ -2,7 +2,7 @@
 	import "#lib/css/index.css";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import { afterNavigate, onNavigate } from "$app/navigation";
+	import { afterNavigate, onNavigate, goto } from "$app/navigation";
 	import { onMount } from "svelte";
 	import { icon } from "#lib/ui/icons.js";
 	// define the web components once Svelte has hydrated the page, so they never
@@ -84,6 +84,15 @@
 		return () => (app?.removeEventListener("click", onClick), watch.disconnect());
 	});
 
+	// the AI's open_page tool asks to go somewhere
+	onMount(() => {
+		const go = (e) => {
+			const p = String(e.detail?.path || "/");
+			if (p.startsWith("/") && !p.startsWith("//")) goto(resolve(p));
+		};
+		document.addEventListener("site:open", go);
+		return () => document.removeEventListener("site:open", go);
+	});
 	let { children } = $props();
 	// guided shows the lessons; open shows everything (data-full hides the rest)
 	const menu = [
@@ -131,6 +140,7 @@
 	{#each menu as [label, href, full]}
 		<a href={resolve(href)} data-full={full ? "" : undefined} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
 	{/each}
+	<button type="button" name="ask" onclick={() => (document.getElementById("site-menu").hidePopover(), document.getElementById("ai-sheet").showPopover())}>Ask the AI</button>
 	<fieldset>
 		<legend>Look</legend>
 		{#each [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] as [t, label]}
@@ -143,6 +153,11 @@
 		<button type="button" aria-pressed={open} onclick={() => setOpen(true)}>Everything</button>
 	</fieldset>
 </nav>
+<!-- the AI you bring, a sheet over the page that keeps talking as you move around -->
+<section id="ai-sheet" popover="manual" aria-label="Ask the AI"
+	><button name="close" type="button" popovertarget="ai-sheet" popovertargetaction="hide" aria-label="Close" title="Close">{@html icon("down")}</button
+	><ai-chat></ai-chat></section
+>
 <!-- previews for links in text, like Wikipedia's -->
 <link-preview></link-preview>
 {#if found}
@@ -202,6 +217,41 @@
 	}
 	#site-menu::backdrop {
 		background: rgb(0 0 0 / 0.35);
+	}
+	#site-menu button[name="ask"] {
+		min-height: 3rem;
+		padding: 0 1rem;
+		border: 0;
+		border-radius: var(--radius);
+		background: var(--color-bg-2);
+		color: inherit;
+		font: inherit;
+		font-size: 1.15rem;
+		text-align: left;
+	}
+	#ai-sheet {
+		inset: 0 0 auto 0;
+		width: 100%;
+		max-width: 36rem;
+		max-height: calc(100dvh - var(--dock-height) - 4rem);
+		margin: 0 auto;
+		padding: calc(0.6rem + env(safe-area-inset-top)) 0.8rem 0.8rem;
+		border: 0;
+		border-radius: 0 0 1rem 1rem;
+		background: var(--color-surface);
+		color: var(--color-text);
+		box-shadow: 0 -0.4rem 1.5rem rgb(0 0 0 / 0.25);
+		overflow: auto;
+	}
+	#ai-sheet button[name="close"] {
+		float: right;
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		border: 0;
+		border-radius: var(--radius);
+		background: var(--color-bg-2);
+		color: inherit;
+		rotate: 180deg;
 	}
 	#site-menu a {
 		display: flex;

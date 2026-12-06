@@ -15,6 +15,7 @@ import CheckboxCount from "./ui/checkbox-count.js";
 import GmSounds from "./ui/gm-sounds.js";
 import KeyShortcuts from "./ui/key-shortcuts.js";
 import InstrumentPick from "./ui/instrument-pick.js";
+import AiChat from "./ui/ai-chat.js";
 
 const elements = {
 	"quest-list": QuestList,
@@ -32,6 +33,7 @@ const elements = {
 	"note-view": NoteView,
 	"key-shortcuts": KeyShortcuts,
 	"instrument-pick": InstrumentPick,
+	"ai-chat": AiChat,
 };
 for (const [name, cls] of Object.entries(elements)) {
 	if (!customElements.get(name)) customElements.define(name, cls);

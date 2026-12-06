@@ -35,6 +35,7 @@
 	--color-hint: #f5cf1f;
 	--color-hint-deep: #e9a90f;
 	--color-bass: #9fcff5;
+	--color-key-down: #8a8170; /* a key you're holding */
 }
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {

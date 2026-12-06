@@ -13,6 +13,7 @@ There is no account and no server keeping anything about you. What the app remem
 | the MIDI keyboard and output you picked | `org.internet4000.ostinato.midi` |
 | light, dark or auto | `ostinato:theme` |
 | what you play on: screen, MIDI or computer keys | `ostinato:instrument` |
+| your AI: OpenRouter key, model, read aloud (only here, sent only to OpenRouter) | `ostinato:ai` |
 | lighting the keys in exercises | `ostinato:hints` |
 | lessons only, or everything | `ostinato:open` |
 
