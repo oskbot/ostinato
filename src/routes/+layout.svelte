@@ -4,6 +4,7 @@
 	import { page } from "$app/state";
 	import { afterNavigate, onNavigate } from "$app/navigation";
 	import { onMount } from "svelte";
+	import { icon } from "#lib/ui/icons.js";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
 	onMount(() => import("#lib/register.js"));
@@ -50,14 +51,24 @@
 	function dock() {
 		const app = document.querySelector("piano-app");
 		if (!app) return;
-		const home = page.url.pathname === resolve("/");
-		const plays = home || !!document.getElementById("content")?.querySelector(PLAYS);
-		app.toggleAttribute("folded", !plays || folded);
+		// closed until you've said what you play on (the first lesson asks, gently)
+		const chosen = (() => { try { return !!localStorage.getItem("ostinato:instrument"); } catch (e) { return true; } })();
+		const asking = !!document.querySelector("#content instrument-pick:not([picked])");
+		const plays = chosen && !!document.getElementById("content")?.querySelector(PLAYS);
+		app.toggleAttribute("folded", asking || !plays || folded);
 	}
 	onMount(() => {
 		const app = document.querySelector("piano-app");
 		const onClick = (e) => {
-			if (e.target.closest?.('[name="fold"]')) requestAnimationFrame(() => (folded = app.hasAttribute("folded")));
+			if (e.target.closest?.('[name="fold"]'))
+				requestAnimationFrame(async () => {
+					folded = app.hasAttribute("folded");
+					// opening the keys yourself is an answer too: the screen
+					if (!folded) {
+						const s = await import("#lib/store/instrument.js");
+						if (!s.instrument()) s.setInstrument("screen");
+					}
+				});
 		};
 		app?.addEventListener("click", onClick);
 		// decide again whenever the page's content changes
@@ -69,6 +80,7 @@
 		});
 		watch.observe(document.getElementById("content"), { childList: true, subtree: true });
 		customElements.whenDefined("piano-app").then(dock);
+		document.addEventListener("instrument:change", dock);
 		return () => (app?.removeEventListener("click", onClick), watch.disconnect());
 	});
 
@@ -94,10 +106,8 @@
 	const here = $derived(page.url.pathname);
 	// light, dark, or follow the device; the menu closes when you go somewhere
 	let look = $state("auto");
-	let tone = $state("standard");
-	onMount(() => import("#lib/store/theme.js").then(({ theme, colors }) => ((look = theme()), (tone = colors()))));
+	onMount(() => import("#lib/store/theme.js").then(({ theme }) => (look = theme())));
 	const pick = async (t) => ((look = t), (await import("#lib/store/theme.js")).setTheme(t));
-	const pickColors = async (c) => ((tone = c), (await import("#lib/store/theme.js")).setColors(c));
 	afterNavigate(() => document.getElementById("site-menu")?.hidePopover?.());
 </script>
 
@@ -107,8 +117,8 @@
 
 <!-- the big piano stays mounted while you move between pages; the way
      around the site is its first button, under your thumb -->
-<piano-app
-	><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button>
+<piano-app folded
+	><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">{@html icon("menu")}</button>
 	<fieldset name="keys">
 		<legend>Computer keys</legend>
 		<p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p>
@@ -125,12 +135,6 @@
 		<legend>Look</legend>
 		{#each [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] as [t, label]}
 			<button type="button" aria-pressed={look === t} onclick={() => pick(t)}>{label}</button>
-		{/each}
-	</fieldset>
-	<fieldset name="colors">
-		<legend>Colors</legend>
-		{#each [["standard", "Standard"], ["tinted", "Warm"], ["deuteranopia", "Red–green safe"], ["tritanopia", "Blue–yellow safe"]] as [c, label]}
-			<button type="button" aria-pressed={tone === c} onclick={() => pickColors(c)}>{label}</button>
 		{/each}
 	</fieldset>
 	<fieldset>
@@ -219,17 +223,6 @@
 		padding: 0.6rem 0 0;
 		border: 0;
 		border-top: 1px solid var(--color-bg-2);
-	}
-	#site-menu fieldset[name="colors"] {
-		flex-wrap: wrap;
-	}
-	#site-menu fieldset[name="colors"] legend {
-		float: none;
-		width: 100%;
-		padding-bottom: 0.3rem;
-	}
-	#site-menu fieldset[name="colors"] button {
-		flex: 1 1 40%;
 	}
 	#site-menu legend {
 		float: left;

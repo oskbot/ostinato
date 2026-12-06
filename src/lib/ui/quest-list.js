@@ -1,4 +1,5 @@
 import { hintsOn } from "../store/hints.js";
+import { ui } from "../i18n/index.js";
 import { moreMenu } from "./more-menu.js";
 import { MIDI_NOTES, MIDI_NOTES_MAP } from "../piano/midi-gm.js";
 
@@ -67,11 +68,14 @@ export default class QuestList extends HTMLElement {
     try { this._quests = this.parseQuestsAttr(); } catch (e) {}
     // pick up <quest-item>s already on the page (they also announce themselves)
     // only this page's: while pages swap, the old one is still in the document
-    this.scope().querySelectorAll("quest-item").forEach((item) => this.addQuest({ ...QuestItem.read(item), from: item }));
+    this.scope().querySelectorAll("quest-item").forEach((item) => this.owns(item) && this.addQuest({ ...QuestItem.read(item), from: item }));
     document.addEventListener("noteon", this._onNoteOn, true);
     document.addEventListener("quest:add", this._onQuestAdd, true);
     document.addEventListener("quest:remove", this._onQuestRemove);
     document.addEventListener("hints:change", this._onHints);
+    // the exercise before this one finished: it's our turn
+    this._onOther = (e) => e.target !== this && this.hasAttribute("waiting") && !this.waiting && this.render();
+    document.addEventListener("quests:complete", this._onOther);
     if (!this.hasAttribute("no-hints") && !hintsOn()) this.setAttribute("no-hints", "");
     this._relight = new MutationObserver(() => {
       if (this._relighting) return;
@@ -87,6 +91,7 @@ export default class QuestList extends HTMLElement {
     document.removeEventListener("quest:add", this._onQuestAdd, true);
     document.removeEventListener("quest:remove", this._onQuestRemove);
     document.removeEventListener("hints:change", this._onHints);
+    document.removeEventListener("quests:complete", this._onOther);
     this.showHints(null);
     this._relight?.disconnect();
   }
@@ -150,6 +155,7 @@ export default class QuestList extends HTMLElement {
     const note = ev.detail || {};
     if (note.demo) return; // the page playing it for you does not count
     if (!note || typeof note.midi !== "number") return;
+    if (this.waiting) return;
     // Resolve pending pressNote quests
     let updated = false;
     const current = this.current;
@@ -215,7 +221,7 @@ export default class QuestList extends HTMLElement {
       this.dispatchEvent(new CustomEvent("quest:done", { bubbles: true, detail: { id: current.id } }));
       this.render();
       const next = this.current;
-      this.say(next ? `Yes. Next: ${next.label}` : `Yes, done. All ${this.quests.length} of ${this.quests.length}.`);
+      this.say(next ? ui("quest_yes_next", { next: next.label }) : ui("quest_all_done", { n: this.quests.length }));
       if (this.complete) this.dispatchEvent(new CustomEvent("quests:complete", { bubbles: true }));
     }
   }
@@ -232,7 +238,7 @@ export default class QuestList extends HTMLElement {
     this._state = {};
     this._quests = this._quests.map((q) => ({ ...q, done: false }));
     this.render();
-    if (this.current) this.say(`From the start: ${this.current.label}`);
+    if (this.current) this.say(ui("quest_from_start", { next: this.current.label }));
   }
 
   get current() {
@@ -249,6 +255,19 @@ export default class QuestList extends HTMLElement {
     return false;
   }
 
+  /* an item inside a list is that list's; one outside any list is the page's */
+  owns(item) {
+    const list = item.closest?.("quest-list");
+    return !list || list === this;
+  }
+
+  /* with more than one exercise on a page, they come in turn: a later one
+     waits (no lit keys, no listening) until the ones before it are done */
+  get waiting() {
+    const lists = [...this.scope().querySelectorAll("quest-list")];
+    return lists.slice(0, lists.indexOf(this)).some((l) => !l.complete);
+  }
+
   /* the page this list belongs to */
   scope() {
     return this.closest("#content, article, main") || document;
@@ -256,7 +275,7 @@ export default class QuestList extends HTMLElement {
 
   onQuestAdd(ev) {
     const from = ev.detail?.from;
-    if (from && !this.scope().contains(from)) return;
+    if (from && (!this.scope().contains(from) || !this.owns(from))) return;
     this.addQuest(ev.detail || {});
     this.render();
   }
@@ -278,7 +297,7 @@ export default class QuestList extends HTMLElement {
     // render into our own parts, leaving any <quest-item> children in place
     if (!this.$list) {
       this.$head = document.createElement("header");
-      this.$head.innerHTML = `<strong>${this.getAttribute("title") || "Your turn"}</strong> <output></output>`;
+      this.$head.innerHTML = `<strong>${this.getAttribute("title") || ui("your_turn")}</strong> <output></output>`;
       // the settings of this exercise, folded behind ⋯ in its corner
       this.$more = moreMenu({ again: () => this.again() });
       this.$head.append(this.$more);
@@ -291,7 +310,8 @@ export default class QuestList extends HTMLElement {
     }
     const current = this.current;
     const done = this.quests.filter((q) => q.done).length;
-    this.$head.querySelector("output").value = `${done} of ${this.quests.length}`;
+    this.$head.querySelector("output").value = ui("of", { n: done, of: this.quests.length });
+    this.toggleAttribute("waiting", this.waiting);
     this.$list.replaceChildren(
       ...this.quests.map((q) => {
         const li = document.createElement("li");
@@ -310,6 +330,8 @@ export default class QuestList extends HTMLElement {
 
   /* light the keys of the current quest on every keyboard on the page */
   showHints(q) {
+    // a list waiting its turn leaves the keys to the one before it
+    if (this.waiting) return;
     document.querySelectorAll("piano-note[quest-hint]").forEach((n) => n.removeAttribute("quest-hint"));
     if (!q) return;
     const tokens = q.tokens || (q.midi ? [{ kind: "midi", value: q.midi }] : q.name ? [{ kind: "name", value: q.name }] : []);

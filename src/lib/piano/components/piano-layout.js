@@ -9,6 +9,7 @@ import { midiAccess } from "./midi-access.js";
   - root-octave (1): first octave drawn; octaves (1): how many
   - show-notes, show-octaves ("true"): draw note names, octave numbers
   - convention: "english" (C D E) or "latin" (do re mi)
+  - names: how the keys are labelled: "letters" (default), "german" (H, Cis, Es), "solfege" (do ré mi)
   - input-mouse ("true"): mouse, touch and pen; one note per finger, slide to glide
   - input-keyboard ("true"): the computer keys play while it has focus
   - keyboard-octave: octave the computer keys start at (default root-octave)
@@ -24,7 +25,7 @@ import { midiAccess } from "./midi-access.js";
   midimessage { data, input } for every raw MIDI message; sustainon / sustainoff,
   controlchange, programchange, pitchbend, modulation, aftertouch, polyaftertouch.
 */
-const RENDER_ATTRS = ["root-octave", "octaves", "show-octaves", "show-notes", "convention"];
+const RENDER_ATTRS = ["root-octave", "octaves", "show-octaves", "show-notes", "convention", "names"];
 
 export default class PianoLayout extends HTMLElement {
 	static get observedAttributes() {
@@ -372,6 +373,7 @@ export default class PianoLayout extends HTMLElement {
 		this.showOctaves && $octave.setAttribute("show-info", true);
 		this.showNotes && $octave.setAttribute("show-notes", true);
 		this.convention && $octave.setAttribute("convention", this.convention);
+		this.hasAttribute("names") && $octave.setAttribute("names", this.getAttribute("names"));
 		return $octave;
 	}
 }

@@ -16,6 +16,7 @@ Every part of ostinato is a custom HTML element: attributes in, DOM events out, 
 ## Lessons
 
 - [`<quest-list>`](/docs/components/quest-list): an exercise, with `<quest-item>`s
+- [`<instrument-pick>`](/docs/components/instrument-pick): what do you play on? Opens the piano
 - [`<key-map>`](/docs/components/key-map): a picture of keys with notes marked
 - [`<chord-view>`](/docs/components/chord-view): a chord, seen and heard
 - [`<scale-view>`](/docs/components/scale-view): a scale in any key

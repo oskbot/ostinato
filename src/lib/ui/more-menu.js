@@ -1,4 +1,5 @@
 import { hintsOn, setHints } from "../store/hints.js";
+import { icon } from "./icons.js";
 
 /*
   The ⋯ in an exercise's corner: the few settings that matter while you play,
@@ -10,7 +11,7 @@ import { hintsOn, setHints } from "../store/hints.js";
 export function moreMenu({ again } = {}) {
 	const $d = document.createElement("details");
 	$d.setAttribute("name", "more");
-	$d.innerHTML = `<summary aria-label="Exercise settings" title="Exercise settings">⋯</summary>
+	$d.innerHTML = `<summary aria-label="Exercise settings" title="Exercise settings">${icon("more")}</summary>
 		<menu>
 			<li><label><input type="checkbox" name="hints"${hintsOn() ? " checked" : ""}> Light the keys</label></li>
 			${again ? `<li><button type="button" name="again">Start again</button></li>` : ""}

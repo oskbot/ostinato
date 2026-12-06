@@ -16,6 +16,7 @@
     with 2, the C key plays D, so the white keys play D major (default 0)
   - octaves: show exactly this many octaves instead of fitting the screen
   - folded: keys hidden, only the bar shows
+  - names: how the keys are labelled: letters (default), german, solfege
   - settings: the sound and MIDI settings are open
   Reflects: from (MIDI number of the first key on screen), keys (how many
   white keys are on screen)
@@ -32,6 +33,7 @@
   notes:show { midi }, and the computer keys (keydown / keyup) unless
   you're typing in a field.
 */
+import { icon } from "../../ui/icons.js";
 const MIN_OCTAVE = 1;
 const MAX_OCTAVE = 8;
 const LOW = MIN_OCTAVE * 12; // first key held by the keyboard
@@ -95,20 +97,20 @@ export default class PianoApp extends HTMLElement {
 				<output name="notes" aria-live="off"></output>
 				<button name="key" type="button" title="Transposed: open the settings" hidden></button>
 				<button name="fold" type="button" title="Hide the keys" aria-label="Hide the keys"></button>
-				<button name="sound" type="button" title="Piano settings" aria-label="Piano settings" aria-expanded="false" aria-keyshortcuts="?">⚙︎</button>
+				<button name="sound" type="button" title="Piano settings" aria-label="Piano settings" aria-expanded="false" aria-keyshortcuts="?">${icon("settings")}</button>
 			</menu>
 			<form name="settings" aria-label="Piano settings">
 				<fieldset name="octave">
 					<legend>Octave</legend>
-					<button name="down" type="button" title="Lower octave" aria-label="Lower octave" aria-keyshortcuts="ArrowLeft">‹</button>
+					<button name="down" type="button" title="Lower octave" aria-label="Lower octave" aria-keyshortcuts="ArrowLeft">${icon("left")}</button>
 					<output name="octave"></output>
-					<button name="up" type="button" title="Higher octave" aria-label="Higher octave" aria-keyshortcuts="ArrowRight">›</button>
+					<button name="up" type="button" title="Higher octave" aria-label="Higher octave" aria-keyshortcuts="ArrowRight">${icon("right")}</button>
 				</fieldset>
 				<fieldset name="transpose">
 					<legend>Transpose</legend>
-					<button name="lower" type="button" title="Transpose down" aria-label="Transpose down" aria-keyshortcuts="Shift+ArrowLeft">−</button>
+					<button name="lower" type="button" title="Transpose down" aria-label="Transpose down" aria-keyshortcuts="Shift+ArrowLeft">${icon("minus")}</button>
 					<output name="transpose"></output>
-					<button name="raise" type="button" title="Transpose up" aria-label="Transpose up" aria-keyshortcuts="Shift+ArrowRight">+</button>
+					<button name="raise" type="button" title="Transpose up" aria-label="Transpose up" aria-keyshortcuts="Shift+ArrowRight">${icon("plus")}</button>
 					<button name="reset" type="button" title="Back to C" aria-label="Back to C" aria-keyshortcuts="Shift+ArrowDown">C</button>
 				</fieldset>
 			</form>`;
@@ -130,6 +132,7 @@ export default class PianoApp extends HTMLElement {
 		const $layout = document.createElement("piano-layout");
 		const attrs = { "root-octave": MIN_OCTAVE, octaves: MAX_OCTAVE - MIN_OCTAVE + 1, "keyboard-octave": this.rootOctave, "show-notes": true, "no-center": "", "input-mouse": true, "input-keyboard": true, "input-midi": true, "output-midi": true };
 		for (const [k, v] of Object.entries(attrs)) $layout.setAttribute(k, v);
+		if (this.hasAttribute("names")) $layout.setAttribute("names", this.getAttribute("names"));
 		this.$vst.append($layout);
 		this.append(this.$vst);
 		// the synth's sound picker and the MIDI picker show in the settings
@@ -315,7 +318,7 @@ export default class PianoApp extends HTMLElement {
 		const margin = parseFloat(getComputedStyle($l).marginLeft) * 2 || 8;
 		$l.style.setProperty("--note-width", `${Math.floor(((width - margin) / n) * 100) / 100}px`);
 		this.setAttribute("keys", n);
-		this.$fold.textContent = this.hasAttribute("folded") ? "▴" : "▾";
+		this.$fold.innerHTML = icon(this.hasAttribute("folded") ? "up" : "down");
 		this.$fold.setAttribute("aria-label", this.hasAttribute("folded") ? "Show the keys" : "Hide the keys");
 		this.$fold.title = this.$fold.getAttribute("aria-label");
 		this.showShortcuts();
@@ -331,11 +334,12 @@ export default class PianoApp extends HTMLElement {
 		requestAnimationFrame(() => this.scrollToIndex(index));
 	}
 	static get observedAttributes() {
-		return ["folded", "root-octave", "octaves", "settings", "transpose"];
+		return ["folded", "root-octave", "octaves", "settings", "transpose", "names"];
 	}
 	attributeChangedCallback(name, oldVal, newVal) {
 		if (!this.$fold || oldVal === newVal) return;
 		if (name === "transpose") return this.showOctave();
+		if (name === "names") return newVal ? this.$layout?.setAttribute("names", newVal) : this.$layout?.removeAttribute("names");
 		this.showShortcuts();
 		if (name === "settings") return this.$gear.setAttribute("aria-expanded", String(newVal !== null));
 		if (name === "folded") {

@@ -210,3 +210,6 @@ body > div {
 html:not([data-open]) [data-full] {
 	display: none !important;
 }
+/* icons (src/lib/ui/icons.js): line drawings in the text colour, centred in their button */
+svg[data-icon] { display: inline-block; vertical-align: middle; flex: none; }
+button:has(> svg[data-icon]:only-child), summary:has(> svg[data-icon]:only-child) { display: inline-flex; align-items: center; justify-content: center; }

@@ -1,6 +1,6 @@
 export default class PianoNote extends HTMLElement {
 	static get observedAttributes() {
-		return ["show-info", "octave", "name"];
+		return ["show-info", "octave", "name", "label"];
 	}
 	set octave(num) {
 		this.setAttribute("octave", num);
@@ -62,7 +62,8 @@ export default class PianoNote extends HTMLElement {
 		if (this.showInfo) {
 			const $info = document.createElement("piano-note-info");
 			/* $info.style.pointerEvents = this.noPointerEvents; */
-			$info.innerText = this.name;
+			/* label: the name as shown (do, H…); name stays the letter */
+			$info.innerText = this.getAttribute("label") || this.name;
 			this.append($info);
 		}
 	}

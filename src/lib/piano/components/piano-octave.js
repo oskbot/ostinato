@@ -1,9 +1,10 @@
 import { CHROMATIC_SCALE_NOTES } from "../config.js";
 import { MIDI_NOTES } from "../midi-gm.js";
+import { noteName } from "../../music/names.js";
 
 export default class PianoOctave extends HTMLElement {
 	static get observedAttributes() {
-		return ["index", "show-info", "show-notes", "convention"];
+		return ["index", "show-info", "show-notes", "convention", "names"];
 	}
 	/* octaves attr */
 	set index(num) {
@@ -53,11 +54,10 @@ export default class PianoOctave extends HTMLElement {
 			$note.setAttribute("color", note.color);
 			$note.setAttribute("midi", MIDI_NOTES[note.name][this.index]);
 			$note.setAttribute("index", noteIndex);
-			if (this.convention === "latin") {
-				$note.setAttribute("name", note.latin);
-			} else {
-				$note.setAttribute("name", note.name);
-			}
+			// name is the letter, for matching; names= picks how it's shown
+			$note.setAttribute("name", note.name);
+			const names = this.getAttribute("names") || (this.convention === "latin" ? "solfege" : "");
+			if (names && names !== "letters") $note.setAttribute("label", noteName(note.name, names));
 			this.showNotes && $note.setAttribute("show-info", true);
 			$octaveMain.append($note);
 		});

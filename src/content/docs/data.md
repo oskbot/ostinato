@@ -12,7 +12,7 @@ There is no account and no server keeping anything about you. What the app remem
 | the sound you picked | `org.internet4000.ostinato.sound` |
 | the MIDI keyboard and output you picked | `org.internet4000.ostinato.midi` |
 | light, dark or auto | `ostinato:theme` |
-| colors: standard, warm, red–green or blue–yellow safe | `ostinato:colors` |
+| what you play on: screen, MIDI or computer keys | `ostinato:instrument` |
 | lighting the keys in exercises | `ostinato:hints` |
 | lessons only, or everything | `ostinato:open` |
 

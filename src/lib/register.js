@@ -14,6 +14,7 @@ import EarQuiz from "./ui/ear-quiz.js";
 import CheckboxCount from "./ui/checkbox-count.js";
 import GmSounds from "./ui/gm-sounds.js";
 import KeyShortcuts from "./ui/key-shortcuts.js";
+import InstrumentPick from "./ui/instrument-pick.js";
 
 const elements = {
 	"quest-list": QuestList,
@@ -30,6 +31,7 @@ const elements = {
 	"piano-roll": PianoRoll,
 	"note-view": NoteView,
 	"key-shortcuts": KeyShortcuts,
+	"instrument-pick": InstrumentPick,
 };
 for (const [name, cls] of Object.entries(elements)) {
 	if (!customElements.get(name)) customElements.define(name, cls);

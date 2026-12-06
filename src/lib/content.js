@@ -1,21 +1,42 @@
-// Every page lives as markdown in src/content; its path is its url.
+// Every page lives in src/content; its path is its url.
 // src/content/ex/practice/005-four-chord-loop.md -> /ex/practice/005-four-chord-loop
+// A lesson is data instead: src/content/ex/practice/x.json, typed steps the
+// lesson templates draw (src/lib/lesson), in every language it has.
+import { pick, LANGS, DEFAULT } from "./i18n/index.js";
 const modules = import.meta.glob("/src/content/**/*.md");
+const lessons = import.meta.glob("/src/content/**/*.json", { eager: true, import: "default" });
 // ?metadata loads only the frontmatter, so the list stays tiny
 const metadata = import.meta.glob("/src/content/**/*.md", { eager: true, query: "?metadata", import: "default" });
 
-const toPath = (file) => file.replace(/^\/src\/content\//, "").replace(/\.md$/, "").replace(/(^|\/)index$/, "");
+const toPath = (file) => file.replace(/^\/src\/content\//, "").replace(/\.(md|json)$/, "").replace(/(^|\/)index$/, "");
 
-export const pages = Object.keys(modules).map((file) => ({
-	path: toPath(file),
-	file,
-	title: metadata[file]?.title || toPath(file).split("/").at(-1),
-}));
+export const pages = [
+	...Object.keys(modules).map((file) => ({
+		path: toPath(file),
+		file,
+		title: metadata[file]?.title || toPath(file).split("/").at(-1),
+	})),
+	...Object.entries(lessons).map(([file, lesson]) => ({ path: toPath(file), file, title: pick(lesson.title), lesson })),
+];
 
-export const loadPage = (path) => {
+/** a page's title in a language (lessons have them in each) */
+export const titleIn = (page, lang = DEFAULT) => (page?.lesson ? pick(page.lesson.title, lang) : page?.title || "");
+
+/** every url to build: each page, and each lesson again in every other language */
+export const routes = () => [
+	...pages.map((p) => p.path),
+	...pages.filter((p) => p.lesson).flatMap((p) => LANGS.filter((l) => l.id !== DEFAULT).map((l) => `${l.id}/${p.path}`)),
+];
+
+/** a markdown page as { default, metadata }, or a lesson as { lesson } */
+export const loadPage = async (path) => {
 	const page = pages.find((p) => p.path === path);
-	return page && modules[page.file]();
+	if (!page) return null;
+	return page.lesson ? { lesson: page.lesson, metadata: { title: page.title, description: pick(page.lesson.intro) } } : modules[page.file]();
 };
+
+/** lessons that use a library entry, e.g. "chord:Am" */
+export const lessonsUsing = (id) => pages.filter((p) => p.lesson?.uses?.includes(id));
 
 /** pages under a folder, e.g. "ex/practice", sorted by file name */
 export const pagesIn = (folder) =>

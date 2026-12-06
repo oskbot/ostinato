@@ -16,10 +16,13 @@
              "text": the same, as plain text you can copy into notes
              "names": just the marked notes, in a row
     play     "chord" (default), "notes" one by one, or "none"
+    names    how notes are written: letters, german (H, Cis), solfege (do ré mi);
+             default: the page's choice, html[data-names], kept in step on names:change
   Events out: notes:play { midi, gap }, on tap.
 */
 import { NAMES, pretty } from "../music/chords.js";
 import { pcOf as pc } from "../music/scales.js";
+import { noteName } from "../music/names.js";
 
 const BLACK = [1, 3, 6, 8, 10];
 
@@ -43,7 +46,7 @@ key-map ol li small { font-weight: normal; font-size: 0.7rem; }
 
 export default class KeyMap extends HTMLElement {
 	static get observedAttributes() {
-		return ["notes", "marks", "from", "octaves", "labels", "view"];
+		return ["notes", "marks", "from", "octaves", "labels", "view", "names"];
 	}
 	connectedCallback() {
 		if (!document.getElementById("key-map-style")) {
@@ -56,7 +59,15 @@ export default class KeyMap extends HTMLElement {
 			this._onClick = () => this.play();
 			this.addEventListener("click", this._onClick);
 		}
+		if (!this._onNames) {
+			this._onNames = () => !this.hasAttribute("names") && this.render();
+			document.addEventListener("names:change", this._onNames);
+		}
 		this.render();
+	}
+	disconnectedCallback() {
+		document.removeEventListener("names:change", this._onNames);
+		this._onNames = null;
 	}
 	attributeChangedCallback() {
 		this.isConnected && this.render();
@@ -88,8 +99,9 @@ export default class KeyMap extends HTMLElement {
 		const labels = this.getAttribute("labels") || "marked";
 		const { from, to } = this.range;
 		const markOf = (m) => marks[midi.indexOf(m)] || "";
-		const nameOf = (m) => (midi.includes(m) ? pretty(names[midi.indexOf(m)]) : NAMES[m % 12]);
-		this.setAttribute("aria-label", `Keys: ${names.map(pretty).join(", ")}`);
+		const system = this.getAttribute("names") || document.documentElement.dataset.names || "letters";
+		const nameOf = (m) => noteName(midi.includes(m) ? names[midi.indexOf(m)] : NAMES[m % 12], system);
+		this.setAttribute("aria-label", names.map((n) => noteName(n, system)).join(", "));
 		this.setAttribute("role", "img");
 
 		if (view === "names") {
