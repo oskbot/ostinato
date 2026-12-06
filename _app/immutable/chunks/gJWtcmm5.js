@@ -150,9 +150,11 @@ scale-view ol[name="pattern"] li { background: none; padding: 0; font-size: 0.75
 scale-view menu { display: flex; gap: 0.6rem; padding: 0; margin: 0.8rem 0; }
 scale-view menu button { flex: 1; min-height: 3rem; font-size: 1rem; font-weight: 600; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: white; }
 scale-view menu button[name="down"] { background: var(--color-bg-2, #eee); color: inherit; }
-scale-view fieldset { display: flex; min-inline-size: 0; max-width: 100%; gap: 0.35rem; overflow-x: auto; padding: 0 0 0.3rem; margin: 0.4rem 0 0; border: 0; scrollbar-width: none; }
-scale-view fieldset legend { float: left; font-size: 0.8rem; color: var(--color-text-info, gray); margin-right: 0.3rem; align-self: center; }
-scale-view fieldset button { flex: none; min-width: 2.8rem; min-height: 2.6rem; border: 0; border-radius: 99rem; background: var(--color-bg-2, #eee); font-weight: 600; color: inherit; }
+/* all twelve keys in sight: two rows of six, nothing hidden off the edge */
+scale-view fieldset { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); min-inline-size: 0; gap: 0.35rem; padding: 0; margin: 0.4rem 0 0; border: 0; }
+@media (min-width: 40rem) { scale-view fieldset { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+scale-view fieldset legend { padding: 0; margin-bottom: 0.3rem; font-size: 0.8rem; color: var(--color-text-info, gray); }
+scale-view fieldset button { min-width: 0; min-height: 2.6rem; border: 0; border-radius: 99rem; background: var(--color-bg-2, #eee); font-weight: 600; color: inherit; }
 scale-view fieldset button[aria-pressed="true"] { background: var(--color-text, #222); color: white; }
 `,nr=class extends HTMLElement{static get observedAttributes(){return[`scale`,`root`,`keys`]}connectedCallback(){if(!document.getElementById(`scale-view-style`)){let e=document.createElement(`style`);e.id=`scale-view-style`,e.textContent=tr,document.head.append(e)}this.render()}attributeChangedCallback(){this.isConnected&&this.render()}get scale(){return i(this.getAttribute(`scale`)||`major`,this.getAttribute(`root`)||`C`)}render(){let t=this.scale;if(!t){this.textContent=`Unknown scale "${this.getAttribute(`scale`)}"`;return}let n=[...t.notes,t.notes[0]],r=this.getAttribute(`keys`)===`1`?``:`<fieldset><legend>Key</legend>${a.map(n=>`<button name="root" value="${n}" aria-pressed="${n===t.root}">${e(n)}</button>`).join(``)}</fieldset>`;this.innerHTML=`
 			<header><strong>${e(t.root)} ${t.name.toLowerCase()}</strong><span>${t.mood}</span></header>
@@ -163,7 +165,7 @@ scale-view fieldset button[aria-pressed="true"] { background: var(--color-text, 
 			<menu>
 				<button name="up">▶ Up</button>
 				<button name="down">Up and down</button>
-			</menu>`,this.querySelector(`[name="up"]`).onclick=()=>this.play(!1),this.querySelector(`[name="down"]`).onclick=()=>this.play(!0),this.querySelectorAll(`[name="root"]`).forEach(e=>e.onclick=()=>{this.setAttribute(`root`,e.value),this.dispatchEvent(new CustomEvent(`scale:root`,{bubbles:!0,detail:{root:e.value}}))});let i=this.querySelector(`[aria-pressed="true"]`),o=i?.parentElement;o&&requestAnimationFrame(()=>o.scrollLeft=i.offsetLeft-(o.clientWidth-i.offsetWidth)/2)}play(e){let t=this.scale.midi,n=e?[...t,...t.slice(0,-1).reverse()]:t;this.dispatchEvent(new CustomEvent(`notes:play`,{bubbles:!0,detail:{midi:n,gap:280,duration:500}}))}},rr=`main :is(p, li, dd, blockquote, td, h2, h3, quest-item) a[href]:not(nav a, :has(strong, small, key-map, img))`,ir=new Map,ar=`
+			</menu>`,this.querySelector(`[name="up"]`).onclick=()=>this.play(!1),this.querySelector(`[name="down"]`).onclick=()=>this.play(!0),this.querySelectorAll(`[name="root"]`).forEach(e=>e.onclick=()=>{this.setAttribute(`root`,e.value),this.dispatchEvent(new CustomEvent(`scale:root`,{bubbles:!0,detail:{root:e.value}}))})}play(e){let t=this.scale.midi,n=e?[...t,...t.slice(0,-1).reverse()]:t;this.dispatchEvent(new CustomEvent(`notes:play`,{bubbles:!0,detail:{midi:n,gap:280,duration:500}}))}},rr=`main :is(p, li, dd, blockquote, td, h2, h3, quest-item) a[href]:not(nav a, :has(strong, small, key-map, img))`,ir=new Map,ar=`
 link-preview { position: fixed; z-index: 60; inset: auto 0.6rem calc(var(--dock-height, 0px) + 0.6rem); display: none; }
 link-preview[open] { display: block; }
 link-preview article { box-sizing: border-box; max-width: 26rem; margin: 0 auto; padding: 0.9rem 1rem 0.7rem; border-radius: var(--radius, 0.8rem); background: white; color: var(--color-text, #222); box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.25); }
