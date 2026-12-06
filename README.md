@@ -55,6 +55,16 @@ The components are the product; the site is one place that uses them. We'll publ
 - State that matters to styling is reflected as an attribute.
 - Elements work in any order on the page and survive being removed and added again (client-side navigation does both).
 
+### The dock: `<piano-app>`
+
+One instrument for the whole site, mounted once in the layout. Keys about 48px wide fill the screen width (8 white keys on an upright phone, 18 on its side); on a short landscape screen its buttons move to a rail beside the keys.
+
+- Attributes: `root-octave` (where ‹ › and the computer keys sit, default 4), `octaves` (show exactly this many), `folded`, `settings`. Reflects `from` and `keys`.
+- Events: `noteon` / `noteoff` bubble up from the keys, MIDI keyboards and computer keys alike.
+- Listens on document: `notes:play` `{ midi, gap, duration, hidden }`, `notes:show` `{ midi }`, and computer keys unless you're typing.
+- Sound goes through `piano-audio`'s `midiMessage(bytes)` (16 channels, velocity, sustain, bend). Web MIDI works on Android and desktop; on iPhone and iPad the settings say it isn't there.
+- The layout opens it on pages that play and folds it on pages you read; folding it yourself sticks until you change page.
+
 ## Sources
 
 - [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/) (Gotham, Gullings, Hamm, Hughes, Jarvis, Lavengood, Peterson; VIVA Pressbooks): a free, open music theory textbook, from fundamentals through jazz and pop harmony. Downloads: [PDF](https://viva.pressbooks.pub/openmusictheory/open/download?type=pdf), [WordPress XML](https://viva.pressbooks.pub/openmusictheory/open/download?type=wxr). Use it as inspiration and to check the library and the path; for now the app does not link to it. The book is CC BY-SA, with exceptions: "Composing with Twelve Tones" is all rights reserved, "Fragile, Absent, and Emergent Tonics" is CC BY-NC-SA, and many images and audio carry their own licenses. Our content is CC BY-NC-SA, and BY-SA text cannot be relicensed with NC, so we take facts and ideas and write our own words; no copied text, media or links. A local copy is in /home/osk/piano/sources on r4box.
