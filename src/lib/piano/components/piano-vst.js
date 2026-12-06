@@ -10,6 +10,7 @@
   The synth hears a note before anything else on the page does: it listens
   on window, in the capture phase, ahead of lessons listening on document.
 */
+const WAKE = ["pointerdown", "touchend", "keydown"];
 export default class PianoVst extends HTMLElement {
 	constructor() {
 		super();
@@ -54,7 +55,10 @@ export default class PianoVst extends HTMLElement {
 		for (const note of this._sustained.values()) this.$pianoAudio.stopNote(note);
 		this._sustained.clear();
 	}
-	/* browsers start audio suspended until a gesture; wake it on the very first touch */
+	/* browsers start audio suspended until a gesture: wake it on the first touch
+	   anywhere on the page (a scroll, a tap on a lesson), so by the time a finger
+	   reaches the keys the sound is already awake. Also after coming back to the
+	   tab, when phones suspend it. */
 	onFirstTouch() {
 		const ctx = this.$pianoAudio?.audioContext;
 		if (ctx && ctx.state !== "running") ctx.resume?.();
@@ -79,15 +83,19 @@ export default class PianoVst extends HTMLElement {
 		for (const t of ["noteon", "noteoff"]) window.addEventListener(t, this.onNote, true);
 		window.addEventListener("midimessage", this.onMidi, true);
 		for (const t of ["sustainon", "sustainoff"]) window.addEventListener(t, this.onSustain, true);
-		this.addEventListener("pointerdown", this.onFirstTouch, true);
-		window.addEventListener("keydown", this.onFirstTouch, true);
+		for (const t of WAKE) window.addEventListener(t, this.onFirstTouch, true);
+		document.addEventListener("visibilitychange", this.onFirstTouch);
+		// iPhone: play through the silent switch, like a music app, not like a ringtone
+		try {
+			if (navigator.audioSession) navigator.audioSession.type = "playback";
+		} catch (e) {}
 	}
 	disconnectedCallback() {
 		for (const t of ["noteon", "noteoff"]) window.removeEventListener(t, this.onNote, true);
 		window.removeEventListener("midimessage", this.onMidi, true);
 		for (const t of ["sustainon", "sustainoff"]) window.removeEventListener(t, this.onSustain, true);
-		this.removeEventListener("pointerdown", this.onFirstTouch, true);
-		window.removeEventListener("keydown", this.onFirstTouch, true);
+		for (const t of WAKE) window.removeEventListener(t, this.onFirstTouch, true);
+		document.removeEventListener("visibilitychange", this.onFirstTouch);
 	}
 	createPianoLayout() {
 		const $l = document.createElement("piano-layout");
