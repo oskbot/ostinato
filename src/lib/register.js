@@ -13,6 +13,7 @@ import LinkPreview from "./ui/link-preview.js";
 import EarQuiz from "./ui/ear-quiz.js";
 import CheckboxCount from "./ui/checkbox-count.js";
 import GmSounds from "./ui/gm-sounds.js";
+import KeyShortcuts from "./ui/key-shortcuts.js";
 
 const elements = {
 	"quest-list": QuestList,
@@ -28,6 +29,7 @@ const elements = {
 	"step-grid": StepGrid,
 	"piano-roll": PianoRoll,
 	"note-view": NoteView,
+	"key-shortcuts": KeyShortcuts,
 };
 for (const [name, cls] of Object.entries(elements)) {
 	if (!customElements.get(name)) customElements.define(name, cls);

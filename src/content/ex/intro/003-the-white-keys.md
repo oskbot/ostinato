@@ -19,4 +19,4 @@ sit inside the three.
 </quest-list>
 
 You just played a [C major scale](/library/scales/major), the "do re mi" everyone knows. When it
-feels easy, untick "light the keys" and find them on your own.
+feels easy, turn off "light the keys" in the ⋯ menu and find them on your own.

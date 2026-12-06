@@ -78,18 +78,84 @@ piano-app > menu output[name="notes"] {
 	opacity: 0.85;
 }
 piano-app[folded] piano-vst,
-piano-app:not([settings]) piano-audio,
-piano-app:not([settings]) piano-midi {
+piano-app:not([settings]) > form[name="settings"] {
 	display: none;
 }
-piano-app piano-audio,
-piano-app piano-midi {
+/* ⚙ the piano's settings, above the keys: octave, sound, MIDI, computer keys */
+piano-app > form[name="settings"] {
+	display: grid;
+	gap: 0.2rem;
+	max-height: 45dvh;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 0.2rem 0.6rem 0.5rem;
+	font-size: 0.9rem;
+	user-select: text;
+	-webkit-user-select: text;
+}
+piano-app > form[name="settings"] > * {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 0.5rem;
-	padding: 0.3rem 0.5rem;
-	color: var(--color-note-white);
 	min-width: 0;
+	margin: 0;
+	padding: 0.4rem 0;
+	border: 0;
+	border-top: 1px solid rgb(255 255 255 / 0.12);
+	color: var(--color-note-white);
+}
+piano-app > form[name="settings"] > :first-child { border-top: 0; }
+piano-app > form[name="settings"] legend {
+	float: left;
+	min-width: 7.5rem;
+	padding: 0;
+	opacity: 0.7;
+}
+piano-app > form[name="settings"] button {
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: rgb(255 255 255 / 0.1);
+	color: inherit;
+	font: inherit;
+}
+piano-app > form[name="settings"] button[name="down"],
+piano-app > form[name="settings"] button[name="up"] {
+	font-size: 1.5rem;
+	line-height: 1;
+}
+piano-app output[name="octave"] {
+	min-width: 2.5rem;
+	text-align: center;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+piano-app fieldset[name="keys"] p {
+	flex: 1 1 100%;
+	margin: 0;
+	opacity: 0.85;
+}
+piano-app key-shortcuts dl {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.3rem 0.8rem;
+	margin: 0;
+}
+piano-app key-shortcuts dd { margin: 0; opacity: 0.85; }
+piano-app kbd {
+	display: inline-block;
+	min-width: 1.6em;
+	padding: 0.05rem 0.4rem;
+	border-radius: 0.3rem;
+	background: rgb(255 255 255 / 0.15);
+	font: 600 0.85rem ui-monospace, monospace;
+	text-align: center;
+}
+/* no keyboard to type on: no keyboard shortcuts to show */
+@media (pointer: coarse) and (hover: none) {
+	piano-app fieldset[name="keys"] { display: none; }
 }
 /* <piano-midi>: MIDI keyboard status and pick */
 piano-midi {
@@ -164,7 +230,16 @@ piano-app select {
 piano-app piano-note[show-info="true"] {
 	padding-top: 0;
 }
-piano-app > menu button[name="down"],
-piano-app > menu button[name="up"] {
-	font-size: 1.6rem;
+
+piano-app > form[name="settings"] > piano-audio,
+piano-app > form[name="settings"] > piano-midi {
+	padding: 0.4rem 0;
 }
+piano-app > form[name="settings"] > piano-audio::before,
+piano-app > form[name="settings"] > piano-midi::before {
+	min-width: 7.5rem;
+	opacity: 0.7;
+}
+piano-app > form[name="settings"] > piano-audio::before { content: "Sound"; }
+piano-app > form[name="settings"] > piano-midi::before { content: "MIDI keyboard"; }
+piano-app > form[name="settings"] > piano-midi p[name="status"] { flex: 1 1 12rem; }

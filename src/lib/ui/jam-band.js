@@ -23,7 +23,8 @@
 	Property: sync, how far the lit step was from the sound, measured each step.
 */
 
-import { hintsOn, setHints } from "../store/hints.js";
+import { hintsOn } from "../store/hints.js";
+import { moreMenu } from "./more-menu.js";
 import { parseChord as parse } from "../music/chords.js";
 import { DRUMS, BASS, PIANO, FEELS, find, hitsAt, swungStep, bassNotes, pianoNotes, formatRows } from "../music/patterns.js";
 import { VIEWS, describe } from "../music/notation.js";
@@ -153,8 +154,6 @@ export default class JamBand extends HTMLElement {
 		this.hints = hintsOn();
 		this._onHints = (e) => {
 			this.hints = e.detail.on;
-			const box = this.querySelector('[name="hints"]');
-			if (box) box.checked = this.hints;
 			if (!this.hints) this.clearHints();
 		};
 		document.addEventListener("hints:change", this._onHints);
@@ -202,7 +201,6 @@ export default class JamBand extends HTMLElement {
 			<menu>
 				<button name="play">▶ Play with the band</button>
 				<label>tempo <input name="tempo" type="range" min="50" max="130" value="${this.bpm}"> <output name="bpm">${this.bpm}</output></label>
-				<label><input name="hints" type="checkbox"${this.hints ? " checked" : ""}> light the keys</label>
 			</menu>
 			<jam-feedback></jam-feedback>
 			<jam-bars role="group" aria-label="Bars">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="Bar ${i + 1}, ${c.label}">${c.label}</button>`).join("")}</jam-bars>
@@ -234,7 +232,7 @@ export default class JamBand extends HTMLElement {
 			this.setAttribute("bpm", this.bpm);
 			this.querySelector('[name="bpm"]').value = this.bpm;
 		});
-		this.querySelector('[name="hints"]').addEventListener("change", (e) => setHints(e.target.checked));
+		this.querySelector("menu").append(moreMenu());
 		this.querySelector("jam-bars").addEventListener("click", (e) => {
 			const b = e.target.closest("button");
 			if (b && !this.playing) this.showBar(Number(b.value));

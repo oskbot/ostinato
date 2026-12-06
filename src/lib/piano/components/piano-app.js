@@ -1,7 +1,8 @@
 /*
   <piano-app> the instrument dock: thumb sized keys across the full width
   of the screen, a bar to move up and down octaves, see what sounds, pick
-  a sound or a MIDI keyboard, and fold it away.
+  a sound or a MIDI keyboard, and fold it away. The octave, the sound and
+  the MIDI keyboard live in the settings (⚙), out of the way of the keys.
 
   The keyboard holds every key from C1 to B8, and shows as many as fit at
   about 48 px each (8 on a phone held upright, 18 on its side). It moves by
@@ -9,13 +10,19 @@
   you hold a key.
 
   Attributes:
-  - root-octave: the octave the ‹ › buttons and the computer keys are on
+  - root-octave: the octave the settings' ‹ › and the computer keys are on
     (default 4, so the computer's Q is MIDI 48); setting it moves the view there
   - octaves: show exactly this many octaves instead of fitting the screen
   - folded: keys hidden, only the bar shows
   - settings: the sound and MIDI settings are open
   Reflects: from (MIDI number of the first key on screen), keys (how many
   white keys are on screen)
+
+  Children: buttons you put inside start the bar (a menu button, say);
+  anything else joins the end of the settings.
+
+  Shortcuts: its buttons carry aria-keyshortcuts (← → for the octave, ? for
+  the settings), for whatever runs shortcuts on the page (<key-shortcuts>).
 
   Events: noteon / noteoff bubble up from the keyboard, as everywhere.
   Listens on document: notes:play { midi, gap, duration, hidden },
@@ -76,29 +83,50 @@ export default class PianoApp extends HTMLElement {
 		this._timers?.forEach(clearTimeout);
 	}
 	build() {
-		// elements you put inside (a menu button, say) start the bar
+		// buttons you put inside (a menu button, say) start the bar, the rest joins the settings
 		const own = [...this.children];
 		this.innerHTML = `
 			<menu>
-				<button name="down" type="button" title="Lower octave" aria-label="Lower octave">‹</button>
-				<button name="up" type="button" title="Higher octave" aria-label="Higher octave">›</button>
 				<output name="notes" aria-live="off"></output>
 				<button name="fold" type="button" title="Hide the keys" aria-label="Hide the keys"></button>
-				<button name="sound" type="button" title="Sound and MIDI" aria-label="Sound and MIDI">⚙︎</button>
-			</menu>`;
-		this.querySelector("menu").prepend(...own);
+				<button name="sound" type="button" title="Piano settings" aria-label="Piano settings" aria-expanded="false" aria-keyshortcuts="?">⚙︎</button>
+			</menu>
+			<form name="settings" aria-label="Piano settings">
+				<fieldset name="octave">
+					<legend>Octave</legend>
+					<button name="down" type="button" title="Lower octave" aria-label="Lower octave" aria-keyshortcuts="ArrowLeft">‹</button>
+					<output name="octave"></output>
+					<button name="up" type="button" title="Higher octave" aria-label="Higher octave" aria-keyshortcuts="ArrowRight">›</button>
+				</fieldset>
+			</form>`;
+		this.querySelector("menu").prepend(...own.filter((el) => el.localName === "button"));
+		this.$settings = this.querySelector('form[name="settings"]');
+		this.$settings.addEventListener("submit", (e) => e.preventDefault());
+		this.$octave = this.querySelector('output[name="octave"]');
+		this.$extra = own.filter((el) => el.localName !== "button");
 		this.$vst = document.createElement("piano-vst");
 		const $layout = document.createElement("piano-layout");
 		const attrs = { "root-octave": MIN_OCTAVE, octaves: MAX_OCTAVE - MIN_OCTAVE + 1, "keyboard-octave": this.rootOctave, "show-notes": true, "no-center": "", "input-mouse": true, "input-keyboard": true, "input-midi": true, "output-midi": true };
 		for (const [k, v] of Object.entries(attrs)) $layout.setAttribute(k, v);
 		this.$vst.append($layout);
 		this.append(this.$vst);
+		// the synth's sound picker and the MIDI picker show in the settings
+		const settle = () => {
+			this.$settings.append(...[this.$vst.$pianoAudio, this.$vst.$pianoMidi].filter(Boolean), ...this.$extra);
+			this.showOctave();
+		};
+		this.$vst.$pianoAudio ? settle() : customElements.whenDefined("piano-vst").then(() => requestAnimationFrame(settle));
 		this.$fold = this.querySelector('[name="fold"]');
 		this.$notes = this.querySelector('output[name="notes"]');
 		this.querySelector('[name="down"]').addEventListener("click", () => this.shift(-1));
 		this.querySelector('[name="up"]').addEventListener("click", () => this.shift(1));
 		this.$fold.addEventListener("click", () => this.toggleAttribute("folded"));
-		this.querySelector('[name="sound"]').addEventListener("click", () => this.toggleAttribute("settings"));
+		this.$gear = this.querySelector('[name="sound"]');
+		this.$gear.addEventListener("click", () => {
+			this.toggleAttribute("settings");
+			// asking for the settings of folded keys opens them too
+			if (this.hasAttribute("settings")) this.removeAttribute("folded");
+		});
 		this._onResize = () => this.fit();
 		this._onPlay = (e) => this.playNotes(e.detail);
 		this._onShow = (e) => this.show(e.detail?.midi || []);
@@ -128,6 +156,9 @@ export default class PianoApp extends HTMLElement {
 		this._follow = new MutationObserver(() => this.queueFollow());
 		$layout.addEventListener("pointerup", () => this._followPending && this.queueFollow());
 		$layout.addEventListener("pointercancel", () => this._followPending && this.queueFollow());
+	}
+	showOctave() {
+		if (this.$octave) this.$octave.value = "C" + this.rootOctave;
 	}
 	showSounding() {
 		const names = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
@@ -249,16 +280,18 @@ export default class PianoApp extends HTMLElement {
 		requestAnimationFrame(() => this.scrollToIndex(index));
 	}
 	static get observedAttributes() {
-		return ["folded", "root-octave", "octaves"];
+		return ["folded", "root-octave", "octaves", "settings"];
 	}
 	attributeChangedCallback(name, oldVal, newVal) {
 		if (!this.$fold || oldVal === newVal) return;
+		if (name === "settings") return this.$gear.setAttribute("aria-expanded", String(newVal !== null));
 		if (name === "folded") {
 			if (newVal !== null) this.$vst.panic?.();
 			return this.fit();
 		}
 		if (name === "root-octave") {
 			this.$layout?.setAttribute("keyboard-octave", this.rootOctave);
+			this.showOctave();
 			return this.scrollToIndex(whiteIndex(this.rootOctave * 12), true);
 		}
 		this.fit();

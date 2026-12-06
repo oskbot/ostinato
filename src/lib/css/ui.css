@@ -14,10 +14,11 @@ quest-list[complete] {
 }
 quest-list > header {
 	display: flex;
-	justify-content: space-between;
+	gap: 0.8rem;
 	align-items: baseline;
 	margin-bottom: 0.5rem;
 }
+quest-list > header strong { margin-right: auto; }
 quest-list > header output {
 	color: var(--color-text-info);
 	font-size: 0.85rem;
@@ -79,21 +80,60 @@ quest-list[complete] > header strong::after {
 	font-weight: normal;
 	color: var(--color-done);
 }
-quest-list > label[hidden] { display: none; }
-quest-list > label {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-	min-height: 2.75rem;
-	font-size: 0.85rem;
+/* ⋯ an exercise's own settings (ui/more-menu.js), in its corner */
+details[name="more"] {
+	position: relative;
+	margin-left: auto;
+	align-self: center;
+}
+details[name="more"] > summary {
+	list-style: none;
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	margin: -0.6rem -0.6rem -0.6rem 0;
+	border-radius: 99rem;
+	font-size: 1.3rem;
+	line-height: 1;
 	color: var(--color-text-info);
+	cursor: pointer;
 }
-quest-list > label input {
-	width: 1.5rem;
-	height: 1.5rem;
+details[name="more"] > summary::-webkit-details-marker { display: none; }
+details[name="more"][open] > summary { background: var(--color-bg-2); color: var(--color-text); }
+details[name="more"] > menu {
+	position: absolute;
+	z-index: 20;
+	right: 0;
+	/* up: exercises sit right above the keys */
+	bottom: calc(100% + 0.4rem);
+	min-width: 12rem;
 	margin: 0;
-	accent-color: var(--color-accent);
+	padding: 0.3rem;
+	list-style: none;
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	color: var(--color-text);
+	box-shadow: 0 0.3rem 1.2rem rgb(0 0 0 / 0.2);
+	font-size: 1rem;
+	font-weight: normal;
 }
-quest-list[complete] > label {
-	display: none;
+details[name="more"] > menu li[hidden], details[name="more"] label[hidden], details[name="more"] [hidden] { display: none; }
+details[name="more"] > menu label,
+details[name="more"] > menu button {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0 0.7rem;
+	border: 0;
+	border-radius: calc(var(--radius) * 0.7);
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
 }
+details[name="more"] > menu label:hover,
+details[name="more"] > menu button:hover { background: var(--color-bg-2); }
+details[name="more"] > menu input { width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--color-accent); }

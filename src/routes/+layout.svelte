@@ -104,7 +104,14 @@
 
 <!-- the big piano stays mounted while you move between pages; the way
      around the site is its first button, under your thumb -->
-<piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button></piano-app>
+<piano-app
+	><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button>
+	<fieldset name="keys">
+		<legend>Computer keys</legend>
+		<p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p>
+		<key-shortcuts list></key-shortcuts>
+	</fieldset></piano-app
+>
 <nav id="site-menu" popover aria-label="ostinato">
 	<a href={resolve("/")} aria-current={here === resolve("/") ? "page" : undefined}><strong>ostinato</strong></a>
 	{#each menu as [label, href, full]}

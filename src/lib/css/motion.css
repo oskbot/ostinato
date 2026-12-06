@@ -43,8 +43,7 @@ piano-app:not([folded]) piano-vst {
 @keyframes dock-in {
 	from { transform: translateY(1.5rem); opacity: 0; }
 }
-piano-app[settings] piano-audio,
-piano-app[settings] piano-midi {
+piano-app[settings] > form[name="settings"] {
 	animation: fade-down 200ms var(--ease-out);
 }
 @keyframes fade-down {

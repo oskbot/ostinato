@@ -1,4 +1,5 @@
-import { hintsOn, setHints } from "../store/hints.js";
+import { hintsOn } from "../store/hints.js";
+import { moreMenu } from "./more-menu.js";
 import { MIDI_NOTES, MIDI_NOTES_MAP } from "../piano/midi-gm.js";
 
 /*
@@ -52,8 +53,6 @@ export default class QuestList extends HTMLElement {
     this._state = {};
     this._onHints = (e) => {
       this.toggleAttribute("no-hints", !e.detail.on);
-      const box = this.$hints?.querySelector("input");
-      if (box) box.checked = e.detail.on;
       this.showHints(e.detail.on ? this.current : null);
     };
   }
@@ -209,6 +208,13 @@ export default class QuestList extends HTMLElement {
     }
   }
 
+  /* start the exercise over */
+  again() {
+    this._state = {};
+    this._quests = this._quests.map((q) => ({ ...q, done: false }));
+    this.render();
+  }
+
   get current() {
     return this._quests.find((q) => !q.done);
   }
@@ -244,11 +250,11 @@ export default class QuestList extends HTMLElement {
     if (!this.$list) {
       this.$head = document.createElement("header");
       this.$head.innerHTML = `<strong>${this.getAttribute("title") || "Your turn"}</strong> <output></output>`;
+      // the settings of this exercise, folded behind ⋯ in its corner
+      this.$more = moreMenu({ again: () => this.again() });
+      this.$head.append(this.$more);
       this.$list = document.createElement("ol");
-      this.$hints = document.createElement("label");
-      this.$hints.innerHTML = `<input type="checkbox" name="hints"${this.hasAttribute("no-hints") ? "" : " checked"}> light the keys`;
-      this.$hints.querySelector("input").addEventListener("change", (e) => setHints(e.target.checked));
-      this.append(this.$head, this.$list, this.$hints);
+      this.append(this.$head, this.$list);
     }
     const current = this.current;
     const done = this.quests.filter((q) => q.done).length;
@@ -264,7 +270,8 @@ export default class QuestList extends HTMLElement {
     );
     this.toggleAttribute("complete", this.complete);
     // nothing to light for "any key": no switch for it either
-    this.$hints.hidden = !this.quests.some((q) => q.type !== "pressAnyNote");
+    this.$more.querySelector('[name="hints"]').closest("label").hidden = !this.quests.some((q) => q.type !== "pressAnyNote");
+    this.$more.querySelector('[name="again"]').hidden = !done;
     this.showHints(this.hasAttribute("no-hints") ? null : current);
   }
 
