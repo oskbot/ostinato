@@ -1,27 +1,67 @@
-/* vars */
+/* vars: ink and paper, like the keys; yellow is light on the keys.
+   Light by default, dark when the device says so, unless you picked one
+   (html[data-theme], set by src/lib/store/theme.js) */
 :root,
 :host {
 	--font-size: 18px;
 	--font-size-info: 0.7rem;
 	--size: 1.5em;
-
-	--color-text: #1d1b16;
-	--color-text-info: #6b6457;
-	--color-bg: #f7f3ea;
-	--color-bg-2: #ebe4d6;
-	--color-accent: #127c74;
-	--color-link: var(--color-accent);
-	--color-link-visited: #4f6f6b;
-	--color-code: #ebe4d6;
-	--color-hint: #ffcf3f;
-	--color-hint-deep: #e98a00;
-	--color-bass: #7cc4f2;
-	--color-done: #2e9b5f;
-
-	--color-piano: #1d1b16;
-	--color-note-white: #fffdf8;
-	--color-note-black: #24211c;
-	--color-note-outline: #b9b0a0;
 	--radius: 0.6rem;
 	--dock-height: 11rem;
+
+	color-scheme: light;
+	--color-text: #141416;
+	--color-text-info: #62636b;
+	--color-bg: #f5f5f6;
+	--color-bg-2: #e7e7ea;
+	--color-surface: #ffffff;
+	--color-accent: #141416;
+	--color-on-accent: #ffffff;
+	--color-link: #2c5fd6;
+	--color-link-visited: #5a4fc4;
+	--color-code: #e7e7ea;
+	--color-hint: #ffd23f;
+	--color-hint-deep: #f29d00;
+	--color-bass: #6cb8f2;
+	--color-done: #1f9d55;
+	--color-wrong: #d6453d;
+
+	--color-piano: #0c0c0d;
+	--color-note-white: #fafafa;
+	--color-note-black: #1b1b1e;
+	--color-note-outline: #b4b4ba;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		color-scheme: dark;
+		--color-text: #ececef;
+		--color-text-info: #9c9ca6;
+		--color-bg: #111113;
+		--color-bg-2: #26262b;
+		--color-surface: #1b1b1f;
+		--color-accent: #ececef;
+		--color-on-accent: #111113;
+		--color-link: #8eb0ff;
+		--color-link-visited: #b4a8ff;
+		--color-code: #26262b;
+		--color-done: #3cc27a;
+		--color-wrong: #ef6b62;
+		--color-note-outline: #3a3a40;
+	}
+}
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--color-text: #ececef;
+	--color-text-info: #9c9ca6;
+	--color-bg: #111113;
+	--color-bg-2: #26262b;
+	--color-surface: #1b1b1f;
+	--color-accent: #ececef;
+	--color-on-accent: #111113;
+	--color-link: #8eb0ff;
+	--color-link-visited: #b4a8ff;
+	--color-code: #26262b;
+	--color-done: #3cc27a;
+	--color-wrong: #ef6b62;
+	--color-note-outline: #3a3a40;
 }

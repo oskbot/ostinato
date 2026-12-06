@@ -161,7 +161,7 @@ a.start {
 	padding: 0.9rem 1.1rem;
 	border-radius: var(--radius);
 	background: var(--color-accent);
-	color: white;
+	color: var(--color-on-accent, white);
 	text-align: center;
 	font-weight: 600;
 	font-size: 1.15rem;
@@ -191,5 +191,5 @@ body > div {
 	overscroll-behavior: contain;
 	max-width: none;
 	margin: 0;
-	padding: 0.5rem clamp(1.1rem, 5vw, 4rem) 2rem;
+	padding: calc(1rem + env(safe-area-inset-top)) clamp(1.1rem, 5vw, 4rem) 2rem;
 }

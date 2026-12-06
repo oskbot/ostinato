@@ -106,7 +106,7 @@
 	.path a[data-done]::before {
 		content: "✓";
 		background: var(--color-done);
-		color: white;
+		color: var(--color-on-accent, white);
 	}
 	.path a[data-next] {
 		font-weight: 600;

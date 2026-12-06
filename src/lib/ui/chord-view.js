@@ -20,7 +20,7 @@ chord-view ol li { flex: 1; display: flex; flex-direction: column; align-items: 
 chord-view ol li b { font-size: 1.5rem; }
 chord-view ol li small { font-size: 0.75rem; color: var(--color-text-info, gray); text-align: center; }
 chord-view menu { display: flex; gap: 0.6rem; padding: 0; margin: 0 0 1.2rem; }
-chord-view menu button { flex: 1; min-height: 3rem; font-size: 1rem; font-weight: 600; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: white; }
+chord-view menu button { flex: 1; min-height: 3rem; font-size: 1rem; font-weight: 600; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: var(--color-on-accent, white); }
 chord-view menu button[name="arpeggio"] { background: var(--color-bg-2, #eee); color: inherit; }
 `;
 

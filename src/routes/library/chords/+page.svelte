@@ -55,7 +55,7 @@
 		text-decoration: none;
 	}
 	.grid a[data-found] {
-		background: white;
+		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 		color: inherit;
 	}

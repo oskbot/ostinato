@@ -107,7 +107,7 @@
 		padding: 0.5rem 0.8rem;
 		text-align: center;
 		border-radius: var(--radius);
-		background: white;
+		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.3rem rgb(0 0 0 / 0.08);
 		color: inherit;
 		text-decoration: none;
@@ -139,7 +139,7 @@
 		padding: 0.9rem 1.1rem;
 		border-radius: var(--radius);
 		background: var(--color-accent);
-		color: white;
+		color: var(--color-on-accent, white);
 		text-decoration: none;
 		font-weight: 600;
 		font-size: 1.1rem;

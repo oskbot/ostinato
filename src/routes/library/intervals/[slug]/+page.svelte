@@ -83,7 +83,7 @@
 		border: 0;
 		border-radius: var(--radius);
 		background: var(--color-accent);
-		color: white;
+		color: var(--color-on-accent, white);
 		font-weight: 600;
 		font-size: 1.05rem;
 	}

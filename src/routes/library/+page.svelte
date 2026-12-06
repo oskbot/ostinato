@@ -47,7 +47,7 @@
 		gap: 0.25rem;
 		padding: 0.9rem 1rem;
 		border-radius: var(--radius);
-		background: white;
+		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 		color: inherit;
 		text-decoration: none;

@@ -72,7 +72,7 @@
 	.finder {
 		padding: 0.8rem 1rem;
 		border-radius: var(--radius);
-		background: white;
+		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 	}
 	.finder h2 {
@@ -113,7 +113,7 @@
 		flex-direction: column;
 		padding: 0.7rem 0.8rem 0.2rem;
 		border-radius: var(--radius);
-		background: white;
+		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 		color: inherit;
 		text-decoration: none;

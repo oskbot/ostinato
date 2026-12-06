@@ -76,6 +76,8 @@ export default class PianoApp extends HTMLElement {
 		this._timers?.forEach(clearTimeout);
 	}
 	build() {
+		// elements you put inside (a menu button, say) start the bar
+		const own = [...this.children];
 		this.innerHTML = `
 			<menu>
 				<button name="down" type="button" title="Lower octave" aria-label="Lower octave">‹</button>
@@ -84,6 +86,7 @@ export default class PianoApp extends HTMLElement {
 				<button name="fold" type="button" title="Hide the keys" aria-label="Hide the keys"></button>
 				<button name="sound" type="button" title="Sound and MIDI" aria-label="Sound and MIDI">⚙︎</button>
 			</menu>`;
+		this.querySelector("menu").prepend(...own);
 		this.$vst = document.createElement("piano-vst");
 		const $layout = document.createElement("piano-layout");
 		const attrs = { "root-octave": MIN_OCTAVE, octaves: MAX_OCTAVE - MIN_OCTAVE + 1, "keyboard-octave": this.rootOctave, "show-notes": true, "no-center": "", "input-mouse": true, "input-keyboard": true, "input-midi": true, "output-midi": true };

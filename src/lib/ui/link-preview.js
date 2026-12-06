@@ -23,12 +23,12 @@ const cache = new Map();
 const STYLE = `
 link-preview { position: fixed; z-index: 60; inset: auto 0.6rem calc(var(--dock-height, 0px) + 0.6rem); display: none; }
 link-preview[open] { display: block; }
-link-preview article { box-sizing: border-box; max-width: 26rem; margin: 0 auto; padding: 0.9rem 1rem 0.7rem; border-radius: var(--radius, 0.8rem); background: white; color: var(--color-text, #222); box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.25); }
+link-preview article { box-sizing: border-box; max-width: 26rem; margin: 0 auto; padding: 0.9rem 1rem 0.7rem; border-radius: var(--radius, 0.8rem); background: var(--color-surface, white); color: var(--color-text, #222); box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.25); }
 link-preview article > strong { display: block; font-size: 1.25rem; line-height: 1.2; padding-right: 2.6rem; }
 link-preview article > p { margin: 0.4rem 0 0.2rem; font-size: 0.92rem; line-height: 1.4; }
 link-preview key-map { margin: 0.6rem 0 0.2rem; }
 link-preview footer { display: flex; justify-content: flex-end; }
-link-preview footer a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 99rem; font-weight: 700; text-decoration: none; background: var(--color-accent, teal); color: white; }
+link-preview footer a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 99rem; font-weight: 700; text-decoration: none; background: var(--color-accent, teal); color: var(--color-on-accent, white); }
 link-preview button[name="close"] { position: absolute; top: 0.4rem; right: 0.4rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 99rem; background: none; font-size: 1.3rem; color: inherit; }
 link-preview article { position: relative; }
 @media (hover: hover) and (pointer: fine) {

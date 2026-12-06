@@ -79,23 +79,32 @@
 		["About", "/info"],
 	];
 	const here = $derived(page.url.pathname);
+	// light, dark, or follow the device; the menu closes when you go somewhere
+	let look = $state("auto");
+	onMount(() => import("#lib/store/theme.js").then(({ theme }) => (look = theme())));
+	const pick = async (t) => ((look = t), (await import("#lib/store/theme.js")).setTheme(t));
+	afterNavigate(() => document.getElementById("site-menu")?.hidePopover?.());
 </script>
-
-<header>
-	<a href={resolve("/")} aria-label="ostinato, home"><strong>ostinato</strong></a>
-	<nav>
-		{#each menu as [label, href]}
-			<a href={resolve(href)} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
-		{/each}
-	</nav>
-</header>
 
 <main id="content" class="content">
 	{@render children()}
 </main>
 
-<!-- the big piano stays mounted while you move between pages -->
-<piano-app></piano-app>
+<!-- the big piano stays mounted while you move between pages; the way
+     around the site is its first button, under your thumb -->
+<piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button></piano-app>
+<nav id="site-menu" popover aria-label="ostinato">
+	<a href={resolve("/")} aria-current={here === resolve("/") ? "page" : undefined}><strong>ostinato</strong></a>
+	{#each menu as [label, href]}
+		<a href={resolve(href)} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
+	{/each}
+	<fieldset>
+		<legend>Look</legend>
+		{#each [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] as [t, label]}
+			<button type="button" aria-pressed={look === t} onclick={() => pick(t)}>{label}</button>
+		{/each}
+	</fieldset>
+</nav>
 <!-- previews for links in text, like Wikipedia's -->
 <link-preview></link-preview>
 {#if found}
@@ -108,7 +117,7 @@
 	.found {
 		position: fixed;
 		z-index: 30;
-		top: 3.6rem;
+		top: calc(0.8rem + env(safe-area-inset-top));
 		left: 50%;
 		translate: -50% 0;
 		display: flex;
@@ -135,37 +144,73 @@
 	@media (prefers-reduced-motion: reduce) {
 		.found { animation: none; }
 	}
-	header {
+	/* the menu: a sheet from the bottom, over the keys */
+	#site-menu {
+		inset: auto 0 0 0;
+		width: 100%;
+		max-width: 32rem;
+		margin: 0 auto;
+		padding: 0.6rem 0.8rem calc(0.8rem + env(safe-area-inset-bottom));
+		border: 0;
+		border-radius: 1rem 1rem 0 0;
+		background: var(--color-surface);
+		color: var(--color-text);
+		box-shadow: 0 -0.4rem 1.5rem rgb(0 0 0 / 0.25);
+	}
+	#site-menu:popover-open {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+	#site-menu::backdrop {
+		background: rgb(0 0 0 / 0.35);
+	}
+	#site-menu a {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 0.4rem;
-		flex: none;
-		padding: 0.4rem clamp(0.8rem, 5vw, 4rem);
-	}
-	header a {
+		min-height: 3rem;
+		padding: 0 1rem;
+		border-radius: var(--radius);
 		color: inherit;
 		text-decoration: none;
-	}
-	header strong {
 		font-size: 1.15rem;
-		letter-spacing: 0.02em;
 	}
-	nav {
-		display: flex;
-		gap: 0.1rem;
-		min-width: 0;
-	}
-	/* thumb-sized tabs that still fit a 320px phone */
-	nav a {
-		display: flex;
-		align-items: center;
-		min-height: 2.75rem;
-		padding: 0 clamp(0.5rem, 3vw, 0.9rem);
-		border-radius: 999px;
-		white-space: nowrap;
-	}
-	nav a[aria-current] {
+	#site-menu a[aria-current] {
 		background: var(--color-bg-2);
+	}
+	#site-menu fieldset {
+		display: flex;
+		gap: 0.3rem;
+		margin: 0.5rem 0 0;
+		padding: 0.6rem 0 0;
+		border: 0;
+		border-top: 1px solid var(--color-bg-2);
+	}
+	#site-menu legend {
+		float: left;
+		align-self: center;
+		margin-right: auto;
+		padding: 0 1rem;
+		color: var(--color-text-info);
+	}
+	#site-menu fieldset button {
+		min-width: 4.2rem;
+		min-height: 2.75rem;
+		border: 0;
+		border-radius: 99rem;
+		background: var(--color-bg-2);
+		color: inherit;
+		font: inherit;
+		font-weight: 600;
+	}
+	#site-menu fieldset button[aria-pressed="true"] {
+		background: var(--color-text);
+		color: var(--color-bg);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		#site-menu:popover-open { animation: sheet-in 220ms var(--ease-out, ease-out); }
+	}
+	@keyframes sheet-in {
+		from { translate: 0 100%; }
 	}
 </style>

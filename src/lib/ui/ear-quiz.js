@@ -24,16 +24,16 @@ const KINDS = {
 const ROOTS = ["C", "D", "E", "F", "G", "A", "Bb", "Eb", "Ab"];
 
 const STYLE = `
-ear-quiz { display: block; margin: 1.5rem 0; padding: 1rem 1.1rem; border-radius: var(--radius, 0.6rem); background: white; box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08); }
+ear-quiz { display: block; margin: 1.5rem 0; padding: 1rem 1.1rem; border-radius: var(--radius, 0.6rem); background: var(--color-surface, white); box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08); }
 ear-quiz header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.8rem; }
 ear-quiz header output { color: var(--color-text-info, gray); font-size: 0.9rem; }
 ear-quiz button { min-height: 3rem; font-size: 1.05rem; font-weight: 600; border: 0; border-radius: var(--radius, 0.6rem); }
-ear-quiz button[name="listen"] { width: 100%; background: var(--color-accent, teal); color: white; font-size: 1.15rem; }
+ear-quiz button[name="listen"] { width: 100%; background: var(--color-accent, teal); color: var(--color-on-accent, white); font-size: 1.15rem; }
 ear-quiz menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.6rem; padding: 0; margin: 0.8rem 0 0; }
 ear-quiz menu button { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.5rem; background: var(--color-bg-2, #eee); color: inherit; }
 ear-quiz menu button small { font-weight: normal; font-size: 0.75rem; opacity: 0.7; }
-ear-quiz menu button[right] { background: var(--color-done, green); color: white; }
-ear-quiz menu button[wrong] { background: #c8553d; color: white; }
+ear-quiz menu button[right] { background: var(--color-done, green); color: var(--color-on-accent, white); }
+ear-quiz menu button[wrong] { background: var(--color-wrong, #c8553d); color: var(--color-on-accent, white); }
 ear-quiz menu button:disabled:not([right]):not([wrong]) { opacity: 0.5; }
 ear-quiz p { margin: 0.8rem 0 0; min-height: 1.5em; }
 ear-quiz[waiting] menu { opacity: 0.4; pointer-events: none; }

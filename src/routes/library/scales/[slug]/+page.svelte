@@ -122,7 +122,7 @@
 		align-items: center;
 		padding: 0.4rem 0.1rem;
 		border-radius: var(--radius);
-		background: white;
+		background: var(--color-surface, white);
 		font-weight: 700;
 	}
 	.chords a {
@@ -149,6 +149,6 @@
 	}
 	.more a[aria-current] {
 		background: var(--color-accent);
-		color: white;
+		color: var(--color-on-accent, white);
 	}
 </style>

@@ -22,7 +22,7 @@ piano-roll { display: grid; grid-template-columns: 2.6rem repeat(var(--steps, 16
 piano-roll roll-key { grid-column: 1; display: flex; align-items: center; padding-left: 0.3rem; color: var(--color-text-info, gray); font-variant-numeric: tabular-nums; }
 piano-roll roll-lane { grid-column: 2 / -1; background: repeating-linear-gradient(to right, #0000 0, #0000 calc(400% / var(--steps, 16) - 1px), #0002 calc(400% / var(--steps, 16) - 1px), #0002 calc(400% / var(--steps, 16))); }
 piano-roll roll-lane[black] { background-color: #0000000a; }
-piano-roll roll-note { z-index: 1; display: flex; align-items: center; min-width: 0; overflow: hidden; margin-right: 2px; padding: 0 0.25rem; border-radius: 0.25rem; background: var(--color-accent, teal); color: white; font-weight: 600; white-space: nowrap; }
+piano-roll roll-note { z-index: 1; display: flex; align-items: center; min-width: 0; overflow: hidden; margin-right: 2px; padding: 0 0.25rem; border-radius: 0.25rem; background: var(--color-accent, teal); color: var(--color-on-accent, white); font-weight: 600; white-space: nowrap; }
 piano-roll roll-note[now] { background: var(--color-hint-deep, orange); color: black; }
 piano-roll roll-head { z-index: 2; grid-row: 1 / -1; width: 2px; margin-left: -1px; background: var(--color-hint-deep, orange); pointer-events: none; }
 piano-roll roll-head[hidden] { display: none; }

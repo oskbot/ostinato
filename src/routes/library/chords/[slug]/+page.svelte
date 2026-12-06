@@ -70,6 +70,6 @@
 	}
 	.more a[aria-current] {
 		background: var(--color-accent);
-		color: white;
+		color: var(--color-on-accent, white);
 	}
 </style>
