@@ -39,6 +39,14 @@
 <p>{scale.about}</p>
 {#if scale.aka}<p class="aka">Also called {scale.aka.join(", ")}.</p>{/if}
 
+{#key s.sharps.join()}
+	<quest-list title="Your turn">
+		<quest-item type="sequence" quest-id="scale-{scale.id}" notes={[...s.sharps, s.sharps[0]].join(" ")}
+			>Play {pretty(root)} {scale.name.toLowerCase()} up: {[...s.notes, s.notes[0]].map(pretty).join(" ")}</quest-item
+		>
+	</quest-list>
+{/key}
+
 {#if rel.length || same.length}
 	<h2>Same keys, another home</h2>
 	<ul class="chips">
@@ -62,14 +70,7 @@
 	</ol>
 {/if}
 
-<h2>Your turn</h2>
-{#key s.sharps.join()}
-	<quest-list title="Play it">
-		<quest-item type="sequence" quest-id="scale-{scale.id}" notes={[...s.sharps, s.sharps[0]].join(" ")}
-			>Play {pretty(root)} {scale.name.toLowerCase()} up: {[...s.notes, s.notes[0]].map(pretty).join(" ")}</quest-item
-		>
-	</quest-list>
-{/key}
+
 
 <nav class="more">
 	{#each others as o}

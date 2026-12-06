@@ -263,6 +263,8 @@ export default class QuestList extends HTMLElement {
       })
     );
     this.toggleAttribute("complete", this.complete);
+    // nothing to light for "any key": no switch for it either
+    this.$hints.hidden = !this.quests.some((q) => q.type !== "pressAnyNote");
     this.showHints(this.hasAttribute("no-hints") ? null : current);
   }
 

@@ -40,9 +40,8 @@
 	</ul>
 {/if}
 
-<h2>Your turn</h2>
 {#key iv.id}
-	<quest-list title="Play it">
+	<quest-list title="Your turn">
 		<quest-item type="sequence" quest-id="iv-{iv.id}-c" notes={n.sharps.join(" ")}>From C: play {names(n)}</quest-item>
 		<quest-item type="sequence" quest-id="iv-{iv.id}-f" notes={other.sharps.join(" ")}>Same distance from F: {names(other)}</quest-item>
 	</quest-list>

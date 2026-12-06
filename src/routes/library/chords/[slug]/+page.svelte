@@ -15,16 +15,15 @@
 	<meta name="ostinato:notes" content={chord.notes.join(" ")} />
 </svelte:head>
 
-<p class="step"><a href={resolve("/library")}>Library</a> · chords</p>
+<p class="step"><a href={resolve("/library")}>Library</a> · <a href={resolve("/library/chords")}>chords</a></p>
 <chord-view name={chord.symbol}></chord-view>
 
 <p>{chord.about}</p>
 
-<h2>Your turn</h2>
 {#key chord.symbol}
-	<quest-list title="Play it">
+	<quest-list title="Your turn">
 		<quest-item type="chord" quest-id="lib-{chord.slug}" notes={chord.sharps.join(" ")} window-ms="1200"
-			>Play {chord.label} ({chord.notes.join("–").replaceAll("#", "♯")}), any octave</quest-item
+			>Play {chord.notes.join(" ").replaceAll("#", "♯").replace(/([A-G])b/g, "$1♭")} together</quest-item
 		>
 	</quest-list>
 {/key}
@@ -36,10 +35,9 @@
 	</ul>
 {/if}
 
-<nav class="more">
-	{#each chords as c}
-		<a href={resolve(`/library/chords/${c.slug}`)} aria-current={c === chord ? "page" : undefined}>{c.label}</a>
-	{/each}
+<nav class="more" aria-label="Other chords">
+	{#if chords[i - 1]}<a href={resolve(`/library/chords/${chords[i - 1].slug}`)}>‹ {chords[i - 1].label}</a>{/if}
+	{#if chords[i + 1]}<a href={resolve(`/library/chords/${chords[i + 1].slug}`)}>{chords[i + 1].label} ›</a>{/if}
 </nav>
 
 <style>
@@ -55,6 +53,7 @@
 	}
 	.more {
 		display: flex;
+		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		margin-top: 2rem;

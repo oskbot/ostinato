@@ -10,16 +10,16 @@
 	$effect(() => subscribe((s) => (mine = s)));
 	const count = (kind, list, id) => list.filter((x) => mine[`${kind}:${x[id]}`]).length;
 	const sections = $derived([
-		{ href: "/library/chords", title: "Chords", n: count("chord", chords, "slug"), of: chords.length, about: "Three or four notes at once. Hold one on the keys and it's yours." },
-		{ href: "/library/intervals", title: "Intervals", n: count("interval", INTERVALS, "id"), of: INTERVALS.length, about: "Two notes, a distance apart. Each with a song you know." },
-		{ href: "/library/scales", title: "Scales", n: count("scale", SCALES, "id"), of: SCALES.length, about: "The notes a piece of music lives in, from major to gamelan. Play a riff, find its scale." },
+		{ href: "/library/chords", title: "Chords", n: count("chord", chords, "slug"), of: chords.length, about: "Three or four notes at once." },
+		{ href: "/library/intervals", title: "Intervals", n: count("interval", INTERVALS, "id"), of: INTERVALS.length, about: "Two notes and the distance between them." },
+		{ href: "/library/scales", title: "Scales", n: count("scale", SCALES, "id"), of: SCALES.length, about: "The notes a song lives in. Play a riff, find its scale." },
 	]);
 </script>
 
 <svelte:head><title>Library · ostinato</title></svelte:head>
 
 <h1>Library</h1>
-<p>Everything music is made of, to see, hear and play. Whatever you play yourself, here or in a lesson, gets collected; the grey ones are still out there.</p>
+<p>What music is made of. Play one yourself and it's collected.</p>
 
 <ul class="sections">
 	{#each sections as s}

@@ -79,6 +79,7 @@ quest-list[complete] > header strong::after {
 	font-weight: normal;
 	color: var(--color-done);
 }
+quest-list > label[hidden] { display: none; }
 quest-list > label {
 	display: inline-flex;
 	align-items: center;
