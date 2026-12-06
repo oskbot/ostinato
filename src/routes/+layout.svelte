@@ -78,6 +78,7 @@
 		["Lessons", "/ex"],
 		["Library", "/library", "full"],
 		["Your progress", "/progress"],
+		["Docs", "/docs"],
 		["About", "/info"],
 	];
 	let open = $state(false);
@@ -110,7 +111,8 @@
 		<legend>Computer keys</legend>
 		<p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p>
 		<key-shortcuts list></key-shortcuts>
-	</fieldset></piano-app
+	</fieldset>
+	<p><a href={resolve("/docs/midi")}>Help with MIDI keyboards</a> · <a href={resolve("/docs/keys")}>computer keys</a></p></piano-app
 >
 <nav id="site-menu" popover aria-label="ostinato">
 	<a href={resolve("/")} aria-current={here === resolve("/") ? "page" : undefined}><strong>ostinato</strong></a>

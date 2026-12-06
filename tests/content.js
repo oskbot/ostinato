@@ -12,3 +12,13 @@ test("no CSS in markdown pages", (t) => {
 	});
 	t.deepEqual(bad, []);
 });
+
+// every element we define has a docs page, or is listed on the components page
+test("every component is documented", (t) => {
+	const tags = ["src/lib/register.js", "src/lib/piano/index.js"].flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/"([a-z]+(?:-[a-z]+)+)":/g)].map((m) => m[1]));
+	const index = fs.readFileSync("src/content/docs/components/index.md", "utf8");
+	const groove = fs.readFileSync("src/content/docs/components/groovebox.md", "utf8");
+	const missing = tags.filter((tag) => !fs.existsSync(`src/content/docs/components/${tag}.md`) && !index.includes(`<${tag}>`) && !groove.includes(`<${tag}>`));
+	t.true(tags.length > 10);
+	t.deepEqual(missing, []);
+});

@@ -23,4 +23,6 @@ is wrong, unclear or missing, say so:
 - Read and change the code on [GitHub](https://github.com/internet4000/ostinato), under the [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html)
 - The lessons and pictures are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
+How it works, from MIDI keyboards to the components: the [docs](/docs).
+
 Ostinato grew out of [sctlib/piano](https://gitlab.com/sctlib/piano).

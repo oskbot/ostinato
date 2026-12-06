@@ -1,0 +1,40 @@
+---
+title: "<piano-app>"
+description: "The keyboard dock at the bottom of every page: keys across the width, octaves, sound and MIDI settings."
+---
+
+The instrument dock: thumb-sized keys across the full width of the screen, a bar to move octaves and transpose, the sound and MIDI settings behind ⚙︎, and a fold. The site has one, at the bottom, kept between pages.
+
+```html
+<piano-app>
+  <button name="menu" popovertarget="site-menu">☰</button>
+</piano-app>
+```
+
+Buttons you put inside start its bar; anything else joins the end of its settings.
+
+## Attributes
+
+| Attribute | |
+| --- | --- |
+| `root-octave` | the octave the ‹ › buttons and computer keys are on (4: Q plays MIDI 48) |
+| `transpose` | semitones every key plays above itself, -11 to 11 |
+| `octaves` | show exactly this many, instead of fitting the screen |
+| `folded` | only the bar shows |
+| `settings` | the settings are open |
+
+It reflects `from` (MIDI number of the first key on screen) and `keys` (white keys on screen). It shows about one key per 48 px, and moves by itself to keys a lesson lights, never while you hold one.
+
+## Events
+
+`noteon` / `noteoff` bubble up from its keyboard. It listens on `document`:
+
+```js
+// play notes on the dock, one after the other, lit as they sound
+document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 64, 67], gap: 300, duration: 1400 } }));
+// hidden: true plays without lighting (ear training)
+// move the dock so these keys are on screen
+document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [57, 60, 64] } }));
+```
+
+Notes it plays this way carry `demo: true`, so exercises don't count them as yours. Shortcuts are on [computer keys](/docs/keys).

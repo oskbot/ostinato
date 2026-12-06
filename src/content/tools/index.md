@@ -39,4 +39,4 @@ For this, select these app's midi as `output` to this page's main
 
 The pages of this document are built using the piano-layout web
 component and the sounds from the web audio api(s). They are
-available as [web-components](/components) to re-use on other web-sites.
+available as [web-components](/docs/components) to re-use on other web-sites.

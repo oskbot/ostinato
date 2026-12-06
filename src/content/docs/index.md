@@ -1,0 +1,16 @@
+---
+title: "Docs"
+description: "How ostinato works: setting up a MIDI keyboard, the computer keys, what stays on your device, and every web component."
+---
+
+How the app works, and how it's built. If something here is wrong or missing, say so in [#ostinato:matrix.org](https://matrix.to/#/#ostinato:matrix.org).
+
+## Using it
+
+- [A MIDI keyboard](/docs/midi): plug one in, and what to do when it stays silent
+- [Computer keys](/docs/keys): play with the letters, and the shortcuts
+- [Your data](/docs/data): what stays on your device, and moving it to another one
+
+## Building with it
+
+- [Components](/docs/components): every element the site is made of, its attributes and events, with live examples

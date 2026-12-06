@@ -1,0 +1,37 @@
+---
+title: "Components"
+description: "The web components ostinato is made of: plain HTML elements, attributes in, DOM events out."
+---
+
+Every part of ostinato is a custom HTML element: attributes in, DOM events out, styled by tag and state attributes, no shadow DOM, no framework inside. They're meant to work on any page, and to be published on npm.
+
+## The instrument
+
+- [`<piano-app>`](/docs/components/piano-app): the dock at the bottom, keys across the screen
+- [`<piano-vst>`](/docs/components/piano-vst): a keyboard wired to a synth and a MIDI picker
+- [`<piano-layout>`](/docs/components/piano-layout): a playable keyboard, made of `<piano-octave>` and `<piano-note>`
+- [`<piano-audio>`](/docs/components/piano-audio): the sound, all 128 General MIDI programs and drums
+- [`<piano-midi>`](/docs/components/piano-midi): pick a MIDI keyboard and output
+
+## Lessons
+
+- [`<quest-list>`](/docs/components/quest-list): an exercise, with `<quest-item>`s
+- [`<key-map>`](/docs/components/key-map): a picture of keys with notes marked
+- [`<chord-view>`](/docs/components/chord-view): a chord, seen and heard
+- [`<scale-view>`](/docs/components/scale-view): a scale in any key
+- [`<ear-quiz>`](/docs/components/ear-quiz): hear a chord, name it
+
+## The band
+
+- [`<jam-band>`](/docs/components/jam-band): a band that loops your chords
+- [Groovebox parts](/docs/components/groovebox): `<step-grid>`, `<piano-roll>`, `<note-view>`
+- [`<gm-sounds>`](/docs/components/gm-sounds): every sound, by family
+
+## Around the site
+
+- [`<link-preview>`](/docs/components/link-preview): cards for links in text
+- [`<key-shortcuts>`](/docs/components/key-shortcuts): shortcuts from `aria-keyshortcuts`
+
+## Older
+
+From sctlib/piano, not used by the app now: [`<midi-sequencer>`](/docs/components/midi-sequencer), [`<checkbox-count>`](/docs/components/checkbox-count).
