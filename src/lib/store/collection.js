@@ -1,0 +1,86 @@
+/*
+  Your collection, kept on this device: every chord, interval and scale
+  you have played yourself, anywhere in the app. Like a pokedex for music:
+  the library shows what you found and what's still out there.
+
+  { "chord:Am": "<iso date>", "interval:minor-3rd": "...", "scale:blues": "..." }
+
+  Fires "collection:new" { id, kind, key } on document when something is found
+  for the first time, and "ostinato:collection" on window on every change.
+*/
+import { chords } from "../music/library.js";
+import { intervalBySemis } from "../music/intervals.js";
+
+const KEY = "org.internet4000.ostinato.collection";
+
+export const read = () => {
+	try {
+		return JSON.parse(localStorage.getItem(KEY)) || {};
+	} catch (e) {
+		return {};
+	}
+};
+export const has = (kind, id, state = read()) => !!state[`${kind}:${id}`];
+export const add = (kind, id) => {
+	const state = read();
+	const key = `${kind}:${id}`;
+	if (state[key]) return false;
+	state[key] = new Date().toISOString();
+	try {
+		localStorage.setItem(KEY, JSON.stringify(state));
+	} catch (e) {}
+	window.dispatchEvent(new CustomEvent("ostinato:collection", { detail: state }));
+	document.dispatchEvent(new CustomEvent("collection:new", { detail: { kind, id, key } }));
+	return true;
+};
+export const subscribe = (fn) => {
+	const on = () => fn(read());
+	const onStorage = (e) => e.key === KEY && fn(read());
+	window.addEventListener("ostinato:collection", on);
+	window.addEventListener("storage", onStorage);
+	fn(read());
+	return () => {
+		window.removeEventListener("ostinato:collection", on);
+		window.removeEventListener("storage", onStorage);
+	};
+};
+
+/* listen to what you play (not demos): a held chord or a two-note interval is found */
+const pcsKey = (pcs) => [...new Set(pcs)].sort((a, b) => a - b).join(",");
+const CHORD_BY_PCS = new Map(chords.map((c) => [pcsKey(c.voicing.map((m) => m % 12)), c]));
+export const listen = (target = document) => {
+	const held = new Set();
+	let timer;
+	const check = () => {
+		const notes = [...held].sort((a, b) => a - b);
+		if (notes.length >= 3) {
+			const c = CHORD_BY_PCS.get(pcsKey(notes.map((m) => m % 12)));
+			if (c) add("chord", c.slug);
+		} else if (notes.length === 2) {
+			const iv = intervalBySemis(notes[1] - notes[0]);
+			if (iv) add("interval", iv.id);
+		}
+	};
+	const on = (e) => {
+		const d = e.detail;
+		if (!d || d.demo || d.midi == null) return;
+		if (e.type === "noteon") held.add(Number(d.midi));
+		else held.delete(Number(d.midi));
+		// a chord's notes land a few ms apart: judge once they've settled
+		clearTimeout(timer);
+		if (e.type === "noteon") timer = setTimeout(check, 120);
+	};
+	// a scale is found when you play it through, up its page's quest
+	const onQuest = (e) => {
+		const m = /^scale-(.+)$/.exec(e.detail?.id || "");
+		if (m) add("scale", m[1]);
+	};
+	target.addEventListener("noteon", on, true);
+	target.addEventListener("noteoff", on, true);
+	target.addEventListener("quest:done", onQuest, true);
+	return () => {
+		target.removeEventListener("noteon", on, true);
+		target.removeEventListener("noteoff", on, true);
+		target.removeEventListener("quest:done", onQuest, true);
+	};
+};

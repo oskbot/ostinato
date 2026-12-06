@@ -7,6 +7,25 @@
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
 	onMount(() => import("#lib/register.js"));
+
+	// what you play by yourself lands in your collection; a new find says hello
+	let found = $state(null);
+	onMount(() => {
+		let stop, timer;
+		import("#lib/store/collection.js").then(({ listen }) => (stop = listen()));
+		const LABEL = { chord: "chord", interval: "interval", scale: "scale" };
+		const onNew = async (e) => {
+			const { kind, id } = e.detail;
+			const { chordBySlug } = await import("#lib/music/library.js");
+			const { intervalById } = await import("#lib/music/intervals.js");
+			const name = kind === "chord" ? chordBySlug(id)?.label : kind === "interval" ? intervalById(id)?.name : id;
+			found = { kind: LABEL[kind] || kind, name, href: resolve(`/library/${kind}s/${id}`) };
+			clearTimeout(timer);
+			timer = setTimeout(() => (found = null), 4000);
+		};
+		document.addEventListener("collection:new", onNew);
+		return () => (stop?.(), clearTimeout(timer), document.removeEventListener("collection:new", onNew));
+	});
 	// the page scrolls inside main, so a new page starts at its top
 	afterNavigate(({ type }) => {
 		if (type !== "popstate") document.getElementById("content")?.scrollTo(0, 0);
@@ -79,8 +98,43 @@
 <piano-app></piano-app>
 <!-- previews for links in text, like Wikipedia's -->
 <link-preview></link-preview>
+{#if found}
+	<a class="found" href={found.href} onclick={() => (found = null)} aria-live="polite"
+		><small>New {found.kind} found</small>{found.name}</a
+	>
+{/if}
 
 <style>
+	.found {
+		position: fixed;
+		z-index: 30;
+		top: 3.6rem;
+		left: 50%;
+		translate: -50% 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-width: 11rem;
+		padding: 0.5rem 1.2rem;
+		border-radius: 1rem;
+		background: var(--color-text, #222);
+		color: var(--color-bg, #fff);
+		text-decoration: none;
+		font-weight: 700;
+		box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 0.2);
+		animation: found-in 360ms var(--ease-spring, ease-out);
+	}
+	.found small {
+		font-weight: normal;
+		font-size: 0.75rem;
+		opacity: 0.75;
+	}
+	@keyframes found-in {
+		from { opacity: 0; translate: -50% -0.8rem; scale: 0.9; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.found { animation: none; }
+	}
 	header {
 		display: flex;
 		align-items: center;

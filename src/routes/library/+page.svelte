@@ -3,51 +3,68 @@
 	import { chords } from "#lib/music/library.js";
 	import { SCALES } from "#lib/music/scales.js";
 	import { INTERVALS } from "#lib/music/intervals.js";
+	import { subscribe } from "#lib/store/collection.js";
+
+	// what you've played yourself, kept on this device
+	let mine = $state({});
+	$effect(() => subscribe((s) => (mine = s)));
+	const count = (kind, list, id) => list.filter((x) => mine[`${kind}:${x[id]}`]).length;
+	const sections = $derived([
+		{ href: "/library/chords", title: "Chords", n: count("chord", chords, "slug"), of: chords.length, about: "Three or four notes at once. Hold one on the keys and it's yours." },
+		{ href: "/library/intervals", title: "Intervals", n: count("interval", INTERVALS, "id"), of: INTERVALS.length, about: "Two notes, a distance apart. Each with a song you know." },
+		{ href: "/library/scales", title: "Scales", n: count("scale", SCALES, "id"), of: SCALES.length, about: "The notes a piece of music lives in, from major to gamelan. Play a riff, find its scale." },
+	]);
 </script>
 
 <svelte:head><title>Library · ostinato</title></svelte:head>
 
 <h1>Library</h1>
-<p>Everything the lessons use, to look at, hear and play. Voicings are coming.</p>
+<p>Everything music is made of, to see, hear and play. Whatever you play yourself, here or in a lesson, gets collected; the grey ones are still out there.</p>
 
-<h2>Scales</h2>
-<p><a href={resolve("/library/scales")}>All {SCALES.length} scales</a>: major and minor, the modes, blues, jazz, Ethiopian qenet, Hijaz, Japanese and gamelan scales. Play a riff and find which scale it lives in.</p>
-
-<h2>Intervals</h2>
-<p><a href={resolve("/library/intervals")}>All {INTERVALS.length} intervals</a>, from the half step to the octave: the distances every chord and scale is built from, each with a song you already know.</p>
-
-<h2>Chords</h2>
-<ul class="grid">
-	{#each chords as c}
+<ul class="sections">
+	{#each sections as s}
 		<li>
-			<a href={resolve(`/library/chords/${c.slug}`)}><strong>{c.label}</strong><small>{c.notes.join(" ").replaceAll("#", "♯")}</small></a>
+			<a href={resolve(s.href)}>
+				<strong>{s.title}</strong>
+				<span>{s.about}</span>
+				<meter min="0" max={s.of} value={s.n}></meter>
+				<small>{s.n} of {s.of} found</small>
+			</a>
 		</li>
 	{/each}
 </ul>
 
+
 <style>
-	.grid {
+	.sections {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
-		gap: 0.6rem;
+		gap: 0.7rem;
 		padding: 0;
 		list-style: none;
 	}
-	.grid a {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 0.9rem 0.4rem;
+	.sections a {
+		display: grid;
+		gap: 0.25rem;
+		padding: 0.9rem 1rem;
 		border-radius: var(--radius);
 		background: white;
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 		color: inherit;
 		text-decoration: none;
 	}
-	.grid strong {
-		font-size: 1.8rem;
+	.sections strong {
+		font-size: 1.3rem;
 	}
-	.grid small {
+	.sections span {
 		color: var(--color-text-info);
+	}
+	.sections meter {
+		width: 100%;
+		height: 0.5rem;
+		margin-top: 0.3rem;
+	}
+	.sections small {
+		color: var(--color-text-info);
+		font-size: 0.8rem;
 	}
 </style>

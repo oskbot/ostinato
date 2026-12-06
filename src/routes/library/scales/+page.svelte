@@ -3,6 +3,9 @@
 	import { onMount } from "svelte";
 	import { SCALES, FAMILIES, scalesWith, buildScale } from "#lib/music/scales.js";
 	import { NAMES, pretty } from "#lib/music/chords.js";
+	import { subscribe } from "#lib/store/collection.js";
+	let mine = $state({});
+	$effect(() => subscribe((s) => (mine = s)));
 
 	// play a few notes on the keyboard: which scales hold all of them?
 	let heard = $state([]);
@@ -45,7 +48,7 @@
 		{#each SCALES.filter((s) => s.family === family) as s}
 			{@const b = sample(s)}
 			<li>
-				<a href={resolve(`/library/scales/${s.id}`)}>
+				<a href={resolve(`/library/scales/${s.id}`)} data-found={mine[`scale:${s.id}`] ? "" : undefined}>
 					<strong>{s.name}</strong>
 					<small>{s.mood}</small>
 					<key-map notes={[...b.notes, "C"].join(" ")} labels="none" play="none"></key-map>
@@ -114,6 +117,10 @@
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 		color: inherit;
 		text-decoration: none;
+	}
+	.scales a[data-found] strong::after {
+		content: " ✓";
+		color: var(--color-done);
 	}
 	.scales small {
 		color: var(--color-text-info);
