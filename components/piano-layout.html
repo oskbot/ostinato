@@ -3,7 +3,14 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#f7f3ea" />
+		<meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+		<script>
+			try {
+				var t = localStorage.getItem("ostinato:theme");
+				if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+			} catch (e) {}
+		</script>
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<link rel="icon" href="../favicon.svg" />
@@ -15,24 +22,24 @@
 		<link href="../_app/immutable/chunks/CeHHVGu4.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Bwa_7K27.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../_app/immutable/entry/app.B-z7PfHe.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/0.BS5rjRKz.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.CxYRtZfR.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.C3KmCnBz.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BCVmygW_.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DZ-jGft-.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/2.CufZlU4Q.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/2.GvDDDzYN.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/ChJVRMrj.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/CYiE604Z.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DyccpQbP.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BsljA0wV.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BD4WQW-R.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/CmUHKkLx.js" rel="modulepreload">
 		<!--1pgso1u--><!--[0--><meta property="og:title" content="&lt;piano-layout>"/><!--]--> <!--[-1--><!--]--><!----><title>&lt;piano-layout> · ostinato</title>
-		<link href="../_app/immutable/assets/0.D1NbnRZQ.css" rel="stylesheet">
-		<link href="../_app/immutable/assets/ExerciseList.D9eZ8HMN.css" rel="stylesheet">
-		<link href="../_app/immutable/assets/2.9bBjLiSo.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/0.BFtAWcoT.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/ExerciseList.CBTTqfYr.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/2.Cb91xFYz.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><header class="svelte-12qhfyh"><a href="../" aria-label="ostinato, home" class="svelte-12qhfyh"><strong class="svelte-12qhfyh">ostinato</strong></a> <nav class="svelte-12qhfyh"><!--[--><a href="../ex" class="svelte-12qhfyh">Learn</a><a href="../library" class="svelte-12qhfyh">Library</a><a href="../info" class="svelte-12qhfyh">About</a><!--]--></nav></header> <main id="content" class="content"><!--[--><!--[-1--><!--[--><!--[-1--><!--]--> <!--[0--><h1 class="title">&lt;piano-layout></h1><!--]--> <!--[--><p>The piano-layout generates the visual layout of a piano.</p><h3>default</h3><p>When inserted in a page's HTML, by default, it shows one octave of the piano, from <code>C</code> to <code>C</code>.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">></span></span></code></pre><piano-layout></piano-layout><h3><code>show-octaves</code></h3><p>Will show the index number of the octaves displayed.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-layout</span></span>
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><main id="content" class="content"><!--[--><!--[-1--><!--[--><!--[-1--><!--]--> <!--[0--><h1 class="title">&lt;piano-layout></h1><!--]--> <!--[--><p>The piano-layout generates the visual layout of a piano.</p><h3>default</h3><p>When inserted in a page's HTML, by default, it shows one octave of the piano, from <code>C</code> to <code>C</code>.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">></span></span></code></pre><piano-layout></piano-layout><h3><code>show-octaves</code></h3><p>Will show the index number of the octaves displayed.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-layout</span></span>
 <span class="l">	<span class="tok attr_name">show-octaves</span><span class="tok operator">=</span><span class="tok string">"true"</span></span>
 <span class="l">	<span class="tok attr_name">octaves</span><span class="tok operator">=</span><span class="tok string">"2"</span></span>
 <span class="l">	<span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">></span></span></code></pre><piano-layout show-octaves="true" octaves="2"></piano-layout><ul><li>Also accessible via the shortcur <code>ArrowUp</code> and <code>ArrowDown</code></li></ul><h3><code>show-notes</code></h3><p>Will show the "name" of the note.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-layout</span></span>
@@ -51,21 +58,21 @@ make the <code>C#</code> note being played when the <code>C</code> note is press
 <span class="l">	<span class="tok attr_name">octaves</span><span class="tok operator">=</span><span class="tok string">"2"</span></span>
 <span class="l">	<span class="tok attr_name">modal-shift</span><span class="tok operator">=</span><span class="tok string">"1"</span></span>
 <span class="l">	<span class="tok attr_name">input-mouse</span><span class="tok operator">=</span><span class="tok string">"true"</span></span>
-<span class="l">	<span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">></span></span></code></pre><piano-layout show-octaves="true" show-notes="true" octaves="2" modal-shift="3" input-mouse="true"></piano-layout><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app></piano-app> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+<span class="l">	<span class="tok punctuation">>&lt;/</span><span class="tok tag_name">piano-layout</span><span class="tok punctuation">></span></span></code></pre><piano-layout show-octaves="true" show-notes="true" octaves="2" modal-shift="3" input-mouse="true"></piano-layout><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button></piano-app> <nav id="site-menu" popover="" aria-label="ostinato" class="svelte-12qhfyh"><a href="../" class="svelte-12qhfyh"><strong>ostinato</strong></a> <!--[--><a href="../ex" class="svelte-12qhfyh">Learn</a><a href="../library" class="svelte-12qhfyh">Library</a><a href="../info" class="svelte-12qhfyh">About</a><!--]--> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Look</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Auto</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Light</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Dark</button><!--]--></fieldset></nav> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
 			
 			<script>
 				{
-					__sveltekit_137sr6c = {
+					__sveltekit_12moss0 = {
 						base: new URL("..", location).pathname.slice(0, -1),
-						version: "1796556473790",
+						version: "1796560568172",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../_app/immutable/entry/start.BMdFThWV.js").then(async (kit) => {
-						kit.init(__sveltekit_137sr6c);
-						const app = await import("../_app/immutable/entry/app.B-z7PfHe.js");
+						kit.init(__sveltekit_12moss0);
+						const app = await import("../_app/immutable/entry/app.CxYRtZfR.js");
 						kit.start(app, element, {
 							node_ids: [0, 2],
 							data: [null,null],

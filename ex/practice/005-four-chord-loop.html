@@ -3,7 +3,14 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#f7f3ea" />
+		<meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+		<script>
+			try {
+				var t = localStorage.getItem("ostinato:theme");
+				if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+			} catch (e) {}
+		</script>
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<link rel="icon" href="../../favicon.svg" />
@@ -15,43 +22,43 @@
 		<link href="../../_app/immutable/chunks/CeHHVGu4.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/Bwa_7K27.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../../_app/immutable/entry/app.B-z7PfHe.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/0.BS5rjRKz.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.CxYRtZfR.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.C3KmCnBz.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BCVmygW_.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/DZ-jGft-.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/2.CufZlU4Q.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/2.GvDDDzYN.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/ChJVRMrj.js" rel="modulepreload">
-		<link href="../../_app/immutable/chunks/CYiE604Z.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DyccpQbP.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BsljA0wV.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BD4WQW-R.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/CmUHKkLx.js" rel="modulepreload">
 		<!--1pgso1u--><!--[0--><meta property="og:title" content="The four chord loop"/><!--]--> <!--[-1--><!--]--><!----><title>Practice — the four chord loop · ostinato</title>
-		<link href="../../_app/immutable/assets/0.D1NbnRZQ.css" rel="stylesheet">
-		<link href="../../_app/immutable/assets/ExerciseList.D9eZ8HMN.css" rel="stylesheet">
-		<link href="../../_app/immutable/assets/2.9bBjLiSo.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/0.BFtAWcoT.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/ExerciseList.CBTTqfYr.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/2.Cb91xFYz.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><header class="svelte-12qhfyh"><a href="../../" aria-label="ostinato, home" class="svelte-12qhfyh"><strong class="svelte-12qhfyh">ostinato</strong></a> <nav class="svelte-12qhfyh"><!--[--><a href="../../ex" class="svelte-12qhfyh">Learn</a><a href="../../library" class="svelte-12qhfyh">Library</a><a href="../../info" class="svelte-12qhfyh">About</a><!--]--></nav></header> <main id="content" class="content"><!--[--><!--[-1--><!--[--><!--[0--><p class="step svelte-1pgso1u">First chords · step 3 of 6 <!--[-1--><!--]--></p><!--]--> <!--[0--><h1 class="title">The four chord loop</h1><!--]--> <!--[--><p>Now chain the shapes: <strong><strong><a href="../../library/chords/Am">A minor</a>, <a href="../../library/chords/F">F</a>, <a href="../../library/chords/C">C</a>, <a href="../../library/chords/G">G</a></strong></strong>, four slow beats on each, round
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><main id="content" class="content"><!--[--><!--[-1--><!--[--><!--[0--><p class="step svelte-1pgso1u">First chords · step 3 of 6 <!--[-1--><!--]--></p><!--]--> <!--[0--><h1 class="title">The four chord loop</h1><!--]--> <!--[--><p>Now chain the shapes: <strong><strong><a href="../../library/chords/Am">A minor</a>, <a href="../../library/chords/F">F</a>, <a href="../../library/chords/C">C</a>, <a href="../../library/chords/G">G</a></strong></strong>, four slow beats on each, round
 and round. A huge number of songs live on this loop.</p><h2>Play the loop</h2><quest-list></quest-list> <quest-item type="chord" quest-id="loop-am" notes="A C E" window-ms="1200">1. A minor</quest-item> <quest-item type="chord" quest-id="loop-f" notes="F A C" window-ms="1200">2. F major</quest-item> <quest-item type="chord" quest-id="loop-c" notes="C E G" window-ms="1200">3. C major</quest-item> <quest-item type="chord" quest-id="loop-g" notes="G B D" window-ms="1200">4. G major</quest-item><h2>Add a bass</h2><p>With the left hand, play only the bottom note of each chord (A, F, C, G),
 low on the keyboard. The left hand is the bassist, the right hand the
 guitarist.</p><quest-item type="sequence" quest-id="loop-bass" notes="A2 F2 C3 G2">Bass line: A, F, C, G (low)</quest-item><h2>Leave space</h2><p>Don't fill it up and don't rush. Press the chord, let it ring, and
 listen to it fade before moving on. Then hum anything over the loop:
-that is jamming.</p><!--]--> <!--[0--><nav class="chords svelte-1pgso1u" aria-label="Chords in this lesson"><small class="svelte-1pgso1u">In the library</small> <!--[--><a href="../../library/chords/C" class="svelte-1pgso1u">C</a><a href="../../library/chords/Am" class="svelte-1pgso1u">Am</a><a href="../../library/chords/F" class="svelte-1pgso1u">F</a><a href="../../library/chords/G" class="svelte-1pgso1u">G</a><!--]--></nav><!--]--> <!--[0--><nav class="steps svelte-1pgso1u"><!--[0--><a class="next svelte-1pgso1u" href="../../ex/practice/006-the-pull-home"><small class="svelte-1pgso1u">Next</small>The pull home (A minor, G, F, E)</a><!--]--> <!--[0--><a href="../../ex/practice/004-triad-shape" class="svelte-1pgso1u">‹ One shape, many chords</a><!--]--></nav><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app></piano-app> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+that is jamming.</p><!--]--> <!--[0--><nav class="chords svelte-1pgso1u" aria-label="Chords in this lesson"><small class="svelte-1pgso1u">In the library</small> <!--[--><a href="../../library/chords/C" class="svelte-1pgso1u">C</a><a href="../../library/chords/Am" class="svelte-1pgso1u">Am</a><a href="../../library/chords/F" class="svelte-1pgso1u">F</a><a href="../../library/chords/G" class="svelte-1pgso1u">G</a><!--]--></nav><!--]--> <!--[0--><nav class="steps svelte-1pgso1u"><!--[0--><a class="next svelte-1pgso1u" href="../../ex/practice/006-the-pull-home"><small class="svelte-1pgso1u">Next</small>The pull home (A minor, G, F, E)</a><!--]--> <!--[0--><a href="../../ex/practice/004-triad-shape" class="svelte-1pgso1u">‹ One shape, many chords</a><!--]--></nav><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button></piano-app> <nav id="site-menu" popover="" aria-label="ostinato" class="svelte-12qhfyh"><a href="../../" class="svelte-12qhfyh"><strong>ostinato</strong></a> <!--[--><a href="../../ex" class="svelte-12qhfyh">Learn</a><a href="../../library" class="svelte-12qhfyh">Library</a><a href="../../info" class="svelte-12qhfyh">About</a><!--]--> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Look</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Auto</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Light</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Dark</button><!--]--></fieldset></nav> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
 			
 			<script>
 				{
-					__sveltekit_137sr6c = {
+					__sveltekit_12moss0 = {
 						base: new URL("../..", location).pathname.slice(0, -1),
-						version: "1796556473790",
+						version: "1796560568172",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../../_app/immutable/entry/start.BMdFThWV.js").then(async (kit) => {
-						kit.init(__sveltekit_137sr6c);
-						const app = await import("../../_app/immutable/entry/app.B-z7PfHe.js");
+						kit.init(__sveltekit_12moss0);
+						const app = await import("../../_app/immutable/entry/app.CxYRtZfR.js");
 						kit.start(app, element, {
 							node_ids: [0, 2],
 							data: [null,null],

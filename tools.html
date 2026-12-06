@@ -3,7 +3,14 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#f7f3ea" />
+		<meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+		<script>
+			try {
+				var t = localStorage.getItem("ostinato:theme");
+				if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+			} catch (e) {}
+		</script>
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<link rel="icon" href="./favicon.svg" />
@@ -15,24 +22,24 @@
 		<link href="./_app/immutable/chunks/CeHHVGu4.js" rel="modulepreload">
 		<link href="./_app/immutable/chunks/Bwa_7K27.js" rel="modulepreload">
 		<link href="./_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="./_app/immutable/entry/app.B-z7PfHe.js" rel="modulepreload">
-		<link href="./_app/immutable/nodes/0.BS5rjRKz.js" rel="modulepreload">
+		<link href="./_app/immutable/entry/app.CxYRtZfR.js" rel="modulepreload">
+		<link href="./_app/immutable/nodes/0.C3KmCnBz.js" rel="modulepreload">
 		<link href="./_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="./_app/immutable/chunks/BCVmygW_.js" rel="modulepreload">
 		<link href="./_app/immutable/chunks/DZ-jGft-.js" rel="modulepreload">
-		<link href="./_app/immutable/nodes/2.CufZlU4Q.js" rel="modulepreload">
+		<link href="./_app/immutable/nodes/2.GvDDDzYN.js" rel="modulepreload">
 		<link href="./_app/immutable/chunks/ChJVRMrj.js" rel="modulepreload">
-		<link href="./_app/immutable/chunks/CYiE604Z.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/DyccpQbP.js" rel="modulepreload">
 		<link href="./_app/immutable/chunks/BsljA0wV.js" rel="modulepreload">
 		<link href="./_app/immutable/chunks/BD4WQW-R.js" rel="modulepreload">
 		<link href="./_app/immutable/chunks/CmUHKkLx.js" rel="modulepreload">
 		<!--1pgso1u--><!--[0--><meta property="og:title" content="Tools"/><!--]--> <!--[-1--><!--]--><!----><title>tools · ostinato</title>
-		<link href="./_app/immutable/assets/0.D1NbnRZQ.css" rel="stylesheet">
-		<link href="./_app/immutable/assets/ExerciseList.D9eZ8HMN.css" rel="stylesheet">
-		<link href="./_app/immutable/assets/2.9bBjLiSo.css" rel="stylesheet">
+		<link href="./_app/immutable/assets/0.BFtAWcoT.css" rel="stylesheet">
+		<link href="./_app/immutable/assets/ExerciseList.CBTTqfYr.css" rel="stylesheet">
+		<link href="./_app/immutable/assets/2.Cb91xFYz.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><header class="svelte-12qhfyh"><a href="./" aria-label="ostinato, home" class="svelte-12qhfyh"><strong class="svelte-12qhfyh">ostinato</strong></a> <nav class="svelte-12qhfyh"><!--[--><a href="./ex" class="svelte-12qhfyh">Learn</a><a href="./library" class="svelte-12qhfyh">Library</a><a href="./info" class="svelte-12qhfyh">About</a><!--]--></nav></header> <main id="content" class="content"><!--[--><!--[-1--><!--[--><!--[-1--><!--]--> <!--[0--><h1 class="title">tools</h1><!--]--> <!--[--><p>Because this site is built using the open web APIs built-in most
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><main id="content" class="content"><!--[--><!--[-1--><!--[--><!--[-1--><!--]--> <!--[0--><h1 class="title">tools</h1><!--]--> <!--[--><p>Because this site is built using the open web APIs built-in most
 web-browsers, as well as the <a href="https://en.wikipedia.org/wiki/MIDI">MIDI standard</a>, it is possible to use each
 piano element as midi input and/or output, with other pages, or midi
 devices detected by the browser.</p><h3>MIDI</h3><p>The midi settings are on the right edge of the piano layout:</p><ul><li>midi-input: the piano-layout will listen for incoming MIDI messages
@@ -43,21 +50,21 @@ the notes played on the piano, in MIDI format (and share it via a
 URL).</li></ul><h3>To find out the keys from the notes</h3><ul><li>https://partoche.netlify.app is a web-app, that works with midi inputs.</li></ul><p>If you open the link above in an other page, you can you this current
 page's piano as midi piano, to the <code>partoche</code> (and <code>pianito</code> apps).</p><p>For this, select these app's midi as <code>output</code> to this page's main <code>piano-layout</code> (at the bottom of the page).</p><h3>piano web-components</h3><p>The pages of this document are built using the piano-layout web
 component and the sounds from the web audio api(s). They are
-available as <a href="./components">web-components</a> to re-use on other web-sites.</p><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app></piano-app> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+available as <a href="./components">web-components</a> to re-use on other web-sites.</p><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----></main> <piano-app><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">☰</button></piano-app> <nav id="site-menu" popover="" aria-label="ostinato" class="svelte-12qhfyh"><a href="./" class="svelte-12qhfyh"><strong>ostinato</strong></a> <!--[--><a href="./ex" class="svelte-12qhfyh">Learn</a><a href="./library" class="svelte-12qhfyh">Library</a><a href="./info" class="svelte-12qhfyh">About</a><!--]--> <fieldset class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Look</legend> <!--[--><button type="button" aria-pressed="true" class="svelte-12qhfyh">Auto</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Light</button><button type="button" aria-pressed="false" class="svelte-12qhfyh">Dark</button><!--]--></fieldset></nav> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
 			
 			<script>
 				{
-					__sveltekit_137sr6c = {
+					__sveltekit_12moss0 = {
 						base: new URL(".", location).pathname.slice(0, -1),
-						version: "1796556473790",
+						version: "1796560568172",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("./_app/immutable/entry/start.BMdFThWV.js").then(async (kit) => {
-						kit.init(__sveltekit_137sr6c);
-						const app = await import("./_app/immutable/entry/app.B-z7PfHe.js");
+						kit.init(__sveltekit_12moss0);
+						const app = await import("./_app/immutable/entry/app.CxYRtZfR.js");
 						kit.start(app, element, {
 							node_ids: [0, 2],
 							data: [null,null],
