@@ -214,8 +214,17 @@ export default class QuestList extends HTMLElement {
     if (updated) {
       this.dispatchEvent(new CustomEvent("quest:done", { bubbles: true, detail: { id: current.id } }));
       this.render();
+      const next = this.current;
+      this.say(next ? `Yes. Next: ${next.label}` : `Yes, done. All ${this.quests.length} of ${this.quests.length}.`);
       if (this.complete) this.dispatchEvent(new CustomEvent("quests:complete", { bubbles: true }));
     }
+  }
+
+  /* tell a screen reader, politely, after whatever it's reading */
+  say(text) {
+    if (!this.$say) return;
+    this.$say.textContent = "";
+    requestAnimationFrame(() => (this.$say.textContent = text));
   }
 
   /* start the exercise over */
@@ -223,6 +232,7 @@ export default class QuestList extends HTMLElement {
     this._state = {};
     this._quests = this._quests.map((q) => ({ ...q, done: false }));
     this.render();
+    if (this.current) this.say(`From the start: ${this.current.label}`);
   }
 
   get current() {
@@ -273,7 +283,11 @@ export default class QuestList extends HTMLElement {
       this.$more = moreMenu({ again: () => this.again() });
       this.$head.append(this.$more);
       this.$list = document.createElement("ol");
-      this.append(this.$head, this.$list);
+      // what a screen reader says as you go: unseen, spoken through the person's own reader
+      this.$say = document.createElement("p");
+      this.$say.setAttribute("name", "say");
+      this.$say.setAttribute("role", "status");
+      this.append(this.$head, this.$list, this.$say);
     }
     const current = this.current;
     const done = this.quests.filter((q) => q.done).length;

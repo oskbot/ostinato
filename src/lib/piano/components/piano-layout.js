@@ -102,6 +102,13 @@ export default class PianoLayout extends HTMLElement {
 	setup() {
 		this.teardown();
 		if (this.userInputRequested && !this.hasAttribute("tabindex")) this.setAttribute("tabindex", 0);
+		// for screen readers: one instrument to play, not a row of unnamed boxes
+		if (this.userInputRequested && !this.hasAttribute("role")) {
+			this.setAttribute("role", "application");
+			this.setAttribute("aria-roledescription", "piano");
+		}
+		if (this.userInputRequested && !this.hasAttribute("aria-label"))
+			this.setAttribute("aria-label", this.inputKeyboard ? "Piano. Q is C, the letters to the right go up, the number row is the black keys. Arrows change the octave." : "Piano");
 		this.keyboardTable = this.inputKeyboard ? this.findKeyboardTable() : null;
 		if (this.inputKeyboard) {
 			this.addEventListener("focus", this.onFocusChange);
