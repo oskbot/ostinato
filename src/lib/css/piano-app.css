@@ -81,13 +81,24 @@ piano-app:not([settings]) > form[name="settings"] {
 	display: none;
 }
 /* ⚙ the piano's settings, above the keys: octave, sound, MIDI, computer keys */
+/* it floats above the keys like a card, over the page, so the page never squeezes */
 piano-app > form[name="settings"] {
+	position: absolute;
+	bottom: calc(100% + 0.5rem);
+	left: 0;
+	right: 0;
+	width: min(100% - 1rem, 34rem);
+	margin: 0 auto;
 	display: grid;
 	gap: 0.2rem;
-	max-height: 45dvh;
+	max-height: min(60dvh, 34rem);
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	padding: 0.2rem 0.6rem 0.5rem;
+	padding: 0.4rem 0.9rem 0.6rem;
+	border-radius: 1rem;
+	background: var(--color-piano);
+	box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.35);
+	animation: settings-in 180ms var(--ease-spring, ease-out);
 	font-size: 0.9rem;
 	user-select: text;
 	-webkit-user-select: text;
@@ -257,3 +268,12 @@ piano-app output[name="transpose"] {
 	font-variant-numeric: tabular-nums;
 }
 piano-app > form[name="settings"] button[hidden] { display: none; }
+
+@keyframes settings-in { from { opacity: 0; translate: 0 0.6rem; scale: 0.98; } }
+@media (prefers-reduced-motion: reduce) { piano-app > form[name="settings"] { animation: none; } }
+/* narrow: the label sits on its own line, the controls keep one row */
+@media (max-width: 30rem) {
+	piano-app > form[name="settings"] legend { float: none; width: 100%; }
+	piano-app > form[name="settings"] > fieldset { flex-wrap: nowrap; }
+	piano-app > form[name="settings"] output { flex: 1; text-align: center; }
+}

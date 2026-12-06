@@ -78,6 +78,7 @@ export default class PianoApp extends HTMLElement {
 		queueMicrotask(() => this.fit(true));
 	}
 	disconnectedCallback() {
+		document.removeEventListener("pointerdown", this._outside);
 		window.removeEventListener("resize", this._onResize);
 		document.removeEventListener("notes:play", this._onPlay);
 		document.removeEventListener("notes:show", this._onShow);
@@ -114,6 +115,9 @@ export default class PianoApp extends HTMLElement {
 		this.querySelector("menu").prepend(...own.filter((el) => el.localName === "button"));
 		this.$settings = this.querySelector('form[name="settings"]');
 		this.$settings.addEventListener("submit", (e) => e.preventDefault());
+		// a tap outside the floating settings closes them
+		this._outside = (e) => this.hasAttribute("settings") && !this.contains(e.target) && this.removeAttribute("settings");
+		document.addEventListener("pointerdown", this._outside);
 		this.$octave = this.querySelector('output[name="octave"]');
 		this.$transpose = this.querySelector('output[name="transpose"]');
 		this.$key = this.querySelector('button[name="key"]');
