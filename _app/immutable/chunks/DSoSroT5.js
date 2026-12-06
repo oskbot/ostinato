@@ -1,3 +1,0 @@
-import{F as e,K as t,L as n,U as r,W as i,lt as a,ut as o,y as s}from"./QFV83f_n.js";import"./C1Q_99kv.js";var c={title:`Make a sound`},l=n(`<p>The keyboard at the bottom is a piano. Touch a key.</p><quest-list><quest-item>Press any key</quest-item></quest-list><p>You're playing. There's no wrong note yet, so play around: left is low,
-right is high, and two or three fingers at once make a chord. The ‹ ›
-buttons reach further down and up.</p>`,1);function u(n){var c=l(),u=t(i(c));s(u,`title`,`Your turn`);var d=r(u);s(d,`type`,`pressAnyNote`),s(d,`quest-id`,`first-sound`),o(u),a(),e(n,c)}export{u as default,c as metadata};

@@ -1,0 +1,3 @@
+import{G as e,I as t,R as n,W as r,dt as i,q as a,ut as o,y as s}from"./B2CRzqpY.js";import"./DmYIGyc2.js";var c={title:`Make a sound`},l=n(`<p>Everything here works with your fingers on the screen. If you have a keyboard, you can use it too.</p><instrument-pick></instrument-pick><quest-list><quest-item>Press any key</quest-item></quest-list><p>You're playing. There's no wrong note yet, so play around: left is low,
+right is high, and two or three fingers at once make a chord. The arrows
+on the keyboard's bar reach further down and up.</p>`,1);function u(n){var c=l(),u=a(e(c)),d=a(u);s(d,`title`,`Your turn`);var f=r(d);s(f,`type`,`pressAnyNote`),s(f,`quest-id`,`first-sound`),i(d),o(),t(n,c)}export{u as default,c as metadata};
