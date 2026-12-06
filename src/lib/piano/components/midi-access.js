@@ -27,7 +27,7 @@ class MidiAccess extends EventTarget {
 	constructor() {
 		super();
 		this.supported = typeof navigator !== "undefined" && typeof navigator.requestMIDIAccess === "function";
-		// unsupported | idle | pending | denied | ready
+		// unsupported | idle | pending | denied | failed | ready
 		this.state = this.supported ? "idle" : "unsupported";
 		this.access = null;
 		this.error = null;
@@ -67,7 +67,8 @@ class MidiAccess extends EventTarget {
 			this.set("ready");
 		} catch (e) {
 			this.error = e;
-			this.set(e?.name === "SecurityError" || e?.name === "NotAllowedError" ? "denied" : "idle");
+			// say what went wrong instead of quietly going back to "idle"
+			this.set(e?.name === "SecurityError" || e?.name === "NotAllowedError" ? "denied" : "failed");
 		}
 		return this;
 	}

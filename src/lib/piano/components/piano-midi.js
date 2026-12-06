@@ -55,7 +55,7 @@ export default class PianoMidi extends HTMLElement {
 		const outputs = m ? m.outputs : [];
 		this.setAttribute("state", state);
 		this.setAttribute("inputs", inputs.length);
-		this.$connect.hidden = !(state === "idle" || state === "denied");
+		this.$connect.hidden = !["idle", "denied", "failed"].includes(state);
 		this.$input.parentElement.hidden = state !== "ready" || !inputs.length;
 		this.$output.parentElement.hidden = state !== "ready" || !outputs.length;
 		this.$status.textContent = this.statusText(state, inputs);
@@ -81,9 +81,11 @@ export default class PianoMidi extends HTMLElement {
 			case "pending":
 				return "Waiting for the browser to allow MIDI…";
 			case "denied":
-				return "MIDI was not allowed. Allow it for this site in the browser's settings, then try again.";
+				return "MIDI was not allowed. Allow it for this site in the browser's settings, then try again. Firefox asks you to add a small site permission add-on first.";
+			case "failed":
+				return `The browser couldn't open MIDI (${midiAccess.error?.name || "error"}: ${midiAccess.error?.message || "no reason given"}).`;
 			default: {
-				if (!inputs.length) return "No MIDI keyboard found. Plug one in and it shows up here.";
+				if (!inputs.length) return "MIDI is on, but the browser sees no keyboard. Plug one in and it shows up here. On Linux, a browser installed as a Flatpak or Snap can't see MIDI devices.";
 				const sel = midiAccess.selected;
 				if (sel === "none") return "MIDI keyboards are ignored.";
 				if (sel !== "all" && !inputs.some((i) => i.name === sel)) return `${sel} is unplugged. Plug it back in, or pick another.`;
