@@ -1,58 +1,70 @@
 /*
-  <piano-app> the instrument dock: a keyboard that fills the width of the
-  screen, with a small bar to move up and down octaves, pick a sound,
-  and fold it away.
+  <piano-app> the instrument dock: thumb sized keys across the full width
+  of the screen, a bar to move up and down octaves, see what sounds, pick
+  a sound or a MIDI keyboard, and fold it away.
+
+  The keyboard holds every key from C1 to B8, and shows as many as fit at
+  about 48 px each (8 on a phone held upright, 18 on its side). It moves by
+  itself to show keys that a lesson lights or asks to show, never while
+  you hold a key.
 
   Attributes:
-  - root-octave: lowest octave shown (default 4, so the middle sits under your hands)
-  - octaves: how many to show; left out, it fits the screen (2 on a phone)
+  - root-octave: the octave the ‹ › buttons and the computer keys are on
+    (default 4, so the computer's Q is MIDI 48); setting it moves the view there
+  - octaves: show exactly this many octaves instead of fitting the screen
   - folded: keys hidden, only the bar shows
+  - settings: the sound and MIDI settings are open
+  Reflects: from (MIDI number of the first key on screen), keys (how many
+  white keys are on screen)
 
   Events: noteon / noteoff bubble up from the keyboard, as everywhere.
+  Listens on document: notes:play { midi, gap, duration, hidden },
+  notes:show { midi }, and the computer keys (keydown / keyup) unless
+  you're typing in a field.
 */
 const MIN_OCTAVE = 1;
-const MAX_OCTAVE = 7;
+const MAX_OCTAVE = 8;
+const LOW = MIN_OCTAVE * 12; // first key held by the keyboard
+const KEY_WIDTH = 48; // px a white key aims for
+const isWhite = (m) => ![1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
+/* white keys counted from the lowest key; a black key counts as the white below it */
+const whiteIndex = (m) => {
+	let n = 0;
+	for (let i = LOW; i < m; i++) if (isWhite(i)) n++;
+	return isWhite(m) ? n : n - 1;
+};
+const whiteAt = (index) => {
+	let n = -1;
+	for (let m = LOW; ; m++) if (isWhite(m) && ++n === index) return m;
+};
+const TOTAL_WHITE = (MAX_OCTAVE - MIN_OCTAVE + 1) * 7;
 
 export default class PianoApp extends HTMLElement {
 	get rootOctave() {
 		return Number(this.getAttribute("root-octave")) || 4;
 	}
-	get octaves() {
+	/* white keys on screen */
+	get keys() {
 		const fixed = Number(this.getAttribute("octaves"));
-		if (fixed) return fixed;
+		if (fixed) return Math.min(TOTAL_WHITE, fixed * 7);
 		const w = this.clientWidth || window.innerWidth;
-		return w < 640 ? 2 : w < 1100 ? 3 : 4;
+		return Math.max(7, Math.min(36, Math.round(w / KEY_WIDTH)));
+	}
+	/* kept for older callers: octaves on screen, rounded up */
+	get octaves() {
+		return Math.ceil(this.keys / 7);
 	}
 
 	connectedCallback() {
-		if (this.$vst) return;
-		this.innerHTML = `
-			<menu>
-				<button name="down" title="Lower octave" aria-label="Lower octave">‹</button>
-				<button name="up" title="Higher octave" aria-label="Higher octave">›</button>
-				<button name="fold" title="Hide the keys" aria-label="Hide the keys"></button>
-				<button name="sound" title="Sound and MIDI" aria-label="Sound and MIDI">⚙︎</button>
-			</menu>`;
-		this.$vst = document.createElement("piano-vst");
-		this.append(this.$vst);
-		this.$fold = this.querySelector('[name="fold"]');
-		this.querySelector('[name="down"]').addEventListener("click", () => this.shift(-1));
-		this.querySelector('[name="up"]').addEventListener("click", () => this.shift(1));
-		this.$fold.addEventListener("click", () => this.toggleAttribute("folded"));
-		this.querySelector('[name="sound"]').addEventListener("click", () => this.toggleAttribute("settings"));
-		this._onResize = () => this.fit();
+		if (!this.$vst) this.build();
 		window.addEventListener("resize", this._onResize);
-		// anything on the page can ask to hear notes: notes:play { midi: [..], gap }
-		this._onPlay = (e) => this.playNotes(e.detail);
 		document.addEventListener("notes:play", this._onPlay);
-		this._onShow = (e) => this.show(e.detail?.midi || []);
 		document.addEventListener("notes:show", this._onShow);
-		// the computer keyboard plays the dock from anywhere on the page, unless you're typing
-		this._onKey = (e) => this.onKey(e);
 		document.addEventListener("keydown", this._onKey);
 		document.addEventListener("keyup", this._onKey);
+		this._follow.observe(this.$layout, { subtree: true, attributeFilter: ["quest-hint", "jam-hint"] });
 		// piano-vst builds its keyboard on connect
-		queueMicrotask(() => this.fit());
+		queueMicrotask(() => this.fit(true));
 	}
 	disconnectedCallback() {
 		window.removeEventListener("resize", this._onResize);
@@ -60,68 +72,192 @@ export default class PianoApp extends HTMLElement {
 		document.removeEventListener("notes:show", this._onShow);
 		document.removeEventListener("keydown", this._onKey);
 		document.removeEventListener("keyup", this._onKey);
+		this._follow.disconnect();
+		this._timers?.forEach(clearTimeout);
+	}
+	build() {
+		this.innerHTML = `
+			<menu>
+				<button name="down" type="button" title="Lower octave" aria-label="Lower octave">‹</button>
+				<button name="up" type="button" title="Higher octave" aria-label="Higher octave">›</button>
+				<output name="notes" aria-live="off"></output>
+				<button name="fold" type="button" title="Hide the keys" aria-label="Hide the keys"></button>
+				<button name="sound" type="button" title="Sound and MIDI" aria-label="Sound and MIDI">⚙︎</button>
+			</menu>`;
+		this.$vst = document.createElement("piano-vst");
+		const $layout = document.createElement("piano-layout");
+		const attrs = { "root-octave": MIN_OCTAVE, octaves: MAX_OCTAVE - MIN_OCTAVE + 1, "keyboard-octave": this.rootOctave, "show-notes": true, "no-center": "", "input-mouse": true, "input-keyboard": true, "input-midi": true, "output-midi": true };
+		for (const [k, v] of Object.entries(attrs)) $layout.setAttribute(k, v);
+		this.$vst.append($layout);
+		this.append(this.$vst);
+		this.$fold = this.querySelector('[name="fold"]');
+		this.$notes = this.querySelector('output[name="notes"]');
+		this.querySelector('[name="down"]').addEventListener("click", () => this.shift(-1));
+		this.querySelector('[name="up"]').addEventListener("click", () => this.shift(1));
+		this.$fold.addEventListener("click", () => this.toggleAttribute("folded"));
+		this.querySelector('[name="sound"]').addEventListener("click", () => this.toggleAttribute("settings"));
+		this._onResize = () => this.fit();
+		this._onPlay = (e) => this.playNotes(e.detail);
+		this._onShow = (e) => this.show(e.detail?.midi || []);
+		this._onKey = (e) => this.onKey(e);
+		this._timers = new Set();
+		// what sounds, by name, in the bar: also notes from a MIDI keyboard off screen
+		this._sounding = new Map();
+		const onNote = (e) => {
+			if (e.target !== this.$layout || e.detail?.demo) return;
+			e.type === "noteon" ? this._sounding.set(e.detail.midi, e.detail.name) : this._sounding.delete(e.detail.midi);
+			this.showSounding();
+		};
+		this.$vst.addEventListener("noteon", onNote);
+		this.$vst.addEventListener("noteoff", onNote);
+		this.$vst.addEventListener("sustainon", () => this.showSounding());
+		this.$vst.addEventListener("sustainoff", () => this.showSounding());
+		// arrows on the focused keyboard move the dock, not the keyboard's own range
+		this.$vst.addEventListener("keydown", (e) => {
+			if (!this.$layout?.contains(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+			if (e.key === "ArrowUp" || e.key === "ArrowRight") this.shift(1);
+			else if (e.key === "ArrowDown" || e.key === "ArrowLeft") this.shift(-1);
+			else return;
+			e.preventDefault();
+			e.stopPropagation();
+		}, true);
+		// lessons light keys to play: bring them on screen once your hands are off the keys
+		this._follow = new MutationObserver(() => this.queueFollow());
+		$layout.addEventListener("pointerup", () => this._followPending && this.queueFollow());
+		$layout.addEventListener("pointercancel", () => this._followPending && this.queueFollow());
+	}
+	showSounding() {
+		const names = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
+		const pedal = this.$layout?.hasAttribute("sustain");
+		this.$notes.textContent = names.join(" ") + (pedal ? (names.length ? " · " : "") + "pedal" : "");
 	}
 
 	/* a demo: played on the keys so you see and hear it; quests ignore notes marked demo */
 	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false } = {}) {
 		const $l = this.$layout;
-		if (!$l) return;
+		if (!$l || !midi.length) return;
+		const later = (fn, ms) => {
+			const t = setTimeout(() => (this._timers.delete(t), fn()), ms);
+			this._timers.add(t);
+		};
 		// hidden: for ear training, sound only, no keys lit
 		if (hidden) {
-			const send = (type, m) => $l.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { ...$l.getMidiNoteInfo(m), demo: true } }));
+			const send = (type, m) => $l.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { ...$l.getMidiNoteInfo(m), velocity: 100, channel: 0, source: "api", demo: true } }));
 			midi.forEach((m, i) => {
-				setTimeout(() => send("noteon", m), i * gap);
-				setTimeout(() => send("noteoff", m), i * gap + duration);
+				later(() => send("noteon", m), i * gap);
+				later(() => send("noteoff", m), i * gap + duration);
 			});
 			return;
 		}
 		this.show(midi);
+		const run = (this._demoRun = (this._demoRun || 0) + 1);
 		midi.forEach((m, i) => {
-			const note = () => ({ ...$l.getMidiNoteInfo(m), demo: true });
-			setTimeout(() => $l.playNote(note()), i * gap);
-			setTimeout(() => $l.stopNote(note()), i * gap + duration);
+			const source = `demo:${run}:${i}`;
+			later(() => $l.playNote({ midi: m, source, demo: true }), i * gap);
+			later(() => $l.stopNote({ midi: m, source }), i * gap + duration);
 		});
 	}
 	/* open the dock and move it so these notes are on screen */
 	show(midi) {
 		if (!midi.length) return;
 		this.removeAttribute("folded");
-		const low = Math.floor(Math.min(...midi) / 12);
-		const high = Math.floor(Math.max(...midi) / 12);
-		if (low < this.rootOctave || high >= this.rootOctave + this.octaves) {
-			this.setAttribute("root-octave", Math.max(MIN_OCTAVE, Math.min(low, high - this.octaves + 1)));
-			this.fit();
-		}
+		this.view(midi, true);
+	}
+	/* move the view so these notes are on screen, the fewest keys away */
+	view(midi, smooth) {
+		const n = this.keys;
+		const lo = whiteIndex(Math.min(...midi));
+		const hi = whiteIndex(Math.max(...midi));
+		const from = this.fromIndex;
+		if (lo >= from && hi < from + n) return;
+		const span = hi - lo + 1;
+		const start = span >= n ? lo : lo - Math.floor((n - span) / 2);
+		this.scrollToIndex(start, smooth);
+	}
+	queueFollow() {
+		if (this._followQueued) return;
+		this._followQueued = true;
+		requestAnimationFrame(() => {
+			this._followQueued = false;
+			if (this.$layout?._pointers?.size) return void (this._followPending = true);
+			this._followPending = false;
+			const lit = (sel) => [...this.$layout.querySelectorAll(sel)].map((n) => Number(n.getAttribute("midi")));
+			const now = lit('piano-note[quest-hint], piano-note[jam-hint="now"]');
+			const midi = now.length ? now : lit("piano-note[jam-hint]");
+			if (midi.length) this.view(midi, true);
+		});
 	}
 	onKey(e) {
 		const $l = this.$layout;
 		if (!$l?.keyIsPianoKey || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
 		if ($l.contains(e.target)) return; // focused: it listens itself
 		if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-		if (!$l.keyboardTable || !$l.keyIsPianoKey(e.key)) return;
-		e.type === "keydown" ? $l.onKeydown(e) : $l.onKeyup(e);
+		if (e.type === "keyup") return $l.onKeyup(e); // lets go of whatever that key started
+		if ($l.keyIsPianoKey(e.key)) $l.onKeydown(e);
 	}
 	get $layout() {
-		return this.querySelector("piano-layout");
+		return this.$vst?.querySelector("piano-layout");
 	}
+	/* ‹ ›: an octave down or up, for the view and the computer keys */
 	shift(by) {
-		const root = Math.max(MIN_OCTAVE, Math.min(MAX_OCTAVE - this.octaves + 1, this.rootOctave + by));
+		const root = Math.max(MIN_OCTAVE, Math.min(MAX_OCTAVE, this.rootOctave + by));
 		this.setAttribute("root-octave", root);
-		this.fit();
 	}
-	fit() {
+	get fromIndex() {
+		return this._fromIndex ?? 0;
+	}
+	scrollToIndex(index, smooth = false) {
 		const $l = this.$layout;
 		if (!$l) return;
-		const octaves = this.octaves;
-		this.style.setProperty("--white-keys", octaves * 7);
-		if ($l.getAttribute("octaves") != octaves) $l.setAttribute("octaves", octaves);
-		if ($l.getAttribute("root-octave") != this.rootOctave) $l.setAttribute("root-octave", this.rootOctave);
+		index = Math.max(0, Math.min(TOTAL_WHITE - this.keys, Math.round(index)));
+		this._fromIndex = index;
+		const from = whiteAt(index);
+		this.setAttribute("from", from);
+		const $first = $l.querySelector(`piano-note[midi="${LOW}"]`);
+		const $note = $l.querySelector(`piano-note[midi="${from}"]`);
+		if (!$first || !$note) return;
+		const left = $note.offsetLeft - $first.offsetLeft;
+		if (Math.abs($l.scrollLeft - left) < 1) return;
+		smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? $l.scrollTo({ left, behavior: "smooth" }) : ($l.scrollLeft = left);
+	}
+	fit(first = false) {
+		const $l = this.$layout;
+		if (!$l) return;
+		const n = this.keys;
+		const center = this._fromIndex === undefined ? null : this.fromIndex + this._keys / 2;
+		this._keys = n;
+		this.style.setProperty("--white-keys", n);
+		// in px from our own width (container query units cost a layout per touch on phones)
+		const width = this.clientWidth || window.innerWidth;
+		const margin = parseFloat(getComputedStyle($l).marginLeft) * 2 || 8;
+		$l.style.setProperty("--note-width", `${Math.floor(((width - margin) / n) * 100) / 100}px`);
+		this.setAttribute("keys", n);
 		this.$fold.textContent = this.hasAttribute("folded") ? "▴" : "▾";
+		this.$fold.setAttribute("aria-label", this.hasAttribute("folded") ? "Show the keys" : "Hide the keys");
+		if ($l.getAttribute("keyboard-octave") != this.rootOctave) $l.setAttribute("keyboard-octave", this.rootOctave);
+		let index;
+		if (first) {
+			// an explicit root-octave starts there; else middle C in the middle
+			index = this.hasAttribute("root-octave") || this.hasAttribute("octaves") ? whiteIndex(this.rootOctave * 12) : whiteIndex(60) - Math.floor(n / 2);
+		} else {
+			index = center === null ? whiteIndex(this.rootOctave * 12) : Math.round(center - n / 2);
+		}
+		// sizes settle on the next frame
+		requestAnimationFrame(() => this.scrollToIndex(index));
 	}
 	static get observedAttributes() {
-		return ["folded"];
+		return ["folded", "root-octave", "octaves"];
 	}
-	attributeChangedCallback() {
-		this.$fold && this.fit();
+	attributeChangedCallback(name, oldVal, newVal) {
+		if (!this.$fold || oldVal === newVal) return;
+		if (name === "folded") {
+			if (newVal !== null) this.$vst.panic?.();
+			return this.fit();
+		}
+		if (name === "root-octave") {
+			this.$layout?.setAttribute("keyboard-octave", this.rootOctave);
+			return this.scrollToIndex(whiteIndex(this.rootOctave * 12), true);
+		}
+		this.fit();
 	}
 }

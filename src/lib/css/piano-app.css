@@ -1,7 +1,9 @@
 /* <piano-app>: the instrument dock, always at the bottom, full width,
-   keys sized so the shown octaves fit the screen exactly */
+   keys sized so the white keys it shows (--white-keys, set by the dock) fit
+   the screen exactly; the rest wait to the sides, moved to by the dock */
 piano-app {
 	flex: none;
+	max-width: 100%;
 	position: relative;
 	z-index: 10;
 	display: flex;
@@ -35,35 +37,94 @@ piano-app > menu button {
 piano-app > menu button:active {
 	background: rgb(255 255 255 / 0.25);
 }
-piano-app > menu button[name="fold"] {
-	margin-left: auto;
-}
+
 piano-app piano-vst {
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
 }
 piano-app piano-layout {
-	--note-width: min(3.2rem, calc((100vw - 0.5rem) / var(--white-keys, 14)));
-	justify-content: center;
+	/* set in px by the dock from its width; this is only the first paint */
+	--note-width: calc((100vw - 0.5rem) / var(--white-keys, 8));
 	--piano-height: clamp(8rem, 30dvh, 18rem);
 	--piano-note-height-ratio: 0.6;
 	--color-note-outline: #3a362f;
-	padding: 0 0.25rem 0.25rem;
-	overflow: hidden;
+	margin: 0 0.25rem 0.25rem;
+	padding: 0;
+	/* scrolled by the dock only: a finger on the keys plays, slides glide */
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior: contain;
+	touch-action: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
 	opacity: 1;
+	outline: none;
+}
+piano-app piano-layout:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: -2px;
+}
+/* what sounds now, by name, between the buttons */
+piano-app > menu output[name="notes"] {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	text-align: center;
+	font-size: 0.95rem;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.85;
 }
 piano-app[folded] piano-vst,
 piano-app:not([settings]) piano-audio,
-piano-app:not([settings]) piano-settings {
+piano-app:not([settings]) piano-midi {
 	display: none;
 }
 piano-app piano-audio,
-piano-app piano-settings {
+piano-app piano-midi {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.5rem;
 	padding: 0.3rem 0.5rem;
 	color: var(--color-note-white);
+	min-width: 0;
+}
+/* <piano-midi>: MIDI keyboard status and pick */
+piano-midi {
+	align-items: center;
+	font-size: 0.9rem;
+}
+piano-midi p[name="status"] {
+	flex: 1 1 100%;
+	margin: 0;
+	line-height: 1.35;
+}
+piano-midi[state="unsupported"] p[name="status"] {
+	opacity: 0.8;
+}
+piano-midi label {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	min-width: 0;
+}
+piano-midi [hidden] {
+	display: none !important;
+}
+piano-midi button,
+piano-midi select {
+	font: inherit;
+	min-height: 2.25rem;
+	max-width: 100%;
+}
+piano-midi output[name="last"]:empty,
+piano-midi[state="unsupported"] output[name="last"] {
+	display: none;
+}
+piano-midi[pedal] output[name="last"]::after {
+	content: " · pedal";
 }
 piano-app select {
 	font: inherit;
@@ -73,14 +134,27 @@ piano-app select {
 /* landscape phone: short screen, keep the keys but slimmer */
 @media (orientation: landscape) and (max-height: 500px) {
 	piano-app piano-layout {
-		--piano-height: 40dvh;
+		--piano-height: 46dvh;
 	}
-	piano-app > menu {
-		padding-block: 0.15rem;
+	/* the buttons move to a rail beside the keys, so the height goes to the page */
+	piano-app:not([folded]) {
+		flex-direction: row;
+		padding-left: env(safe-area-inset-left);
 	}
-	piano-app > menu button {
-		min-height: 2rem;
-		padding-block: 0;
+	piano-app:not([folded]) > menu {
+		flex-direction: column;
+		justify-content: flex-start;
+		padding: 0.2rem;
+	}
+	piano-app:not([folded]) > menu > * {
+		margin: 0 !important;
+	}
+	piano-app:not([folded]) > menu output[name="notes"] {
+		display: none;
+	}
+	piano-app:not([folded]) > :not(menu) {
+		flex: 1 1 auto;
+		min-width: 0;
 	}
 	/* a phone on its side: the page and the keys, nothing else */
 	body > div > header:has(+ #content) {
