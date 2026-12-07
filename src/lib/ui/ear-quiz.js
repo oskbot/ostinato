@@ -61,7 +61,7 @@ export default class EarQuiz extends HTMLElement {
 		this.current = null;
 		this.innerHTML = `
 			<header><strong>Listen</strong><output>${this.rounds} to go</output></header>
-			<button name="listen" aria-keyshortcuts="Space">▶ Play a chord</button>
+			<button name="listen" accesskey="p">▶ Play a chord</button>
 			<menu>${this.kinds.map((k) => `<button name="answer" value="${k}">${KINDS[k].label}<small>${KINDS[k].hint}</small></button>`).join("")}</menu>
 			<p></p>`;
 		this.$listen = this.querySelector('[name="listen"]');

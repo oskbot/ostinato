@@ -24,9 +24,9 @@
   Children: buttons you put inside start the bar (a menu button, say);
   anything else joins the end of the settings.
 
-  Shortcuts: its buttons carry aria-keyshortcuts for <key-shortcuts> to run:
-  ← → octave, Shift+← → transpose, h show/hide the keys, ? settings, and
-  Escape closes the settings, else hides the keys.
+  Shortcuts: native accesskeys, so plain keys only ever play the piano:
+  h shows or hides the keys, s opens the settings, , and . an octave down / up.
+  The settings are a modal <dialog>: Escape or a tap outside closes them.
 
   Events: noteon / noteoff bubble up from the keyboard, as everywhere.
   Listens on document: notes:play { midi, gap, duration, hidden },
@@ -80,7 +80,6 @@ export default class PianoApp extends HTMLElement {
 		queueMicrotask(() => this.fit(true));
 	}
 	disconnectedCallback() {
-		document.removeEventListener("pointerdown", this._outside);
 		window.removeEventListener("resize", this._onResize);
 		document.removeEventListener("notes:play", this._onPlay);
 		document.removeEventListener("notes:show", this._onShow);
@@ -96,30 +95,35 @@ export default class PianoApp extends HTMLElement {
 			<menu>
 				<output name="notes" aria-live="off"></output>
 				<button name="key" type="button" title="Transposed: open the settings" hidden></button>
-				<button name="fold" type="button" title="Hide the keys" aria-label="Hide the keys"></button>
-				<button name="sound" type="button" title="Piano settings" aria-label="Piano settings" aria-expanded="false" aria-keyshortcuts="?">${icon("settings")}</button>
+				<button name="fold" type="button" title="Hide the keys" aria-label="Hide the keys" accesskey="h"></button>
+				<button name="sound" type="button" title="Piano settings" aria-label="Piano settings" aria-expanded="false" accesskey="s">${icon("settings")}</button>
 			</menu>
-			<form name="settings" aria-label="Piano settings">
+			<dialog name="settings" aria-label="Piano settings" closedby="any"><form name="settings" method="dialog">
 				<fieldset name="octave">
 					<legend>Octave</legend>
-					<button name="down" type="button" title="Lower octave" aria-label="Lower octave" aria-keyshortcuts="ArrowLeft">${icon("left")}</button>
+					<button name="down" type="button" title="Lower octave" aria-label="Lower octave" accesskey=",">${icon("left")}</button>
 					<output name="octave"></output>
-					<button name="up" type="button" title="Higher octave" aria-label="Higher octave" aria-keyshortcuts="ArrowRight">${icon("right")}</button>
+					<button name="up" type="button" title="Higher octave" aria-label="Higher octave" accesskey=".">${icon("right")}</button>
 				</fieldset>
 				<fieldset name="transpose">
 					<legend>Transpose</legend>
-					<button name="lower" type="button" title="Transpose down" aria-label="Transpose down" aria-keyshortcuts="Shift+ArrowLeft">${icon("minus")}</button>
+					<button name="lower" type="button" title="Transpose down" aria-label="Transpose down">${icon("minus")}</button>
 					<output name="transpose"></output>
-					<button name="raise" type="button" title="Transpose up" aria-label="Transpose up" aria-keyshortcuts="Shift+ArrowRight">${icon("plus")}</button>
-					<button name="reset" type="button" title="Back to C" aria-label="Back to C" aria-keyshortcuts="Shift+ArrowDown">C</button>
+					<button name="raise" type="button" title="Transpose up" aria-label="Transpose up">${icon("plus")}</button>
+					<button name="reset" type="button" title="Back to C" aria-label="Back to C">C</button>
 				</fieldset>
-			</form>`;
+			</form></dialog>`;
 		this.querySelector("menu").prepend(...own.filter((el) => el.localName === "button"));
 		this.$settings = this.querySelector('form[name="settings"]');
+		this.$dialog = this.querySelector('dialog[name="settings"]');
 		this.$settings.addEventListener("submit", (e) => e.preventDefault());
-		// a tap outside the floating settings closes them
-		this._outside = (e) => this.hasAttribute("settings") && !this.contains(e.target) && this.removeAttribute("settings");
-		document.addEventListener("pointerdown", this._outside);
+		// Escape, or a tap on the backdrop (where closedby isn't known yet), closes it
+		this.$dialog.addEventListener("close", () => this.removeAttribute("settings"));
+		this.$dialog.addEventListener("click", (e) => {
+			if (e.target !== this.$dialog) return;
+			const r = this.$dialog.getBoundingClientRect();
+			if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) this.$dialog.close();
+		});
 		this.$octave = this.querySelector('output[name="octave"]');
 		this.$transpose = this.querySelector('output[name="transpose"]');
 		this.$key = this.querySelector('button[name="key"]');
@@ -205,12 +209,12 @@ export default class PianoApp extends HTMLElement {
 		this.querySelector('[name="reset"]').hidden = !t;
 		this.$layout?.setAttribute("modal-shift", t);
 	}
-	/* which shortcut does what right now: Escape closes the settings, else hides the keys */
-	showShortcuts() {
-		const settings = this.hasAttribute("settings");
-		const folded = this.hasAttribute("folded");
-		this.$gear.setAttribute("aria-keyshortcuts", settings ? "? Escape" : "?");
-		this.$fold.setAttribute("aria-keyshortcuts", !settings && !folded ? "h Escape" : "h");
+	/* the settings attribute and the dialog go together */
+	showSettings() {
+		const open = this.hasAttribute("settings");
+		this.$gear.setAttribute("aria-expanded", String(open));
+		if (open && !this.$dialog.open && this.isConnected) this.$dialog.showModal();
+		if (!open && this.$dialog.open) this.$dialog.close();
 	}
 	showSounding() {
 		const names = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
@@ -321,7 +325,6 @@ export default class PianoApp extends HTMLElement {
 		this.$fold.innerHTML = icon(this.hasAttribute("folded") ? "up" : "down");
 		this.$fold.setAttribute("aria-label", this.hasAttribute("folded") ? "Show the keys" : "Hide the keys");
 		this.$fold.title = this.$fold.getAttribute("aria-label");
-		this.showShortcuts();
 		if ($l.getAttribute("keyboard-octave") != this.rootOctave) $l.setAttribute("keyboard-octave", this.rootOctave);
 		let index;
 		if (first) {
@@ -340,8 +343,7 @@ export default class PianoApp extends HTMLElement {
 		if (!this.$fold || oldVal === newVal) return;
 		if (name === "transpose") return this.showOctave();
 		if (name === "names") return newVal ? this.$layout?.setAttribute("names", newVal) : this.$layout?.removeAttribute("names");
-		this.showShortcuts();
-		if (name === "settings") return this.$gear.setAttribute("aria-expanded", String(newVal !== null));
+		if (name === "settings") return this.showSettings();
 		if (name === "folded") {
 			if (newVal !== null) this.$vst.panic?.();
 			return this.fit();

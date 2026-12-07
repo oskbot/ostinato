@@ -32,7 +32,7 @@ Every part of ostinato is a custom HTML element: attributes in, DOM events out, 
 ## Around the site
 
 - [`<link-preview>`](/docs/components/link-preview): cards for links in text
-- [`<key-shortcuts>`](/docs/components/key-shortcuts): shortcuts from `aria-keyshortcuts`
+- [`<key-shortcuts>`](/docs/components/key-shortcuts): the page's accesskey shortcuts
 
 ## Older
 

@@ -117,7 +117,7 @@
 	let look = $state("auto");
 	onMount(() => import("#lib/store/theme.js").then(({ theme }) => (look = theme())));
 	const pick = async (t) => ((look = t), (await import("#lib/store/theme.js")).setTheme(t));
-	afterNavigate(() => document.getElementById("site-menu")?.hidePopover?.());
+	afterNavigate(() => document.getElementById("site-menu")?.close?.());
 </script>
 
 <main id="content" class="content">
@@ -127,7 +127,7 @@
 <!-- the big piano stays mounted while you move between pages; the way
      around the site is its first button, under your thumb -->
 <piano-app folded
-	><button name="menu" type="button" popovertarget="site-menu" aria-label="Menu" title="Menu">{@html icon("menu")}</button>
+	><button name="menu" type="button" onclick={() => document.getElementById("site-menu").showModal()} aria-haspopup="dialog" aria-label="Menu" title="Menu" accesskey="m">{@html icon("menu")}</button>
 	<fieldset name="keys">
 		<legend>Computer keys</legend>
 		<p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p>
@@ -135,12 +135,12 @@
 	</fieldset>
 	<p><a href={resolve("/docs/midi")}>Help with MIDI keyboards</a> · <a href={resolve("/docs/keys")}>computer keys</a></p></piano-app
 >
-<nav id="site-menu" popover aria-label="ostinato">
+<dialog id="site-menu" closedby="any" aria-label="Menu" onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}><nav aria-label="ostinato">
 	<a href={resolve("/")} aria-current={here === resolve("/") ? "page" : undefined}><strong>ostinato</strong></a>
 	{#each menu as [label, href, full]}
 		<a href={resolve(href)} data-full={full ? "" : undefined} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
 	{/each}
-	<button type="button" name="ask" onclick={() => (document.getElementById("site-menu").hidePopover(), document.getElementById("ai-sheet").showPopover())}>Ask the AI</button>
+	<button type="button" name="ask" onclick={() => (document.getElementById("site-menu").close(), document.getElementById("ai-sheet").showPopover())}>Ask the AI</button>
 	<fieldset>
 		<legend>Look</legend>
 		{#each [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] as [t, label]}
@@ -152,7 +152,7 @@
 		<button type="button" aria-pressed={!open} onclick={() => setOpen(false)}>Lessons</button>
 		<button type="button" aria-pressed={open} onclick={() => setOpen(true)}>Everything</button>
 	</fieldset>
-</nav>
+</nav></dialog>
 <!-- the AI you bring, a sheet over the page that keeps talking as you move around -->
 <section id="ai-sheet" popover="manual" aria-label="Ask the AI"
 	><button name="close" type="button" popovertarget="ai-sheet" popovertargetaction="hide" aria-label="Close" title="Close">{@html icon("down")}</button
@@ -200,6 +200,7 @@
 	/* the menu: a sheet from the bottom, over the keys */
 	#site-menu {
 		inset: auto 0 0 0;
+		max-height: 100dvh;
 		width: 100%;
 		max-width: 32rem;
 		margin: 0 auto;
@@ -210,13 +211,13 @@
 		color: var(--color-text);
 		box-shadow: 0 -0.4rem 1.5rem rgb(0 0 0 / 0.25);
 	}
-	#site-menu:popover-open {
+	#site-menu > nav {
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;
 	}
 	#site-menu::backdrop {
-		background: rgb(0 0 0 / 0.35);
+		background: rgb(0 0 0 / 0.6);
 	}
 	#site-menu button[name="ask"] {
 		min-height: 3rem;

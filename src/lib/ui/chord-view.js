@@ -54,7 +54,7 @@ export default class ChordView extends HTMLElement {
 			<key-map notes="${c.notes.join(" ")}" octaves="2" play="none"></key-map>
 			<ol>${c.parts.map((p) => `<li><b>${pretty(p.note)}</b><small>${p.interval}</small></li>`).join("")}</ol>
 			<menu>
-				<button name="play" aria-keyshortcuts="Space">▶ Hear it</button>
+				<button name="play" accesskey="p">▶ Hear it</button>
 				<button name="arpeggio">One by one</button>
 			</menu>`;
 		this.querySelector('[name="play"]').addEventListener("click", () => this.play(0));

@@ -11,19 +11,19 @@ The letters of your computer keyboard play the dock from anywhere on the site, u
 
 ## Shortcuts
 
+Letters alone always play. Shortcuts use the browser's own modifier with a letter: **Alt** in Chrome on Windows and Linux, **Alt+Shift** in Firefox, **Control+Option** on a Mac.
+
 | Key | What it does |
 | --- | --- |
-| ← → | the dock an octave down or up |
-| Shift ← → | transpose: every key plays a half step lower or higher |
-| Shift ↓ | back to C |
 | H | hide or show the keys |
-| ? | piano settings: sound and MIDI |
-| Escape | close what's open, else hide the keys |
-| Space | play: the band, a chord, a scale, the quiz |
-| Enter | next step, in a lesson |
+| S | piano settings: sound, MIDI, octave |
+| , . | the keys an octave down or up |
+| P | play: the band, a chord, a scale, the quiz |
+| N | next step, in a lesson |
+| Escape | close the settings or the menu |
 
-The page you're on lists its own shortcuts in the piano settings (⚙︎).
+On the keys themselves (click or tab to them), the arrows move octaves and Shift with the arrows transposes. The piano settings (⚙︎) list this page's shortcuts.
 
 ## For developers
 
-Any button with `aria-keyshortcuts` gets its key, through [`<key-shortcuts>`](/docs/components/key-shortcuts). Screen readers announce the same attribute, so a shortcut is written once.
+Shortcuts are plain `accesskey` attributes on the button they press; [`<key-shortcuts list>`](/docs/components/key-shortcuts) shows them.

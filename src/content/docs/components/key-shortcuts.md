@@ -1,15 +1,13 @@
 ---
 title: "<key-shortcuts>"
-description: "Keyboard shortcuts written once, on the button they press, with aria-keyshortcuts."
+description: "Lists the page's shortcuts: the browser's own accesskeys, so letters stay free to play."
 ---
 
 ```html
-<key-shortcuts></key-shortcuts>
-<button aria-keyshortcuts="Space">▶ Play</button>
+<key-shortcuts list></key-shortcuts>
+<button accesskey="p">▶ Play</button>
 ```
 
-Any button or link with `aria-keyshortcuts` ("ArrowRight", "?", "Shift+R", "Control+K", "Space") is pressed when you type that key. Screen readers announce the same attribute, so the shortcut lives in one place.
+Shortcuts are plain HTML `accesskey`. The browser presses the button when you hold its modifier and the letter: Alt in Chrome on Windows and Linux, Alt+Shift in Firefox, Control+Option on a Mac. Plain letters only ever play the piano, so the two never clash. Screen readers announce accesskeys too.
 
-It stays out of the way: not while you type in a field, not for a key something else already took, not for hidden or disabled buttons, not Space or Enter on a focused button, and Escape closes an open menu or card first. The first match wins. One or many on a page; keys are handled once.
-
-`list` shows the page's shortcuts as a `<dl>`, kept fresh. Event out: `shortcut { key, target }` on the element, before its click. The site's own are on [computer keys](/docs/keys).
+`list` shows the shortcuts on the page as a `<dl>`, with the modifier for this browser, and keeps it fresh. The site's own are on [computer keys](/docs/keys).

@@ -72,7 +72,7 @@ export default class ScaleView extends HTMLElement {
 			<ol name="notes">${s.notes.map((n, i) => `<li><b>${pretty(n)}</b><small>${s.degrees[i]}</small></li>`).join("")}</ol>
 			<ol name="pattern">${s.pattern.map((p) => `<li>${p}</li>`).join("")}</ol>
 			<menu>
-				<button name="up" aria-keyshortcuts="Space">▶ Up</button>
+				<button name="up" accesskey="p">▶ Up</button>
 				<button name="down">Up and down</button>
 			</menu>`;
 		this.querySelector('[name="up"]').onclick = () => this.play(false);
