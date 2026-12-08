@@ -26,8 +26,12 @@ export default class LessonList extends HTMLElement {
 		this._unsub = null;
 	}
 	render(progress) {
-		const base = resolve("/").replace(/\/$/, "");
-		const pathOf = (a) => a.getAttribute("href").replace(base, "").replace(/^\//, "");
+		// the markup's hrefs are relative (tools/gen-lesson-list.mjs climbs from
+		// the page's own depth, same as every other link in a page); a.href is
+		// the browser's own resolved, absolute form, so strip the site's base
+		// from that instead of guessing at "./" or "../../"
+		const base = new URL(resolve("/"), location.href).pathname;
+		const pathOf = (a) => new URL(a.href).pathname.replace(base, "").replace(/^\//, "");
 		const steps = [...this.querySelectorAll("ol a")];
 		steps.forEach((a) => a.toggleAttribute("data-done", !!progress.steps?.[pathOf(a)]?.done));
 		// where to pick up: the step you were on, or the one after it once it's done; nothing yet, no badge
