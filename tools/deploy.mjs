@@ -2,7 +2,9 @@
 // Usage: node tools/deploy.mjs [branch] ["<who: your thread or name>"], in either order
 //   (an argument that names a local branch is the branch; who defaults to the branch)
 // Takes a lock (waits, says who holds it); refuses a dirty or mid-merge main checkout;
-// merges the branch, if given, into jamal-chords (on a conflict: aborts, says which files);
+// refuses a branch whose own worktree has uncommitted changes, or that adds no commits
+// to jamal-chords (nothing of it would be deployed); merges the branch, if given, into
+// jamal-chords (on a conflict: aborts, says which files);
 // runs ava; builds HEAD with BASE_PATH=/ostinato in its own temporary worktree (never the
 // shared build/); only then pushes oskbot main+sveltekit and puts the build on gh-pages via /tmp/ghp, synced from
 // the remote first; then waits until https://oskbot.github.io/ostinato/version.txt shows the sha.
@@ -39,6 +41,18 @@ if (git(["status", "--porcelain"]) || fs.existsSync(`${MAIN}/.git/MERGE_HEAD`)) 
 if (git(["branch", "--show-current"]) !== "jamal-chords") (say(`${MAIN} is not on jamal-chords`), process.exit(1));
 const before = git(["rev-parse", "HEAD"]);
 if (branch) {
+	const wtList = git(["worktree", "list", "--porcelain"]);
+	const blocks = wtList.split("\n\n");
+	const wt = blocks.find((b) => b.includes(`branch refs/heads/${branch}\n`) || b.endsWith(`branch refs/heads/${branch}`));
+	const wtPath = wt && wt.match(/^worktree (.+)$/m)?.[1];
+	if (wtPath && git(["status", "--porcelain"], wtPath)) {
+		say(`${wtPath} (branch ${branch}) has uncommitted changes; commit or stash first`);
+		process.exit(1);
+	}
+	if (!git(["log", "--oneline", `jamal-chords..${branch}`])) {
+		say(`${branch} adds no commits to jamal-chords; nothing to deploy`);
+		process.exit(1);
+	}
 	const merged = spawnSync("git", ["merge", "--no-edit", "-q", branch], { cwd: MAIN, encoding: "utf8" });
 	if (merged.status) {
 		const files = git(["diff", "--name-only", "--diff-filter=U"]);
