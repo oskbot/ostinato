@@ -6,7 +6,7 @@ import { icon } from "./icons.js";
   </entry-card>
   A library card: the link inside opens it, and it gets quick actions of its own.
   ▶ plays it right there; ⋯ (or a right click / long press) opens its menu:
-  Play, One by one, Show on the keys, Open, Copy link.
+  Play, One by one, Loop, Show on the keys, Open, Copy link.
   Attributes: notes (midi numbers), gap (ms between notes for ▶, 0 = together),
   label (what the buttons say it is), found (reflected by the page: collected).
   Events: card:play { midi, gap } bubbles before it plays.
@@ -24,6 +24,7 @@ export default class EntryCard extends HTMLElement {
 			<menu popover id="${id}" aria-label="${label}">
 				<li><button type="button" name="play">${icon("play")} Play</button></li>
 				<li><button type="button" name="arpeggio">${icon("arpeggio")} One by one</button></li>
+				<li><button type="button" name="loop">${icon("repeat")} Loop</button></li>
 				<li><button type="button" name="show">${icon("piano")} Show on the keys</button></li>
 				<li><button type="button" name="open">${icon("right")} Open</button></li>
 				<li><button type="button" name="copy">${icon("link")} Copy link</button></li>
@@ -47,10 +48,11 @@ export default class EntryCard extends HTMLElement {
 		if (!name || name === "more") return;
 		const midi = this.midi;
 		if (this.$menu.matches(":popover-open")) this.$menu.hidePopover();
-		if (name === "play" || name === "arpeggio") {
+		if (name === "play" || name === "arpeggio" || name === "loop") {
 			const gap = name === "arpeggio" ? 350 : Number(this.getAttribute("gap") || 0);
+			const loop = name === "loop";
 			this.dispatchEvent(new CustomEvent("card:play", { bubbles: true, detail: { midi, gap } }));
-			document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1600 } }));
+			document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1600, loop } }));
 		}
 		if (name === "show") document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi } }));
 		if (name === "open") this.querySelector("a")?.click();

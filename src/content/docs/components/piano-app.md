@@ -37,4 +37,8 @@ document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 64, 
 document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [57, 60, 64] } }));
 ```
 
+## Loop
+
+After a page plays something through `notes:play`, ↻ shows in the bar: press it and that sound repeats until you press it again, fold the keys, or a page sends `notes:stop`. Send `loop: true` to start looping straight away. A new sound while it loops takes over the loop. Loop speed (½× to 2×) is in the settings, kept in `ostinato:speed`. It fires `loop:start` and `loop:stop`.
+
 Notes it plays this way carry `demo: true`, so exercises don't count them as yours. Shortcuts are on [computer keys](/docs/keys).

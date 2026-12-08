@@ -29,7 +29,7 @@
   The settings are a modal <dialog>: Escape or a tap outside closes them.
 
   Events: noteon / noteoff bubble up from the keyboard, as everywhere.
-  Listens on document: notes:play { midi, gap, duration, hidden },
+  Listens on document: notes:play { midi, gap, duration, hidden, loop }, notes:stop (ends a loop),
   notes:show { midi }, and the computer keys (keydown / keyup) unless
   you're typing in a field.
 */
@@ -82,6 +82,8 @@ export default class PianoApp extends HTMLElement {
 	disconnectedCallback() {
 		window.removeEventListener("resize", this._onResize);
 		document.removeEventListener("notes:play", this._onPlay);
+		document.removeEventListener("notes:stop", this._onStop);
+		clearTimeout(this._loopTimer);
 		document.removeEventListener("notes:show", this._onShow);
 		document.removeEventListener("keydown", this._onKey);
 		document.removeEventListener("keyup", this._onKey);
@@ -94,6 +96,7 @@ export default class PianoApp extends HTMLElement {
 		this.innerHTML = `
 			<menu>
 				<output name="notes" aria-live="off"></output>
+				<button name="loop" type="button" aria-pressed="false" title="Loop the last sound" aria-label="Loop the last sound" hidden>${icon("repeat")}</button>
 				<button name="key" type="button" title="Transposed: open the settings" hidden></button>
 				<button name="fold" type="button" title="Hide the keys" aria-label="Hide the keys" accesskey="h"></button>
 				<button name="sound" type="button" title="Piano settings" aria-label="Piano settings" aria-expanded="false" accesskey="s">${icon("settings")}</button>
@@ -106,6 +109,12 @@ export default class PianoApp extends HTMLElement {
 					<button name="down" type="button" title="Lower octave" aria-label="Lower octave" accesskey=",">${icon("left")}</button>
 					<output name="octave"></output>
 					<button name="up" type="button" title="Higher octave" aria-label="Higher octave" accesskey=".">${icon("right")}</button>
+				</fieldset>
+				<fieldset name="speed">
+					<legend>Loop speed</legend>
+					<button name="slower" type="button" title="Slower" aria-label="Slower">${icon("minus")}</button>
+					<output name="speed"></output>
+					<button name="faster" type="button" title="Faster" aria-label="Faster">${icon("plus")}</button>
 				</fieldset>
 				<fieldset name="transpose">
 					<legend>Transpose</legend>
@@ -161,6 +170,15 @@ export default class PianoApp extends HTMLElement {
 			this.toggleAttribute("folded");
 			if (this.hasAttribute("folded")) this.removeAttribute("settings");
 		});
+		// ↻ repeats the last sound a page played, at the loop speed, until pressed again
+		this.$loop = this.querySelector('[name="loop"]');
+		this.$loop.addEventListener("click", () => (this.hasAttribute("looping") ? this.stopLoop() : this.startLoop()));
+		this.$speed = this.querySelector('output[name="speed"]');
+		this.querySelector('[name="slower"]').addEventListener("click", () => this.setSpeed(this.speed - 0.25));
+		this.querySelector('[name="faster"]').addEventListener("click", () => this.setSpeed(this.speed + 0.25));
+		this.setSpeed(Number(localStorage.getItem("ostinato:speed")) || 1);
+		this._onStop = () => this.stopLoop();
+		document.addEventListener("notes:stop", this._onStop);
 		this.$gear = this.querySelector('[name="sound"]');
 		this.$gear.addEventListener("click", () => {
 			this.toggleAttribute("settings");
@@ -168,7 +186,7 @@ export default class PianoApp extends HTMLElement {
 			if (this.hasAttribute("settings")) this.removeAttribute("folded");
 		});
 		this._onResize = () => this.fit();
-		this._onPlay = (e) => this.playNotes(e.detail);
+		this._onPlay = (e) => this.playNotes(e.detail || {});
 		this._onShow = (e) => this.show(e.detail?.midi || []);
 		this._onKey = (e) => this.onKey(e);
 		this._timers = new Set();
@@ -231,9 +249,44 @@ export default class PianoApp extends HTMLElement {
 	}
 
 	/* a demo: played on the keys so you see and hear it; quests ignore notes marked demo */
-	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false } = {}) {
+	setSpeed(v) {
+		this.speed = Math.min(2, Math.max(0.5, v));
+		try { localStorage.setItem("ostinato:speed", String(this.speed)); } catch (e) {}
+		this.$speed.textContent = `${this.speed}×`;
+	}
+	/** play the last sound again and again; each round waits for the one before to end */
+	startLoop() {
+		if (!this._last) return;
+		this.setAttribute("looping", "");
+		this.$loop.setAttribute("aria-pressed", "true");
+		this.dispatchEvent(new CustomEvent("loop:start", { bubbles: true, detail: this._last }));
+		const round = () => {
+			if (!this.hasAttribute("looping")) return;
+			const { midi, gap = 0, duration = 1400 } = this._last;
+			this.playNotes({ ...this._last, again: true });
+			const period = midi.length > 1 && gap ? midi.length * gap : duration + 500;
+			this._loopTimer = setTimeout(round, period / this.speed);
+		};
+		round();
+	}
+	stopLoop() {
+		clearTimeout(this._loopTimer);
+		if (!this.hasAttribute("looping")) return;
+		this.removeAttribute("looping");
+		this.$loop?.setAttribute("aria-pressed", "false");
+		this.dispatchEvent(new CustomEvent("loop:stop", { bubbles: true }));
+	}
+	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false } = {}) {
 		const $l = this.$layout;
 		if (!$l || !midi.length) return;
+		// a new sound is the one ↻ repeats; asking for a loop starts it, a loop going on takes it over
+		if (!again && !hidden) {
+			this._last = { midi, gap, duration };
+			this.$loop.hidden = false;
+			if (loop || this.hasAttribute("looping")) return (clearTimeout(this._loopTimer), this.startLoop());
+		}
+		// faster loops play faster
+		if (again) (gap /= this.speed), (duration = Math.max(200, duration / this.speed));
 		const later = (fn, ms) => {
 			const t = setTimeout(() => (this._timers.delete(t), fn()), ms);
 			this._timers.add(t);
@@ -353,7 +406,7 @@ export default class PianoApp extends HTMLElement {
 		if (name === "names") return newVal ? this.$layout?.setAttribute("names", newVal) : this.$layout?.removeAttribute("names");
 		if (name === "settings") return this.showSettings();
 		if (name === "folded") {
-			if (newVal !== null) this.$vst.panic?.();
+			if (newVal !== null) (this.stopLoop(), this.$vst.panic?.());
 			return this.fit();
 		}
 		if (name === "root-octave") {

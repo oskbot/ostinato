@@ -263,3 +263,14 @@ piano-app form[name="settings"] button[hidden] { display: none; }
 	piano-app form[name="settings"] > fieldset { flex-wrap: nowrap; }
 	piano-app form[name="settings"] output { flex: 1; text-align: center; }
 }
+
+/* ↻ the last sound, again and again: lit while it loops */
+piano-app > menu button[name="loop"][aria-pressed="true"] {
+	background: var(--color-hint, gold);
+	color: #000;
+}
+piano-app output[name="speed"] {
+	min-width: 3rem;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}

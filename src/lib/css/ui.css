@@ -508,3 +508,9 @@ body > div > header > button[name="menu"] {
 @media (max-width: 24rem) {
 	body > div > header li:not(:last-child) { display: none; }
 }
+
+/* Next and the exercise read as one block: nothing shows through between them */
+#content > .page:has(> quest-list:only-of-type) > nav.steps {
+	background: var(--color-bg);
+	box-shadow: 0 0 0 0.6rem var(--color-bg);
+}
