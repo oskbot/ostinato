@@ -10,7 +10,10 @@
 // - a root-relative link (/progress) must climb from the page's own depth, the
 //   way SvelteKit's resolve() already does for the chrome around it (depth 0:
 //   "./progress"; two folders down: "../../progress") so a page's own links read
-//   the same as the bar and menu around it; BASE_PATH never enters it.
+//   the same as the bar and menu around it; BASE_PATH never enters it. Applies
+//   to a raw <a href="/…"> dropped straight into the markdown too (an example,
+//   lesson-list's static list), not only a markdown [link](/…): prerendering
+//   with BASE_PATH set refuses an absolute path that isn't under it.
 // - literal { and } (in prose, in code, in a custom element's JSON attribute)
 //   are Svelte template syntax; marked's own escaping only covers < > & " ',
 //   so after marked runs we entity-escape every { and } in the result. Markup
@@ -31,6 +34,7 @@ export const depthOf = (path) => (path ? path.split("/").length - 1 : 0);
 export const renderMarkdown = (body, depth = 0) => {
 	const seen = new Map();
 	const up = depth ? "../".repeat(depth) : "./";
+	const climb = (html) => html.replace(/href="\/(?!\/)/g, `href="${up}`);
 	const marked = new Marked({
 		renderer: {
 			heading(token) {
@@ -65,7 +69,11 @@ export const renderMarkdown = (body, depth = 0) => {
 			},
 		},
 	});
-	return escapeBraces(marked.parse(body));
+	// a link written as markdown ([x](/y)) went through the renderer above
+	// already; a raw <a href="/y"> dropped straight into the markdown (an
+	// example in the docs, lesson-list's own static list) didn't, so it
+	// still needs the climb from here
+	return climb(escapeBraces(marked.parse(body)));
 };
 
 export const markdownPages = () => ({
