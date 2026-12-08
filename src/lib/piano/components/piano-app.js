@@ -272,14 +272,18 @@ export default class PianoApp extends HTMLElement {
 			const name = document.createElement(entry ? "a" : "strong");
 			if (entry) name.href = `${this.getAttribute("chord-library") || "/library/chords"}/${entry.slug}`;
 			name.textContent = this._chord;
-			this.$notes.replaceChildren(name, " " + text);
+			const rest = document.createElement("span");
+			rest.textContent = text;
+			this.$notes.replaceChildren(name, rest);
 			this.setAttribute("chord", this._chord);
 		} else if (this._chord && (!held.length || (releasing && held.length < 3))) {
 			this._chordTimer = setTimeout(() => ((this._chord = null), this.removeAttribute("chord"), this.showSounding()), 1500);
 		} else {
 			this._chord = null;
 			this.removeAttribute("chord");
-			this.$notes.textContent = text;
+			const span = document.createElement("span");
+			span.textContent = text;
+			this.$notes.replaceChildren(...(text ? [span] : []));
 			if (held.length >= 3) {
 				const hint = document.createElement("small");
 				hint.textContent = "no name yet";
