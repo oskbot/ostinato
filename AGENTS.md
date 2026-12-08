@@ -16,7 +16,7 @@ Never edit the main checkout (`/home/osk/piano/sctlib-piano`, branch `jamal-chor
 
 ## Landing (only when your lead says so)
 
-`node tools/deploy.mjs <topic>`: it waits its turn, merges your branch into `jamal-chords`, tests, builds, pushes, deploys and waits until the site serves it. If the merge conflicts it stops: merge `jamal-chords` into your branch, fix, run it again. Then check your change on https://oskbot.github.io/ostinato/.
+`node tools/deploy.mjs <topic>`: it waits its turn, merges your branch into `jamal-chords`, tests, builds, pushes, deploys and waits until the site serves it. If the merge conflicts it stops: merge `jamal-chords` into your branch, fix (a conflict in `src/lib/i18n/*.json`: `node tools/i18n-sort.mjs` keeps both sides), run it again. Then check your change on https://oskbot.github.io/ostinato/.
 
 ## Gotchas
 
