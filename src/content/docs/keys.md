@@ -17,7 +17,7 @@ Letters alone always play. Shortcuts use the browser's own modifier with a lette
 | --- | --- |
 | H | hide or show the keys |
 | S | piano settings: sound, MIDI, octave |
-| K | search: opens the menu with the search field ready |
+| K | search: opens the menu with the search field ready. **Ctrl+K** (**⌘K** on a Mac) does too, without the modifier above, even while typing |
 | , . | the keys an octave down or up |
 | P | play: the band, a chord, a scale, the quiz |
 | N | next step, in a lesson |

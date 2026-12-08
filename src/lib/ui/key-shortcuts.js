@@ -11,6 +11,8 @@
   Attributes:
   - list: show them as a <dl>, key then what it does (the element's
     aria-label, title or text). Kept fresh while it is on screen.
+    An element with aria-keyshortcuts="Control+K Meta+K" also shows
+    that second way in: "Search · Ctrl+K" (⌘K on a Mac).
 */
 import { ui } from "../i18n/index.js";
 const mac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -19,6 +21,12 @@ const firefox = () => /Firefox\//.test(navigator.userAgent);
 export const modifier = () => (mac() ? "Ctrl+Option" : firefox() ? "Alt+Shift" : "Alt");
 const shown = (el) => (el.checkVisibility ? el.checkVisibility() : !!el.getClientRects().length) || !!el.closest("piano-app");
 const label = (el) => el.getAttribute("aria-label") || el.title || el.textContent.trim();
+/* a second way in, from aria-keyshortcuts: "Control+K Meta+K" is Ctrl+K (⌘K on a Mac) */
+const also = (el) => {
+	const keys = (el.getAttribute("aria-keyshortcuts") || "").split(/\s+/).filter(Boolean);
+	const k = keys.find((k) => k.startsWith(mac() ? "Meta+" : "Control+"));
+	return k ? " · " + k.replace("Meta+", "⌘").replace("Control+", ui("key_ctrl") + "+") : "";
+};
 
 export default class KeyShortcuts extends HTMLElement {
 	connectedCallback() {
@@ -42,7 +50,7 @@ export default class KeyShortcuts extends HTMLElement {
 			const what = label(el);
 			if (!what || seen.has(key) || el.disabled || !shown(el)) continue;
 			seen.add(key);
-			rows.push(`<dt><kbd>${key}</kbd></dt><dd>${what.replace(/</g, "&lt;")}</dd>`);
+			rows.push(`<dt><kbd>${key}</kbd></dt><dd>${(what + also(el)).replace(/</g, "&lt;")}</dd>`);
 		}
 		this.innerHTML = rows.length ? `<p>${ui("shortcuts_with", { key: modifier() })}</p><dl>${rows.join("")}</dl>` : "";
 	}

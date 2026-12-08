@@ -166,7 +166,21 @@
 	});
 	const openMenu = () => document.getElementById("site-menu").showModal();
 	const closeMenu = () => document.getElementById("site-menu").close();
-	const openSearch = () => (openMenu(), document.querySelector("#site-menu input").focus());
+	const openSearch = () => {
+		const menu = document.getElementById("site-menu");
+		if (!menu.open) menu.showModal();
+		menu.querySelector("input").focus();
+	};
+	// Ctrl+K (⌘K on a Mac) opens the search too, from anywhere, a field or the keys included
+	onMount(() => {
+		const onKey = (e) => {
+			if (e.key.toLowerCase() !== "k" || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.ctrlKey && e.metaKey)) return;
+			e.preventDefault();
+			openSearch();
+		};
+		document.addEventListener("keydown", onKey, true);
+		return () => document.removeEventListener("keydown", onKey, true);
+	});
 
 	// the menu's search: the first few results as you type, all of them on /search
 	let query = $state("");
@@ -192,7 +206,7 @@
 			</ol>
 		</nav>
 	{/if}
-	<button name="search" type="button" onclick={openSearch} aria-haspopup="dialog" aria-label={t(lang, "search")} title={t(lang, "search")} accesskey="k">{@html icon("search")}</button>
+	<button name="search" type="button" onclick={openSearch} aria-haspopup="dialog" aria-label={t(lang, "search")} title={t(lang, "search")} accesskey="k" aria-keyshortcuts="Control+K Meta+K">{@html icon("search")}</button>
 	<button name="menu" type="button" onclick={openMenu} aria-haspopup="dialog" aria-label={t(lang, "menu")} title={t(lang, "menu")} accesskey="m">{@html icon("menu")}</button>
 </header>
 
