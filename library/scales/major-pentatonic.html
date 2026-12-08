@@ -9,12 +9,15 @@
 		<meta name="mobile-web-app-capable" content="yes" />
 		<link rel="icon" href="../../favicon.svg" />
 		<script>
-			// the language and note names before anything draws (store/lang.js keeps them after);
+			// the language and note names before anything draws (store/settings.js keeps them after,
+			// and the keys from before it until it is first built);
 			// the page is prerendered in English. In another language its interface words stay unpainted
 			// (visibility, so nothing moves) until the layout has put them in German or French: only
 			// lang="en" text (lessons, theory) and the logo show at once. At most 4 s, whatever happens.
 			try {
-				var ids = ["en", "de", "fr"], l = localStorage.getItem("ostinato:lang"), n = localStorage.getItem("ostinato:names"), h = document.documentElement;
+				var ids = ["en", "de", "fr"], s = {}, h = document.documentElement;
+				try { s = JSON.parse(localStorage.getItem("ostinato:settings")) || {}; } catch (e) {}
+				var l = s.$type ? s.lang : localStorage.getItem("ostinato:lang"), n = s.$type ? s.names : localStorage.getItem("ostinato:names");
 				if (ids.indexOf(l) < 0) l = (navigator.languages || [navigator.language]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).filter(function (x) { return ids.indexOf(x) >= 0; })[0] || "en";
 				h.lang = l;
 				h.dataset.names = ["letters", "german", "solfege"].indexOf(n) >= 0 ? n : { en: "letters", de: "german", fr: "solfege" }[l];
@@ -31,7 +34,7 @@
 			html[data-wait] :is([data-ui="box"], [data-ui="box"] *) { visibility: visible; color: transparent !important; }
 		</style>
 		<!-- said what you play on: the dock will open its keys on pages that play (piano-app.css keeps their room) -->
-		<script>try { if (localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
+		<script>try { var d = JSON.parse(localStorage.getItem("ostinato:device")) || {}; if (d.$type ? d.input : localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
 		<link href="../../_app/immutable/entry/start.CIDdh5NY.js" rel="modulepreload">
 		<link href="../../_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
@@ -40,21 +43,23 @@
 		<link href="../../_app/immutable/chunks/RflfSlrP.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/CXJHAYA-.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../../_app/immutable/entry/app.fED9um_h.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/0.C2BXS5vZ.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DfHP-Mmi.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.CQ3wPA3m.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/IqY8a5vU.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/mGcSqhau.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BoMNnkpx.js" rel="modulepreload">
-		<link href="../../_app/immutable/chunks/ccOZWjse.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/B6_hoIqY.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/3ghnZ7Ip.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/DdvY0Syz.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/DcG6NQR5.js" rel="modulepreload">
-		<link href="../../_app/immutable/chunks/BHBrSkjU.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/11.CObR-edr.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/a2LYE06M.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BasXoA4a.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bi9MyhlZ.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/11.DYWD7BRd.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/N8v-FZWA.js" rel="modulepreload">
-		<link href="../../_app/immutable/chunks/de2Ix_ge.js" rel="modulepreload">
-		<link href="../../_app/immutable/chunks/b5sE06Y1.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CWbhthvv.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D990ey2n.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/DzabIxz1.js" rel="modulepreload">
 		<!--nbjoz6--><meta property="og:title" content="Major pentatonic scale"/> <meta name="description" content="open, sunny, can't go wrong. The major scale without its two awkward notes. Every note sounds good over the chord, which is why it's the first thing to improvise with. The black keys alone are one."/> <meta name="ostinato:notes" content="C D E G A C"/><!----><title>Major pentatonic scale · ostinato</title>
 		<link href="../../_app/immutable/assets/ex.Bxhgju_G.css" rel="stylesheet">
@@ -71,17 +76,17 @@
 			
 			<script>
 				{
-					__sveltekit_s6ng34 = {
+					__sveltekit_4yh0ez = {
 						base: new URL("../..", location).pathname.slice(0, -1),
-						version: "1796753915176",
+						version: "1796755418368",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../../_app/immutable/entry/start.CIDdh5NY.js").then(async (kit) => {
-						kit.init(__sveltekit_s6ng34);
-						const app = await import("../../_app/immutable/entry/app.fED9um_h.js");
+						kit.init(__sveltekit_4yh0ez);
+						const app = await import("../../_app/immutable/entry/app.DfHP-Mmi.js");
 						kit.start(app, element, {
 							node_ids: [0, 11],
 							data: [null,null],
