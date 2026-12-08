@@ -34,6 +34,17 @@ For GitHub Pages under a sub path: `BASE_PATH=/ostinato npm run build`.
 - `src/routes/`: the SvelteKit shell (menu, page loader). Kept thin. The library: `/library/chords/<kind>` (`major-seventh`, lowercase words) and `/library/chords/<chord>` (`Dbmaj7`, `Fsharpm7`, starting with a capital) share one route; `/library/notes/<note>`, `/library/scales/<id>?key=`, `/library/intervals/<id>`.
 - `static/`: files served as they are.
 
+## When a concept is done
+
+A note, interval, chord, chord kind, scale, rhythm or new concept is done when all seven are true:
+1. It has a page of its own, with its own address.
+2. You can hear it on that page.
+3. You can play it yourself; the app listens and answers.
+4. You can move it to any of the twelve notes using the same root control everywhere.
+5. The page links to what it is made of and what it is part of: an interval in a chord, a chord in a scale.
+6. A lesson step introduces it. Its page starts there and lets you go deeper a little at a time.
+7. You can play it again, then play it moved: again, loop, next key, every root. No counters or scores; you stop when you want.
+
 ## Writing a page
 
 Plain markdown, with the components dropped in as HTML. No CSS in pages: no `<style>`, `style=` or `class=` (`tests/content.js` checks). Pages look right because the app shell, the page shell and the components style themselves; if a page needs a look, it belongs in a component or the shell. The keyboard at the bottom is the instrument, so a lesson needs no keyboard of its own: the dock opens on pages that play (quests, the band, quizzes) and folds on pages you read.

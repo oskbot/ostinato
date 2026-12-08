@@ -2,6 +2,8 @@
 
 Read the README first (what the app is, where things are, code style). This is how to work here.
 
+For any learning concept, check [When a concept is done](README.md#when-a-concept-is-done).
+
 ## Your own checkout
 
 Never edit the main checkout (`/home/osk/piano/sctlib-piano`, branch `jamal-chords`). Make your own with `node /home/osk/piano/sctlib-piano/tools/worktree.mjs <topic>` (it makes `/home/osk/piano/ostinato-<topic>` on branch `<topic>`, `node_modules` linked) and stay in the files your brief names.
