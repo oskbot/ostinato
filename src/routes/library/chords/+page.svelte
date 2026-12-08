@@ -18,7 +18,6 @@
 </svelte:head>
 
 <Shell shell="index" label={ui("nav_library")} title={ui("nav_chords")} line={ui("chords_intro")}>
-<p>{ui("chords_by_kind")}</p>
 
 {#each KINDS as k}
 	{@const all = chordsOfKind(k.id)}

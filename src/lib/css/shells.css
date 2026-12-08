@@ -18,6 +18,9 @@
 */
 
 #content {
+	/* its paddings, by name (defaults.css uses them), for what reaches the band's edges */
+	--band-pad-x: clamp(1.1rem, 5vw, 4rem);
+	--band-pad-bottom: 2rem;
 	container: band / size;
 	/* the same width with or without a scrollbar, so nothing shifts sideways between pages */
 	scrollbar-gutter: stable;
@@ -41,8 +44,7 @@
 }
 /* a phone: the head as small as it can be while it still says where you are.
    The name is sized so nearly every title fits one line at 390 without
-   getting small; an empty line takes no room; an index
-   page's intro keeps to three lines (screen readers still get all of it) */
+   getting small; an empty line takes no room */
 @container band (width < 50rem) {
 	[data-shell] > [data-slot="head"] {
 		margin-bottom: 0.9rem;
@@ -60,13 +62,6 @@
 	}
 	[data-shell] > [data-slot="head"] > [data-slot="line"]:empty {
 		display: none;
-	}
-	[data-shell="index"] > [data-slot="head"] > [data-slot="line"] {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		overflow: hidden;
-		font-size: 1rem;
 	}
 }
 /* a workspace is the tool: its name is in the bar's "you are in", so the head
@@ -211,11 +206,18 @@
 		bottom: auto;
 		margin: 0 0 1.2rem;
 	}
+	/* the Next row is part of the frame: a band the full width, flush on the dock,
+	   opaque, nothing showing under or below it. It reaches over the band's own
+	   side and bottom padding to get there; being in the flow, it is the page's
+	   last thing, so every line above it scrolls clear of it. */
 	[data-shell="entry"] > [data-slot="next"] {
 		position: sticky;
-		bottom: 0.5rem;
+		bottom: calc(-1 * var(--band-pad-bottom));
 		z-index: 2;
-		margin-top: 1.5rem;
+		margin: 1.5rem calc(-1 * var(--band-pad-x)) calc(-1 * var(--band-pad-bottom));
+		max-width: none;
+		padding: 0.5rem var(--band-pad-x);
+		box-shadow: none;
 	}
 }
 @container band (width < 50rem) and (height < 30rem) {

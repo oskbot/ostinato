@@ -44,7 +44,8 @@
 
 <article data-shell={shell} bind:this={el}>
 	<header data-slot="head">
-		<p data-slot="label">{#if typeof label === "function"}{@render label()}{:else}{label}{/if}</p>
+		<!-- what kind of page this is; an index page is named by its title and the bar already -->
+		{#if shell !== "index"}<p data-slot="label">{#if typeof label === "function"}{@render label()}{:else}{label}{/if}</p>{/if}
 		<h1 lang={titleLang}>{#if typeof title === "function"}{@render title()}{:else}{title}{/if}</h1>
 		<!-- always there, so what follows starts at one height -->
 		<p data-slot="line" lang={lineLang}>{line}</p>

@@ -1,6 +1,7 @@
 ---
 title: "Components"
 description: "The web components ostinato is made of: plain HTML elements, attributes in, DOM events out."
+line: "The elements ostinato is made of."
 ---
 
 Every part of ostinato is a custom HTML element: attributes in, DOM events out, styled by tag and state attributes, no shadow DOM, no framework inside. They're meant to work on any page, and to be published on npm.
