@@ -23,7 +23,7 @@ A card in the library. The link inside opens the entry; along its foot, ▶ play
 
 ## The menu
 
-Play, One by one, Loop, Show on the keys, Open, Copy link. It is a native popover: Escape or a tap anywhere else closes it.
+Play, One by one, Loop, Show on the keys, Open, Copy link. With no link inside (a sound with no page), there is no Open or Copy link. It is a native popover: Escape or a tap anywhere else closes it.
 
 ## Events
 

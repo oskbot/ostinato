@@ -5,6 +5,7 @@
 	import { SCALES, ROOTS, scaleById, buildScale, relatives, twins, chordsOf } from "#lib/music/scales.js";
 	import { chordBySlug } from "#lib/music/library.js";
 	import { pretty } from "#lib/music/chords.js";
+	import KeepToggle from "#lib/KeepToggle.svelte";
 	let { data } = $props();
 
 	let root = $state("C");
@@ -34,6 +35,8 @@
 </svelte:head>
 
 <scale-view scale={scale.id} {root}></scale-view>
+
+<KeepToggle id="scale:{scale.id}" notes={s.midi} name="{pretty(root)} {scale.name.toLowerCase()}" extra={{ root }} />
 
 <p>{scale.about}</p>
 {#if scale.aka}<p class="aka">Also called {scale.aka.join(", ")}.</p>{/if}

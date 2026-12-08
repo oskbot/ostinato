@@ -7,6 +7,7 @@
   Attributes:
     notes    note names to mark, low to high: "C E G", "A C E", "C Eb G", "G B D F".
              Each one is the next key up with that name, so "G B D F" climbs.
+             A midi number is that exact key: "52 60 67" (a voicing as played).
     marks    words under the marked keys, one per note: "1 3 5" (fingers),
              "root 3rd 5th"; "_" leaves one blank
     from     the first key shown (default: the C at or below the first note)
@@ -75,9 +76,14 @@ export default class KeyMap extends HTMLElement {
 
 	/* the marked notes as midi, climbing from around middle C */
 	get midi() {
-		const names = (this.getAttribute("notes") || "").split(/\s+/).filter((n) => pc(n) >= 0);
 		let prev = null;
-		return names.map((n) => (prev = prev === null ? 60 + pc(n) : prev + ((pc(n) - (prev % 12) + 12) % 12 || 12)));
+		return this.names.map((n, i) => (prev = this._exact[i] ?? (prev === null ? 60 + pc(n) : prev + ((pc(n) - (prev % 12) + 12) % 12 || 12))));
+	}
+	/* the notes as names; a midi number (52) is that exact key, named by its sharp */
+	get names() {
+		const tokens = (this.getAttribute("notes") || "").split(/\s+/).filter((n) => /^\d+$/.test(n) || pc(n) >= 0);
+		this._exact = tokens.map((n) => (/^\d+$/.test(n) ? Number(n) : undefined));
+		return tokens.map((n) => (/^\d+$/.test(n) ? NAMES[Number(n) % 12] : n));
 	}
 	get range() {
 		const midi = this.midi;
@@ -94,7 +100,7 @@ export default class KeyMap extends HTMLElement {
 	render() {
 		const view = this.getAttribute("view") || "keys";
 		const midi = this.midi;
-		const names = (this.getAttribute("notes") || "").split(/\s+/).filter((n) => pc(n) >= 0);
+		const names = this.names;
 		const marks = (this.getAttribute("marks") || "").split(/\s+/).filter(Boolean).map((m) => (m === "_" ? "" : m));
 		const labels = this.getAttribute("labels") || "marked";
 		const { from, to } = this.range;

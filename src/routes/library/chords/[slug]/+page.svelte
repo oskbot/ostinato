@@ -2,6 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { chords, chordBySlug } from "#lib/music/library.js";
 	import { pages, tidyTitle } from "#lib/content.js";
+	import KeepToggle from "#lib/KeepToggle.svelte";
 	let { data } = $props();
 	const chord = $derived(chordBySlug(data.slug));
 	const lessons = $derived(chord.lessons.map((path) => pages.find((p) => p.path === path)).filter(Boolean));
@@ -16,6 +17,8 @@
 </svelte:head>
 
 <chord-view name={chord.symbol}></chord-view>
+
+<KeepToggle id="chord:{chord.slug}" notes={chord.voicing} name={chord.label} />
 
 <p>{chord.about}</p>
 

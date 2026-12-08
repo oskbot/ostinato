@@ -33,6 +33,21 @@ export const add = (kind, id) => {
 	document.dispatchEvent(new CustomEvent("collection:new", { detail: { kind, id, key } }));
 	return true;
 };
+/** what you found, by day, newest first: [{ day: "2026-12-08", items: [{ kind, id, at }] }] (days in local time) */
+const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const history = (state = read()) => {
+	const days = new Map();
+	Object.entries(state)
+		.map(([key, at]) => ({ kind: key.split(":")[0], id: key.slice(key.indexOf(":") + 1), at: String(at) }))
+		.filter((x) => !Number.isNaN(Date.parse(x.at)))
+		.sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+		.forEach((x) => {
+			const day = dayOf(new Date(x.at));
+			if (!days.has(day)) days.set(day, []);
+			days.get(day).push(x);
+		});
+	return [...days].map(([day, items]) => ({ day, items }));
+};
 export const subscribe = (fn) => {
 	const on = () => fn(read());
 	const onStorage = (e) => e.key === KEY && fn(read());

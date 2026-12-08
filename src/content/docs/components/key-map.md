@@ -17,7 +17,7 @@ Some piano keys with notes marked: for showing, not playing. Tap it to hear them
 
 | Attribute | |
 | --- | --- |
-| `notes` | names, low to high; each is the next key up with that name, so "G B D F" climbs |
+| `notes` | names, low to high; each is the next key up with that name, so "G B D F" climbs. A midi number is that exact key: `52 55 60` |
 | `marks` | a word under each marked key; `_` leaves one blank |
 | `from` | the first key drawn (default the C at or below the first note) |
 | `octaves` | how many to draw (default what the notes need) |

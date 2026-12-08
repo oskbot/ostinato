@@ -54,5 +54,20 @@
 	"band_forming": "Les accords se forment encore. Commence par la note de basse, puis ajoute le reste.",
 	"band_late": "Tu arrives en retard ; sens l'accord sur le temps, pas après. Regarde déjà le suivant.",
 	"band_rushing": "Tu presses un peu. Laisse d'abord le groupe poser le temps.",
-	"band_steady": "Pile sur le temps. Bien régulier. Essaie sans les touches allumées."
+	"band_steady": "Pile sur le temps. Bien régulier. Essaie sans les touches allumées.",
+	"nav_favourites": "Favoris",
+	"keep": "Garder",
+	"keep_notes": "Garder ces notes",
+	"keep_entry": "Garder {name}",
+	"fav_intro": "Les sons que tu as gardés, les plus récents d'abord. Pendant que des notes sonnent, touche ☆ dans la barre au-dessus des touches. Sur la page d'un accord, d'une gamme ou d'un intervalle, touche Garder.",
+	"fav_empty": "Rien de gardé pour l'instant.",
+	"fav_remove": "Retirer {name}",
+	"fav_no_name": "pas encore de nom",
+	"fav_bass": "{note} à la basse",
+	"fav_about": "Les sons que tu as gardés, pour les rejouer.",
+	"found_title": "Ce que tu as trouvé",
+	"found_empty": "Rien encore. Tiens un accord ou deux notes sur les touches, n'importe où dans l'app, et il apparaît ici.",
+	"kind_chord": "accord",
+	"kind_interval": "intervalle",
+	"kind_scale": "gamme"
 }

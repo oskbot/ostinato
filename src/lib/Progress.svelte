@@ -1,6 +1,7 @@
 <script>
 	import { pathSteps } from "#lib/content.js";
 	import { subscribe, reset } from "#lib/store/progress.js";
+	import Found from "#lib/Found.svelte";
 
 	let progress = $state(null);
 	$effect(() => subscribe((s) => (progress = s)));
@@ -10,6 +11,8 @@
 </script>
 
 <p><meter min="0" max={total} value={done}></meter> {done} of {total} steps done, kept on this device.</p>
+
+<Found />
 
 {#if done}<p class="over"><button type="button" onclick={forget}>Start over</button></p>{/if}
 
