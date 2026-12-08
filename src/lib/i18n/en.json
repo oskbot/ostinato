@@ -383,5 +383,18 @@
 	"sketch_copy_failed": "Couldn't copy: use the address bar.",
 	"sketch_open": "Open in the sketchpad",
 	"roll_note": "{name}, bar {bar} beat {beat}, {len} beats",
-	"roll_note_one": "{name}, bar {bar} beat {beat}, 1 beat"
+	"roll_note_one": "{name}, bar {bar} beat {beat}, 1 beat",
+	"fav_inversion_1": "first inversion",
+	"fav_inversion_2": "second inversion",
+	"fav_inversion_3": "third inversion",
+	"fav_empty_dock": "Nothing kept yet: while notes sound, tap ☆ in the bar.",
+	"keep_practise": "Practise {name}",
+	"keep_play": "Play {name}: {notes}",
+	"keep_played": "✓ {name}",
+	"keep_played_say": "Yes, that's {name}.",
+	"keep_sketch": "Add {name} to the sketch",
+	"keep_sketch_short": "Sketch",
+	"keep_added": "Added {name} to the sketch.",
+	"keep_added_short": "Open the Sketchpad",
+	"keep_in_sketch": "✓ In the sketch"
 }

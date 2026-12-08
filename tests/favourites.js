@@ -56,3 +56,41 @@ test.serial("what you found, by day, newest first", (t) => {
 	t.deepEqual(days[0].items.map((x) => `${x.kind}:${x.id}`), ["scale:blues", "interval:minor-3rd"]);
 	t.deepEqual(history({}), []);
 });
+
+test.serial("a kept voicing is played in any octave, its bass lowest", async (t) => {
+	const { listen, hear, named, playedVoicing } = await import("../src/lib/ui/quest-match.js");
+	const play = (notes, at = 0) => {
+		const hands = listen();
+		notes.forEach((m) => hear(hands, "noteon", named(m), at));
+		return hands;
+	};
+	const kept = [52, 55, 60]; // C/E: E G C
+	t.true(playedVoicing(kept, play([52, 55, 60]), 10));
+	t.true(playedVoicing(kept, play([64, 67, 72]), 10), "an octave up");
+	t.true(playedVoicing(kept, play([40, 55, 60, 67].slice(0, 3)), 10), "spread out, E still lowest");
+	t.false(playedVoicing(kept, play([48, 52, 55]), 10), "C lowest is another inversion");
+	t.false(playedVoicing(kept, play([52, 55, 60, 62]), 10), "a note too many");
+	t.false(playedVoicing(kept, play([52, 55]), 10), "not all of it");
+	t.true(playedVoicing([60, 63], play([72, 75]), 10), "two notes work the same");
+	t.true(playedVoicing([60, 61, 66], play([60, 61, 66]), 10), "and notes with no name");
+});
+test.serial("a favourite is named, inversions too", async (t) => {
+	const { describe } = await import("../src/lib/favourite.js");
+	const f = describe({ id: "notes:52,55,60", kind: "notes", ref: "52,55,60", notes: [52, 55, 60] });
+	t.is(f.title, "C/E");
+	t.is(f.label, "C/E, C major, first inversion");
+	t.is(f.href, "/library/chords/C");
+	t.is(describe({ id: "notes:60,61,66", kind: "notes", notes: [60, 61, 66] }).sub, "no name yet");
+});
+test.serial("+ Sketch adds a bar after the stored sketch's last note, until it's full", async (t) => {
+	const { appendToSketch, sketchNotes } = await import("../src/lib/favourite.js");
+	const { decode, MAX_BARS } = await import("../src/lib/music/clip.js");
+	let text = appendToSketch(null, sketchNotes({ notes: [52, 55, 60] }));
+	t.deepEqual(decode(text)[0].notes.map((n) => [n.midi, n.step, n.len]), [[52, 0, 16], [55, 0, 16], [60, 0, 16]]);
+	text = appendToSketch("1/90/4.4/2/p0/0-4-60/6-2-62", sketchNotes({ notes: [57, 60], gap: 500 }));
+	const c = decode(text)[0];
+	t.is(c.bars, 2);
+	t.deepEqual(c.notes.slice(-2).map((n) => [n.midi, n.step]), [[57, 16], [60, 18]], "in a new bar after the last note");
+	for (let next; (next = appendToSketch(text, sketchNotes({ notes: [60] }))); ) text = next;
+	t.is(decode(text)[0].bars, MAX_BARS, "it fills up to the last bar, then says no (null)");
+});

@@ -2,11 +2,9 @@ import { hintsOn } from "../store/hints.js";
 import { ui, pageLang } from "../i18n/index.js";
 import { moreMenu } from "./more-menu.js";
 import { MIDI_NOTES } from "../piano/midi-gm.js";
-import { listen, hear, check } from "./quest-match.js";
+import { listen, hear, check, BEAT_MS } from "./quest-match.js";
 import { icon } from "./icons.js";
 
-// how long a finished step stays up before the next one shows
-const BEAT_MS = 900;
 
 /*
   <quest-list quests='[
