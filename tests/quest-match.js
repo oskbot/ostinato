@@ -74,3 +74,28 @@ test("a chord counts when it's those notes and no others", (t) => {
 test("any key is any key", (t) => {
 	t.true(play({ type: "pressAnyNote" }, tap([61])));
 });
+
+test("a flat-spelled target is matched by pitch, not spelling", (t) => {
+	// the keys and the midi they sound; the quest is written the flat way
+	const keys = { Db: 61, Eb: 63, Gb: 66, Ab: 68, Bb: 70 };
+	for (const [flat, midi] of Object.entries(keys)) {
+		t.true(play({ type: "pressNoteName", name: flat }, tap([midi])), `${flat} (press)`);
+		const seq = { type: "sequence", tokens: [name(flat), name("C")] };
+		t.true(play(seq, tap([midi, 60])), `${flat} then C (sequence)`);
+		const chord = { type: "chord", tokens: [name("C"), name(flat)], windowMs: 1200 };
+		t.true(play(chord, [[60, 0], [midi, 20]]), `C + ${flat} (chord)`);
+	}
+});
+
+test("the parser's other enharmonic spellings still find their key", (t) => {
+	// Cb = B, Fb = E, E# = F, B# = C
+	t.true(play({ type: "pressNoteName", name: "Cb" }, tap([59])));
+	t.true(play({ type: "pressNoteName", name: "Fb" }, tap([64])));
+	t.true(play({ type: "pressNoteName", name: "E#" }, tap([65])));
+	t.true(play({ type: "pressNoteName", name: "B#" }, tap([60])));
+});
+
+test("a flat target does not light up on the wrong key", (t) => {
+	t.false(play({ type: "pressNoteName", name: "Db" }, tap([60])));
+	t.false(play({ type: "pressNoteName", name: "Db" }, tap([62])));
+});

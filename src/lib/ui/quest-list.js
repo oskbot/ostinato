@@ -2,7 +2,7 @@ import { hintsOn } from "../store/hints.js";
 import { ui, pageLang } from "../i18n/index.js";
 import { moreMenu } from "./more-menu.js";
 import { MIDI_NOTES } from "../piano/midi-gm.js";
-import { listen, hear, check, BEAT_MS } from "./quest-match.js";
+import { listen, hear, check, BEAT_MS, pc } from "./quest-match.js";
 import { icon } from "./icons.js";
 
 
@@ -347,7 +347,7 @@ export default class QuestList extends HTMLElement {
     document.querySelectorAll("piano-layout").forEach((layout) => {
       const notes = [...layout.querySelectorAll("piano-note[midi]")].sort((a, b) => a.getAttribute("midi") - b.getAttribute("midi"));
       if (q.type === "pressNoteName") {
-        notes.filter((n) => n.getAttribute("name")?.toUpperCase() === tokens[0].value).forEach((n) => n.setAttribute("quest-hint", ""));
+        notes.filter((n) => pc(n.getAttribute("name")) === pc(tokens[0].value)).forEach((n) => n.setAttribute("quest-hint", ""));
         return;
       }
       // named notes: one voicing, rising from the first fitting root near the middle
@@ -356,7 +356,7 @@ export default class QuestList extends HTMLElement {
       for (const t of tokens) {
         const hit = notes.find((n) =>
           t.kind === "midi" ? Number(n.getAttribute("midi")) === t.value
-            : n.getAttribute("name")?.toUpperCase() === t.value && Number(n.getAttribute("midi")) >= floor);
+            : pc(n.getAttribute("name")) === pc(t.value) && Number(n.getAttribute("midi")) >= floor);
         if (!hit) continue;
         hit.setAttribute("quest-hint", "");
         if (t.kind === "name") floor = Number(hit.getAttribute("midi")) + 1;

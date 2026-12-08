@@ -1,3 +1,5 @@
+import { pcOf } from "../music/scales.js";
+
 /*
   When does a note finish a quest? Pure rules, so they can be tested.
   The point: someone playing on purpose passes; someone noodling doesn't.
@@ -32,8 +34,15 @@ export const around = (hands, now, ms) => {
 	return [...notes.values()];
 };
 
+// a quest is matched by pitch, never by spelling: C# and Db are the same key.
+// pcOf wants an upper-case letter and a lower-case b (not B) for a flat; -1 for junk.
+export const pc = (name) => {
+	const m = /^([A-G])(#{0,2}|b{0,2})$/i.exec(String(name || "").trim());
+	return m ? pcOf(m[1].toUpperCase() + m[2].toLowerCase()) : -1;
+};
+
 export const matches = (note, target) =>
-	!!target && (target.kind === "midi" ? note.midi === target.value : target.kind === "name" && (note.name || "").toUpperCase() === target.value);
+	!!target && (target.kind === "midi" ? note.midi === target.value : target.kind === "name" && pc(note.name) === pc(target.value));
 
 const targetOf = (q) =>
 	q.type === "pressNote" ? { kind: "midi", value: q.midi } : q.type === "pressNoteName" ? { kind: "name", value: (q.name || "").toUpperCase() } : null;
