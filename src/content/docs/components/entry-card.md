@@ -11,7 +11,7 @@ A card in the library. The link inside opens the entry; along its foot, ▶ play
 </entry-card>
 ```
 
-<entry-card notes="57 60 64" label="A minor"><a href="/library/chords/Am"><strong>Am</strong> A C E</a></entry-card>
+<entry-card notes="57 60 64" label="A minor"><a href="../../library/chords/Am"><strong>Am</strong> A C E</a></entry-card>
 
 ## Attributes
 
