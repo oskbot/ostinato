@@ -16,14 +16,14 @@
 		<link href="../../_app/immutable/chunks/B2CRzqpY.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/B1YVMW9v.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../../_app/immutable/entry/app.BpCtyjPu.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/0.Da7R_O3b.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.Dndnc25J.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.nydp7MbS.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/UffnyOmZ.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/CgxoxcMc.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BexAgY64.js" rel="modulepreload">
-		<link href="../../_app/immutable/chunks/__KmKsAa.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/2.XrxI7eS0.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DNUXurrn.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/2.B3IwwAnk.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/aN-ZYLvG.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BsljA0wV.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BD4WQW-R.js" rel="modulepreload">
@@ -32,13 +32,13 @@
 		<link href="../../_app/immutable/assets/ex.CBTTqfYr.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/content.bcQwLo2j.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/progress.C2xy0W0r.css" rel="stylesheet">
-		<link href="../../_app/immutable/assets/0.BpQ0Y7dF.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/0.BKi6fnif.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/2.CXROIoxq.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><header><a href="../../" aria-label="ostinato, home"><!----><svg data-icon="piano" viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13v4"/> <path d="M14 13v4"/> <path d="M18 13v4"/> <path d="M2 13h20"/> <path d="M22 11.5A3.5 3.5 0 0 0 18.5 8a3.52 3.52 0 0 1-3.173-2A7 7 0 0 0 2 9v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z"/> <path d="M6 13v4"/></svg><!----><span>ostinato</span></a> <!--[0--><nav aria-label="You are in"><ol><!--[--><li><!--[-1--><span>nato</span><!--]--></li><li><!--[-1--><span>Docs</span><!--]--></li><li><!--[-1--><span>Components</span><!--]--></li><!--]--></ol></nav><!--]--> <button name="menu" type="button" aria-haspopup="dialog" aria-label="Menu" title="Menu" accesskey="m"><!----><svg data-icon="menu" viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16"/> <path d="M4 12h16"/> <path d="M4 19h16"/></svg><!----></button></header> <main id="content" class="content"><div class="page"><!--[--><!--[-1--><!--[--><!--[-1--><!--]--> <!--[0--><h1 class="title">&lt;piano-app></h1><!--]--> <!--[--><p>The instrument dock: thumb-sized keys across the full width of the screen, a bar to move octaves and transpose, the sound and MIDI settings behind ⚙︎, and a fold. The site has one, at the bottom, kept between pages.</p><pre class="twinkleplop language-html" data-language="html"><code><span class="l"><span class="tok punctuation">&lt;</span><span class="tok tag_name">piano-app</span><span class="tok punctuation">></span></span>
 <span class="l">  <span class="tok punctuation">&lt;</span><span class="tok tag_name">p</span><span class="tok punctuation">>&lt;</span><span class="tok tag_name">a</span> <span class="tok attr_name">href</span><span class="tok operator">=</span><span class="tok string">"/docs/midi"</span><span class="tok punctuation">></span>Help with MIDI keyboards<span class="tok punctuation">&lt;/</span><span class="tok tag_name">a</span><span class="tok punctuation">>&lt;/</span><span class="tok tag_name">p</span><span class="tok punctuation">></span></span>
-<span class="l"><span class="tok punctuation">&lt;/</span><span class="tok tag_name">piano-app</span><span class="tok punctuation">></span></span></code></pre><p>Buttons you put inside join its bar; a paragraph becomes the footer of its settings; anything else joins the end of its settings. The settings are a modal dialog in the site's shared dialog look: a header with a title and ✕, a scrolling middle, a footer.</p><h2>Attributes</h2><table><thead><tr><th>Attribute</th><th></th></tr></thead><tbody><tr><td><code>root-octave</code></td><td>the octave the ‹ › buttons and computer keys are on (4: Q plays MIDI 48)</td></tr><tr><td><code>transpose</code></td><td>semitones every key plays above itself, -11 to 11</td></tr><tr><td><code>octaves</code></td><td>show exactly this many, instead of fitting the screen</td></tr><tr><td><code>folded</code></td><td>only the bar shows</td></tr><tr><td><code>chord</code></td><td>set by it: the chord you hold, like <code>Am</code>, shown big in the bar; stays 1.5 s after you let go</td></tr><tr><td><code>settings</code></td><td>the settings are open</td></tr></tbody></table><p>It reflects <code>from</code> (MIDI number of the first key on screen) and <code>keys</code> (white keys on screen). It shows about one key per 48 px, and moves by itself to keys a lesson lights, never while you hold one.</p><h2>Events</h2><p><code>noteon</code> / <code>noteoff</code> bubble up from its keyboard. It listens on <code>document</code>:</p><pre class="twinkleplop language-js" data-language="js"><code><span class="l"><span class="tok comment">// play notes on the dock, one after the other, lit as they sound</span></span>
+<span class="l"><span class="tok punctuation">&lt;/</span><span class="tok tag_name">piano-app</span><span class="tok punctuation">></span></span></code></pre><p>Buttons you put inside join its bar; a paragraph becomes the footer of its settings; anything else joins the end of its settings. The settings are a modal dialog in the site's shared dialog look: a header with a title and ✕, a scrolling middle, a footer.</p><h2>Attributes</h2><table><thead><tr><th>Attribute</th><th></th></tr></thead><tbody><tr><td><code>root-octave</code></td><td>the octave the ‹ › buttons and computer keys are on (4: Q plays MIDI 48)</td></tr><tr><td><code>transpose</code></td><td>semitones every key plays above itself, -11 to 11</td></tr><tr><td><code>octaves</code></td><td>show exactly this many, instead of fitting the screen</td></tr><tr><td><code>folded</code></td><td>only the bar shows</td></tr><tr><td><code>quiet</code></td><td>set by it: Silent keys in its settings; what you play makes no sound, lessons and the band still do (<code>ostinato:quiet</code>)</td></tr><tr><td><code>chord</code></td><td>set by it: the chord you hold, like <code>Am</code>, shown big in the bar; stays 1.5 s after you let go</td></tr><tr><td><code>chord-library</code></td><td>path to the chord library, including the site's base path if needed; defaults to <code>/library/chords</code></td></tr><tr><td><code>settings</code></td><td>the settings are open</td></tr></tbody></table><p>Tap a chord name to open its library page. Chords without a page show as plain text. If you hold three or more notes the dock doesn't recognize as a chord, it shows “no name yet” after the notes.</p><p>It reflects <code>from</code> (MIDI number of the first key on screen) and <code>keys</code> (white keys on screen). It shows about one key per 48 px, and moves by itself to keys a lesson lights, never while you hold one.</p><h2>Events</h2><p><code>noteon</code> / <code>noteoff</code> bubble up from its keyboard. It listens on <code>document</code>:</p><pre class="twinkleplop language-js" data-language="js"><code><span class="l"><span class="tok comment">// play notes on the dock, one after the other, lit as they sound</span></span>
 <span class="l"><span class="tok identifier">document</span><span class="tok punctuation">.</span><span class="tok function">dispatchEvent</span><span class="tok punctuation">(</span><span class="tok keyword">new</span> <span class="tok class_name">CustomEvent</span><span class="tok punctuation">(</span><span class="tok string">"notes:play"</span><span class="tok punctuation">,</span> <span class="tok punctuation">{</span> <span class="tok property">detail</span><span class="tok punctuation">:</span> <span class="tok punctuation">{</span> <span class="tok property">midi</span><span class="tok punctuation">:</span> <span class="tok punctuation">[</span><span class="tok number">60</span><span class="tok punctuation">,</span> <span class="tok number">64</span><span class="tok punctuation">,</span> <span class="tok number">67</span><span class="tok punctuation">],</span> <span class="tok property">gap</span><span class="tok punctuation">:</span> <span class="tok number">300</span><span class="tok punctuation">,</span> <span class="tok property">duration</span><span class="tok punctuation">:</span> <span class="tok number">1400</span> <span class="tok punctuation">}</span> <span class="tok punctuation">}));</span></span>
 <span class="l"><span class="tok comment">// hidden: true plays without lighting (ear training)</span></span>
 <span class="l"><span class="tok comment">// move the dock so these keys are on screen</span></span>
@@ -46,17 +46,17 @@
 			
 			<script>
 				{
-					__sveltekit_1sshg8n = {
+					__sveltekit_cfoty6 = {
 						base: new URL("../..", location).pathname.slice(0, -1),
-						version: "1796744174538",
+						version: "1796744767210",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../../_app/immutable/entry/start.CpMobnBJ.js").then(async (kit) => {
-						kit.init(__sveltekit_1sshg8n);
-						const app = await import("../../_app/immutable/entry/app.BpCtyjPu.js");
+						kit.init(__sveltekit_cfoty6);
+						const app = await import("../../_app/immutable/entry/app.Dndnc25J.js");
 						kit.start(app, element, {
 							node_ids: [0, 2],
 							data: [null,null],
