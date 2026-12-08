@@ -3,10 +3,12 @@
 // A lesson is data instead: src/content/ex/practice/x.json, typed steps the
 // lesson templates draw (src/lib/lesson), in every language it has.
 import { pick, DEFAULT } from "./i18n/index.js";
+import { parseFrontmatter } from "./md.js";
 const modules = import.meta.glob("/src/content/**/*.md");
 const lessons = import.meta.glob("/src/content/**/*.json", { eager: true, import: "default" });
-// ?metadata loads only the frontmatter, so the list stays tiny
-const metadata = import.meta.glob("/src/content/**/*.md", { eager: true, query: "?metadata", import: "default" });
+// ?raw loads the file as text, so pulling just the frontmatter stays cheap
+const raw = import.meta.glob("/src/content/**/*.md", { eager: true, query: "?raw", import: "default" });
+const metadata = Object.fromEntries(Object.entries(raw).map(([file, text]) => [file, parseFrontmatter(text).metadata]));
 
 const toPath = (file) => file.replace(/^\/src\/content\//, "").replace(/\.(md|json)$/, "").replace(/(^|\/)index$/, "");
 

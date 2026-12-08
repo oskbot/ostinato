@@ -4,11 +4,4 @@ description: "Sounds you kept: chords, scales, intervals and voicings, as you pl
 line: "Sounds you kept, newest first."
 ---
 
-<script>
-	import Favourites from "#lib/Favourites.svelte";
-	import { ui } from "#lib/i18n/index.js";
-</script>
-
-{ui("fav_intro")}
-
-<Favourites />
+<favourites-list></favourites-list>

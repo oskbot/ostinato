@@ -1,8 +1,9 @@
-import { heading_slug } from "mdsvex";
+import { uniqueSlug } from "#lib/md.js";
 
 export const prerender = true;
 
-// "on this page": the headings of a markdown page, read at build time, with the ids mdsvex gives them
+// "on this page": the headings of a markdown page, read at build time, with the
+// same ids the markdown renderer gives them (tools/md-plugin.mjs, same algorithm)
 const raw = import.meta.glob("/src/content/**/*.md", { query: "?raw", import: "default" });
 const plain = (md) =>
 	md
@@ -17,11 +18,7 @@ export const load = async ({ params }) => {
 	const seen = new Map();
 	const toc = [...text.matchAll(/^(#{2,3})\s+(.+?)\s*#*$/gm)].map(([, hashes, md]) => {
 		const label = plain(md);
-		let id = heading_slug(label);
-		const n = seen.get(id) || 0;
-		seen.set(id, n + 1);
-		if (n) id += "-" + n;
-		return { depth: hashes.length, label, id };
+		return { depth: hashes.length, label, id: uniqueSlug(label, seen) };
 	});
 	return { toc };
 };

@@ -1,11 +1,7 @@
 ---
 title: "Learn piano by playing"
 description: "Short steps, each ending in music."
-heading: false
+shell: workspace
 ---
 
-<script>
-	import Home from "#lib/Home.svelte";
-</script>
-
-<Home />
+<note-scratch data-slot="tool"></note-scratch>

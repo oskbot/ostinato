@@ -936,3 +936,351 @@ scale-chords menu button[name="practise"][aria-pressed="true"] {
 	background: var(--color-hint);
 	color: #000;
 }
+
+/* <note-scratch>: Home's workspace. One quiet line, then the notes down to
+   the keys; + Sketch floats over the notes' top edge, so nothing moves as
+   you play. [data-slot="tool"] already fills the whole page for it (shells.css),
+   so the only room worth reserving before it's defined is the line itself. */
+note-scratch:not(:defined) {
+	display: block;
+	height: 2.75rem;
+}
+note-scratch {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+note-scratch > [name="line"] {
+	display: flex;
+	gap: 0.5rem 1rem;
+	align-items: center;
+	justify-content: space-between;
+	height: 2.75rem;
+	flex: none;
+	min-width: 0;
+}
+note-scratch nav {
+	display: flex;
+	gap: 1rem;
+	min-width: 0;
+}
+note-scratch nav a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+note-scratch nav a[name="continue"] {
+	font-weight: 600;
+}
+note-scratch nav,
+note-scratch nav a:last-child {
+	flex: none;
+}
+note-scratch > [name="line"] button {
+	background: var(--color-surface);
+	color: inherit;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+}
+note-scratch > [name="line"] button:disabled {
+	visibility: hidden;
+}
+note-scratch > [name="line"] > a {
+	display: inline-flex;
+	align-items: center;
+}
+note-scratch > [name="line"] :is(button, a[name="open"]) {
+	flex: none;
+	min-height: 2.75rem;
+	padding: 0 1rem;
+}
+@media (max-width: 35rem) {
+	note-scratch > [name="line"] {
+		gap: 0;
+	}
+	note-scratch nav {
+		width: 100%;
+		gap: 0.6rem;
+		justify-content: space-between;
+	}
+	note-scratch nav a {
+		font-size: 0.9rem;
+	}
+	note-scratch > [name="line"] :is(button, a[name="open"]) {
+		position: absolute;
+		top: 3rem;
+		right: 0;
+		z-index: 1;
+	}
+	note-scratch > [name="line"] a[name="open"] {
+		padding: 0;
+		font-size: 0.9rem;
+	}
+	note-scratch output {
+		max-width: 46%;
+		white-space: normal;
+	}
+}
+note-scratch output {
+	position: absolute;
+	z-index: 1;
+	top: 2.9rem;
+	left: 0;
+	right: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: 0.85rem;
+	color: var(--color-text-info);
+}
+note-scratch note-fall {
+	flex: 1 1 0;
+	margin-inline: calc(-1 * var(--band-pad-x, 1rem));
+	margin-bottom: -0.75rem;
+}
+
+/* before its JS runs: the same two lines a fresh visitor sees once it has (the
+   intro, then "nothing kept yet"), per html[lang], the way quest-list's
+   "Your turn" fallback does it; no shift once the real text replaces it */
+favourites-list:not(:defined) {
+	display: block;
+	min-height: 5.6rem;
+}
+favourites-list:not(:defined)::before {
+	content: "Tap ☆ above the keys while notes sound, or Keep on a library page.";
+	display: block;
+	margin-bottom: 1rem;
+}
+favourites-list:not(:defined)::after {
+	content: "Nothing kept yet.";
+	display: block;
+}
+html[lang="de"] favourites-list:not(:defined)::before {
+	content: "Klänge, die du behalten hast, die neuesten zuerst. Solange Töne klingen, tippe auf ☆ in der Leiste über den Tasten. Auf der Seite eines Akkords, einer Tonleiter oder eines Intervalls tippe auf Behalten.";
+}
+html[lang="de"] favourites-list:not(:defined)::after {
+	content: "Noch nichts behalten.";
+}
+html[lang="fr"] favourites-list:not(:defined)::before {
+	content: "Les sons que tu as gardés, les plus récents d'abord. Pendant que des notes sonnent, touche ☆ dans la barre au-dessus des touches. Sur la page d'un accord, d'une gamme ou d'un intervalle, touche Garder.";
+}
+html[lang="fr"] favourites-list:not(:defined)::after {
+	content: "Rien de gardé pour l'instant.";
+}
+/* <favourites-list>: a grid of kept sounds, ▶ and ⋯ from <entry-card>, ✕ to drop it */
+favourites-list ul {
+	display: grid;
+	gap: 0.8rem;
+	padding: 0;
+	list-style: none;
+}
+favourites-list li {
+	position: relative;
+}
+favourites-list li :is(a, div) {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	padding: 0.8rem 3.4rem 0 1rem;
+	color: inherit;
+	text-decoration: none;
+}
+favourites-list strong {
+	font-size: 1.5rem;
+}
+favourites-list small {
+	color: var(--color-text-info);
+}
+favourites-list key-map {
+	margin: 0.6rem -2.4rem 0 0;
+}
+favourites-list button[name="remove"] {
+	position: absolute;
+	top: 0.3rem;
+	right: 0.3rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 0;
+	border-radius: 99rem;
+	background: none;
+	color: var(--color-text-info);
+	cursor: pointer;
+}
+favourites-list button[name="remove"]:hover,
+favourites-list button[name="remove"]:focus-visible {
+	background: var(--color-bg-2);
+	color: var(--color-text);
+}
+
+/* before its JS runs: a fresh visitor's text (0 done; nothing found yet),
+   per html[lang]; the real <meter> and heading land with no shift once it does */
+progress-view:not(:defined) {
+	display: block;
+	min-height: 6.4rem;
+}
+progress-view:not(:defined)::before {
+	content: "0 of " attr(data-total) " steps done, kept on this device.";
+	display: block;
+	margin-bottom: 1.4rem;
+}
+progress-view:not(:defined)::after {
+	content: "What you found\A Nothing yet. Hold a chord or two notes on the keys, anywhere in the app, and it shows up here.";
+	white-space: pre-line;
+	display: block;
+}
+html[lang="de"] progress-view:not(:defined)::before {
+	content: "0 von " attr(data-total) " Schritten geschafft, auf diesem Gerät gespeichert.";
+}
+html[lang="de"] progress-view:not(:defined)::after {
+	content: "Was du gefunden hast\A Noch nichts. Halte einen Akkord oder zwei Töne auf den Tasten, irgendwo in der App, und er erscheint hier.";
+}
+html[lang="fr"] progress-view:not(:defined)::before {
+	content: "0 étapes sur " attr(data-total) " faites, gardées sur cet appareil.";
+}
+html[lang="fr"] progress-view:not(:defined)::after {
+	content: "Ce que tu as trouvé\A Rien encore. Tiens un accord ou deux notes sur les touches, n'importe où dans l'app, et il apparaît ici.";
+}
+/* <progress-view>: the meter, "start over", and what you've found by day */
+progress-view meter {
+	width: 100%;
+	display: block;
+	margin-bottom: 0.3rem;
+}
+progress-view [name="over"] {
+	margin-top: 3rem;
+}
+progress-view [name="over"] button {
+	min-height: 2.75rem;
+	padding: 0 1rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-bg-2);
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+}
+progress-view h3 {
+	margin: 1.4rem 0 0.3rem;
+	font-size: 1rem;
+	color: var(--color-text-info);
+}
+progress-view ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+progress-view li {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+progress-view a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	font-weight: 600;
+}
+progress-view small {
+	color: var(--color-text-info);
+}
+
+/* <lesson-list>: the path, by stage. Static in the markdown already (the
+   stages and their steps are fixed at build time), so there's no
+   :not(:defined) gap to cover: a fresh visitor sees the real list at once. */
+lesson-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+	column-gap: 3rem;
+	align-items: start;
+}
+lesson-list > section {
+	margin: 2rem 0;
+}
+lesson-list h2 {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+	margin: 0;
+	font-size: 1.25rem;
+}
+lesson-list h2 small {
+	color: var(--color-accent);
+	font-size: 0.85rem;
+}
+lesson-list h2 span {
+	margin-left: auto;
+	font-size: 0.8rem;
+	font-weight: normal;
+	color: var(--color-text-info);
+}
+lesson-list > section[data-complete] h2 span {
+	color: var(--color-done);
+}
+lesson-list > section[data-soon] {
+	opacity: 0.55;
+	margin: 1rem 0;
+}
+lesson-list > section > p {
+	margin: 0.2rem 0 0.4rem;
+	color: var(--color-text-info);
+}
+lesson-list ol {
+	list-style: none;
+	padding: 0;
+	counter-reset: step;
+}
+lesson-list ol li {
+	counter-increment: step;
+	margin: 0;
+}
+lesson-list ol a {
+	display: flex;
+	gap: 0.9rem;
+	align-items: center;
+	min-height: 3rem;
+	padding: 0.6rem 0.2rem;
+	border-bottom: 1px solid var(--color-bg-2);
+	color: inherit;
+	text-decoration: none;
+}
+lesson-list ol a::before {
+	content: counter(step);
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	background: var(--color-bg-2);
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+lesson-list ol a[data-done] {
+	color: var(--color-text-info);
+}
+lesson-list ol a[data-done]::before {
+	content: "✓";
+	background: var(--color-done);
+	color: var(--color-on-accent, white);
+}
+lesson-list ol a[data-next] {
+	font-weight: 600;
+}
+lesson-list ol a[data-next]::before {
+	background: var(--color-hint);
+}
+lesson-list ol a[data-next]::after {
+	content: attr(data-next);
+	margin-left: auto;
+	font-size: 0.75rem;
+	font-weight: normal;
+	color: var(--color-hint-deep);
+}

@@ -22,6 +22,10 @@ import EntryCard from "./ui/entry-card.js";
 import SketchPad from "./ui/sketch-pad.js";
 import KeepList from "./ui/keep-list.js";
 import NoteFall from "./ui/note-fall.js";
+import NoteScratch from "./ui/note-scratch.js";
+import FavouritesList from "./ui/favourites-list.js";
+import ProgressView from "./ui/progress-view.js";
+import LessonList from "./ui/lesson-list.js";
 
 const elements = {
 	"quest-list": QuestList,
@@ -46,6 +50,10 @@ const elements = {
 	"sketch-pad": SketchPad,
 	"keep-list": KeepList,
 	"note-fall": NoteFall,
+	"note-scratch": NoteScratch,
+	"favourites-list": FavouritesList,
+	"progress-view": ProgressView,
+	"lesson-list": LessonList,
 };
 for (const [name, cls] of Object.entries(elements)) {
 	if (!customElements.get(name)) customElements.define(name, cls);
