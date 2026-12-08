@@ -19,11 +19,16 @@
 // links in running text: not menus, not cards (a link holding a title or keys is already a preview)
 const DEFAULT = "main :is(p, li, dd, blockquote, td, h2, h3, quest-item) a[href]:not(nav a, :has(strong, small, key-map, img))";
 const cache = new Map();
+const adds = (s, a) => {
+	if (s.notes) return true;
+	const about = s.about.toLowerCase(), link = text(a).toLowerCase();
+	return about.length > 40 && !about.includes(link) && !/step \d+ of \d+/.test(about);
+};
 
 const STYLE = `
 link-preview { position: fixed; z-index: 60; inset: auto 0.6rem calc(var(--dock-height, 0px) + 0.6rem); display: none; }
 link-preview[open] { display: block; }
-link-preview article { box-sizing: border-box; max-width: 26rem; margin: 0 auto; padding: 0.9rem 1rem 0.7rem; border-radius: var(--radius, 0.8rem); background: var(--color-surface, white); color: var(--color-text, #222); box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.25); }
+link-preview article { box-sizing: border-box; max-width: 26rem; margin: 0 auto; padding: 0.9rem 1rem 0.7rem; border-radius: var(--radius, 0.8rem); background: var(--color-surface, white); color: var(--color-text, #222); border: 1px solid var(--color-border, #999); box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.25); }
 link-preview article > strong { display: block; font-size: 1.25rem; line-height: 1.2; padding-right: 2.6rem; }
 link-preview article > p { margin: 0.4rem 0 0.2rem; font-size: 0.92rem; line-height: 1.4; }
 link-preview key-map { margin: 0.6rem 0 0.2rem; }
@@ -96,6 +101,9 @@ export default class LinkPreview extends HTMLElement {
 		if (!a || !a.matches(this.getAttribute("links") || DEFAULT)) return null;
 		const url = new URL(a.href, location.href);
 		if (url.origin !== location.origin || url.pathname === location.pathname || a.target) return null;
+		// a list of links is navigation, not reading: the link is the whole item
+		const li = a.closest("li");
+		if (li && li.textContent.trim() === a.textContent.trim()) return null;
 		return a;
 	}
 	hover(e) {
@@ -128,7 +136,8 @@ export default class LinkPreview extends HTMLElement {
 		this.anchor = a;
 		const s = await summary(a.href);
 		if (this.anchor !== a) return;
-		if (!s) return this.close();
+		// only when it tells you more than the link already does: keys to hear, or a real description
+		if (!s || !adds(s, a)) return this.close();
 		this.innerHTML = `<article>
 			<strong></strong>
 			${s.notes ? `<key-map play="chord"></key-map>` : ""}

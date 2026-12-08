@@ -46,6 +46,22 @@
 			document.removeEventListener("quiz:end", onJam);
 		};
 	});
+	// the exercise and Next hold together at the bottom (phone) or the side (wide):
+	// each needs to know how tall the other is
+	$effect(() => {
+		data.path;
+		const page = document.querySelector("#content > .page");
+		const q = page?.querySelector(":scope > quest-list:only-of-type");
+		const n = page?.querySelector(":scope > nav.steps");
+		if (!q || !n) return;
+		const ro = new ResizeObserver(() => {
+			page.style.setProperty("--quest-h", q.offsetHeight + "px");
+			page.style.setProperty("--next-h", n.offsetHeight + "px");
+		});
+		ro.observe(q);
+		ro.observe(n);
+		return () => ro.disconnect();
+	});
 	const onNext = () => {
 		const hasTask = document.querySelector("#content quest-list, #content jam-band, #content ear-quiz");
 		if (!hasTask) markDone(data.path);
@@ -77,7 +93,7 @@
 {/if}
 
 {#if steps}
-	<nav class="steps">
+	<nav class="steps" aria-label="Lesson steps">
 		{#if steps.next}
 			<a class="next" class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
 				><small>{steps.newStage ? (justDone ? "Nice. " : "") + "Next: " + stageOf(steps.next.path)?.title : justDone ? "Nice. On to the next one" : "Next"}</small>{tidyTitle(steps.next.title)}</a
@@ -88,7 +104,7 @@
 			>
 		{/if}
 		{#if steps.prev}
-			<a href={resolve(`/${steps.prev.path}`)}>‹ {tidyTitle(steps.prev.title)}</a>
+			<a class="prev" href={resolve(`/${steps.prev.path}`)} aria-label={"Back: " + tidyTitle(steps.prev.title)}>‹ <span>{tidyTitle(steps.prev.title)}</span></a>
 		{/if}
 	</nav>
 {/if}
@@ -170,7 +186,7 @@
 	.steps .next.quiet small { display: none; }
 	.steps .next.quiet::after { content: " ›"; }
 	.steps .next.quiet { flex-direction: row; gap: 0.3rem; }
-	.steps .next.quiet::before { content: "Next:"; }
+	.steps .next.quiet::before { content: "Next:\00a0"; }
 	.steps .next small {
 		font-weight: normal;
 		font-size: 0.8rem;
