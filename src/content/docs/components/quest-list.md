@@ -50,7 +50,7 @@ A step you finish stays up, ticked, for a beat (0.9 s) before the next one shows
 
 ## On the page
 
-The list is the lesson's quest tracker. On a phone it sits after the reading and holds on to the bottom of the screen, right above the keys, so the task stays next to your hands while you scroll. On a wide screen it takes its own column beside the reading and stays in view.
+On a lesson step or a library entry (the [entry shell](/docs/shells)) the list is the page's task. On a phone it comes right under the name and holds to the top of the page as you scroll, with the Next row held above the keys; where the page is short of room (the keys open on a small phone) both simply sit in the page. On a wide screen it takes the side column, level with the name, the Next row under it. Anywhere else (a docs page) it stays in the text.
 
 It holds still. It lays out each of its steps once, as the current one, and keeps the height of the tallest (`--steps-h`, measured again when its width changes), so the card and the Next row under it don't move from step to step: not for a longer tip, the ✓ beat, or all done. On a wide screen a lesson page starts at the top instead of centred, and the card is at least tall enough for a two-line tip, so it sits in the same place from one lesson to the next. Pressing Next, the card and the Next row cross-fade where they are (view transitions `quest` and `steps`, 200 ms, none with reduced motion) while the reading changes beside them.
 

@@ -4,6 +4,7 @@
 	import { chordBySlug } from "#lib/music/library.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
 	import { ui, named } from "#lib/i18n/index.js";
+	import Shell from "#lib/Shell.svelte";
 	let { data } = $props();
 	const iv = $derived(intervalById(data.slug));
 	const n = $derived(intervalNotes(iv));
@@ -22,47 +23,44 @@
 	<meta name="ostinato:notes" content={n.names.join(" ")} />
 </svelte:head>
 
-<h1 lang="en">{iv.name}</h1>
-<p class="mood" lang="en">{iv.mood}</p>
+<Shell shell="entry" label={ui("one_interval")} title={iv.name} titleLang="en" line={iv.mood} lineLang="en" nextLabel={ui("other_intervals")} railLabel={ui("nav_intervals")}>
+	<key-map notes={n.names.join(" ")} marks="from {iv.short}" play="notes"></key-map>
+	<menu class="hear" data-plays>
+		<button type="button" onclick={() => play(n.midi, 450)}>{ui("apart")}</button>
+		<button type="button" onclick={() => play(n.midi, 0)}>{ui("together")}</button>
+	</menu>
 
-<key-map notes={n.names.join(" ")} marks="from {iv.short}" play="notes"></key-map>
-<menu class="hear" data-plays>
-	<button type="button" onclick={() => play(n.midi, 450)}>{ui("apart")}</button>
-	<button type="button" onclick={() => play(n.midi, 0)}>{ui("together")}</button>
-</menu>
+	<KeepToggle id="interval:{iv.id}" notes={n.midi} name={iv.name} />
 
-<KeepToggle id="interval:{iv.id}" notes={n.midi} name={iv.name} />
+	{#key iv.id}
+		<quest-list title={ui("your_turn")}>
+			<quest-item type="sequence" quest-id="iv-{iv.id}-c" notes={n.sharps.join(" ")}>{ui("quest_from_c", { c: named("C"), notes: names(n) })}</quest-item>
+			<quest-item type="sequence" quest-id="iv-{iv.id}-f" notes={other.sharps.join(" ")}>{ui("quest_same_from_f", { f: named("F"), notes: names(other) })}</quest-item>
+		</quest-list>
+	{/key}
 
-<p lang="en">{iv.about}</p>
+	<p lang="en">{iv.about}</p>
 
-{#if chords.length}
-	<h2>{ui("in_chords")}</h2>
-	<ul class="chips">
-		{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{named(c.symbol)}</a></li>{/each}
-	</ul>
-{/if}
+	{#if chords.length}
+		<h2>{ui("in_chords")}</h2>
+		<ul class="chips">
+			{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{named(c.symbol)}</a></li>{/each}
+		</ul>
+	{/if}
 
-{#key iv.id}
-	<quest-list title={ui("your_turn")}>
-		<quest-item type="sequence" quest-id="iv-{iv.id}-c" notes={n.sharps.join(" ")}>{ui("quest_from_c", { c: named("C"), notes: names(n) })}</quest-item>
-		<quest-item type="sequence" quest-id="iv-{iv.id}-f" notes={other.sharps.join(" ")}>{ui("quest_same_from_f", { f: named("F"), notes: names(other) })}</quest-item>
-	</quest-list>
-{/key}
-
-<nav class="more" aria-label={ui("other_intervals")}>
-	{#if INTERVALS[i - 1]}<a lang="en" href={resolve(`/library/intervals/${INTERVALS[i - 1].id}`)}>‹ {INTERVALS[i - 1].name}</a>{/if}
-	{#if INTERVALS[i + 1]}<a lang="en" href={resolve(`/library/intervals/${INTERVALS[i + 1].id}`)}>{INTERVALS[i + 1].name} ›</a>{/if}
-</nav>
+	{#snippet next()}
+		{#if INTERVALS[i + 1]}<a rel="next" href={resolve(`/library/intervals/${INTERVALS[i + 1].id}`)}><span lang="en">{INTERVALS[i + 1].name} ›</span></a>{/if}
+		{#if INTERVALS[i - 1]}<a rel="prev" href={resolve(`/library/intervals/${INTERVALS[i - 1].id}`)} aria-label={INTERVALS[i - 1].name}>‹</a>{/if}
+	{/snippet}
+	{#snippet rail()}
+		<h2>{ui("nav_intervals")}</h2>
+		<ul lang="en">
+			{#each INTERVALS as x}<li><a href={resolve(`/library/intervals/${x.id}`)} aria-current={x === iv ? "page" : undefined}>{x.name}</a></li>{/each}
+		</ul>
+	{/snippet}
+</Shell>
 
 <style>
-	h1 {
-		margin-bottom: 0;
-	}
-	.mood {
-		margin-top: 0.2rem;
-		color: var(--color-text-info);
-		font-size: 1.1rem;
-	}
 	.hear {
 		display: flex;
 		gap: 0.5rem;
@@ -100,25 +98,5 @@
 		color: inherit;
 		text-decoration: none;
 		font-weight: 600;
-	}
-	.more {
-		display: flex;
-		justify-content: space-between;
-		gap: 0.5rem;
-		margin-top: 2rem;
-	}
-	.more a {
-		display: flex;
-		align-items: center;
-		min-height: 2.75rem;
-		padding: 0 0.9rem;
-		border-radius: var(--radius);
-		background: var(--color-bg-2);
-		color: inherit;
-		text-decoration: none;
-		font-weight: 600;
-	}
-	.more a:only-child:last-child {
-		margin-left: auto;
 	}
 </style>

@@ -9,6 +9,7 @@
 	import { pages, tidyTitle } from "#lib/content.js";
 	import { subscribe } from "#lib/store/collection.js";
 	import { ui, named } from "#lib/i18n/index.js";
+	import Shell from "#lib/Shell.svelte";
 	let { kind } = $props();
 
 	let root = $state("C");
@@ -36,12 +37,8 @@
 	<meta name="ostinato:notes" content={chordBySlug(symbolOf(kind, "C")).notes.join(" ")} />
 </svelte:head>
 
-<article>
-	<header>
-		<h1 lang="en">{kind.name}</h1>
-		<b translate={kind.symbol ? "no" : undefined}>{kind.symbol ? sign(kind.symbol) : named(root)}</b>
-	</header>
-	<p name="mood" lang="en">{kind.mood}</p>
+{#snippet name()}<span lang="en">{kind.name}</span> <b translate={kind.symbol ? "no" : undefined}>{kind.symbol ? sign(kind.symbol) : named(root)}</b>{/snippet}
+<Shell shell="entry" label={ui("search_chord_kind")} title={name} line={kind.mood} lineLang="en" nextLabel={ui("other_kinds")} railLabel={ui("other_kinds")}>
 
 	<fieldset>
 		<legend>{ui("key")}</legend>
@@ -54,6 +51,14 @@
 	<p name="written">
 		{ui("kind_written", { symbol: kind.symbol ? named(chord.symbol) : `${named(chord.symbol)}, ${ui("kind_letter")}` })}{#if kind.aka.length}, {ui("kind_also", { symbols: kind.aka.map((a) => named(root + a)).join(", ") })}{/if}.
 	</p>
+
+	{#key chord.symbol}
+		<quest-list title={ui("your_turn")}>
+			<quest-item type="chord" quest-id="kind-{chord.slug}" notes={chord.sharps.join(" ")} window-ms="1200"
+				>{ui("quest_together", { notes: chord.notes.map((n) => named(n)).join(" ") })}</quest-item
+			>
+		</quest-list>
+	{/key}
 
 	<p lang="en">{kind.about}</p>
 
@@ -94,40 +99,27 @@
 		<p lang="en">{kind.more}</p>
 	</details>
 
-	<nav aria-label={ui("other_kinds")}>
-		{#if KINDS[i - 1]}<a lang="en" href={keyed(KINDS[i - 1], root)}>‹ {KINDS[i - 1].name}</a>{/if}
-		{#if KINDS[i + 1]}<a lang="en" href={keyed(KINDS[i + 1], root)}>{KINDS[i + 1].name} ›</a>{/if}
-	</nav>
-</article>
+	{#snippet next()}
+		{#if KINDS[i + 1]}<a rel="next" href={keyed(KINDS[i + 1], root)}><span lang="en">{KINDS[i + 1].name} ›</span></a>{/if}
+		{#if KINDS[i - 1]}<a rel="prev" href={keyed(KINDS[i - 1], root)} aria-label={KINDS[i - 1].name}>‹</a>{/if}
+	{/snippet}
+	{#snippet rail()}
+		<h2>{ui("other_kinds")}</h2>
+		<ul lang="en">
+			{#each KINDS as k}<li><a href={keyed(k, root)} aria-current={k === kind ? "page" : undefined}>{k.name}</a></li>{/each}
+		</ul>
+	{/snippet}
+</Shell>
 
 <style>
-	header {
-		display: flex;
-		align-items: baseline;
-		flex-wrap: wrap;
-		gap: 0 0.8rem;
-	}
-	h1 {
-		margin: 0;
-	}
-	header b {
-		font-size: 2.4rem;
-		line-height: 1;
+	/* the kind's symbol beside its name, in the head */
+	b {
 		color: var(--color-accent);
-	}
-	[name="mood"] {
-		margin-top: 0.2rem;
-		color: var(--color-text-info);
-		font-size: 1.1rem;
 	}
 	[name="written"],
 	[name="note"] {
 		color: var(--color-text-info);
 		font-size: 0.9rem;
-	}
-	/* the chord's own name sits in the big header above */
-	article :global(chord-view header) {
-		display: none;
 	}
 	fieldset {
 		display: grid;
@@ -242,25 +234,5 @@
 		padding: 0.7rem 0;
 		font-weight: 600;
 		cursor: pointer;
-	}
-	nav {
-		display: flex;
-		justify-content: space-between;
-		gap: 0.5rem;
-		margin-top: 2rem;
-	}
-	nav a {
-		display: flex;
-		align-items: center;
-		min-height: 2.75rem;
-		padding: 0 0.9rem;
-		border-radius: var(--radius);
-		background: var(--color-bg-2);
-		color: inherit;
-		text-decoration: none;
-		font-weight: 600;
-	}
-	nav a:only-child:last-child {
-		margin-left: auto;
 	}
 </style>

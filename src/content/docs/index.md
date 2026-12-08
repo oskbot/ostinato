@@ -1,6 +1,7 @@
 ---
 title: "Docs"
 description: "How ostinato works: setting up a MIDI keyboard, the computer keys, what stays on your device, and every web component."
+line: "How ostinato works, and how it is built."
 ---
 
 How the app works, and how it's built. If something here is wrong or missing, say so in [#ostinato:matrix.org](https://matrix.to/#/#ostinato:matrix.org).
@@ -14,4 +15,5 @@ How the app works, and how it's built. If something here is wrong or missing, sa
 
 ## Building with it
 
+- [Page shells](/docs/shells): the frame every page shares, and the four layouts a page can be
 - [Components](/docs/components): every element the site is made of, its attributes and events, with live examples

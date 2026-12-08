@@ -51,7 +51,7 @@
 
 	// the keys take a third of a phone: open them where you play, fold them
 	// where you read. Folding them yourself on a playing page sticks.
-	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, chord-view, gm-sounds, step-grid, piano-layout, [data-plays]";
+	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, chord-view, gm-sounds, step-grid, piano-layout, sketch-pad, [data-plays]";
 	let folded = false;
 	function dock() {
 		const app = document.querySelector("piano-app");
@@ -158,7 +158,9 @@
 	const crumbs = $derived.by(() => {
 		const root = resolve("/").replace(/\/$/, "");
 		const parts = here.slice(root.length).split("/").filter(Boolean);
-		return parts.slice(0, -1).map((part, i) => {
+		// a workspace page (a tool, full screen) has no big title: its name is the last crumb
+		const tool = page.data?.metadata?.shell === "workspace" && page.data.metadata.title;
+		const trail = parts.slice(0, -1).map((part, i) => {
 			const p = parts.slice(0, i + 1).join("/");
 			const stage = STAGES.find((s) => s.folder === p);
 			const pg = pages.find((x) => x.path === p);
@@ -166,6 +168,7 @@
 			// stage and page titles are lesson text, English for now
 			return { label: stage?.title || (own ? t(lang, NAMES[part]) : pg ? tidyTitle(pg.title) : part), en: !own && lang !== "en" ? "en" : undefined, href: pg || PLACES.includes(p) ? resolve("/" + p) : null };
 		});
+		return tool ? [...trail, { label: tidyTitle(tool), en: lang !== "en" ? "en" : undefined, href: null }] : trail;
 	});
 	const openMenu = () => document.getElementById("site-menu").showModal();
 	const closeMenu = () => document.getElementById("site-menu").close();
@@ -218,7 +221,7 @@
 </main>
 
 <!-- the big piano stays mounted while you move between pages -->
-<piano-app folded
+<piano-app folded favourites="favourites"
 	><fieldset name="keys">
 		<legend>{t(lang, "computer_keys")}</legend>
 		<p>{t(lang, "computer_keys_about")}</p>
@@ -226,6 +229,8 @@
 	</fieldset>
 	<p><a href={resolve("/docs/midi")}>{t(lang, "help_midi")}</a> · <a href={resolve("/docs/keys")}>{t(lang, "computer_keys_link")}</a></p></piano-app
 >
+<!-- your favourites, behind the dock's door: practise one, open it, add it to the sketch -->
+<keep-list panel="favourites" base={resolve("/")}></keep-list>
 <dialog id="site-menu" closedby="any" aria-labelledby="site-menu-title" onclose={(e) => unpin(e.currentTarget)} onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
 <header><h2 id="site-menu-title">{t(lang, "menu")}</h2><button name="close" type="button" onclick={closeMenu} aria-label={t(lang, "close")} title={t(lang, "close")}>{@html icon("close")}</button></header>
 <form role="search" action={resolve("/search")} method="get"

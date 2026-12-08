@@ -13,6 +13,8 @@
 
 // a key alone: nothing else held, nothing else begun this long before it
 export const ALONE_MS = 400;
+// how long a step just done stays up, ticked, before the next one
+export const BEAT_MS = 900;
 
 export const listen = () => ({ held: new Map(), played: [] });
 
@@ -24,7 +26,7 @@ export const hear = (hands, type, note, now) => {
 };
 
 // what the hands are doing now: keys held, and keys begun in the last ms
-const around = (hands, now, ms) => {
+export const around = (hands, now, ms) => {
 	const notes = new Map(hands.held);
 	for (const p of hands.played) if (now - p.at <= ms) notes.set(p.midi, p);
 	return [...notes.values()];
@@ -62,4 +64,17 @@ export const check = (q, progress = {}, note, hands, now) => {
 		return { done, progress };
 	}
 	return { done: false, progress };
+};
+
+/* notes kept as played (a favourite): any octave counts, but the kept bass
+   stays the bass, so C/E needs E lowest. The chord rule above, plus the bass.
+   hear() the hands with note names by sharp (C, C#, …), as quests do. */
+const SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+export const named = (midi) => ({ midi, name: SHARP[((midi % 12) + 12) % 12] });
+export const playedVoicing = (midi, hands, now, windowMs = 1000) => {
+	if (!midi.length) return false;
+	const tokens = [...new Set(midi.map((m) => named(m).name))].map((value) => ({ kind: "name", value }));
+	if (!check({ type: "chord", tokens, windowMs }, {}, null, hands, now).done) return false;
+	const notes = around(hands, now, hands.held.size > 1 ? ALONE_MS : windowMs);
+	return Math.min(...notes.map((n) => n.midi)) % 12 === Math.min(...midi) % 12;
 };

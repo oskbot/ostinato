@@ -1,4 +1,5 @@
 <script>
+	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { chordsOfKind } from "#lib/music/library.js";
 	import { KINDS } from "#lib/music/kinds.js";
@@ -16,9 +17,7 @@
 	<meta name="description" content={ui("chords_meta")} />
 </svelte:head>
 
-<h1>{ui("nav_chords")}</h1>
-<p>{ui("chords_intro")}</p>
-<p>{ui("chords_by_kind")}</p>
+<Shell shell="index" label={ui("nav_library")} title={ui("nav_chords")} line={ui("chords_intro")}>
 
 {#each KINDS as k}
 	{@const all = chordsOfKind(k.id)}
@@ -32,6 +31,8 @@
 		</ul>
 	</section>
 {/each}
+
+</Shell>
 
 <style>
 	section {

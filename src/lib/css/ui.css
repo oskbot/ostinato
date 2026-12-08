@@ -263,105 +263,11 @@ quest-list > ol li[current] small {
 	color: var(--color-text-info);
 }
 @media (max-width: 59.99rem) {
-	/* the tracker comes after the reading and holds on to the keys */
-	#content > .page:has(> quest-list:only-of-type) { display: flex; flex-direction: column; }
-	#content > .page:has(> quest-list:only-of-type) > quest-list { order: 1; top: auto; }
-	#content > .page:has(> quest-list:only-of-type) > nav.steps { order: 2; }
-	#content > .page:has(> quest-list:only-of-type) > quest-list { bottom: calc(var(--next-h, 3.5rem) + 0.9rem); }
 	quest-list { padding: 0.7rem 0.9rem; margin: 1rem 0; }
 	quest-list > header { margin-bottom: 0.2rem; }
 	quest-list > ol li[current] { min-height: 0; }
 }
-@media (min-width: 60rem) {
-	#content > .page:has(> quest-list:only-of-type) {
-		max-width: 64rem;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 21rem;
-		column-gap: 3rem;
-		align-items: start;
-	}
-	#content > .page:has(> quest-list:only-of-type) > * { grid-column: 1; }
-	/* a lesson starts at the top, not centred: the card and Next keep one place from page to page */
-	#content > .page:has(> quest-list:only-of-type) { margin-top: 0; }
-	/* room for a step with a two-line tip at least, so most lessons' cards match */
-	#content > .page > quest-list:only-of-type > ol { min-height: max(var(--steps-h, 0px), 7rem); }
-	#content > .page:has(> quest-list:only-of-type) > quest-list {
-		grid-column: 2;
-		grid-row: 1 / span 40;
-		top: 2rem;
-		margin: 2rem 0 0;
-	}
-	/* Next sits right under the exercise in the side column */
-	#content > .page:has(> quest-list:only-of-type) > nav.steps {
-		grid-column: 2;
-		grid-row: 1 / span 40;
-		align-self: start;
-		top: calc(2.6rem + var(--quest-h, 8rem));
-		margin: calc(2.6rem + var(--quest-h, 8rem)) 0 0;
-	}
-}
-/* every lesson step: Next holds at the bottom (under the exercise when there is one), one compact row */
-#content > .page > nav.steps {
-	position: sticky;
-	bottom: 0.5rem;
-	z-index: 2;
-	flex-direction: row-reverse;
-	align-items: stretch;
-	gap: 0.5rem;
-}
-@media (max-width: 59.99rem) {
-	#content > .page:has(> quest-list:only-of-type) > nav.steps { margin-top: 0; }
-}
-#content > .page > nav.steps > a.next {
-	flex: 1;
-	min-width: 0;
-	min-height: 3rem;
-	display: block;
-	align-content: center;
-	padding: 0.4rem 1rem;
-	font-size: 1rem;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-/* the lesson's title is its own element (lang="en"): it gets the ellipsis itself */
-#content > .page > nav.steps > a.next > span {
-	display: block;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-#content > .page > nav.steps > a.next.quiet {
-	display: flex;
-	gap: 0;
-	align-self: stretch;
-	align-items: center;
-	padding: 0.4rem 1rem;
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius);
-	background: var(--color-surface);
-}
-#content > .page > nav.steps > a.next.quiet::before,
-#content > .page > nav.steps > a.next.quiet::after {
-	flex: none;
-	white-space: pre;
-}
-#content > .page > nav.steps > a.next.quiet > span {
-	min-width: 0;
-}
-#content > .page > nav.steps > a.prev {
-	flex: none;
-	display: grid;
-	place-items: center;
-	width: 3rem;
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius);
-	background: var(--color-surface);
-	text-decoration: none;
-	font-size: 1.3rem;
-}
-#content > .page > nav.steps > a.prev span { display: none; }
-#content > .page > nav.steps > a.next small { font-size: 0.85rem; }
-#content > .page > nav.steps > a.next small::after { content: " "; }
+/* where the lesson card and Next row sit: shells.css */
 
 /* <entry-card>: a library card with its own quick actions. The card is the
    element; the link inside fills it and opens the entry, ▶ and ⋯ sit along its foot */
@@ -585,11 +491,6 @@ body > div > header > button[name="search"] {
 	body > div > header li:not(:last-child) { display: none; }
 }
 
-/* Next and the exercise read as one block: nothing shows through between them */
-#content > .page > nav.steps {
-	background: var(--color-bg);
-	box-shadow: 0 0 0 0.6rem var(--color-bg);
-}
 
 /* Before its script defines an element, it holds its final place: the same box,
    as tall as the least it will be, so the page doesn't jump when it arrives
@@ -684,4 +585,78 @@ body > div > header > button[name="search"] {
 		jam-band:not(:defined) { min-height: 366px; }
 		ear-quiz:not(:defined) { min-height: 331px; }
 	}
+}
+
+/* <keep-list>: your favourites, a sheet just above the dock (its door is in the dock's bar) */
+keep-list > section[popover] {
+	inset: auto 0.4rem auto 0.4rem;
+	width: auto;
+	max-width: 26rem;
+	max-height: min(60dvh, 30rem);
+	margin: 0;
+	padding: 0.2rem 0.4rem 0.4rem;
+	overflow: auto;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	color: var(--color-text);
+	box-shadow: 0 0.3rem 1.2rem rgb(0 0 0 / 0.3);
+}
+keep-list > section > header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-left: 0.4rem;
+}
+keep-list > section > header h2 { margin: 0; font-size: 1.05rem; }
+keep-list > section button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.2rem;
+	flex: none;
+	min-width: 2.75rem;
+	height: 2.75rem;
+	padding: 0 0.4rem;
+	border: 0;
+	border-radius: 99rem;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+keep-list > section ul { margin: 0; padding: 0; list-style: none; }
+keep-list > section li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3rem;
+	border-top: 1px solid var(--color-bg-2);
+}
+keep-list > section li > button[name="practise"] { width: 2.75rem; padding: 0; background: var(--color-bg-2); }
+keep-list > section li > button[name="practise"][aria-pressed="true"] { background: var(--color-hint); color: #000; }
+keep-list > section li > :is(a, span) {
+	flex: 1;
+	min-width: 0;
+	min-height: 2.75rem;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	color: inherit;
+}
+keep-list > section li small { color: var(--color-text-info); }
+keep-list > section li > button small { color: inherit; }
+keep-list > section li > p[name="added"] { flex: 1 0 100%; margin: -0.3rem 0 0.3rem 3.05rem; font-size: 0.9rem; color: var(--color-text-info); }
+keep-list > section li > p[name="added"] a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+keep-list > section > p[name="empty"] { margin: 0.4rem; }
+keep-list > section > p[name="empty"]:empty { display: none; }
+/* heard, not seen */
+keep-list > p[name="say"] {
+	position: fixed;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	margin: 0;
 }

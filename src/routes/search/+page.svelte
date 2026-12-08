@@ -1,4 +1,5 @@
 <script>
+	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { goto } from "$app/navigation";
@@ -39,7 +40,7 @@
 	<meta name="description" content="Find a lesson, chord, scale, interval or note, in any note names." />
 </svelte:head>
 
-<h1>{ui("search")}</h1>
+<Shell shell="index" label="" title={ui("search")} line="">
 <form role="search" onsubmit={(e) => (e.preventDefault(), keep())}>
 	<input bind:this={input} type="search" name="query" bind:value={query} oninput={keep} placeholder={ui("search_placeholder")} aria-label={ui("search")} autocomplete="off" enterkeyhint="search" />
 	<fieldset>
@@ -61,6 +62,8 @@
 		{/each}
 	</ul>
 {/if}
+
+</Shell>
 
 <style>
 	form {

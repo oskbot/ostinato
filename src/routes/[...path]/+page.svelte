@@ -1,6 +1,7 @@
 <script>
 	import { resolve } from "$app/paths";
 	import { pagesIn, tidyTitle, stageOf, PATH_SECTIONS } from "#lib/content.js";
+	import Shell from "#lib/Shell.svelte";
 	import { chordsInLesson } from "#lib/music/library.js";
 	import { markDone, visit, subscribe } from "#lib/store/progress.js";
 	import { ui, pageLang } from "#lib/i18n/index.js";
@@ -49,22 +50,17 @@
 			document.removeEventListener("quiz:end", onJam);
 		};
 	});
-	// the exercise and Next hold together at the bottom (phone) or the side (wide):
-	// each needs to know how tall the other is
-	$effect(() => {
-		data.path;
-		const page = document.querySelector("#content > .page");
-		const q = page?.querySelector(":scope > quest-list:only-of-type");
-		const n = page?.querySelector(":scope > nav.steps");
-		if (!q || !n) return;
-		const ro = new ResizeObserver(() => {
-			page.style.setProperty("--quest-h", q.offsetHeight + "px");
-			page.style.setProperty("--next-h", n.offsetHeight + "px");
-		});
-		ro.observe(q);
-		ro.observe(n);
-		return () => ro.disconnect();
-	});
+	// which shell: a step of the path is an entry; lists are an index; docs and about are prose; tools are workspaces
+	const INDEX = ["ex", "docs", "docs/components", "favourites", "progress"];
+	const shell = $derived(
+		data.metadata.shell || (steps ? "entry" : data.path === "" ? null : INDEX.includes(data.path) ? "index" : /^tools\/./.test(data.path) ? "workspace" : "prose"),
+	);
+	const LABELS = { docs: "nav_docs", info: "nav_about", ex: "nav_lessons" };
+	const label = $derived(LABELS[data.path.split("/")[0]] ? ui(LABELS[data.path.split("/")[0]]) : "");
+	// the other steps of this stage, for the rail
+	let progress = $state({});
+	$effect(() => subscribe((s) => (progress = s.steps || {})));
+	const stageSteps = $derived(steps ? pagesIn(data.path.split("/").slice(0, -1).join("/")) : []);
 	const onNext = () => {
 		const hasTask = document.querySelector("#content quest-list, #content jam-band, #content ear-quiz");
 		if (!hasTask) markDone(data.path);
@@ -77,39 +73,68 @@
 	{#if data.metadata.description}<meta name="description" content={data.metadata.description} />{/if}
 </svelte:head>
 
-{#if steps}
-	<p class="step" {lang} data-ui>
-		{ui("step_n_of", { n: steps.n, of: steps.of })}
-		{#if done}<span class="done">{ui("done")}</span>{/if}
-	</p>
-{/if}
-{#if data.metadata.title && data.metadata.heading !== false}
-	<h1 class="title">{steps ? tidyTitle(data.metadata.title) : data.metadata.title}</h1>
-{/if}
-<Page />
+{#snippet stepLabel()}
+	<span {lang} data-ui>{ui("step_n_of", { n: steps.n, of: steps.of })}</span>
+	{#if done}<span data-done {lang} data-ui>{ui("done")}</span>{/if}
+{/snippet}
 
-{#if chordsInLesson(data.path).length}
-	<nav class="chords" aria-label={ui("chords_in_lesson")} {lang} data-ui>
-		<small>{ui("in_library")}</small>
-		{#each chordsInLesson(data.path) as c}<a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a>{/each}
-	</nav>
-{/if}
+{#snippet stageRail()}
+	<h2 lang="en">{steps.folder}</h2>
+	<ol>
+		{#each stageSteps as p, i}
+			<li>
+				<a href={resolve(`/${p.path}`)} aria-current={p.path === data.path ? "page" : undefined}
+					><span data-mark aria-hidden="true">{progress[p.path]?.done ? "✓" : i + 1}</span><span lang="en">{tidyTitle(p.title)}</span>{#if progress[p.path]?.done}<span data-sr {lang} data-ui> {ui("done")}</span>{/if}</a
+				>
+			</li>
+		{/each}
+	</ol>
+{/snippet}
 
-{#if steps}
-	<nav class="steps" aria-label={ui("lesson_steps")} {lang} data-ui>
-		{#if steps.next}
-			<a class="next" data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
-				><small>{#if steps.newStage}{justDone ? ui("nice") + " " : ""}{ui("next_stage", { stage: "" })}<span lang="en">{stageOf(steps.next.path)?.title}</span>{:else}{justDone ? ui("nice_next") : ui("next")}{/if}</small><span lang="en">{tidyTitle(steps.next.title)}</span></a
-			>
-		{:else}
-			<a class="next" data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
-				><small>{#if justDone}{ui("last_here")}{:else}{ui("end_of", { stage: "" })}<span lang="en">{steps.folder}</span>{/if}</small>{ui("back_to_lessons")}</a
-			>
-		{/if}
-		{#if steps.prev}
-			<a class="prev" data-ui="box" href={resolve(`/${steps.prev.path}`)} aria-label={ui("back_to", { title: tidyTitle(steps.prev.title) })}>‹ <span lang="en">{tidyTitle(steps.prev.title)}</span></a>
-		{/if}
-	</nav>
+{#snippet tocRail()}
+	<h2 {lang} data-ui>{ui("on_this_page")}</h2>
+	<ol>
+		{#each data.toc as h}<li data-depth={h.depth}><a href="#{h.id}">{h.label}</a></li>{/each}
+	</ol>
+{/snippet}
+
+{#snippet lessonNext()}
+	{#if steps.next}
+		<a rel="next" class="next" {lang} data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
+			><small>{#if steps.newStage}{justDone ? ui("nice") + " " : ""}{ui("next_stage", { stage: "" })}<span lang="en">{stageOf(steps.next.path)?.title}</span>{:else}{justDone ? ui("nice_next") : ui("next")}{/if}</small><span lang="en">{tidyTitle(steps.next.title)}</span></a
+		>
+	{:else}
+		<a rel="next" class="next" {lang} data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
+			><small>{#if justDone}{ui("last_here")}{:else}{ui("end_of", { stage: "" })}<span lang="en">{steps.folder}</span>{/if}</small>{ui("back_to_lessons")}</a
+		>
+	{/if}
+	{#if steps.prev}
+		<a rel="prev" href={resolve(`/${steps.prev.path}`)} aria-label={ui("back_to", { title: tidyTitle(steps.prev.title) })}>‹</a>
+	{/if}
+{/snippet}
+
+{#snippet related()}
+	{#if chordsInLesson(data.path).length}
+		<nav class="chords" aria-label={ui("chords_in_lesson")} {lang} data-ui>
+			<small>{ui("in_library")}</small>
+			{#each chordsInLesson(data.path) as c}<a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a>{/each}
+		</nav>
+	{/if}
+{/snippet}
+
+{#if !shell}
+	{#if data.metadata.title && data.metadata.heading !== false}<h1 class="title">{data.metadata.title}</h1>{/if}
+	<Page />
+{:else if steps}
+	<Shell shell={shell} label={stepLabel} title={tidyTitle(data.metadata.title)} line={data.metadata.line || data.metadata.description} next={lessonNext} nextLabel={ui("lesson_steps")} rail={stageRail} railLabel={ui("lesson_steps")}>
+		<Page />
+		{@render related()}
+	</Shell>
+{:else}
+	<Shell {shell} {label} title={data.metadata.heading === false ? "" : data.metadata.title} line={data.metadata.line || data.metadata.description} rail={shell === "prose" && data.toc.length > 1 ? tocRail : undefined} railLabel={ui("on_this_page")}>
+		<Page />
+		{@render related()}
+	</Shell>
 {/if}
 
 <style>
@@ -135,64 +160,67 @@
 		text-decoration: none;
 		font-weight: 600;
 	}
-	.step {
-		margin: 0;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--color-text-info);
-	}
-	.step .done {
+	[data-done] {
 		margin-left: 0.5rem;
 		color: var(--color-done);
 	}
-	.steps {
-		display: flex;
-		flex-direction: column;
-		gap: 0.8rem;
-		margin-top: 2.5rem;
-	}
-	.steps a {
+	/* the Next row's look is shells.css; here its states: ready (done), quiet (a task first) */
+	.next {
 		color: var(--color-text-info);
+		font-size: 1rem;
+		transition: background-color 300ms ease-out, box-shadow 300ms ease-out, transform 120ms var(--ease-out);
 	}
-	.steps .next {
-		display: flex;
-		flex-direction: column;
-		padding: 0.9rem 1.1rem;
-		border-radius: var(--radius);
+	.next:not(.quiet) {
+		border-color: transparent;
 		background: var(--color-accent);
 		color: var(--color-on-accent, white);
-		text-decoration: none;
 		font-weight: 600;
-		font-size: 1.1rem;
 	}
-	.steps .next.ready {
+	.next.ready {
 		background: var(--color-done);
 		box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--color-done) 25%, transparent);
 		animation: nudge 600ms var(--ease-spring) 2;
 	}
-	.steps .next {
-		transition: background-color 300ms ease-out, box-shadow 300ms ease-out, transform 120ms var(--ease-out);
-	}
-	.steps .next:active {
+	.next:active {
 		transform: scale(0.97);
 	}
-	/* not yet: the exercise is what matters, Next waits at the side */
-	.steps .next.quiet {
-		align-self: flex-start;
-		padding: 0.6rem 0;
-		background: none;
-		color: var(--color-text-info);
-		font-size: 1rem;
+	.next small {
 		font-weight: normal;
-	}
-	.steps .next.quiet small { display: none; }
-	.steps .next.quiet::after { content: " ›"; }
-	.steps .next.quiet { flex-direction: row; gap: 0.3rem; }
-	.steps .next.quiet::before { content: attr(data-next); }
-	.steps .next small {
-		font-weight: normal;
-		font-size: 0.8rem;
+		font-size: 0.85rem;
 		opacity: 0.85;
+	}
+	.next small::after { content: " "; }
+	.next.quiet small { display: none; }
+	.next.quiet {
+		display: flex;
+		align-items: center;
+	}
+	.next.quiet::before { content: attr(data-next); }
+	.next.quiet::after { content: " ›"; }
+	.next.quiet::before,
+	.next.quiet::after {
+		flex: none;
+		white-space: pre;
+	}
+	.next.quiet > span {
+		min-width: 0;
+	}
+	[data-sr] {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	[data-mark] {
+		display: inline-grid;
+		place-items: center;
+		flex: none;
+		width: 1.5rem;
+		font-size: 0.8rem;
+	}
+	li[data-depth="3"] a {
+		padding-left: 1.6rem;
+		font-size: 0.9rem;
 	}
 </style>

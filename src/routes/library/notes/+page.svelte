@@ -1,4 +1,5 @@
 <script>
+	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { NOTES } from "#lib/music/notes.js";
 	import { pretty } from "#lib/music/chords.js";
@@ -13,8 +14,7 @@
 	<meta name="description" content={ui("notes_about")} />
 </svelte:head>
 
-<h1>{ui("nav_notes")}</h1>
-<p>{ui("notes_intro")}</p>
+<Shell shell="index" label={ui("nav_library")} title={ui("nav_notes")} line={ui("notes_intro")}>
 
 <ul>
 	{#each NOTES as n}
@@ -25,6 +25,8 @@
 		</li>
 	{/each}
 </ul>
+
+</Shell>
 
 <style>
 	ul {

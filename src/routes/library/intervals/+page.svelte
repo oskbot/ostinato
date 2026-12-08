@@ -1,4 +1,5 @@
 <script>
+	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { INTERVALS, intervalNotes } from "#lib/music/intervals.js";
 	import { subscribe } from "#lib/store/collection.js";
@@ -13,8 +14,7 @@
 	<meta name="description" content={ui("intervals_meta")} />
 </svelte:head>
 
-<h1>{ui("nav_intervals")}</h1>
-<p>{ui("intervals_intro")}</p>
+<Shell shell="index" label={ui("nav_library")} title={ui("nav_intervals")} line={ui("intervals_intro")}>
 
 <ul class="grid">
 	{#each INTERVALS as iv}
@@ -25,6 +25,8 @@
 		</li>
 	{/each}
 </ul>
+
+</Shell>
 
 <style>
 	.grid {

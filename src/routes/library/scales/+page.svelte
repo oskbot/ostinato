@@ -1,4 +1,5 @@
 <script>
+	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { onMount } from "svelte";
 	import { SCALES, FAMILIES, scalesWith, buildScale } from "#lib/music/scales.js";
@@ -25,8 +26,7 @@
 
 <svelte:head><title>{ui("nav_scales")} · ostinato</title></svelte:head>
 
-<h1>{ui("nav_scales")}</h1>
-<p>{ui("scales_intro")}</p>
+<Shell shell="index" label={ui("nav_library")} title={ui("nav_scales")} line={ui("scales_intro")}>
 
 <section class="finder" data-plays>
 	<h2>{ui("scale_find")}</h2>
@@ -58,6 +58,8 @@
 		{/each}
 	</ul>
 {/each}
+
+</Shell>
 
 <style>
 	.finder {

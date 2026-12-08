@@ -15,6 +15,7 @@
 	const next = $derived(continueStep(progress));
 </script>
 
+<div class="stages">
 {#each stages as stage, n}
 	{@const list = stage.folder ? pagesIn(stage.folder) : []}
 	{@const count = list.filter((p) => progress.steps[p.path]?.done).length}
@@ -38,8 +39,16 @@
 	{/if}
 	</section>
 {/each}
+</div>
 
 <style>
+	/* the stages side by side where there's room, in path order */
+	.stages {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+		column-gap: 3rem;
+		align-items: start;
+	}
 	.stage {
 		margin: 2rem 0;
 	}
