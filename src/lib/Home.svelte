@@ -13,7 +13,7 @@
 {#if begun}
 	<Path />
 {:else}
-	<a class="start first" href={resolve("/ex/intro/001-make-a-sound")} lang={pageLang()}>{ui("start_learning")}</a>
+	<a class="start first" href={resolve("/ex/intro/001-make-a-sound")} lang={pageLang()} data-ui="box">{ui("start_learning")}</a>
 {/if}
 
 <style>

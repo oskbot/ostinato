@@ -12,7 +12,7 @@
 </script>
 
 {#if next}
-	<a class="start" href={resolve(`/${next.path}`)} lang={pageLang()}><small>{ui("pick_up")}</small><span lang="en">{tidyTitle(next.title)}</span></a>
+	<a class="start" href={resolve(`/${next.path}`)} lang={pageLang()} data-ui="box"><small>{ui("pick_up")}</small><span lang="en">{tidyTitle(next.title)}</span></a>
 {:else}
-	<a class="start" href={resolve(start)} lang={pageLang()}>{label}</a>
+	<a class="start" href={resolve(start)} lang={pageLang()} data-ui="box">{label}</a>
 {/if}

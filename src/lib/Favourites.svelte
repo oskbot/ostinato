@@ -56,9 +56,9 @@
 </script>
 
 {#if items && !items.length}
-	<p {lang}>{ui("fav_empty")}</p>
+	<p {lang} data-ui>{ui("fav_empty")}</p>
 {:else if items}
-	<ul {lang}>
+	<ul {lang} data-ui>
 		{#each items as f (f.id)}
 			<li>
 				<entry-card notes={f.notes.join(" ")} gap={f.gap} label={f.title}>

@@ -39,14 +39,14 @@
 <article>
 	<header>
 		<h1 lang="en">{kind.name}</h1>
-		<b>{kind.symbol ? sign(kind.symbol) : named(root)}</b>
+		<b translate={kind.symbol ? "no" : undefined}>{kind.symbol ? sign(kind.symbol) : named(root)}</b>
 	</header>
 	<p name="mood" lang="en">{kind.mood}</p>
 
 	<fieldset>
 		<legend>{ui("key")}</legend>
 		{#each rootsOf(kind) as r}
-			<button type="button" aria-pressed={r === root} onclick={() => (root = r)}>{named(r)}</button>
+			<button type="button" data-ui="box" aria-pressed={r === root} onclick={() => (root = r)}>{named(r)}</button>
 		{/each}
 	</fieldset>
 

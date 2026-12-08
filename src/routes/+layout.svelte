@@ -130,10 +130,13 @@
 		pick = chosen();
 		lang = apply();
 		system = systemFor(lang);
+		// hydrated in your language: the interface words can show now (app.html hid them)
+		requestAnimationFrame(() => delete document.documentElement.dataset.wait);
 		return () => document.removeEventListener("lang:change", on);
 	});
 	// lesson and page text is English for now: say so, so it's read out as English
-	const bodyLang = $derived(page.route.id === "/[...path]" && lang !== "en" ? "en" : undefined);
+	// (marked in English too: while a German page is still being put into German, app.html shows only lang="en" text)
+	const bodyLang = $derived(page.route.id === "/[...path]" ? "en" : undefined);
 	let { children } = $props();
 	const here = $derived(page.url.pathname);
 	const menu = $derived.by(() => {

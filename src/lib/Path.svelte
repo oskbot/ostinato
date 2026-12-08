@@ -43,14 +43,14 @@
 					{@const now = p.path === next?.path}
 					<li style:--swing="{swing(i)}%">
 						{#if locked(p)}
-							<span data-node="locked" aria-label={ui("still_to_come", { title: tidyTitle(p.title) })} {lang}><b aria-hidden="true">{i + 1}</b></span>
+							<span data-node="locked" aria-label={ui("still_to_come", { title: tidyTitle(p.title) })} {lang} data-ui><b aria-hidden="true">{i + 1}</b></span>
 						{:else}
 							<a
 								href={resolve(`/${p.path}`)}
 								data-node={now ? "now" : isDone(p) ? "done" : "open"}
 								data-road-now={now ? "" : undefined}
 								aria-label={isDone(p) ? ui("step_done", { title: tidyTitle(p.title) }) : now ? ui("step_up_next", { title: tidyTitle(p.title) }) : tidyTitle(p.title)}
-								{lang}
+								{lang} data-ui
 							>
 								{#if now}<em aria-hidden="true">{ui("start")}</em>{/if}
 								<b aria-hidden="true">{isDone(p) ? "✓" : i + 1}</b>

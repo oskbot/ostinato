@@ -20,13 +20,13 @@
 	const dayName = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(pageLang(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 </script>
 
-<h2 {lang}>{ui("found_title")}</h2>
+<h2 {lang} data-ui>{ui("found_title")}</h2>
 {#if days && !days.length}
-	<p {lang}>{ui("found_empty")}</p>
+	<p {lang} data-ui>{ui("found_empty")}</p>
 {:else if days}
 	{#each days as d (d.day)}
-		<h3 {lang}><time datetime={d.day}>{dayName(d.day)}</time></h3>
-		<ul {lang}>
+		<h3 {lang} data-ui><time datetime={d.day}>{dayName(d.day)}</time></h3>
+		<ul {lang} data-ui>
 			{#each d.items.filter(nameOf) as x (x.kind + x.id)}
 				<li><a href={resolve(`/library/${x.kind}s/${x.id}`)}>{nameOf(x)}</a> <small>{ui(`kind_${x.kind}`)}</small></li>
 			{/each}

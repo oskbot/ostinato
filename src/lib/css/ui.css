@@ -655,6 +655,10 @@ body > div > header > button[name="search"] {
 	entry-card key-map:not(:defined) { height: 2.6rem; }
 	/* a library card: room for its ▶ and ⋯ along its foot */
 	entry-card:not(:defined)::after { content: ""; flex: none; height: 2.9rem; }
+	/* a chord: its keys, its notes and the two play buttons (311px at 320 and 390, 291px wide);
+	   its name on top comes on arrival, except on a chord kind page, which hides it */
+	chord-view:not(:defined) { display: block; min-height: 311px; }
+	@media (min-width: 40rem) { chord-view:not(:defined) { min-height: 291px; } }
 	/* the instrument question: what to play on, two choices (the screen, a MIDI keyboard) */
 	instrument-pick:not(:defined) { min-height: 241px; }
 	/* on iPhone and iPad there is no MIDI; with a mouse and keyboard, computer keys too */

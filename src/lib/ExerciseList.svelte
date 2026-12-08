@@ -20,7 +20,7 @@
 	{@const count = list.filter((p) => progress.steps[p.path]?.done).length}
 	<section class="stage" data-soon={stage.folder ? undefined : ""} data-complete={list.length && count === list.length ? "" : undefined}>
 	<h2><small>{n + 1}</small> {stage.title}
-		{#if list.length}<span {lang}>{ui("steps_count", { n: count, of: list.length })}</span>{:else}<span {lang}>{ui("coming")}</span>{/if}
+		{#if list.length}<span {lang} data-ui>{ui("steps_count", { n: count, of: list.length })}</span>{:else}<span {lang} data-ui>{ui("coming")}</span>{/if}
 	</h2>
 	<p>{stage.about}</p>
 	{#if list.length}

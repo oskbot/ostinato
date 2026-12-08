@@ -12,11 +12,11 @@
 	const forget = () => confirm(ui("forget_steps")) && reset();
 </script>
 
-<p {lang}><meter min="0" max={total} value={done}></meter> {ui("progress_done", { n: done, of: total })}</p>
+<p {lang} data-ui><meter min="0" max={total} value={done}></meter> {ui("progress_done", { n: done, of: total })}</p>
 
 <Found />
 
-{#if done}<p class="over" {lang}><button type="button" onclick={forget}>{ui("start_over")}</button></p>{/if}
+{#if done}<p class="over" {lang} data-ui><button type="button" onclick={forget}>{ui("start_over")}</button></p>{/if}
 
 <style>
 	.over {

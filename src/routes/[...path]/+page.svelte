@@ -78,7 +78,7 @@
 </svelte:head>
 
 {#if steps}
-	<p class="step" {lang}>
+	<p class="step" {lang} data-ui>
 		{ui("step_n_of", { n: steps.n, of: steps.of })}
 		{#if done}<span class="done">{ui("done")}</span>{/if}
 	</p>
@@ -89,25 +89,25 @@
 <Page />
 
 {#if chordsInLesson(data.path).length}
-	<nav class="chords" aria-label={ui("chords_in_lesson")} {lang}>
+	<nav class="chords" aria-label={ui("chords_in_lesson")} {lang} data-ui>
 		<small>{ui("in_library")}</small>
 		{#each chordsInLesson(data.path) as c}<a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a>{/each}
 	</nav>
 {/if}
 
 {#if steps}
-	<nav class="steps" aria-label={ui("lesson_steps")} {lang}>
+	<nav class="steps" aria-label={ui("lesson_steps")} {lang} data-ui>
 		{#if steps.next}
-			<a class="next" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
+			<a class="next" data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
 				><small>{#if steps.newStage}{justDone ? ui("nice") + " " : ""}{ui("next_stage", { stage: "" })}<span lang="en">{stageOf(steps.next.path)?.title}</span>{:else}{justDone ? ui("nice_next") : ui("next")}{/if}</small><span lang="en">{tidyTitle(steps.next.title)}</span></a
 			>
 		{:else}
-			<a class="next" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
+			<a class="next" data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
 				><small>{#if justDone}{ui("last_here")}{:else}{ui("end_of", { stage: "" })}<span lang="en">{steps.folder}</span>{/if}</small>{ui("back_to_lessons")}</a
 			>
 		{/if}
 		{#if steps.prev}
-			<a class="prev" href={resolve(`/${steps.prev.path}`)} aria-label={ui("back_to", { title: tidyTitle(steps.prev.title) })}>‹ <span lang="en">{tidyTitle(steps.prev.title)}</span></a>
+			<a class="prev" data-ui="box" href={resolve(`/${steps.prev.path}`)} aria-label={ui("back_to", { title: tidyTitle(steps.prev.title) })}>‹ <span lang="en">{tidyTitle(steps.prev.title)}</span></a>
 		{/if}
 	</nav>
 {/if}
