@@ -65,6 +65,8 @@ export default class KeepList extends HTMLElement {
 			document.querySelectorAll(`[popovertarget="${id}"]:not([name="close"])`).forEach((b) => b.setAttribute("aria-expanded", String(e.newState === "open"))),
 		);
 		this.$list.addEventListener("click", (e) => {
+			// a link goes to its page: the list closes behind you (a site's own navigation keeps it open otherwise)
+			if (e.target.closest("a")) return this.$panel.hidePopover();
 			const b = e.target.closest("button");
 			const f = b && this._items?.find((x) => x.id === b.value);
 			if (!f) return;
