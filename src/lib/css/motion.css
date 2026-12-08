@@ -132,6 +132,12 @@ piano-app { view-transition-name: dock; }
 body > div > header { view-transition-name: header; }
 ::view-transition-group(dock),
 ::view-transition-group(header) { animation: none; }
+/* a lesson's exercise card and its Next row stay put while the page changes around them:
+   they only cross-fade (and ease to a new size, if they have one) */
+#content > .page > quest-list:only-of-type { view-transition-name: quest; }
+#content > .page > nav.steps { view-transition-name: steps; }
+::view-transition-group(quest),
+::view-transition-group(steps) { animation-duration: 200ms; }
 
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {

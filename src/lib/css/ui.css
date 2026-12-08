@@ -46,7 +46,8 @@ quest-list > header button[name="back"] {
 	cursor: pointer;
 }
 quest-list > header button[name="back"]:hover { background: var(--color-bg-2); color: var(--color-text); }
-quest-list > header button[name="back"][hidden] { display: none; }
+/* nothing to undo yet: it keeps its room, unseen */
+quest-list > header button[name="back"]:disabled { visibility: hidden; }
 quest-list > header button[name="back"] + details[name="more"] { margin-left: 0; }
 /* one thing at a time: the current step, big; the rest a row of dots */
 quest-list > ol {
@@ -57,7 +58,13 @@ quest-list > ol {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.4rem;
+	/* as tall as its tallest step (measured by quest-list.js), so nothing under it moves;
+	   the step on top, the dots at the bottom */
+	min-height: var(--steps-h, auto);
+	align-content: space-between;
 }
+quest-list[measuring] > ol { min-height: 0; }
+quest-list[complete] > ol { align-content: flex-end; }
 quest-list > ol li:not([current]) {
 	font-size: 0;
 	width: 0.7rem;
@@ -103,9 +110,10 @@ quest-list > ol li[current][done] {
 quest-list > ol li[done]::before {
 	content: "✓";
 }
-quest-list[complete] > header strong::after {
-	content: " · done ✓";
+/* all done: the count turns green (no extra words, so the header keeps its size) */
+quest-list[complete] > header output {
 	color: var(--color-done);
+	font-weight: 600;
 }
 /* ⋯ an exercise's own settings (ui/more-menu.js), in its corner */
 details[name="more"] {
@@ -272,6 +280,10 @@ quest-list > ol li[current] small {
 		align-items: start;
 	}
 	#content > .page:has(> quest-list:only-of-type) > * { grid-column: 1; }
+	/* a lesson starts at the top, not centred: the card and Next keep one place from page to page */
+	#content > .page:has(> quest-list:only-of-type) { margin-top: 0; }
+	/* room for a step with a two-line tip at least, so most lessons' cards match */
+	#content > .page > quest-list:only-of-type > ol { min-height: max(var(--steps-h, 0px), 7rem); }
 	#content > .page:has(> quest-list:only-of-type) > quest-list {
 		grid-column: 2;
 		grid-row: 1 / span 40;
