@@ -9,6 +9,28 @@ import { ui, pageLang } from "../i18n/index.js";
   - "Start again", when the exercise gives an again() (hidden until needed)
   Closes when you tap anywhere else, or press Escape.
 */
+/*
+  open where it fits: up by default (exercises sit right above the keys), down when
+  the room above, under the bar or the page's top edge, is too small; reflects down
+*/
+const scroller = (el) => {
+	for (let p = el.parentElement; p; p = p.parentElement) if (/(auto|scroll)/.test(getComputedStyle(p).overflowY)) return p;
+	return null;
+};
+export function place($d) {
+	$d.removeAttribute("down");
+	const menu = $d.querySelector("menu");
+	if (!menu) return;
+	const r = $d.getBoundingClientRect();
+	const h = menu.offsetHeight + 8;
+	const top = Math.max(0, scroller($d)?.getBoundingClientRect().top ?? 0);
+	const dock = document.querySelector("piano-app");
+	const bottom = Math.min(innerHeight, dock && dock.offsetHeight ? dock.getBoundingClientRect().top : innerHeight);
+	const above = r.top - top;
+	const below = bottom - r.bottom;
+	if (above < h && below > above) $d.setAttribute("down", "");
+}
+
 export function moreMenu({ again } = {}) {
 	const $d = document.createElement("details");
 	$d.setAttribute("name", "more");
@@ -37,6 +59,7 @@ export function moreMenu({ again } = {}) {
 	};
 	$d.addEventListener("toggle", () => {
 		if ($d.open) {
+			place($d);
 			$box.checked = hintsOn();
 			document.addEventListener("hints:change", sync);
 			document.addEventListener("pointerdown", away);

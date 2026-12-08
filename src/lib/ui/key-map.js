@@ -17,6 +17,8 @@
              "text": the same, as plain text you can copy into notes
              "names": just the marked notes, in a row
     play     "chord" (default), "notes" one by one, or "none"
+    caption  a name above the keys: "Am7", "Left hand"
+    compact  smaller keys, for a set of shapes side by side (<chord-shapes>)
     names    how notes are written: letters, german (H, Cis), solfege (do ré mi);
              default: the page's choice, html[data-names], kept in step on names:change
   Events out: notes:play { midi, gap }, on tap.
@@ -39,6 +41,12 @@ key-map key-cap[black][on] { background: var(--color-hint-deep, orange); }
 key-map key-cap small { position: absolute; top: calc(100% + 0.2rem); font-weight: 600; color: var(--color-accent, teal); white-space: nowrap; }
 key-map key-cap[black] small { top: calc(100% / 0.6 + 0.2rem); }
 key-map[playing] key-cap[on] { filter: brightness(1.08); }
+key-map key-caption { display: block; margin-bottom: 0.25rem; font-weight: 700; }
+key-map[compact] { margin: 0; }
+key-map[compact] key-row { height: 3.2rem; }
+key-map[compact] key-row[marks] { margin-bottom: 1.1rem; }
+key-map[compact] key-cap { font-size: 0.65rem; padding-bottom: 0.15rem; }
+key-map[compact] key-caption { font-size: 0.9rem; margin-bottom: 0.15rem; }
 key-map pre { margin: 0; }
 key-map ol { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; margin: 0; list-style: none; }
 key-map ol li { display: flex; flex-direction: column; align-items: center; min-width: 2.6rem; padding: 0.3rem 0.5rem; border-radius: var(--radius, 0.6rem); background: var(--color-hint, gold); font-weight: 700; }
@@ -47,7 +55,7 @@ key-map ol li small { font-weight: normal; font-size: 0.7rem; }
 
 export default class KeyMap extends HTMLElement {
 	static get observedAttributes() {
-		return ["notes", "marks", "from", "octaves", "labels", "view", "names"];
+		return ["notes", "marks", "from", "octaves", "labels", "view", "names", "caption"];
 	}
 	connectedCallback() {
 		if (!document.getElementById("key-map-style")) {
@@ -107,11 +115,14 @@ export default class KeyMap extends HTMLElement {
 		const markOf = (m) => marks[midi.indexOf(m)] || "";
 		const system = this.getAttribute("names") || document.documentElement.dataset.names || "letters";
 		const nameOf = (m) => noteName(midi.includes(m) ? names[midi.indexOf(m)] : NAMES[m % 12], system);
-		this.setAttribute("aria-label", names.map((n) => noteName(n, system)).join(", "));
+		const caption = this.getAttribute("caption");
+		const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+		const head = caption ? `<key-caption>${esc(caption)}</key-caption>` : "";
+		this.setAttribute("aria-label", (caption ? caption + ": " : "") + names.map((n) => noteName(n, system)).join(", "));
 		this.setAttribute("role", "img");
 
 		if (view === "names") {
-			this.innerHTML = `<ol>${midi.map((m) => `<li>${nameOf(m)}${markOf(m) ? `<small>${markOf(m)}</small>` : ""}</li>`).join("")}</ol>`;
+			this.innerHTML = `${head}<ol>${midi.map((m) => `<li>${nameOf(m)}${markOf(m) ? `<small>${markOf(m)}</small>` : ""}</li>`).join("")}</ol>`;
 			return;
 		}
 		if (view === "text") {
@@ -130,7 +141,7 @@ export default class KeyMap extends HTMLElement {
 			}
 			const line = (arr) => Array.from({ length: keys.length }, (_, i) => arr[i] || " ").join("").trimEnd();
 			const marked = midi.map((m) => nameOf(m) + (markOf(m) ? ` (${markOf(m)})` : "")).join("  ");
-			this.innerHTML = `<pre>${line(top)}\n${keys}\n${line(under)}\n${marked}</pre>`;
+			this.innerHTML = `${head}<pre>${line(top)}\n${keys}\n${line(under)}\n${marked}</pre>`;
 			return;
 		}
 		const caps = [];
@@ -143,7 +154,7 @@ export default class KeyMap extends HTMLElement {
 			if (black) caps.push(`<key-cap black ${on ? "on" : ""} style="left: calc(100% / var(--whites) * (${whites} - 0.3)); width: calc(100% / var(--whites) * 0.6)">${on && labels !== "none" ? `<span>${nameOf(m)}</span>` : ""}${mark}</key-cap>`);
 			else (whites++, caps.push(`<key-cap ${on ? "on" : ""}>${label}${mark}</key-cap>`));
 		}
-		this.innerHTML = `<key-row style="--whites: ${whites}" ${marks.length ? "marks" : ""}>${caps.join("")}</key-row>`;
+		this.innerHTML = `${head}<key-row style="--whites: ${whites}" ${marks.length ? "marks" : ""}>${caps.join("")}</key-row>`;
 	}
 	play() {
 		const how = this.getAttribute("play") || "chord";

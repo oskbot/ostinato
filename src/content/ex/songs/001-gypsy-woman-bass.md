@@ -3,7 +3,7 @@ title: "Gypsy Woman: the bass"
 description: "Crystal Waters' organ riff, starting with one finger on the bass."
 ---
 
-Press play and you're in the band: the lit key is your next bass note. Left hand, one finger.
+Your three bass notes, left hand, one finger. Tap to hear them, then press play: the lit key is your next note.
 
 <jam-band riff="gypsy-woman" bars="1 3" bpm="96" mute="bass"></jam-band>
 

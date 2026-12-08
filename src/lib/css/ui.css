@@ -154,6 +154,8 @@ details[name="more"] > menu {
 	font-size: 1rem;
 	font-weight: normal;
 }
+/* no room above (the card high on the page, under the bar): it opens downward */
+details[name="more"][down] > menu { bottom: auto; top: calc(100% + 0.4rem); }
 details[name="more"] > menu li[hidden], details[name="more"] label[hidden], details[name="more"] [hidden] { display: none; }
 details[name="more"] > menu label,
 details[name="more"] > menu button {

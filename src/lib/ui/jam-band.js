@@ -34,7 +34,8 @@ import { hintsOn } from "../store/hints.js";
 import { moreMenu } from "./more-menu.js";
 import { parseChord as parse } from "../music/chords.js";
 import { DRUMS, BASS, PIANO, FEELS, find, hitsAt, swungStep, bassNotes, pianoNotes, formatRows } from "../music/patterns.js";
-import { VIEWS, describe } from "../music/notation.js";
+import { VIEWS, describe, spell } from "../music/notation.js";
+import "./chord-shapes.js";
 import { notation, setNotation } from "../store/notation.js";
 import { engine } from "../band/sounds.js";
 import { ui, pageLang, named } from "../i18n/index.js";
@@ -268,6 +269,41 @@ export default class JamBand extends HTMLElement {
 			b.textContent = ui(this.muted.has(id) ? (id === "piano" || (this.riff && id === "bass") ? "band_you_play" : "band_muted") : "band_sound_on");
 			b.setAttribute("aria-label", ui(this.muted.has(id) ? "band_unmute" : "band_mute", { part: this.partName(id) }));
 		});
+		const $shapes = this.querySelector("chord-shapes");
+		if ($shapes) $shapes.shapes = this.shapeList();
+	}
+	/* the chord a riff bar is spelled by: one with flats when it has one (B♭, not A♯, in D minor) */
+	speller(c) {
+		if (!c.labels) return c;
+		return parse(c.labels.find((l) => /b/.test(l) && parse(l)) || c.labels.find((l) => parse(l)) || "C");
+	}
+	/*
+		what you play, before you press Play: the parts you play (the muted ones), shape by
+		shape in the order they come; the bass as one set of notes. <chord-shapes> draws them.
+	*/
+	shapeList() {
+		const chords = this.chords;
+		const out = [];
+		const names = (midi, c) => midi.map((m) => spell(m, this.speller(c)));
+		if (this.muted.has("bass")) {
+			const bass = [];
+			for (const c of chords) for (const m of c.bassNotes ? c.bassNotes.map((n) => n.midi) : [c.bass]) if (!bass.includes(m)) bass.push(m);
+			const marks = bass.map((m) => spell(m, this.speller(chords.find((c) => (c.bassNotes ? c.bassNotes.some((n) => n.midi === m) : c.bass === m)))));
+			out.push({ caption: this.partName("bass"), midi: bass, marks, own: true });
+		}
+		if (this.muted.has("piano"))
+			for (const c of chords) {
+				if (!c.pianoNotes) {
+					out.push({ caption: named(c.symbol), midi: c.voicing, marks: names(c.voicing, c) });
+					continue;
+				}
+				for (const step of [...new Set(c.pianoNotes.map((n) => n.step))]) {
+					const midi = c.pianoNotes.filter((n) => n.step === step).map((n) => n.midi).sort((a, b) => a - b);
+					const label = c.changes.filter((x) => x.step <= step).at(-1)?.label || "";
+					out.push({ caption: named(label), midi, marks: names(midi, c) });
+				}
+			}
+		return out;
 	}
 	get view() {
 		return this.getAttribute("notation") || "names";
@@ -288,6 +324,7 @@ export default class JamBand extends HTMLElement {
 		// the band's words in the page's language, even inside an English lesson
 		this.lang = pageLang();
 		this.innerHTML = `
+			<chord-shapes></chord-shapes>
 			<jam-chords><jam-chord now>${this.resting(chords)}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
 			<menu>
 				<button name="play" accesskey="p">${ui("band_play")}</button>
@@ -404,7 +441,7 @@ export default class JamBand extends HTMLElement {
 		this.$bars.forEach((b, j) => b.toggleAttribute("now", j === i));
 		const yours = this.yoursIn(i, { bass, piano });
 		// a riff bar is spelled by its chord with flats when it has one (B♭, not A♯, in D minor)
-		const symbol = chord.labels ? chord.labels.find((l) => /^[A-G]b|b/.test(l) && parse(l)) || chord.labels.find((l) => parse(l)) || "" : chord.symbol;
+		const symbol = chord.labels ? this.speller(chord)?.symbol || "" : chord.symbol;
 		for (const [part, notes] of Object.entries({ bass, piano })) {
 			const json = JSON.stringify(notes.map(({ step, len, midi, level }) => ({ step, len, midi, level })));
 			this.$rolls[part].setAttribute("chord", symbol);

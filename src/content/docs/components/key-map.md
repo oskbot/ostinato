@@ -24,5 +24,7 @@ Some piano keys with notes marked: for showing, not playing. Tap it to hear them
 | `labels` | white keys named: `marked` (default), `all`, `none` |
 | `view` | `keys` (drawn), `text` (the same, as text you can copy), `names` (just the notes) |
 | `play` | `chord` (default), `notes` one by one, `none` |
+| `caption` | a name above the keys |
+| `compact` | smaller keys, for shapes side by side ([`<chord-shapes>`](/docs/components/chord-shapes)) |
 
 Event out: `notes:play { midi, gap }` on tap. Lessons use it instead of ASCII drawings.

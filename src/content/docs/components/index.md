@@ -22,6 +22,7 @@ Every part of ostinato is a custom HTML element: attributes in, DOM events out, 
 - [`<ai-chat>`](/docs/components/ai-chat): talk with an AI you bring; it plays keys and opens lessons
 - [`<instrument-pick>`](/docs/components/instrument-pick): what do you play on? Opens the piano
 - [`<tone-shift>`](/docs/components/tone-shift): move one key of a sounding chord or interval
+- [`<chord-shapes>`](/docs/components/chord-shapes): every chord a step needs, side by side before you play
 - [`<key-map>`](/docs/components/key-map): a picture of keys with notes marked
 - [`<chord-view>`](/docs/components/chord-view): a chord, seen and heard
 - [`<scale-view>`](/docs/components/scale-view): a scale in any key

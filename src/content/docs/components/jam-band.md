@@ -27,6 +27,8 @@ A backing band that loops a chord progression. You play along on the dock; it li
 | `mute` | parts that stay quiet, space separated (default `piano`: that's you; with `riff`, `bass` too can be yours) |
 | `open` | the band's parts shown |
 
+Above its Play it shows what you play as [`<chord-shapes>`](/docs/components/chord-shapes): each chord of the parts you play (or, with `riff`, each shape and the bass notes), to see, hear and try first.
+
 Reflects `playing`. Methods `start()` and `stop()`; Space plays.
 
 ## Events

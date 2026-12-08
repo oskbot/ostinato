@@ -7,6 +7,7 @@ import JamBand from "./ui/jam-band.js";
 import ChordView from "./ui/chord-view.js";
 import ToneShift from "./ui/tone-shift.js";
 import KeyMap from "./ui/key-map.js";
+import ChordShapes from "./ui/chord-shapes.js";
 import StepGrid from "./ui/step-grid.js";
 import PianoRoll from "./ui/piano-roll.js";
 import NoteView from "./ui/note-view.js";
@@ -37,6 +38,7 @@ const elements = {
 	"chord-view": ChordView,
 	"ear-quiz": EarQuiz,
 	"key-map": KeyMap,
+	"chord-shapes": ChordShapes,
 	"tone-shift": ToneShift,
 	"scale-view": ScaleView,
 	"scale-chords": ScaleChords,

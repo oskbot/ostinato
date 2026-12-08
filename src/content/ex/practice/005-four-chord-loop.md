@@ -5,6 +5,8 @@ title: "Practice — the four chord loop"
 Now chain the shapes: **[A minor](/library/chords/Am), [F](/library/chords/F), [C](/library/chords/C), [G](/library/chords/G)**, four slow beats on each, round
 and round. A huge number of songs live on this loop.
 
+<chord-shapes chords="Am F C G"></chord-shapes>
+
 <quest-list title="Play the loop">
 <quest-item type="chord" quest-id="loop-am" notes="A C E" window-ms="1200" tip="Press all three at once and let it ring">A minor</quest-item>
 <quest-item type="chord" quest-id="loop-f" notes="F A C" window-ms="1200" tip="Keep A and C, move one finger down to F">F major</quest-item>
