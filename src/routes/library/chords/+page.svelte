@@ -4,7 +4,7 @@
 	import { KINDS } from "#lib/music/kinds.js";
 	import { pretty } from "#lib/music/chords.js";
 	import { subscribe } from "#lib/store/collection.js";
-	import { ui } from "#lib/i18n/index.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));
 	const sign = (k) => (k.symbol ? pretty("C" + k.symbol).slice(1).replace("b5", "♭5") : "");
@@ -27,7 +27,7 @@
 		<p><span lang="en">{k.mood}</span> · {all.filter((c) => mine[`chord:${c.slug}`]).length}/12</p>
 		<ul>
 			{#each all as c}
-				<li><a href={resolve(`/library/chords/${c.slug}`)} data-found={mine[`chord:${c.slug}`] ? "" : undefined}>{c.label}</a></li>
+				<li><a href={resolve(`/library/chords/${c.slug}`)} data-found={mine[`chord:${c.slug}`] ? "" : undefined}>{named(c.symbol)}</a></li>
 			{/each}
 		</ul>
 	</section>

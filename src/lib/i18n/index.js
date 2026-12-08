@@ -52,6 +52,12 @@ export const chordName = (symbol, lang = DEFAULT, system = "letters") => {
 	if (lang === "de") return `${m[2] === "m" && system === "german" ? root.toLowerCase() : root}-${q}`;
 	return `${root} ${q}`;
 };
+/** the note names in use on the page: html[data-names] (letters on the server) */
+export const namesInUse = () => (typeof document !== "undefined" && document.documentElement.dataset.names) || "letters";
+/** a note or chord symbol as the page names notes: "Dbmaj7" -> "D♭maj7", "Desmaj7", "ré♭ maj7"; "Bb" -> "B♭", "B", "si♭".
+    For display only: matching and urls stay on letters */
+export const named = (symbol, system = namesInUse()) =>
+	/^[A-G](##|bb)/.test(symbol) ? String(symbol).replace(/^([A-G])##/, "$1𝄪").replace(/^([A-G])bb/, "$1𝄫") : chordSymbol(symbol, system);
 /** a chord symbol with its root renamed: "Am" -> "Am", "la m", "Am"; "Bb7" -> "B♭7", "si♭ 7", "B7" */
 export const chordSymbol = (symbol, system = "letters") => {
 	const m = String(symbol).match(/^([A-G][#b]?)(.*)$/);

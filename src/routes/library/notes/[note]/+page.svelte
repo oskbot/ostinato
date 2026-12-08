@@ -6,7 +6,7 @@
 	import { SCALES } from "#lib/music/scales.js";
 	import { pretty } from "#lib/music/chords.js";
 	import { noteName, SYSTEMS } from "#lib/music/names.js";
-	import { ui } from "#lib/i18n/index.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	let { data } = $props();
 	const note = $derived(noteById(data.note));
 	const title = $derived(note.spellings.map(pretty).join(" / "));
@@ -46,19 +46,19 @@
 	</tbody>
 </table>
 
-<h2>{ui("note_chords", { note: pretty(note.name) })}</h2>
+<h2>{ui("note_chords", { note: named(note.name) })}</h2>
 <ul name="chips">
-	{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{c.label} <small lang="en">{kindById(c.kind).name.toLowerCase()}</small></a></li>{/each}
+	{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{named(c.symbol)} <small lang="en">{kindById(c.kind).name.toLowerCase()}</small></a></li>{/each}
 </ul>
 
-<h2>{ui("note_scales", { note: pretty(note.name) })}</h2>
+<h2>{ui("note_scales", { note: named(note.name) })}</h2>
 <ul name="chips">
-	{#each everyday as s}<li lang="en"><a href={scaleHref(s)}>{pretty(note.name)} {s.name.toLowerCase()}</a></li>{/each}
+	{#each everyday as s}<li lang="en"><a href={scaleHref(s)}>{named(note.name)} {s.name.toLowerCase()}</a></li>{/each}
 </ul>
 <details>
 	<summary>{ui("note_all_scales", { n: SCALES.length })}</summary>
 	<ul name="chips">
-		{#each rest as s}<li lang="en"><a href={scaleHref(s)}>{pretty(note.name)} {s.name.toLowerCase()}</a></li>{/each}
+		{#each rest as s}<li lang="en"><a href={scaleHref(s)}>{named(note.name)} {s.name.toLowerCase()}</a></li>{/each}
 	</ul>
 </details>
 

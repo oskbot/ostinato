@@ -29,7 +29,7 @@ import { parseChord as parse } from "../music/chords.js";
 import { DRUMS, BASS, PIANO, FEELS, find, hitsAt, swungStep, bassNotes, pianoNotes, formatRows } from "../music/patterns.js";
 import { VIEWS, describe } from "../music/notation.js";
 import { engine } from "../band/sounds.js";
-import { ui, pageLang } from "../i18n/index.js";
+import { ui, pageLang, named } from "../i18n/index.js";
 /* a word of the interface, or the data's own name when there's no word for it (Rock, Swing) */
 const word = (key, own) => (ui(key) === key ? own : ui(key));
 
@@ -202,13 +202,13 @@ export default class JamBand extends HTMLElement {
 		// the band's words in the page's language, even inside an English lesson
 		this.lang = pageLang();
 		this.innerHTML = `
-			<jam-chords><jam-chord now>${chords.map((c) => c.label).join(" ")}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
+			<jam-chords><jam-chord now>${chords.map((c) => named(c.symbol)).join(" ")}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
 			<menu>
 				<button name="play" accesskey="p">${ui("band_play")}</button>
 				<label>${ui("band_tempo")} <input name="tempo" type="range" min="50" max="130" value="${this.bpm}"> <output name="bpm">${this.bpm}</output></label>
 			</menu>
 			<jam-feedback></jam-feedback>
-			<jam-bars role="group" aria-label="${ui("band_bars")}">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="${ui("band_bar", { n: i + 1, chord: c.label })}">${c.label}</button>`).join("")}</jam-bars>
+			<jam-bars role="group" aria-label="${ui("band_bars")}">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="${ui("band_bar", { n: i + 1, chord: named(c.symbol) })}">${named(c.symbol)}</button>`).join("")}</jam-bars>
 			<details name="band"${this.hasAttribute("open") ? " open" : ""}><summary>${ui("band_parts")}</summary>
 			<jam-views role="group" aria-label="${ui("band_views")}">${VIEWS.map((v) => `<button name="view" value="${v.id}" aria-pressed="${v.id === this.view}">${word("view_" + v.id, v.name)}</button>`).join("")}</jam-views>
 			${PARTS.map(
@@ -382,7 +382,7 @@ export default class JamBand extends HTMLElement {
 		this.$beats.forEach((b) => b.removeAttribute("on"));
 		this.showStep(-1);
 		this.clearHints();
-		this.$now.innerText = this._chords.map((c) => c.label).join(" ");
+		this.$now.innerText = this._chords.map((c) => named(c.symbol)).join(" ");
 		this.$next.innerText = "";
 		this.$feedback.innerText = this.feedback();
 		// tell the page how it went: a full round of the loop with every chord found is a pass
@@ -447,7 +447,7 @@ export default class JamBand extends HTMLElement {
 			this.cue(t, () => {
 				this.showBeat(beat);
 				this.$now.innerText = `${beat + 1}…`;
-				this.$next.innerText = ui("band_then", { chord: chords[0].label });
+				this.$next.innerText = ui("band_then", { chord: named(chords[0].symbol) });
 				if (beat === 0) this.showBar(0);
 				if (beat === this.beats - 1) this.showHints(null, chords[0]);
 			});
@@ -467,9 +467,9 @@ export default class JamBand extends HTMLElement {
 			() => {
 				if (inBar === 0) {
 					this.showBar(bar);
-					this.$now.innerText = chord.label;
+					this.$now.innerText = named(chord.symbol);
 					this.$now.getAnimations?.().forEach((a) => (a.cancel(), a.play()));
-					this.$next.innerText = ui("band_next", { chord: next.label });
+					this.$next.innerText = ui("band_next", { chord: named(next.symbol) });
 					this.showHints(chord, null);
 				}
 				this.showStep(inBar);
@@ -533,7 +533,7 @@ export default class JamBand extends HTMLElement {
 		if (full === slots.length) lines.push(ui("band_every_chord"));
 		else {
 			const misses = {};
-			slots.filter((s) => s.heard.size < s.chord.names.length).forEach((s) => (misses[s.chord.label] = (misses[s.chord.label] || 0) + 1));
+			slots.filter((s) => s.heard.size < s.chord.names.length).forEach((s) => (misses[named(s.chord.symbol)] = (misses[named(s.chord.symbol)] || 0) + 1));
 			const worst = Object.entries(misses).sort((a, b) => b[1] - a[1])[0][0];
 			lines.push(full ? ui("band_slipping", { chord: worst }) : ui("band_forming"));
 		}

@@ -9,7 +9,7 @@
   keyboard at the bottom, so you see the keys and hear it on your sound.
 */
 import { parseChord, pretty } from "../music/chords.js";
-import { ui } from "../i18n/index.js";
+import { ui, named } from "../i18n/index.js";
 
 const STYLE = `
 chord-view { display: block; }
@@ -51,9 +51,9 @@ export default class ChordView extends HTMLElement {
 			return;
 		}
 		this.innerHTML = `
-			<header><strong>${c.label}</strong><span lang="en">${pretty(c.root)} ${c.quality} · ${c.mood}</span></header>
+			<header><strong>${named(c.symbol)}</strong><span lang="en">${pretty(c.root)} ${c.quality} · ${c.mood}</span></header>
 			<key-map notes="${c.notes.join(" ")}" octaves="2" play="none"></key-map>
-			<ol>${c.parts.map((p) => `<li><b>${pretty(p.note)}</b><small lang="en">${p.interval}</small></li>`).join("")}</ol>
+			<ol>${c.parts.map((p) => `<li><b>${named(p.note)}</b><small lang="en">${p.interval}</small></li>`).join("")}</ol>
 			<menu>
 				<button name="play" accesskey="p">${ui("hear_it_play")}</button>
 				<button name="arpeggio">${ui("one_by_one")}</button>

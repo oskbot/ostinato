@@ -11,8 +11,8 @@
     notes:play { midi, gap, hidden: true }  the keyboard plays it without lighting keys
     quiz:end { right, total, passed }       passed is 3 out of 4 or better
 */
-import { parseChord, pretty } from "../music/chords.js";
-import { ui, pageLang } from "../i18n/index.js";
+import { parseChord } from "../music/chords.js";
+import { ui, pageLang, named } from "../i18n/index.js";
 
 const KINDS = {
 	major: { suffix: "", label: "Major", hint: "bright, settled" },
@@ -99,9 +99,9 @@ export default class EarQuiz extends HTMLElement {
 			if (b.value === kind) b.toggleAttribute("right", true);
 		});
 		if (!ok) $b.toggleAttribute("wrong", true);
-		const name = chord.label;
+		const name = named(chord.symbol);
 		if (ok) {
-			this.$say.textContent = ui("quiz_yes", { name, kind: ui("quiz_said_" + kind), notes: chord.notes.map(pretty).join("–") });
+			this.$say.textContent = ui("quiz_yes", { name, kind: ui("quiz_said_" + kind), notes: chord.notes.map((n) => named(n)).join("–") });
 			this.play(this.current, 120);
 		} else {
 			// play what you said, then what it was, so the difference sticks

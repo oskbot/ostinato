@@ -6,16 +6,17 @@
 	import { intervalById, intervalBySemis } from "#lib/music/intervals.js";
 	import { scaleById } from "#lib/music/scales.js";
 	import { detectChord } from "#lib/music/notation.js";
-	import { pretty, NAMES } from "#lib/music/chords.js";
+	import { NAMES } from "#lib/music/chords.js";
 	import { icon } from "#lib/ui/icons.js";
-	import { ui, chordName, pageLang } from "#lib/i18n/index.js";
+	import { ui, chordName, pageLang, named as name, namesInUse } from "#lib/i18n/index.js";
 
 	// interface words in your language, inside a page whose text is English
 	const lang = pageLang();
 	let items = $state(null);
 	$effect(() => subscribe((s) => (items = list(s).map(describe))));
 
-	const named = (m) => pretty(NAMES[m % 12]);
+	// notes and chords as the page names them (C, H, do); matching stays on letters
+	const named = (m) => name(NAMES[m % 12]);
 	const pcOf = (n) => NAMES.indexOf(n.replace(/^([A-G])b$/, (_, l) => NAMES[(NAMES.indexOf(l) + 11) % 12]));
 	function describe(f) {
 		const notes = f.notes || [];
@@ -23,7 +24,7 @@
 		const base = { ...f, text, gap: 0 };
 		if (f.kind === "chord") {
 			const c = chordBySlug(f.ref);
-			return { ...base, title: c?.label || f.ref, sub: text, href: c && `/library/chords/${c.slug}` };
+			return { ...base, title: c ? name(c.symbol) : f.ref, sub: text, href: c && `/library/chords/${c.slug}` };
 		}
 		if (f.kind === "interval") {
 			const iv = intervalById(f.ref);
@@ -32,7 +33,7 @@
 		if (f.kind === "scale") {
 			const s = scaleById(f.ref);
 			const root = f.root || "C";
-			return { ...base, title: s ? `${pretty(root)} ${s.name.toLowerCase()}` : f.ref, sub: text, href: s && `/library/scales/${s.id}`, query: `?key=${encodeURIComponent(root)}`, gap: 220 };
+			return { ...base, title: s ? `${name(root)} ${s.name.toLowerCase()}` : f.ref, sub: text, href: s && `/library/scales/${s.id}`, query: `?key=${encodeURIComponent(root)}`, gap: 220 };
 		}
 		// notes as you played them
 		if (notes.length === 2) {
@@ -47,8 +48,8 @@
 		const entry = chordBySlug(sym.replace("#", "sharp"));
 		return {
 			...base,
-			title: pretty(sym) + (turned ? `/${named(notes[0])}` : ""),
-			sub: chordName(sym, pageLang()) + (turned ? `, ${ui("fav_bass", { note: named(notes[0]) })}` : "") + ` · ${text}`,
+			title: name(sym) + (turned ? `/${named(notes[0])}` : ""),
+			sub: chordName(sym, pageLang(), namesInUse()) + (turned ? `, ${ui("fav_bass", { note: named(notes[0]) })}` : "") + ` · ${text}`,
 			href: entry && `/library/chords/${entry.slug}`,
 		};
 	}

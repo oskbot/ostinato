@@ -2,7 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { chordBySlug, chordsOfKind } from "#lib/music/library.js";
 	import { kindById } from "#lib/music/kinds.js";
-	import { ui } from "#lib/i18n/index.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	import ChordKind from "#lib/ChordKind.svelte";
 	import { pages, tidyTitle } from "#lib/content.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
@@ -17,8 +17,8 @@
 
 <svelte:head>
 	{#if chord}
-	<title>{ui("chord_title", { name: chord.label })} · ostinato</title>
-	<meta property="og:title" content={ui("chord_title", { name: chord.label })} />
+	<title>{ui("chord_title", { name: named(chord.symbol) })} · ostinato</title>
+	<meta property="og:title" content={ui("chord_title", { name: named(chord.symbol) })} />
 	<meta name="description" content={chord.about} />
 	<meta name="ostinato:notes" content={chord.notes.join(" ")} />
 	{/if}
@@ -30,7 +30,7 @@
 
 <chord-view name={chord.symbol}></chord-view>
 
-<KeepToggle id="chord:{chord.slug}" notes={chord.voicing} name={chord.label} />
+<KeepToggle id="chord:{chord.slug}" notes={chord.voicing} name={named(chord.symbol)} />
 
 <p lang="en">{chord.about}</p>
 <p><a name="kind" href={resolve(`/library/chords/${kind.id}`)}>{ui("chord_kind_link", { kind: kind.name })} ›</a></p>
@@ -38,7 +38,7 @@
 {#key chord.symbol}
 	<quest-list title={ui("your_turn")}>
 		<quest-item type="chord" quest-id="lib-{chord.slug}" notes={chord.sharps.join(" ")} window-ms="1200"
-			>{ui("quest_together", { notes: chord.notes.join(" ").replaceAll("#", "♯").replace(/([A-G])b/g, "$1♭") })}</quest-item
+			>{ui("quest_together", { notes: chord.notes.map((n) => named(n)).join(" ") })}</quest-item
 		>
 	</quest-list>
 {/key}
@@ -51,8 +51,8 @@
 {/if}
 
 <nav aria-label={ui("other_chords", { kind: kind.name.toLowerCase() })}>
-	<a href={resolve(`/library/chords/${chords.at(i - 1).slug}`)}>‹ {chords.at(i - 1).label}</a>
-	<a href={resolve(`/library/chords/${chords[(i + 1) % 12].slug}`)}>{chords[(i + 1) % 12].label} ›</a>
+	<a href={resolve(`/library/chords/${chords.at(i - 1).slug}`)}>‹ {named(chords.at(i - 1).symbol)}</a>
+	<a href={resolve(`/library/chords/${chords[(i + 1) % 12].slug}`)}>{named(chords[(i + 1) % 12].symbol)} ›</a>
 </nav>
 {/if}
 

@@ -5,14 +5,14 @@
 	import { chordBySlug } from "#lib/music/library.js";
 	import { intervalById } from "#lib/music/intervals.js";
 	import { scaleById } from "#lib/music/scales.js";
-	import { ui, pageLang } from "#lib/i18n/index.js";
+	import { ui, pageLang, named } from "#lib/i18n/index.js";
 
 	// interface words in your language, inside a page whose text is English
 	const lang = pageLang();
 	let days = $state(null);
 	$effect(() => subscribe((s) => (days = history(s))));
 	const NAME = {
-		chord: (id) => chordBySlug(id)?.label,
+		chord: (id) => chordBySlug(id) && named(chordBySlug(id).symbol),
 		interval: (id) => intervalById(id)?.name,
 		scale: (id) => scaleById(id)?.name,
 	};

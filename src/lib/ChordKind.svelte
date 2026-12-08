@@ -8,7 +8,7 @@
 	import { pretty } from "#lib/music/chords.js";
 	import { pages, tidyTitle } from "#lib/content.js";
 	import { subscribe } from "#lib/store/collection.js";
-	import { ui } from "#lib/i18n/index.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	let { kind } = $props();
 
 	let root = $state("C");
@@ -39,20 +39,20 @@
 <article>
 	<header>
 		<h1 lang="en">{kind.name}</h1>
-		<b>{kind.symbol ? sign(kind.symbol) : pretty(root)}</b>
+		<b>{kind.symbol ? sign(kind.symbol) : named(root)}</b>
 	</header>
 	<p name="mood" lang="en">{kind.mood}</p>
 
 	<fieldset>
 		<legend>{ui("key")}</legend>
 		{#each rootsOf(kind) as r}
-			<button type="button" aria-pressed={r === root} onclick={() => (root = r)}>{pretty(r)}</button>
+			<button type="button" aria-pressed={r === root} onclick={() => (root = r)}>{named(r)}</button>
 		{/each}
 	</fieldset>
 
 	<chord-view name={chord.symbol}></chord-view>
 	<p name="written">
-		{ui("kind_written", { symbol: kind.symbol ? chord.label : `${chord.label}, ${ui("kind_letter")}` })}{#if kind.aka.length}, {ui("kind_also", { symbols: kind.aka.map((a) => pretty(root) + a).join(", ") })}{/if}.
+		{ui("kind_written", { symbol: kind.symbol ? named(chord.symbol) : `${named(chord.symbol)}, ${ui("kind_letter")}` })}{#if kind.aka.length}, {ui("kind_also", { symbols: kind.aka.map((a) => named(root + a)).join(", ") })}{/if}.
 	</p>
 
 	<p lang="en">{kind.about}</p>
@@ -61,7 +61,7 @@
 	<ol name="recipe">
 		{#each kind.recipe as part, n}
 			<li>
-				<b>{pretty(chord.notes[n])}</b>
+				<b>{named(chord.notes[n])}</b>
 				{#if part.interval}<a lang="en" href={resolve(`/library/intervals/${part.interval}`)}>{part.name}</a>{:else}<span lang="en">{part.name}</span>{/if}
 				<small>+{part.steps}</small>
 			</li>
@@ -78,7 +78,7 @@
 	<h2>{ui("every_key")}</h2>
 	<ul name="roots">
 		{#each all as c}
-			<li><a href={resolve(`/library/chords/${c.slug}`)} aria-current={c === chord ? "true" : undefined} data-found={mine[`chord:${c.slug}`] ? "" : undefined}>{c.label}</a></li>
+			<li><a href={resolve(`/library/chords/${c.slug}`)} aria-current={c === chord ? "true" : undefined} data-found={mine[`chord:${c.slug}`] ? "" : undefined}>{named(c.symbol)}</a></li>
 		{/each}
 	</ul>
 

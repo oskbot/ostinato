@@ -4,9 +4,8 @@
 	import { onMount } from "svelte";
 	import { SCALES, ROOTS, scaleById, buildScale, relatives, twins, chordsOf } from "#lib/music/scales.js";
 	import { chordBySlug } from "#lib/music/library.js";
-	import { pretty } from "#lib/music/chords.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
-	import { ui } from "#lib/i18n/index.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	let { data } = $props();
 
 	let root = $state("C");
@@ -27,7 +26,7 @@
 		const c = symbol && chordBySlug(symbol.replace("#", "sharp"));
 		return c && resolve(`/library/chords/${c.slug}`);
 	};
-	const label = (sym) => pretty(sym).replace("b5", "♭5").replace("#5", "♯5");
+	const label = (sym) => named(sym).replace("#5", "♯5");
 	const others = $derived(SCALES.filter((x) => x.family === scale.family));
 </script>
 
@@ -40,7 +39,7 @@
 
 <scale-view scale={scale.id} {root}></scale-view>
 
-<KeepToggle id="scale:{scale.id}" notes={s.midi} name="{pretty(root)} {scale.name.toLowerCase()}" extra={{ root }} />
+<KeepToggle id="scale:{scale.id}" notes={s.midi} name="{named(root)} {scale.name.toLowerCase()}" extra={{ root }} />
 
 <p lang="en">{scale.about}</p>
 {#if scale.aka}{@const [before, after] = ui("also_called", { names: "\u0000" }).split("\u0000")}<p class="aka">{before}<span lang="en">{scale.aka.join(", ")}</span>{after}</p>{/if}
@@ -48,7 +47,7 @@
 {#key s.sharps.join()}
 	<quest-list title={ui("your_turn")}>
 		<quest-item type="sequence" quest-id="scale-{scale.id}" notes={[...s.sharps, s.sharps[0]].join(" ")}
-			>{ui("quest_scale_up", { scale: `${pretty(root)} ${scale.name.toLowerCase()}`, notes: [...s.notes, s.notes[0]].map(pretty).join(" ") })}</quest-item
+			>{ui("quest_scale_up", { scale: `${named(root)} ${scale.name.toLowerCase()}`, notes: [...s.notes, s.notes[0]].map((n) => named(n)).join(" ") })}</quest-item
 		>
 	</quest-list>
 {/key}
@@ -56,10 +55,10 @@
 {#if rel.length || same.length}
 	<h2>{ui("same_keys")}</h2>
 	<ul class="chips" lang="en">
-		{#each same as t}<li><a href={resolve(`/library/scales/${t.id}`) + `?key=${encodeURIComponent(root)}`}>{pretty(root)} {t.name.toLowerCase()}</a></li>{/each}
-		{#each rel as r}<li><a href={resolve(`/library/scales/${r.scale.id}`) + `?key=${encodeURIComponent(r.root)}`}>{pretty(r.root)} {r.scale.name.toLowerCase()}</a></li>{/each}
+		{#each same as t}<li><a href={resolve(`/library/scales/${t.id}`) + `?key=${encodeURIComponent(root)}`}>{named(root)} {t.name.toLowerCase()}</a></li>{/each}
+		{#each rel as r}<li><a href={resolve(`/library/scales/${r.scale.id}`) + `?key=${encodeURIComponent(r.root)}`}>{named(r.root)} {r.scale.name.toLowerCase()}</a></li>{/each}
 	</ul>
-	<p class="aka">{ui("same_keys_about", { scale: `${pretty(root)} ${scale.name.toLowerCase()}` })}</p>
+	<p class="aka">{ui("same_keys_about", { scale: `${named(root)} ${scale.name.toLowerCase()}` })}</p>
 {/if}
 
 {#if triads.length}

@@ -2,9 +2,8 @@
 	import { resolve } from "$app/paths";
 	import { INTERVALS, intervalById, intervalNotes } from "#lib/music/intervals.js";
 	import { chordBySlug } from "#lib/music/library.js";
-	import { pretty } from "#lib/music/chords.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
-	import { ui } from "#lib/i18n/index.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	let { data } = $props();
 	const iv = $derived(intervalById(data.slug));
 	const n = $derived(intervalNotes(iv));
@@ -13,7 +12,7 @@
 	const other = $derived(intervalNotes(iv, "F"));
 	const chords = $derived((iv.inChords || []).map((s) => chordBySlug(s)).filter(Boolean));
 	const play = (midi, gap) => document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1400 } }));
-	const names = (x) => x.names.map(pretty).join(" ");
+	const names = (x) => x.names.map((n) => named(n)).join(" ");
 </script>
 
 <svelte:head>
@@ -39,14 +38,14 @@
 {#if chords.length}
 	<h2>{ui("in_chords")}</h2>
 	<ul class="chips">
-		{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a></li>{/each}
+		{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{named(c.symbol)}</a></li>{/each}
 	</ul>
 {/if}
 
 {#key iv.id}
 	<quest-list title={ui("your_turn")}>
-		<quest-item type="sequence" quest-id="iv-{iv.id}-c" notes={n.sharps.join(" ")}>{ui("quest_from_c", { notes: names(n) })}</quest-item>
-		<quest-item type="sequence" quest-id="iv-{iv.id}-f" notes={other.sharps.join(" ")}>{ui("quest_same_from_f", { notes: names(other) })}</quest-item>
+		<quest-item type="sequence" quest-id="iv-{iv.id}-c" notes={n.sharps.join(" ")}>{ui("quest_from_c", { c: named("C"), notes: names(n) })}</quest-item>
+		<quest-item type="sequence" quest-id="iv-{iv.id}-f" notes={other.sharps.join(" ")}>{ui("quest_same_from_f", { f: named("F"), notes: names(other) })}</quest-item>
 	</quest-list>
 {/key}
 

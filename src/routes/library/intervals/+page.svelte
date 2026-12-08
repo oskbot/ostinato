@@ -1,9 +1,8 @@
 <script>
 	import { resolve } from "$app/paths";
 	import { INTERVALS, intervalNotes } from "#lib/music/intervals.js";
-	import { pretty } from "#lib/music/chords.js";
 	import { subscribe } from "#lib/store/collection.js";
-	import { ui } from "#lib/i18n/index.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));
 </script>
@@ -21,7 +20,7 @@
 	{#each INTERVALS as iv}
 		<li>
 			<entry-card notes={intervalNotes(iv).midi.join(" ")} gap="500" label={iv.name}><a href={resolve(`/library/intervals/${iv.id}`)} data-found={mine[`interval:${iv.id}`] ? "" : undefined}
-				><strong>{iv.short}</strong><span lang="en">{iv.name}</span><small>{intervalNotes(iv).names.map(pretty).join(" → ")} · {iv.semis}</small></a
+				><strong>{iv.short}</strong><span lang="en">{iv.name}</span><small>{intervalNotes(iv).names.map((n) => named(n)).join(" → ")} · {iv.semis}</small></a
 			></entry-card>
 		</li>
 	{/each}

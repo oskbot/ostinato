@@ -2,9 +2,9 @@
 	import { resolve } from "$app/paths";
 	import { onMount } from "svelte";
 	import { SCALES, FAMILIES, scalesWith, buildScale } from "#lib/music/scales.js";
-	import { NAMES, pretty } from "#lib/music/chords.js";
+	import { NAMES } from "#lib/music/chords.js";
 	import { subscribe } from "#lib/store/collection.js";
-	import { ui } from "#lib/i18n/index.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));
 
@@ -32,10 +32,10 @@
 	<h2>{ui("scale_find")}</h2>
 	{#if heard.length}
 		{@const [before, after] = ui(found.length === 1 ? "scale_found_in_one" : "scale_found_in", { notes: "\u0000", n: found.length }).split("\u0000")}
-		<p>{before}<strong>{heard.map(pretty).join(" ")}</strong>{after} <button onclick={() => (heard = [])}>{ui("clear")}</button></p>
+		<p>{before}<strong>{heard.map((n) => named(n)).join(" ")}</strong>{after} <button onclick={() => (heard = [])}>{ui("clear")}</button></p>
 		<ul class="chips">
 			{#each found.slice(0, 24) as f}
-				<li lang="en"><a href={resolve(`/library/scales/${f.scale.id}`) + `?key=${encodeURIComponent(f.root)}`}>{pretty(f.root)} {f.scale.name.toLowerCase()}</a></li>
+				<li lang="en"><a href={resolve(`/library/scales/${f.scale.id}`) + `?key=${encodeURIComponent(f.root)}`}>{named(f.root)} {f.scale.name.toLowerCase()}</a></li>
 			{/each}
 		</ul>
 	{:else}

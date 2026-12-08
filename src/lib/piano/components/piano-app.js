@@ -44,7 +44,7 @@ import { icon } from "../../ui/icons.js";
 import { detectChord } from "../../music/notation.js";
 import { pretty } from "../../music/chords.js";
 import { chordBySlug } from "../../music/library.js";
-import { ui } from "../../i18n/index.js";
+import { ui, named } from "../../i18n/index.js";
 const LINGER = 3000; // ms what you let go of stays in the bar
 const MIN_OCTAVE = 1;
 const MAX_OCTAVE = 8;
@@ -81,7 +81,6 @@ const WORDS = [
 	['fieldset[name="transpose"] legend', "transpose", true, ""],
 	['[name="lower"]', "transpose_down"],
 	['[name="raise"]', "transpose_up"],
-	['[name="reset"]', "transpose_reset"],
 	['[name="keep"]', "keep_notes"],
 	// the settings' section titles are drawn by CSS (piano-app.css), from data-label
 	['form[name="settings"] > piano-audio', "sound", false, "data-label"],
@@ -108,6 +107,7 @@ export default class PianoApp extends HTMLElement {
 		if (!this.$vst) this.build();
 		window.addEventListener("resize", this._onResize);
 		document.addEventListener("lang:change", this._onLang);
+		document.addEventListener("names:change", this._onLang);
 		document.addEventListener("notes:play", this._onPlay);
 		document.addEventListener("notes:show", this._onShow);
 		document.addEventListener("keydown", this._onKey);
@@ -119,6 +119,7 @@ export default class PianoApp extends HTMLElement {
 	disconnectedCallback() {
 		window.removeEventListener("resize", this._onResize);
 		document.removeEventListener("lang:change", this._onLang);
+		document.removeEventListener("names:change", this._onLang);
 		document.removeEventListener("notes:play", this._onPlay);
 		document.removeEventListener("notes:stop", this._onStop);
 		clearTimeout(this._loopTimer);
@@ -161,7 +162,7 @@ export default class PianoApp extends HTMLElement {
 					<button name="lower" type="button" title="${ui("transpose_down")}" aria-label="${ui("transpose_down")}">${icon("minus")}</button>
 					<output name="transpose"></output>
 					<button name="raise" type="button" title="${ui("transpose_up")}" aria-label="${ui("transpose_up")}">${icon("plus")}</button>
-					<button name="reset" type="button" title="${ui("transpose_reset")}" aria-label="${ui("transpose_reset")}">C</button>
+					<button name="reset" type="button">C</button>
 				</fieldset>
 			</form>
 			<footer></footer>
@@ -297,12 +298,18 @@ export default class PianoApp extends HTMLElement {
 		t ? this.setAttribute("transpose", t) : this.removeAttribute("transpose");
 	}
 	showOctave() {
-		if (this.$octave) this.$octave.value = "C" + this.rootOctave;
+		// note names as the page names them (C, do); the octave number stays
+		const c = named("C");
+		if (this.$octave) this.$octave.value = c + this.rootOctave;
 		if (!this.$transpose) return;
 		const t = this.transpose;
-		const name = NAMES[((t % 12) + 12) % 12];
+		const name = named(NAMES[((t % 12) + 12) % 12]);
+		const $reset = this.querySelector('[name="reset"]');
+		$reset.textContent = c;
+		$reset.title = ui("transpose_reset", { c });
+		$reset.setAttribute("aria-label", $reset.title);
 		// what the C key plays now
-		this.$transpose.value = t ? `${ui("c_plays", { note: name })} (${t > 0 ? "+" : "−"}${Math.abs(t)})` : ui("off");
+		this.$transpose.value = t ? `${ui("c_plays", { c, note: name })} (${t > 0 ? "+" : "−"}${Math.abs(t)})` : ui("off");
 		this.$key.hidden = !t;
 		this.$key.textContent = t ? ui("in_key", { note: name }) : "";
 		this.querySelector('[name="reset"]').hidden = !t;
@@ -326,7 +333,7 @@ export default class PianoApp extends HTMLElement {
 			return;
 		}
 		this._shown = held;
-		const names = held.map(([, n]) => n);
+		const names = held.map(([, n]) => named(n));
 		const pedal = this.$layout?.hasAttribute("sustain");
 		const text = names.join(" ") + (pedal ? (names.length ? " · " : "") + ui("pedal") : "");
 		const midi = held.map(([m]) => Number(m));
@@ -336,10 +343,11 @@ export default class PianoApp extends HTMLElement {
 		span.textContent = text;
 		if (chord) {
 			const label = pretty(chord);
+			const shown = named(chord);
 			const entry = chordBySlug(chord.replace("#", "sharp"));
 			const name = document.createElement(entry ? "a" : "strong");
 			if (entry) name.href = `${this.getAttribute("chord-library") || "/library/chords"}/${entry.slug}`;
-			name.textContent = label;
+			name.textContent = shown;
 			this.$notes.replaceChildren(name, span);
 			this.setAttribute("chord", label);
 		} else {
