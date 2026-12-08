@@ -254,8 +254,8 @@ quest-list > ol li[current] small {
 		margin: calc(2.6rem + var(--quest-h, 8rem)) 0 0;
 	}
 }
-/* lessons with one exercise: Next holds under it, one compact row */
-#content > .page:has(> quest-list:only-of-type) > nav.steps {
+/* every lesson step: Next holds at the bottom (under the exercise when there is one), one compact row */
+#content > .page > nav.steps {
 	position: sticky;
 	bottom: 0.5rem;
 	z-index: 2;
@@ -266,7 +266,7 @@ quest-list > ol li[current] small {
 @media (max-width: 59.99rem) {
 	#content > .page:has(> quest-list:only-of-type) > nav.steps { margin-top: 0; }
 }
-#content > .page:has(> quest-list:only-of-type) > nav.steps > a.next {
+#content > .page > nav.steps > a.next {
 	flex: 1;
 	min-width: 0;
 	min-height: 3rem;
@@ -278,7 +278,7 @@ quest-list > ol li[current] small {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-#content > .page:has(> quest-list:only-of-type) > nav.steps > a.next.quiet {
+#content > .page > nav.steps > a.next.quiet {
 	align-self: stretch;
 	align-items: center;
 	padding: 0.4rem 1rem;
@@ -286,7 +286,7 @@ quest-list > ol li[current] small {
 	border-radius: var(--radius);
 	background: var(--color-surface);
 }
-#content > .page:has(> quest-list:only-of-type) > nav.steps > a.prev {
+#content > .page > nav.steps > a.prev {
 	flex: none;
 	display: grid;
 	place-items: center;
@@ -297,9 +297,9 @@ quest-list > ol li[current] small {
 	text-decoration: none;
 	font-size: 1.3rem;
 }
-#content > .page:has(> quest-list:only-of-type) > nav.steps > a.prev span { display: none; }
-#content > .page:has(> quest-list:only-of-type) > nav.steps > a.next small { font-size: 0.85rem; }
-#content > .page:has(> quest-list:only-of-type) > nav.steps > a.next small::after { content: " "; }
+#content > .page > nav.steps > a.prev span { display: none; }
+#content > .page > nav.steps > a.next small { font-size: 0.85rem; }
+#content > .page > nav.steps > a.next small::after { content: " "; }
 
 /* <entry-card>: a library card with its own quick actions. The card is the
    element; the link inside fills it and opens the entry, ▶ and ⋯ sit along its foot */
@@ -510,7 +510,7 @@ body > div > header > button[name="menu"] {
 }
 
 /* Next and the exercise read as one block: nothing shows through between them */
-#content > .page:has(> quest-list:only-of-type) > nav.steps {
+#content > .page > nav.steps {
 	background: var(--color-bg);
 	box-shadow: 0 0 0 0.6rem var(--color-bg);
 }

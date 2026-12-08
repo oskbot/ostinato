@@ -274,3 +274,5 @@ piano-app output[name="speed"] {
 	text-align: center;
 	font-variant-numeric: tabular-nums;
 }
+
+piano-app > menu button[hidden] { display: none; }
