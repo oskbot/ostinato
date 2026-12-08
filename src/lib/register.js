@@ -9,6 +9,7 @@ import StepGrid from "./ui/step-grid.js";
 import PianoRoll from "./ui/piano-roll.js";
 import NoteView from "./ui/note-view.js";
 import ScaleView from "./ui/scale-view.js";
+import ScaleChords from "./ui/scale-chords.js";
 import LinkPreview from "./ui/link-preview.js";
 import EarQuiz from "./ui/ear-quiz.js";
 import CheckboxCount from "./ui/checkbox-count.js";
@@ -29,6 +30,7 @@ const elements = {
 	"ear-quiz": EarQuiz,
 	"key-map": KeyMap,
 	"scale-view": ScaleView,
+	"scale-chords": ScaleChords,
 	"link-preview": LinkPreview,
 	"gm-sounds": GmSounds,
 	"step-grid": StepGrid,

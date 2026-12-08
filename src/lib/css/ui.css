@@ -663,7 +663,8 @@ keep-list > section li > p[name="added"] a { display: inline-flex; align-items: 
 keep-list > section > p[name="empty"] { margin: 0.4rem; }
 keep-list > section > p[name="empty"]:empty { display: none; }
 /* heard, not seen */
-keep-list > p[name="say"] {
+keep-list > p[name="say"],
+scale-chords > p[name="say"] {
 	position: fixed;
 	width: 1px;
 	height: 1px;
@@ -671,4 +672,175 @@ keep-list > p[name="say"] {
 	clip-path: inset(50%);
 	white-space: nowrap;
 	margin: 0;
+}
+
+/* <scale-chords>: chords built on each degree of a scale.
+   Reserves height before upgrade and across key changes so the page never jumps */
+scale-chords {
+	display: block;
+	margin: 1.5rem 0;
+	min-height: 23rem;
+}
+scale-chords[empty] {
+	display: none;
+	min-height: 0;
+}
+scale-chords > header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-bottom: 0.7rem;
+	min-height: 2.75rem;
+}
+scale-chords > header h2 {
+	margin: 0;
+}
+scale-chords > header [name="mode"] {
+	display: flex;
+	gap: 0.25rem;
+}
+scale-chords > header [name="mode"][hidden] {
+	display: none;
+}
+scale-chords > header button[name="mode"] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0 0.85rem;
+	border: 0;
+	border-radius: 99rem;
+	background: var(--color-bg-2);
+	color: inherit;
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+scale-chords > header button[name="mode"][aria-pressed="true"] {
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+scale-chords > ol[name="degrees"] {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(3.9rem, 1fr));
+	gap: 0.35rem;
+	padding: 0;
+	margin: 0 0 0.8rem;
+	list-style: none;
+}
+scale-chords > ol[name="degrees"] button {
+	width: 100%;
+	min-width: 0;
+	min-height: 3.2rem;
+	padding: 0.3rem 0.2rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-bg-2);
+	color: inherit;
+	font: inherit;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.1rem;
+	cursor: pointer;
+}
+scale-chords > ol[name="degrees"] button[aria-pressed="true"] {
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+scale-chords > ol[name="degrees"] small {
+	font-size: 0.7rem;
+	opacity: 0.7;
+	line-height: 1;
+}
+scale-chords > ol[name="degrees"] b {
+	font-size: 0.88rem;
+	line-height: 1.15;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+scale-chords > ol[name="degrees"] [name="unnamed"] {
+	font-size: 0.7rem;
+	font-weight: 600;
+	line-height: 1.15;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+scale-chords > section[name="stage"] {
+	padding: 0.9rem 1rem;
+	border-radius: var(--radius);
+	background: var(--color-surface, white);
+	border: 1px solid var(--color-border);
+}
+scale-chords [name="head"] {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+}
+scale-chords [name="head"] strong {
+	font-size: 1.25rem;
+	line-height: 1.1;
+	white-space: nowrap;
+}
+scale-chords [name="head"] [name="notes"] {
+	color: var(--color-text-info);
+	font-size: 0.9rem;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+scale-chords [name="head"] a[name="chord"] {
+	margin-left: auto;
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: var(--color-accent);
+	white-space: nowrap;
+}
+scale-chords [name="head"] a[name="chord"][hidden] {
+	display: none;
+}
+scale-chords key-map {
+	margin: 0.6rem 0 0.8rem;
+}
+scale-chords menu {
+	display: flex;
+	gap: 0.5rem;
+	padding: 0;
+	margin: 0;
+}
+scale-chords menu button {
+	flex: 1;
+	min-height: 2.75rem;
+	border: 0;
+	border-radius: var(--radius);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+scale-chords menu button[name="hear"] {
+	background: var(--color-bg-2);
+	color: inherit;
+}
+scale-chords menu button[name="practise"] {
+	background: var(--color-accent);
+	color: var(--color-on-accent, white);
+}
+scale-chords menu button[name="practise"][aria-pressed="true"] {
+	background: var(--color-hint);
+	color: #000;
 }

@@ -202,11 +202,30 @@ piano-note[jam-hint="bass"] piano-note-key {
 
 /* keys a favourite asks you to play (<keep-list> through notes:hint): lit like a
    lesson's, and done for a beat when you've played them. A lesson's own hints win */
-piano-layout:not(:has(piano-note[quest-hint], piano-note[jam-hint])) piano-note[keep-hint] piano-note-key {
+piano-layout:not(:has(piano-note[quest-hint], piano-note[jam-hint], piano-note[scale-hint])) piano-note[keep-hint] piano-note-key {
 	background-color: var(--color-hint) !important;
 	box-shadow: inset 0 -0.6em 0 var(--color-hint-deep);
 }
-piano-layout:not(:has(piano-note[quest-hint], piano-note[jam-hint])) piano-note[keep-hint="done"] piano-note-key {
+piano-layout:not(:has(piano-note[quest-hint], piano-note[jam-hint], piano-note[scale-hint])) piano-note[keep-hint="done"] piano-note-key {
+	background-color: var(--color-done) !important;
+	box-shadow: none;
+}
+
+/* keys a scale chord asks you to play (<scale-chords> through notes:hint):
+   only lit while the person explicitly practises a chord, so it wins over the scale quest */
+piano-layout:has(piano-note[scale-hint]) piano-note[quest-hint]:not([scale-hint]) piano-note-key {
+	background-color: var(--color-note-white) !important;
+	box-shadow: none;
+}
+piano-layout:has(piano-note[scale-hint]) piano-note[color="black"][quest-hint]:not([scale-hint]) piano-note-key {
+	background-color: var(--color-note-black) !important;
+	box-shadow: none;
+}
+piano-note[scale-hint] piano-note-key {
+	background-color: var(--color-hint) !important;
+	box-shadow: inset 0 -0.6em 0 var(--color-hint-deep);
+}
+piano-note[scale-hint="done"] piano-note-key {
 	background-color: var(--color-done) !important;
 	box-shadow: none;
 }

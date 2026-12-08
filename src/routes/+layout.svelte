@@ -52,7 +52,7 @@
 
 	// the keys take a third of a phone: open them where you play, fold them
 	// where you read. Folding them yourself on a playing page sticks.
-	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, chord-view, gm-sounds, step-grid, piano-layout, sketch-pad, [data-plays]";
+	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, scale-chords, chord-view, gm-sounds, step-grid, piano-layout, sketch-pad, [data-plays]";
 	let folded = false;
 	function dock() {
 		const app = document.querySelector("piano-app");

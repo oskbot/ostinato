@@ -2,8 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { onMount } from "svelte";
-	import { SCALES, ROOTS, scaleById, buildScale, relatives, twins, chordsOf } from "#lib/music/scales.js";
-	import { chordBySlug } from "#lib/music/library.js";
+	import { SCALES, ROOTS, scaleById, buildScale, relatives, twins } from "#lib/music/scales.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
 	import { ui, named } from "#lib/i18n/index.js";
 	import Shell from "#lib/Shell.svelte";
@@ -21,13 +20,6 @@
 	const s = $derived(buildScale(data.slug, root));
 	const rel = $derived(relatives(scale).map((r) => ({ ...r, root: s.notes[r.n] })));
 	const same = $derived(twins(scale));
-	const triads = $derived(chordsOf(scale.steps, root));
-	const sevenths = $derived(chordsOf(scale.steps, root, true));
-	const chordLink = (symbol) => {
-		const c = symbol && chordBySlug(symbol.replace("#", "sharp"));
-		return c && resolve(`/library/chords/${c.slug}`);
-	};
-	const label = (sym) => named(sym).replace("#5", "♯5");
 	const others = $derived(SCALES.filter((x) => x.family === scale.family));
 	const families = [...new Set(SCALES.map((x) => x.family))];
 	// next and back go round the scales of its family, in this key
@@ -69,20 +61,8 @@
 	<p class="aka">{ui("same_keys_about", { scale: `${named(root)} ${scale.name.toLowerCase()}` })}</p>
 {/if}
 
-{#if triads.length}
-	<details>
-	<summary>{ui("its_chords")}</summary>
-	<p class="aka">{ui("its_chords_about")}</p>
-	<ol class="chords">
-		{#each triads as c, i}
-			<li>
-				<small>{c.degree}</small>
-				{#if chordLink(c.symbol)}<a href={chordLink(c.symbol)}>{label(c.symbol)}</a>{:else}<span>{c.symbol ? label(c.symbol) : "–"}</span>{/if}
-				{#if sevenths[i].symbol}<small>{label(sevenths[i].symbol)}</small>{/if}
-			</li>
-		{/each}
-	</ol>
-	</details>
+{#if scale.steps.length < 12}
+	<scale-chords scale={scale.id} {root} base={resolve("/")}></scale-chords>
 {/if}
 
 
@@ -125,38 +105,5 @@
 		color: inherit;
 		text-decoration: none;
 		font-weight: 600;
-	}
-	.chords {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(3.6rem, 1fr));
-		gap: 0.25rem;
-		padding: 0;
-		list-style: none;
-	}
-	.chords li {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 0.4rem 0.1rem;
-		border-radius: var(--radius);
-		background: var(--color-surface, white);
-		font-weight: 700;
-	}
-	.chords a {
-		color: var(--color-accent);
-	}
-	.chords small {
-		font-weight: normal;
-		font-size: 0.65rem;
-		color: var(--color-text-info);
-	}
-	details {
-		margin: 1.5rem 0;
-	}
-	summary {
-		padding: 0.7rem 0;
-		font-weight: 600;
-		font-size: 1.15rem;
-		cursor: pointer;
 	}
 </style>

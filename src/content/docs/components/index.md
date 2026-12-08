@@ -23,6 +23,7 @@ Every part of ostinato is a custom HTML element: attributes in, DOM events out, 
 - [`<key-map>`](/docs/components/key-map): a picture of keys with notes marked
 - [`<chord-view>`](/docs/components/chord-view): a chord, seen and heard
 - [`<scale-view>`](/docs/components/scale-view): a scale in any key
+- [`<scale-chords>`](/docs/components/scale-chords): the chords built on each degree of a scale
 - [`<ear-quiz>`](/docs/components/ear-quiz): hear a chord, name it
 
 ## The band

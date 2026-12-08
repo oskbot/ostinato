@@ -140,16 +140,66 @@ export const twins = (scale) => SCALES.filter((s) => s !== scale && same(s.steps
 
 const TRIADS = { "4,7": "", "3,7": "m", "3,6": "dim", "4,8": "aug" };
 const SEVENTHS = { "4,7,11": "maj7", "4,7,10": "7", "3,7,10": "m7", "3,6,10": "m7b5", "3,6,9": "dim7", "3,7,11": "mMaj7", "4,8,11": "maj7#5" };
+// the eight chord kinds in the library (kinds.js), matched in non-seven-note scales
+const KINDS_3 = [["", [0, 4, 7]], ["m", [0, 3, 7]]];
+const KINDS_4 = [["7", [0, 4, 7, 10]], ["maj7", [0, 4, 7, 11]], ["m7", [0, 3, 7, 10]], ["6", [0, 4, 7, 9]], ["m7b5", [0, 3, 6, 10]], ["dim7", [0, 3, 6, 9]]];
 
-/** the chords a seven-note scale makes, stacking every other note: C Dm Em F G Am Bdim */
+const voiceAt = (rootName, intervals) => {
+	let low = 48 + pcOf(rootName);
+	if (low < 52) low += 12;
+	return [low, ...intervals.map((d) => low + d)];
+};
+
+const stackFrom = (steps, names, i, offsets) => {
+	const n = steps.length;
+	const indices = offsets.map((k) => (i + k) % n);
+	const intervals = [];
+	let prev = 0;
+	for (const idx of indices.slice(1)) {
+		let d = (steps[idx] - steps[i] + 12) % 12;
+		while (d <= prev) d += 12;
+		intervals.push(d);
+		prev = d;
+	}
+	const notes = indices.map((idx) => names[idx]);
+	return { notes, sharps: notes.map((x) => SHARPS[pcOf(x)]), intervals, midi: voiceAt(names[i], intervals) };
+};
+
+/** the chords a scale makes on each degree:
+ *  seven-note scales stack every other note (C Dm Em F G Am Bdim);
+ *  other scales match library kinds inside the scale first, else show the unnamed scale stack. */
 export const chordsOf = (steps, root = "C", sevenths = false) => {
-	if (steps.length !== 7) return [];
+	const n = steps.length;
+	if (n < 3 || n >= 12) return [];
 	const names = spell(steps, root);
+	if (n === 7) {
+		return steps.map((_, i) => {
+			const { notes, sharps, intervals, midi } = stackFrom(steps, names, i, sevenths ? [0, 2, 4, 6] : [0, 2, 4]);
+			const quality = (sevenths ? SEVENTHS : TRIADS)[intervals.join(",")];
+			return { degree: i + 1, root: names[i], quality, symbol: quality === undefined ? null : names[i] + quality, notes, sharps, midi };
+		});
+	}
+	const has = new Set(steps);
+	const kinds = sevenths ? KINDS_4 : KINDS_3;
 	return steps.map((s, i) => {
-		const up = (k) => (steps[(i + k) % 7] - s + 12) % 12;
-		const key = (sevenths ? [up(2), up(4), up(6)] : [up(2), up(4)]).join(",");
-		const quality = (sevenths ? SEVENTHS : TRIADS)[key];
-		return { degree: i + 1, root: names[i], quality, symbol: quality === undefined ? null : names[i] + quality };
+		const hit = kinds.find(([, ks]) => ks.every((k) => has.has((s + k) % 12)));
+		if (hit) {
+			const [quality, ks] = hit;
+			const notes = ks.map((k) => names[steps.indexOf((s + k) % 12)]);
+			return {
+				degree: i + 1,
+				root: names[i],
+				quality,
+				symbol: names[i] + quality,
+				notes,
+				sharps: notes.map((x) => SHARPS[pcOf(x)]),
+				midi: voiceAt(names[i], ks.slice(1)),
+			};
+		}
+		const offsets = sevenths && n !== 6 ? [0, 2, 4, 6] : [0, 2, 4];
+		const { notes, sharps, intervals, midi } = stackFrom(steps, names, i, offsets);
+		const quality = !sevenths ? TRIADS[intervals.join(",")] : undefined;
+		return { degree: i + 1, root: names[i], quality, symbol: quality === undefined ? null : names[i] + quality, notes, sharps, midi };
 	});
 };
 
