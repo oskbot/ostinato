@@ -8,6 +8,8 @@
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
+		<!-- said what you play on: the dock will open its keys on pages that play (piano-app.css keeps their room) -->
+		<script>try { if (localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
