@@ -194,8 +194,8 @@ body > div {
 	padding: 1rem clamp(1.1rem, 5vw, 4rem) 2rem;
 }
 
-/* the page sits in the middle, where the eye goes first: centered across,
-   and up and down while it's short; a long page starts at the top and scrolls */
+/* the page is centered across and starts at the same top edge on every page,
+   right under the bar, short or long, so nothing moves as you go between pages */
 #content {
 	display: flex;
 	flex-direction: column;
@@ -203,15 +203,18 @@ body > div {
 #content > .page {
 	width: 100%;
 	max-width: 42rem;
-	margin: auto;
+	margin: 0 auto;
 }
 
 /* icons (src/lib/ui/icons.js): line drawings in the text colour, centred in their button */
 svg[data-icon] { display: inline-block; vertical-align: middle; flex: none; }
 button:has(> svg[data-icon]:only-child), summary:has(> svg[data-icon]:only-child) { display: inline-flex; align-items: center; justify-content: center; }
 
-/* a table breathes like a paragraph */
+/* a table breathes like a paragraph, and fits a phone: long code in it breaks */
 #content table { margin-block: 0 1.2rem; }
+#content :is(td, th) code { overflow-wrap: anywhere; }
+/* a form field never sticks out past the page (a file input is wide by itself) */
+#content input { max-width: 100%; }
 
 /* hidden means hidden, whatever display a rule gives it */
 [hidden]:not([hidden="until-found"]) { display: none !important; }
