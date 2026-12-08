@@ -37,13 +37,13 @@
 	<meta name="ostinato:notes" content={chordBySlug(symbolOf(kind, "C")).notes.join(" ")} />
 </svelte:head>
 
-{#snippet name()}<span lang="en">{kind.name}</span> <b>{kind.symbol ? sign(kind.symbol) : named(root)}</b>{/snippet}
+{#snippet name()}<span lang="en">{kind.name}</span> <b translate={kind.symbol ? "no" : undefined}>{kind.symbol ? sign(kind.symbol) : named(root)}</b>{/snippet}
 <Shell shell="entry" label={ui("search_chord_kind")} title={name} line={kind.mood} lineLang="en" nextLabel={ui("other_kinds")} railLabel={ui("other_kinds")}>
 
 	<fieldset>
 		<legend>{ui("key")}</legend>
 		{#each rootsOf(kind) as r}
-			<button type="button" aria-pressed={r === root} onclick={() => (root = r)}>{named(r)}</button>
+			<button type="button" data-ui="box" aria-pressed={r === root} onclick={() => (root = r)}>{named(r)}</button>
 		{/each}
 	</fieldset>
 

@@ -74,8 +74,8 @@
 </svelte:head>
 
 {#snippet stepLabel()}
-	<span {lang}>{ui("step_n_of", { n: steps.n, of: steps.of })}</span>
-	{#if done}<span data-done {lang}>{ui("done")}</span>{/if}
+	<span {lang} data-ui>{ui("step_n_of", { n: steps.n, of: steps.of })}</span>
+	{#if done}<span data-done {lang} data-ui>{ui("done")}</span>{/if}
 {/snippet}
 
 {#snippet stageRail()}
@@ -84,7 +84,7 @@
 		{#each stageSteps as p, i}
 			<li>
 				<a href={resolve(`/${p.path}`)} aria-current={p.path === data.path ? "page" : undefined}
-					><span data-mark aria-hidden="true">{progress[p.path]?.done ? "✓" : i + 1}</span><span lang="en">{tidyTitle(p.title)}</span>{#if progress[p.path]?.done}<span data-sr {lang}> {ui("done")}</span>{/if}</a
+					><span data-mark aria-hidden="true">{progress[p.path]?.done ? "✓" : i + 1}</span><span lang="en">{tidyTitle(p.title)}</span>{#if progress[p.path]?.done}<span data-sr {lang} data-ui> {ui("done")}</span>{/if}</a
 				>
 			</li>
 		{/each}
@@ -92,7 +92,7 @@
 {/snippet}
 
 {#snippet tocRail()}
-	<h2 {lang}>{ui("on_this_page")}</h2>
+	<h2 {lang} data-ui>{ui("on_this_page")}</h2>
 	<ol>
 		{#each data.toc as h}<li data-depth={h.depth}><a href="#{h.id}">{h.label}</a></li>{/each}
 	</ol>
@@ -100,11 +100,11 @@
 
 {#snippet lessonNext()}
 	{#if steps.next}
-		<a rel="next" class="next" {lang} data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
+		<a rel="next" class="next" {lang} data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
 			><small>{#if steps.newStage}{justDone ? ui("nice") + " " : ""}{ui("next_stage", { stage: "" })}<span lang="en">{stageOf(steps.next.path)?.title}</span>{:else}{justDone ? ui("nice_next") : ui("next")}{/if}</small><span lang="en">{tidyTitle(steps.next.title)}</span></a
 		>
 	{:else}
-		<a rel="next" class="next" {lang} data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
+		<a rel="next" class="next" {lang} data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
 			><small>{#if justDone}{ui("last_here")}{:else}{ui("end_of", { stage: "" })}<span lang="en">{steps.folder}</span>{/if}</small>{ui("back_to_lessons")}</a
 		>
 	{/if}
@@ -115,7 +115,7 @@
 
 {#snippet related()}
 	{#if chordsInLesson(data.path).length}
-		<nav class="chords" aria-label={ui("chords_in_lesson")} {lang}>
+		<nav class="chords" aria-label={ui("chords_in_lesson")} {lang} data-ui>
 			<small>{ui("in_library")}</small>
 			{#each chordsInLesson(data.path) as c}<a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a>{/each}
 		</nav>

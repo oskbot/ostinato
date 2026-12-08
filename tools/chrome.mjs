@@ -3,6 +3,8 @@
 // back from the profile), so we never attach to anyone else's browser.
 // const browser = await chrome(["--window-size=390,844"]); const tab = await browser.tab();
 // await tab.send("Page.navigate", { url }); tab.on((msg) => …); await browser.close();
+// CHROME_LANG=de (or fr): the browser says it speaks that language (navigator.languages), so the
+// site starts in it: how to check or sweep the German or French interface.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -13,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function chrome(args = []) {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cdp-"));
-	const proc = spawn(bin(), ["--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-sandbox", ...args, "about:blank"], { stdio: "ignore", detached: true });
+	const proc = spawn(bin(), ["--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-sandbox", ...(process.env.CHROME_LANG ? [`--lang=${process.env.CHROME_LANG}`, `--accept-lang=${process.env.CHROME_LANG}`] : []), ...args, "about:blank"], { stdio: "ignore", detached: true });
 	const exited = new Promise((r) => proc.on("exit", r));
 	// Chrome and its helper processes are one group: end them all, then the profile
 	const kill = () => { try { process.kill(-proc.pid, "SIGKILL"); } catch {} };
