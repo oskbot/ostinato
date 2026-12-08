@@ -22,6 +22,8 @@
                Delete or Backspace removes it, Escape lets go. Letter keys stay the piano's.
     bars       how many bars (default 1); the roll scrolls in time when they don't fit
     low, high  the pitch range shown (it widens to fit the notes)
+    fit        when every key from low to high won't fit readably, show only the keys
+               that play, one above and one below (reflects folded; dashed lines mark keys left out)
     selected   the index of the selected note
     rows       what a row is: "pitch" (default, the only one so far; a drum clip would
                show named pads, a guitar clip strings)
@@ -45,12 +47,13 @@ piano-roll roll-note[now] { background: var(--color-hint-deep, orange); color: b
 piano-roll roll-head { z-index: 2; grid-row: 1 / -1; width: 2px; margin-left: -1px; background: var(--color-hint-deep, orange); pointer-events: none; }
 piano-roll roll-head[hidden] { display: none; }
 piano-roll roll-empty { grid-column: 1 / -1; padding: 0 0.4rem; align-self: center; color: var(--color-text-info, gray); }
-piano-roll[edit] { --row-h: 1.6rem; --step-w: 0.8rem; grid-template-columns: 2.6rem repeat(var(--cols), minmax(var(--step-w), 1fr)); grid-template-rows: repeat(var(--rows), minmax(var(--row-h), 1fr)); grid-auto-rows: unset; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; padding: 0; row-gap: 0; user-select: none; -webkit-user-select: none; }
-@media (pointer: coarse) { piano-roll[edit] { --row-h: 2rem; --step-w: 1rem; } }
+piano-roll[edit] { --row-h: 1.15rem; --step-w: 0.25rem; grid-template-columns: 2.6rem repeat(var(--cols), minmax(var(--step-w), 1fr)); grid-template-rows: repeat(var(--rows), minmax(var(--row-h), 1fr)); grid-auto-rows: unset; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; padding: 0; row-gap: 0; user-select: none; -webkit-user-select: none; }
 piano-roll[edit] roll-key { position: sticky; left: 0; z-index: 3; background: var(--color-bg, #f4f4f4); border-bottom: 1px solid #0001; }
 piano-roll[edit] roll-key[c] { color: var(--color-text, black); font-weight: 600; }
 piano-roll[edit] roll-lane { border-bottom: 1px solid #0001; background: repeating-linear-gradient(to right, #0000 0 calc(100% * var(--steps) / var(--cols) - 2px), #0004 0 calc(100% * var(--steps) / var(--cols))), repeating-linear-gradient(to right, #0000 0 calc(100% * var(--per) / var(--cols) - 1px), #0002 0 calc(100% * var(--per) / var(--cols))); cursor: copy; }
 piano-roll[edit] roll-lane[black] { background-color: #0000000d; }
+piano-roll[edit] :is(roll-lane, roll-key)[gap] { border-bottom: 2px dashed #0003; }
+piano-roll[edit][folded] { --row-h: 0.85rem; }
 piano-roll[edit] roll-note { position: relative; margin: 2px 1px; touch-action: none; cursor: grab; outline-offset: 1px; }
 piano-roll[edit] roll-note[selected] { outline: 3px solid var(--color-text, black); }
 piano-roll[edit] roll-note:focus-visible { outline: 3px solid var(--color-link, blue); }
@@ -93,6 +96,15 @@ export default class PianoRoll extends HTMLElement {
 		}
 		if (!this._wired) {
 			this._wired = true;
+			// fit: fold or unfold as the room changes (turning the phone, folding the keys)
+			let h = 0;
+			new ResizeObserver(() => {
+				if (!this.hasAttribute("fit") || Math.abs(this.clientHeight - h) < 8) return;
+				h = this.clientHeight;
+				const was = this.hasAttribute("folded");
+				this.pitches(this.notes);
+				if (this.hasAttribute("folded") !== was) this.render();
+			}).observe(this);
 			this.addEventListener("pointerdown", (e) => this.onDown(e));
 			this.addEventListener("click", (e) => this.onClick(e));
 			this.addEventListener("keydown", (e) => this.onKey(e));
@@ -124,7 +136,13 @@ export default class PianoRoll extends HTMLElement {
 		let high = Number(this.getAttribute("high")) || 72;
 		low = Math.max(0, Math.min(low, ...ms));
 		high = Math.min(127, Math.max(high, ...ms));
-		return Array.from({ length: high - low + 1 }, (_, i) => high - i);
+		const all = Array.from({ length: high - low + 1 }, (_, i) => high - i);
+		// fit: when every key's row won't fit readably, only the keys that play (and one above and below)
+		const rowPx = 1.15 * parseFloat(getComputedStyle(document.documentElement).fontSize || "16");
+		const fold = this.hasAttribute("fit") && ms.length && this.clientHeight > 0 && all.length * rowPx > this.clientHeight;
+		this.toggleAttribute("folded", !!fold);
+		if (!fold) return all;
+		return [...new Set([...ms, Math.min(127, Math.max(...ms) + 1), Math.max(0, Math.min(...ms) - 1)])].sort((a, b) => b - a);
 	}
 	render() {
 		const notes = this.notes;
@@ -150,9 +168,12 @@ export default class PianoRoll extends HTMLElement {
 			this.innerHTML = `<roll-empty>${ui("no_notes")}</roll-empty>`;
 			return;
 		}
-		const keyText = (m) => (edit && m % 12 === 0 ? `${this.label(m)}${Math.floor(m / 12)}` : this.label(m));
+		const folded = this.hasAttribute("folded");
+		// folded, every row says its octave, and a row with keys left out under it says so
+		const keyText = (m) => (edit && (folded || m % 12 === 0) ? `${this.label(m)}${Math.floor(m / 12)}` : this.label(m));
+		const gap = (m, i) => (folded && pitches[i + 1] != null && m - pitches[i + 1] > 1 ? " gap" : "");
 		this.innerHTML =
-			pitches.map((m) => `<roll-key style="grid-row: ${row(m)}" ${edit && m % 12 === 0 ? "c" : ""} aria-hidden="true">${keyText(m)}</roll-key><roll-lane style="grid-row: ${row(m)}" ${BLACK.includes(m % 12) ? "black" : ""}></roll-lane>`).join("") +
+			pitches.map((m, i) => `<roll-key style="grid-row: ${row(m)}" ${edit && m % 12 === 0 ? "c" : ""}${gap(m, i)} aria-hidden="true">${keyText(m)}</roll-key><roll-lane style="grid-row: ${row(m)}" ${BLACK.includes(m % 12) ? "black" : ""}${gap(m, i)}></roll-lane>`).join("") +
 			notes
 				.map((n, i) => {
 					const span = Math.max(1, Math.min(n.len, cols - n.step));
@@ -276,7 +297,10 @@ export default class PianoRoll extends HTMLElement {
 		const move = (ev) => {
 			const ds = Math.round((ev.clientX - x0) / w);
 			const dr = Math.round((ev.clientY - y0) / h);
-			const next = mode === "len" ? this.moved(n, { len: ds }) : this.moved(n, { step: ds, midi: -dr });
+			// down a row is the next key shown below: a semitone, or the next that plays when folded
+			const rows = this._pitches;
+			const target = rows[Math.max(0, Math.min(rows.length - 1, rows.indexOf(n.midi) + dr))];
+			const next = mode === "len" ? this.moved(n, { len: ds }) : this.moved(n, { step: ds, midi: target - n.midi });
 			if (next.midi !== to.midi) this.dispatchEvent(new CustomEvent("notes:play", { bubbles: true, detail: { midi: [next.midi], duration: 250, hidden: true } }));
 			to = next;
 			el.style.gridRow = this._pitches.indexOf(to.midi) + 1 || el.style.gridRow;

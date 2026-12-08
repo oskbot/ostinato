@@ -24,11 +24,17 @@ A link with several clips opens its first one; the others, and options this vers
 | `bpm` | tempo of a new recording (90) |
 | `share-to` | without `link`: the page a shared link opens (`/tools/sketchpad`) |
 
-Reflects `counting` (the count-in), `recording`, `playing`, `empty`, and `fresh` (opened from a link and not played yet: Play is the big button). A link never plays by itself.
+Reflects `counting` (the count-in), `recording`, `playing`, `empty`, and `fresh` (opened from a link and not changed or played yet). Record is the main button on an empty pad and while it records; otherwise Play is. A link never plays by itself.
 
 ## Events
 
 `clip:change { clip, text }` on every change: the clip, and its link text.
+
+Listens on document for `clip:add`: notes from elsewhere join the clip. `{ midi: [57, 60, 64] }` is a chord held for a bar; `{ notes: [{ midi, step, len, vel }] }` are timed from step 0. `at: "end"` (the default) puts them in a new bar after the last note, `at: "selected"` in the selected note's bar. Undo takes them back out.
+
+## The tools
+
+Under the buttons, one line says what to do now. Then one row: the tempo (− and + in steps of 5), or, while a note is selected, its tools in that place (shorter, longer, delete); undo and the list of notes on the right. The roll shows the whole clip: when every key won't fit, only the keys that play (and one above and below), with a dashed line where keys are left out.
 
 ## Recording
 

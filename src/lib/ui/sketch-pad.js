@@ -38,21 +38,24 @@ sketch-pad sketch-bar, sketch-pad sketch-tools { display: flex; gap: 0.4rem; ali
 sketch-pad sketch-bar button { flex: 1 1 auto; min-width: 0; min-height: 3rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0 0.6rem; border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-bg, #f4f4f4); color: inherit; font-weight: 600; white-space: nowrap; overflow: hidden; }
 sketch-pad sketch-bar button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 sketch-pad sketch-bar button[name="record"] svg { color: #d22; }
-sketch-pad[empty] sketch-bar button[name="record"], sketch-pad[fresh] sketch-bar button[name="play"], sketch-pad:is([recording], [counting]) sketch-bar button[name="record"] { background: var(--color-accent, teal); color: var(--color-on-accent, white); border-color: transparent; }
+/* the button that matters now: Record on an empty pad and while it records, else Play */
+sketch-pad[empty] sketch-bar button[name="record"], sketch-pad:not([empty], [recording], [counting]) sketch-bar button[name="play"], sketch-pad:is([recording], [counting]) sketch-bar button[name="record"] { background: var(--color-accent, teal); color: var(--color-on-accent, white); border-color: transparent; }
 sketch-pad:is([recording], [counting]) sketch-bar button[name="record"] svg { color: inherit; }
-@media (min-width: 30rem) { sketch-pad[fresh] sketch-bar button[name="play"] { flex-grow: 2; font-size: 1.15rem; } }
 @media (max-width: 24rem) { sketch-pad sketch-bar { gap: 0.25rem; } sketch-pad sketch-bar button { flex-basis: auto; padding: 0 0.25rem; gap: 0.2rem; font-size: 0.9rem; } }
+/* what to do now: one line, two on a small phone, always that much room so nothing moves */
+sketch-pad > output { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; height: 1.3em; font-size: 0.85rem; line-height: 1.3; color: var(--color-text-info, gray); }
+@media (max-width: 24rem) { sketch-pad > output { -webkit-line-clamp: 2; height: 2.6em; } }
+/* one band: tempo, or the selected note's tools in its place; undo and the list on the right */
+sketch-pad sketch-tools { justify-content: space-between; }
+sketch-pad sketch-tools > span { display: flex; gap: 0.25rem; align-items: center; min-width: 0; }
+sketch-pad sketch-tools [hidden] { display: none !important; }
 sketch-pad sketch-tools button { flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--color-border, #0002); border-radius: var(--radius, 0.5rem); background: none; color: inherit; }
 sketch-pad sketch-tools button:disabled { opacity: 0.35; }
-sketch-pad sketch-tools label { display: inline-flex; align-items: center; gap: 0.25rem; flex: none; font-size: 0.85rem; }
-sketch-pad sketch-tools input[name="bpm"] { width: 3.2rem; height: 2.75rem; box-sizing: border-box; font-variant-numeric: tabular-nums; }
-sketch-pad sketch-tools output { flex: 1 1 0; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.5em; font-size: 0.85rem; line-height: 1.25; color: var(--color-text-info, gray); }
-/* a short screen: what to do in one line */
-@media (max-height: 44rem) { sketch-pad sketch-tools output { -webkit-line-clamp: 1; height: 1.25em; } }
-/* a phone: tempo and what to do on one line, the buttons spread on the next */
-@media (max-width: 40rem) { sketch-pad sketch-tools { flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 0.25rem; } sketch-pad sketch-tools output { flex: 1 1 calc(100% - 7rem); } sketch-pad sketch-tools button { order: 2; } }
-/* a small phone: that line on its own, then tempo and the buttons in one row */
-@media (max-height: 44rem) and (max-width: 40rem) { sketch-pad sketch-tools output { flex-basis: 100% !important; order: -1; font-size: 0.8rem; } sketch-pad sketch-tools { gap: 0.3rem 0.15rem; } sketch-pad sketch-tools abbr { display: none; } sketch-pad sketch-tools label { gap: 0; } sketch-pad sketch-tools input[name="bpm"] { width: 2.2rem; padding-inline: 0.1rem; } sketch-pad sketch-tools button { width: 2.45rem; } }
+sketch-pad sketch-tempo { display: flex; align-items: center; gap: 0.25rem; }
+sketch-pad sketch-tempo > span { font-size: 0.85rem; color: var(--color-text-info, gray); }
+sketch-pad sketch-tempo output { min-width: 3.4rem; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+sketch-pad sketch-tempo output small { font-weight: 400; font-size: 0.75em; color: var(--color-text-info, gray); }
+@media (max-width: 30rem) { sketch-pad sketch-tempo > span { display: none; } }
 sketch-pad sketch-stage { position: relative; flex: 1 1 0; min-height: 3.5rem; display: flex; flex-direction: column; }
 sketch-pad sketch-stage piano-roll { flex: 1 1 0; min-height: 0; }
 sketch-pad sketch-count { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; font-size: clamp(4rem, 20vmin, 9rem); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--color-accent, teal); text-shadow: 0 0 0.5rem var(--color-bg, white); }
@@ -116,6 +119,8 @@ export default class SketchPad extends HTMLElement {
 		document.addEventListener("noteon", this._onNote, true);
 		document.addEventListener("noteoff", this._onNote, true);
 		window.addEventListener("hashchange", this._onHash);
+		this._onAdd = (e) => this.addNotes(e.detail || {});
+		document.addEventListener("clip:add", this._onAdd);
 		this.load();
 	}
 	disconnectedCallback() {
@@ -123,6 +128,7 @@ export default class SketchPad extends HTMLElement {
 		document.removeEventListener("noteon", this._onNote, true);
 		document.removeEventListener("noteoff", this._onNote, true);
 		window.removeEventListener("hashchange", this._onHash);
+		document.removeEventListener("clip:add", this._onAdd);
 	}
 	attributeChangedCallback(name, before, after) {
 		if (this.isConnected && this.$roll && before !== after) this.load();
@@ -134,14 +140,23 @@ export default class SketchPad extends HTMLElement {
 				<button type="button" name="play" aria-pressed="false">${icon("play")}<span>${ui("sketch_play")}</span></button>
 				<button type="button" name="share">${icon("share")}<span>${ui("sketch_share")}</span></button>
 			</sketch-bar>
+			<output role="status" aria-live="polite"></output>
 			<sketch-tools>
-				<label title="${ui("sketch_tempo")}"><input name="bpm" type="number" inputmode="numeric" min="40" max="200" aria-label="${ui("sketch_tempo")}" /> <abbr title="beats per minute">bpm</abbr></label>
-				<output role="status" aria-live="polite"></output>
-				<button type="button" name="undo" aria-label="${ui("sketch_undo")}" title="${ui("sketch_undo")}" aria-keyshortcuts="Control+Z Meta+Z">${icon("undo")}</button>
-				<button type="button" name="shorter" aria-label="${ui("sketch_shorter")}" title="${ui("sketch_shorter")}">${icon("minus")}</button>
-				<button type="button" name="longer" aria-label="${ui("sketch_longer")}" title="${ui("sketch_longer")}">${icon("plus")}</button>
-				<button type="button" name="delete" aria-label="${ui("sketch_delete")}" title="${ui("sketch_delete")}">${icon("trash")}</button>
-				<button type="button" name="list" aria-expanded="false" aria-controls="${(this._id ||= "sketch-list-" + Math.random().toString(36).slice(2, 8))}">${icon("list")}</button>
+				<sketch-tempo role="group" aria-label="${ui("sketch_tempo")}">
+					<span aria-hidden="true">${ui("sketch_tempo")}</span>
+					<button type="button" name="slower" aria-label="${ui("slower")}" title="${ui("slower")}">${icon("minus")}</button>
+					<output name="bpm" aria-live="polite"></output>
+					<button type="button" name="faster" aria-label="${ui("faster")}" title="${ui("faster")}">${icon("plus")}</button>
+				</sketch-tempo>
+				<span name="note" hidden>
+					<button type="button" name="shorter" aria-label="${ui("sketch_shorter")}" title="${ui("sketch_shorter")}">${icon("shorter")}</button>
+					<button type="button" name="longer" aria-label="${ui("sketch_longer")}" title="${ui("sketch_longer")}">${icon("longer")}</button>
+					<button type="button" name="delete" aria-label="${ui("sketch_delete")}" title="${ui("sketch_delete")}">${icon("trash")}</button>
+				</span>
+				<span>
+					<button type="button" name="undo" aria-label="${ui("sketch_undo")}" title="${ui("sketch_undo")}" aria-keyshortcuts="Control+Z Meta+Z">${icon("undo")}</button>
+					<button type="button" name="list" aria-expanded="false" aria-controls="${(this._id ||= "sketch-list-" + Math.random().toString(36).slice(2, 8))}">${icon("list")}</button>
+				</span>
 			</sketch-tools>
 			<sketch-stage>
 				<piano-roll edit rows="pitch"></piano-roll>
@@ -152,8 +167,10 @@ export default class SketchPad extends HTMLElement {
 		this.$record = $('[name="record"]');
 		this.$play = $('[name="play"]');
 		this.$share = $('[name="share"]');
-		this.$bpm = $('[name="bpm"]');
-		this.$status = $("output");
+		this.$bpm = $('output[name="bpm"]');
+		this.$tempo = $("sketch-tempo");
+		this.$noteTools = $('span[name="note"]');
+		this.$status = $(":scope > output");
 		this.$roll = $("piano-roll");
 		this.$count = $("sketch-count");
 		this.$listBtn = $('[name="list"]');
@@ -172,10 +189,9 @@ export default class SketchPad extends HTMLElement {
 			this.$listBox.hidden = !open;
 			this.$listBtn.setAttribute("aria-expanded", String(open));
 		});
-		this.$bpm.addEventListener("change", () => {
-			const bpm = Math.max(40, Math.min(200, Number(this.$bpm.value) || this.clip.bpm));
-			this.set({ ...this.clip, bpm });
-		});
+		const tempo = (by) => this.set({ ...this.clip, bpm: Math.max(40, Math.min(200, this.clip.bpm + by)) });
+		$('[name="slower"]').addEventListener("click", () => tempo(-5));
+		$('[name="faster"]').addEventListener("click", () => tempo(5));
 		this.$roll.addEventListener("notes:change", (e) => {
 			e.stopPropagation();
 			this.set({ ...this.clip, notes: e.detail.notes }, e.detail.note);
@@ -278,6 +294,25 @@ export default class SketchPad extends HTMLElement {
 		const to = this.$roll.moved(n, by);
 		this.set({ ...this.clip, notes: this.clip.notes.map((x, j) => (j === i ? to : x)) }, to);
 	}
+	/*
+	  clip:add { midi } or { notes, at }: notes from elsewhere (a favourite, say) join the clip.
+	  midi: a chord, held a bar. notes: [{ midi, step, len, vel? }] from step 0. at: "end"
+	  (default: in a new bar after the last) or "selected" (from the selected note's bar).
+	*/
+	addNotes({ midi, notes, at = "end" } = {}) {
+		if (this.recording || this.counting) return;
+		const c = this.clip;
+		const add = notes || (midi || []).map((m) => ({ midi: m, step: 0, len: c.steps }));
+		if (!add.length) return;
+		const sel = c.notes[this.selected];
+		const last = Math.max(0, ...c.notes.map((n) => n.step + n.len));
+		const from = at === "selected" && sel ? Math.floor(sel.step / c.steps) * c.steps : c.notes.length ? Math.ceil(last / c.steps) * c.steps : 0;
+		const moved = add.map((n) => ({ ...n, step: n.step + from }));
+		const bars = Math.max(c.bars, Math.ceil(Math.max(...moved.map((n) => n.step + n.len)) / c.steps));
+		if (bars > MAX_BARS) return this.say("sketch_full");
+		this.set({ ...c, bars, notes: [...c.notes, ...moved] });
+		requestAnimationFrame(() => this.$roll.centre());
+	}
 	addNote() {
 		const c = this.clip;
 		const last = c.notes.at(-1);
@@ -292,13 +327,13 @@ export default class SketchPad extends HTMLElement {
 	range() {
 		const dock = dockRange() || { low: 57, high: 72 };
 		const ms = this.clip.notes.map((n) => n.midi);
+		// while you play, the keys you can see; then the music, a row of air above and below
 		if (!ms.length || this.recording || this.counting) return dock;
-		let low = Math.min(...ms) - 2, high = Math.max(...ms) + 2;
-		// at least the dock's span, centred on the notes
-		const span = dock.high - dock.low;
-		if (high - low < span) {
-			low -= Math.floor((span - (high - low)) / 2);
-			high = low + span;
+		let low = Math.min(...ms) - 1, high = Math.max(...ms) + 1;
+		const MIN = 8; // rows: a lone note doesn't get one huge row
+		if (high - low + 1 < MIN) {
+			low -= Math.floor((MIN - (high - low + 1)) / 2);
+			high = low + MIN - 1;
 		}
 		return { low: Math.max(0, low), high: Math.min(127, high) };
 	}
@@ -311,9 +346,11 @@ export default class SketchPad extends HTMLElement {
 		this.$roll.setAttribute("bars", c.bars);
 		this.$roll.setAttribute("low", r.low);
 		this.$roll.setAttribute("high", r.high);
+		// the whole clip in view; while you record, the rows stay put
+		this.$roll.toggleAttribute("fit", !this.recording && !this.counting);
 		this.selected >= 0 ? this.$roll.setAttribute("selected", this.selected) : this.$roll.removeAttribute("selected");
 		this.$roll.setAttribute("notes", JSON.stringify(c.notes));
-		this.$bpm.value = c.bpm;
+		this.$bpm.innerHTML = `${c.bpm} <small>bpm</small>`;
 		this.toggleAttribute("empty", !c.notes.length);
 		this.showTools();
 		this.showList();
@@ -323,8 +360,12 @@ export default class SketchPad extends HTMLElement {
 		const busy = this.recording || this.counting;
 		const none = this.selected < 0 || busy;
 		this.querySelector('[name="undo"]').disabled = busy || !this.undos.length;
-		["shorter", "longer", "delete"].forEach((n) => (this.querySelector(`[name="${n}"]`).disabled = none));
-		this.$bpm.disabled = busy;
+		// a selected note's tools take the tempo's place; focus goes along if it was there
+		const had = this.$tempo.contains(document.activeElement) || this.$noteTools.contains(document.activeElement);
+		this.$noteTools.hidden = none;
+		this.$tempo.hidden = !none;
+		if (had) (none ? this.$tempo : this.$noteTools).querySelector("button").focus();
+		this.$tempo.querySelectorAll("button").forEach((b) => (b.disabled = busy));
 		this.$play.disabled = busy || !this.clip.notes.length;
 		this.$share.disabled = busy || !this.clip.notes.length;
 	}
@@ -336,7 +377,7 @@ export default class SketchPad extends HTMLElement {
 		this.$list.innerHTML = notes
 			.map((n, i) => {
 				const what = this.$roll.describe(n);
-				return `<li n="${i}"${i === this.selected ? " selected" : ""}><span>${what}</span>${b("up", ui("sketch_higher", { note: what }), icon("up"))}${b("down", ui("sketch_lower", { note: what }), icon("down"))}${b("earlier", ui("sketch_earlier", { note: what }), icon("left"))}${b("later", ui("sketch_later", { note: what }), icon("right"))}${b("shorter", ui("sketch_shorter_note", { note: what }), icon("minus"))}${b("longer", ui("sketch_longer_note", { note: what }), icon("plus"))}${b("delete", ui("sketch_delete_note", { note: what }), icon("trash"))}</li>`;
+				return `<li n="${i}"${i === this.selected ? " selected" : ""}><span>${what}</span>${b("up", ui("sketch_higher", { note: what }), icon("up"))}${b("down", ui("sketch_lower", { note: what }), icon("down"))}${b("earlier", ui("sketch_earlier", { note: what }), icon("left"))}${b("later", ui("sketch_later", { note: what }), icon("right"))}${b("shorter", ui("sketch_shorter_note", { note: what }), icon("shorter"))}${b("longer", ui("sketch_longer_note", { note: what }), icon("longer"))}${b("delete", ui("sketch_delete_note", { note: what }), icon("trash"))}</li>`;
 			})
 			.join("");
 	}
@@ -462,7 +503,7 @@ export default class SketchPad extends HTMLElement {
 		this.removeAttribute("fresh");
 		const ctx = this.audio();
 		const pa = document.querySelector("piano-audio");
-		const bpm = Math.max(40, Math.min(200, Number(this.$bpm.value) || this.bpm));
+		const bpm = this.clip.bpm || this.bpm;
 		this._before = this.clip;
 		// what the dock plays on: a GM program, the drum kit, or one of our synths by name
 		const id = pa?.selectedSoundId || "";
