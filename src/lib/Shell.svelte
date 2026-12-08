@@ -49,7 +49,12 @@
 		<!-- always there, so what follows starts at one height -->
 		<p data-slot="line">{line}</p>
 	</header>
-	{@render children?.()}
+	{#if shell === "entry"}
+		<!-- an entry's parts are the shell's own grid items, so a quest card among them can go to the side -->
+		{@render children?.()}
+	{:else}
+		<div data-slot="body">{@render children?.()}</div>
+	{/if}
 	{#if next}<nav data-slot="next" aria-label={nextLabel || undefined}>{@render next()}</nav>{/if}
 	{#if rail}<nav data-slot="rail" aria-label={railLabel}>{@render rail()}</nav>{/if}
 </article>

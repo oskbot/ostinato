@@ -1,4 +1,5 @@
 <script>
+	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { chords } from "#lib/music/library.js";
 	import { SCALES } from "#lib/music/scales.js";
@@ -20,8 +21,7 @@
 
 <svelte:head><title>Library · ostinato</title></svelte:head>
 
-<h1>Library</h1>
-<p>What music is made of. Play one yourself and it's collected.</p>
+<Shell shell="index" label="" title="Library" line="What music is made of. Play one yourself and it's collected.">
 
 <ul class="sections">
 	{#each sections as s}
@@ -45,9 +45,12 @@
 </ul>
 
 
+</Shell>
+
 <style>
 	.sections {
 		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
 		gap: 0.7rem;
 		padding: 0;
 		list-style: none;

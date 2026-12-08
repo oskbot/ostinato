@@ -136,8 +136,13 @@ body > div > header { view-transition-name: header; }
    they only cross-fade (and ease to a new size, if they have one) */
 [data-shell="entry"] > quest-list:only-of-type { view-transition-name: quest; }
 [data-shell="entry"] > [data-slot="next"] { view-transition-name: steps; }
+/* so do the head and the rail of any shell: only what is in them changes */
+[data-shell] > [data-slot="head"] { view-transition-name: head; }
+[data-shell] > [data-slot="rail"] { view-transition-name: rail; }
 ::view-transition-group(quest),
-::view-transition-group(steps) { animation-duration: 200ms; }
+::view-transition-group(steps),
+::view-transition-group(head),
+::view-transition-group(rail) { animation-duration: 200ms; }
 
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {

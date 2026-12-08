@@ -1,4 +1,5 @@
 <script>
+	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { chordsOfKind } from "#lib/music/library.js";
 	import { KINDS } from "#lib/music/kinds.js";
@@ -16,8 +17,7 @@
 	<meta name="description" content="Three or four notes played together. Eight kinds of chord on all twelve keys, to see, hear and play." />
 </svelte:head>
 
-<h1>Chords</h1>
-<p>Three or four notes played together. Hold one on the keys, anywhere in the app, and it lights up here.</p>
+<Shell shell="index" label="Library" title="Chords" line="Three or four notes played together. Hold one on the keys, anywhere in the app, and it lights up here.">
 <p>{ui("chords_by_kind")}</p>
 
 {#each KINDS as k}
@@ -32,6 +32,8 @@
 		</ul>
 	</section>
 {/each}
+
+</Shell>
 
 <style>
 	section {

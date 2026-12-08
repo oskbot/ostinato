@@ -14,4 +14,5 @@ How the app works, and how it's built. If something here is wrong or missing, sa
 
 ## Building with it
 
+- [Page shells](/docs/shells): the frame every page shares, and the four layouts a page can be
 - [Components](/docs/components): every element the site is made of, its attributes and events, with live examples

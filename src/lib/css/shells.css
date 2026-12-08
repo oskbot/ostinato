@@ -39,6 +39,10 @@
 [data-shell] > [data-slot="head"] {
 	margin: 0 0 1.2rem;
 }
+/* the stage starts right under the head, whatever it is */
+[data-shell="entry"] > [data-slot="head"] + * {
+	margin-top: 0;
+}
 [data-slot="label"] {
 	/* always there, empty or not, so the name sits at the same height on every page */
 	min-height: 1.5em;
@@ -142,18 +146,28 @@
 }
 
 @container band (width < 50rem) {
-	/* a phone: one column. The card holds to the bottom of the band, right above
-	   the keys, with the Next row under it, but only where the band is tall enough
-	   to leave the page room above them; in a short band they sit where they are */
+	/* a phone: one column. The task comes right under the name, where it is in
+	   view at once and covers nothing, and holds to the top of the band as you
+	   scroll on; the Next row holds to the bottom, right above the keys. In a
+	   short band (keys open on a small phone) both simply sit in the page. */
+	[data-shell="entry"] {
+		display: flex;
+		flex-direction: column;
+	}
+	[data-shell="entry"] > [data-slot="head"] {
+		order: -2;
+	}
 	[data-shell="entry"] > quest-list:only-of-type {
-		top: auto;
-		bottom: calc(var(--next-h, 3.5rem) + 0.9rem);
+		order: -1;
+		top: 0.5rem;
+		bottom: auto;
+		margin: 0 0 1.2rem;
 	}
 	[data-shell="entry"] > [data-slot="next"] {
 		position: sticky;
 		bottom: 0.5rem;
 		z-index: 2;
-		margin-top: 1rem;
+		margin-top: 1.5rem;
 	}
 }
 @container band (width < 50rem) and (height < 30rem) {
@@ -179,13 +193,14 @@
 	[data-shell="entry"] > [data-slot="next"] {
 		grid-column: side;
 		grid-row: 1 / span 99;
+		/* (sticky insets count from the band's content edge, under its padding) */
 		position: sticky;
-		top: 1rem;
+		top: 0;
 		z-index: 2;
 		margin: 0;
 	}
 	[data-shell="entry"] > [data-slot="next"] {
-		top: calc(1.9rem + var(--quest-h, 0px));
+		top: calc(0.9rem + var(--quest-h, 0px));
 		margin-top: calc(0.9rem + var(--quest-h, 0px));
 	}
 	/* room for a step with a two-line tip at least, so most cards match */
@@ -204,7 +219,9 @@
 		width: var(--shell-rail);
 		margin-right: var(--shell-gap);
 		position: sticky;
-		top: 1rem;
+		top: 0;
+		max-height: calc(100cqh - 3rem);
+		overflow-y: auto;
 	}
 }
 
@@ -213,6 +230,23 @@
 [data-shell="index"] {
 	max-width: 90rem;
 	margin: 0 auto;
+}
+/* on a phone a list is a plain list of links: one column, the whole width, a finger high */
+[data-shell="index"] > [data-slot="body"] > :is(ul, ol):not([class]) {
+	padding: 0;
+	list-style: none;
+}
+[data-shell="index"] > [data-slot="body"] > :is(ul, ol):not([class]) > li > a:first-child {
+	display: inline-block;
+	padding-block: 0.55rem;
+}
+/* wider, its lists use the width: as many columns as fit */
+@container band (width >= 40rem) {
+	[data-shell="index"] > [data-slot="body"] > :is(ul, ol):not([class]) {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		column-gap: 2rem;
+	}
 }
 
 /* ---------- prose ---------- */
@@ -240,7 +274,7 @@
 		grid-column: rail;
 		grid-row: 1 / span 999;
 		position: sticky;
-		top: 1rem;
+		top: 0;
 		max-height: calc(100cqh - 2rem);
 		overflow-y: auto;
 	}
@@ -264,4 +298,9 @@
 [data-shell="workspace"] > [data-slot="tool"] {
 	flex: 1 1 auto;
 	min-height: 0;
+}
+
+/* an entry names its thing in its own head: a chord or scale view in it doesn't again */
+[data-shell="entry"] > :is(chord-view, scale-view) > header {
+	display: none;
 }

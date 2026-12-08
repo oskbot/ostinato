@@ -1,4 +1,5 @@
 <script>
+	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { onMount } from "svelte";
 	import { SCALES, FAMILIES, scalesWith, buildScale } from "#lib/music/scales.js";
@@ -24,8 +25,7 @@
 
 <svelte:head><title>Scales · ostinato</title></svelte:head>
 
-<h1>Scales</h1>
-<p>A scale is a set of notes a piece of music lives in. Here they all start on C so you can compare them; open one to hear it and move it to any key.</p>
+<Shell shell="index" label="Library" title="Scales" line="A scale is a set of notes a piece of music lives in. Here they all start on C so you can compare them; open one to hear it and move it to any key.">
 
 <section class="finder" data-plays>
 	<h2>Find a scale</h2>
@@ -56,6 +56,8 @@
 		{/each}
 	</ul>
 {/each}
+
+</Shell>
 
 <style>
 	.finder {

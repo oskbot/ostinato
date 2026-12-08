@@ -1,4 +1,5 @@
 <script>
+	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { INTERVALS, intervalNotes } from "#lib/music/intervals.js";
 	import { pretty } from "#lib/music/chords.js";
@@ -13,8 +14,7 @@
 	<meta name="description" content="The distance between two notes, counted in keys. Every chord and scale is built from them." />
 </svelte:head>
 
-<h1>Intervals</h1>
-<p>The distance between two notes, counted in half steps: every key, black and white, from one note to the next. Chords and scales are made of them, so once your ear knows these, it knows a lot. Play two notes together and the interval between them lights up here.</p>
+<Shell shell="index" label="Library" title="Intervals" line="The distance between two notes, counted in half steps: every key, black and white, from one note to the next. Chords and scales are made of them, so once your ear knows these, it knows a lot. Play two notes together and the interval between them lights up here.">
 
 <ul class="grid">
 	{#each INTERVALS as iv}
@@ -25,6 +25,8 @@
 		</li>
 	{/each}
 </ul>
+
+</Shell>
 
 <style>
 	.grid {

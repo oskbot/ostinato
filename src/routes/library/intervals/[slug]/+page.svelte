@@ -4,6 +4,7 @@
 	import { chordBySlug } from "#lib/music/library.js";
 	import { pretty } from "#lib/music/chords.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
+	import Shell from "#lib/Shell.svelte";
 	let { data } = $props();
 	const iv = $derived(intervalById(data.slug));
 	const n = $derived(intervalNotes(iv));
@@ -22,47 +23,44 @@
 	<meta name="ostinato:notes" content={n.names.join(" ")} />
 </svelte:head>
 
-<h1>{iv.name}</h1>
-<p class="mood">{iv.mood}</p>
+<Shell shell="entry" label="Interval" title={iv.name} line={iv.mood} nextLabel="Other intervals" railLabel="Intervals">
+	<key-map notes={n.names.join(" ")} marks="from {iv.short}" play="notes"></key-map>
+	<menu class="hear" data-plays>
+		<button type="button" onclick={() => play(n.midi, 450)}>Apart</button>
+		<button type="button" onclick={() => play(n.midi, 0)}>Together</button>
+	</menu>
 
-<key-map notes={n.names.join(" ")} marks="from {iv.short}" play="notes"></key-map>
-<menu class="hear" data-plays>
-	<button type="button" onclick={() => play(n.midi, 450)}>Apart</button>
-	<button type="button" onclick={() => play(n.midi, 0)}>Together</button>
-</menu>
+	<KeepToggle id="interval:{iv.id}" notes={n.midi} name={iv.name} />
 
-<KeepToggle id="interval:{iv.id}" notes={n.midi} name={iv.name} />
+	{#key iv.id}
+		<quest-list title="Your turn">
+			<quest-item type="sequence" quest-id="iv-{iv.id}-c" notes={n.sharps.join(" ")}>From C: play {names(n)}</quest-item>
+			<quest-item type="sequence" quest-id="iv-{iv.id}-f" notes={other.sharps.join(" ")}>Same distance from F: {names(other)}</quest-item>
+		</quest-list>
+	{/key}
 
-<p>{iv.about}</p>
+	<p>{iv.about}</p>
 
-{#if chords.length}
-	<h2>In the chords</h2>
-	<ul class="chips">
-		{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a></li>{/each}
-	</ul>
-{/if}
+	{#if chords.length}
+		<h2>In the chords</h2>
+		<ul class="chips">
+			{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a></li>{/each}
+		</ul>
+	{/if}
 
-{#key iv.id}
-	<quest-list title="Your turn">
-		<quest-item type="sequence" quest-id="iv-{iv.id}-c" notes={n.sharps.join(" ")}>From C: play {names(n)}</quest-item>
-		<quest-item type="sequence" quest-id="iv-{iv.id}-f" notes={other.sharps.join(" ")}>Same distance from F: {names(other)}</quest-item>
-	</quest-list>
-{/key}
-
-<nav class="more" aria-label="Other intervals">
-	{#if INTERVALS[i - 1]}<a href={resolve(`/library/intervals/${INTERVALS[i - 1].id}`)}>‹ {INTERVALS[i - 1].name}</a>{/if}
-	{#if INTERVALS[i + 1]}<a href={resolve(`/library/intervals/${INTERVALS[i + 1].id}`)}>{INTERVALS[i + 1].name} ›</a>{/if}
-</nav>
+	{#snippet next()}
+		{#if INTERVALS[i + 1]}<a rel="next" href={resolve(`/library/intervals/${INTERVALS[i + 1].id}`)}>{INTERVALS[i + 1].name} ›</a>{/if}
+		{#if INTERVALS[i - 1]}<a rel="prev" href={resolve(`/library/intervals/${INTERVALS[i - 1].id}`)} aria-label={INTERVALS[i - 1].name}>‹</a>{/if}
+	{/snippet}
+	{#snippet rail()}
+		<h2>Intervals</h2>
+		<ul>
+			{#each INTERVALS as x}<li><a href={resolve(`/library/intervals/${x.id}`)} aria-current={x === iv ? "page" : undefined}>{x.name}</a></li>{/each}
+		</ul>
+	{/snippet}
+</Shell>
 
 <style>
-	h1 {
-		margin-bottom: 0;
-	}
-	.mood {
-		margin-top: 0.2rem;
-		color: var(--color-text-info);
-		font-size: 1.1rem;
-	}
 	.hear {
 		display: flex;
 		gap: 0.5rem;
@@ -100,25 +98,5 @@
 		color: inherit;
 		text-decoration: none;
 		font-weight: 600;
-	}
-	.more {
-		display: flex;
-		justify-content: space-between;
-		gap: 0.5rem;
-		margin-top: 2rem;
-	}
-	.more a {
-		display: flex;
-		align-items: center;
-		min-height: 2.75rem;
-		padding: 0 0.9rem;
-		border-radius: var(--radius);
-		background: var(--color-bg-2);
-		color: inherit;
-		text-decoration: none;
-		font-weight: 600;
-	}
-	.more a:only-child:last-child {
-		margin-left: auto;
 	}
 </style>

@@ -6,6 +6,7 @@
 	import { chordBySlug } from "#lib/music/library.js";
 	import { pretty } from "#lib/music/chords.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
+	import Shell from "#lib/Shell.svelte";
 	let { data } = $props();
 
 	let root = $state("C");
@@ -28,6 +29,10 @@
 	};
 	const label = (sym) => pretty(sym).replace("b5", "♭5").replace("#5", "♯5");
 	const others = $derived(SCALES.filter((x) => x.family === scale.family));
+	const families = [...new Set(SCALES.map((x) => x.family))];
+	// next and back go round the scales of its family, in this key
+	const at = $derived(others.indexOf(scale));
+	const keyed = (x) => resolve(`/library/scales/${x.id}`) + (root === "C" ? "" : `?key=${encodeURIComponent(root)}`);
 </script>
 
 <svelte:head>
@@ -37,12 +42,10 @@
 	<meta name="ostinato:notes" content={[...buildScale(scale.id, "C").notes, "C"].join(" ")} />
 </svelte:head>
 
+<Shell shell="entry" label="Scale" title="{pretty(root)} {scale.name.toLowerCase()}" line={scale.mood} nextLabel="Other {scale.family.toLowerCase()} scales" railLabel="Scales">
 <scale-view scale={scale.id} {root}></scale-view>
 
 <KeepToggle id="scale:{scale.id}" notes={s.midi} name="{pretty(root)} {scale.name.toLowerCase()}" extra={{ root }} />
-
-<p>{scale.about}</p>
-{#if scale.aka}<p class="aka">Also called {scale.aka.join(", ")}.</p>{/if}
 
 {#key s.sharps.join()}
 	<quest-list title="Your turn">
@@ -51,6 +54,11 @@
 		>
 	</quest-list>
 {/key}
+
+<p>{scale.about}</p>
+{#if scale.aka}<p class="aka">Also called {scale.aka.join(", ")}.</p>{/if}
+
+
 
 {#if rel.length || same.length}
 	<h2>Same keys, another home</h2>
@@ -62,7 +70,8 @@
 {/if}
 
 {#if triads.length}
-	<h2>Its chords</h2>
+	<details>
+	<summary>Its chords</summary>
 	<p class="aka">Stack every other note of the scale, starting on each note in turn.</p>
 	<ol class="chords">
 		{#each triads as c, i}
@@ -73,15 +82,28 @@
 			</li>
 		{/each}
 	</ol>
+	</details>
 {/if}
 
 
 
-<nav class="more">
-	{#each others as o}
-		<a href={resolve(`/library/scales/${o.id}`)} aria-current={o === scale ? "page" : undefined}>{o.name}</a>
+{#snippet next()}
+	{@const after = others[(at + 1) % others.length]}
+	{@const before = others.at(at - 1)}
+	{#if others.length > 1}
+		<a rel="next" href={keyed(after)}>{after.name} ›</a>
+		<a rel="prev" href={keyed(before)} aria-label={before.name}>‹</a>
+	{/if}
+{/snippet}
+{#snippet rail()}
+	{#each families as f}
+		<h2>{f}</h2>
+		<ul>
+			{#each SCALES.filter((x) => x.family === f) as x}<li><a href={keyed(x)} aria-current={x === scale ? "page" : undefined}>{x.name}</a></li>{/each}
+		</ul>
 	{/each}
-</nav>
+{/snippet}
+</Shell>
 
 <style>
 	.aka {
@@ -128,22 +150,13 @@
 		font-size: 0.65rem;
 		color: var(--color-text-info);
 	}
-	.more {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 2rem;
+	details {
+		margin: 1.5rem 0;
 	}
-	.more a {
-		padding: 0.6rem 0.8rem;
-		border-radius: var(--radius);
-		background: var(--color-bg-2);
-		color: inherit;
-		text-decoration: none;
+	summary {
+		padding: 0.7rem 0;
 		font-weight: 600;
-	}
-	.more a[aria-current] {
-		background: var(--color-accent);
-		color: var(--color-on-accent, white);
+		font-size: 1.15rem;
+		cursor: pointer;
 	}
 </style>
