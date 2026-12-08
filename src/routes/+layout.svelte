@@ -94,6 +94,13 @@
 				document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [d.midi] } }));
 		};
 		app?.addEventListener("noteon", onTouch);
+		// pressing Play on a band is an answer too: you'll play along on the screen's keys
+		const onBand = (e) => {
+			if (input() || !e.composedPath().some((el) => el.localName === "jam-band")) return;
+			setInput("screen");
+			dock();
+		};
+		document.addEventListener("notes:show", onBand, true);
 		// decide again whenever the page's content changes
 		let queued = false;
 		const watch = new MutationObserver(() => {
@@ -104,7 +111,7 @@
 		watch.observe(document.getElementById("content"), { childList: true, subtree: true });
 		customElements.whenDefined("piano-app").then(dock);
 		document.addEventListener("input:change", dock);
-		return () => (app?.removeEventListener("click", onClick), app?.removeEventListener("noteon", onTouch), watch.disconnect());
+		return () => (app?.removeEventListener("click", onClick), app?.removeEventListener("noteon", onTouch), document.removeEventListener("notes:show", onBand, true), watch.disconnect());
 	});
 
 	// ☆ in the dock keeps what you hold, as played; it shows filled when that's kept already
