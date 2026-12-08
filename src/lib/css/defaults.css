@@ -218,3 +218,8 @@ button:has(> svg[data-icon]:only-child), summary:has(> svg[data-icon]:only-child
 
 /* hidden means hidden, whatever display a rule gives it */
 [hidden]:not([hidden="until-found"]) { display: none !important; }
+
+/* a page that is a workspace (data-slot="tool", like the sketchpad): its tool takes the full width
+   and the height above the dock; the workspace shell (branch app-shell) does this for its pages */
+#content > .page:has(> [data-slot="tool"]) { max-width: none; flex: 1 0 auto; display: flex; flex-direction: column; }
+#content > .page > [data-slot="tool"] { flex: 1 1 0; min-height: 0; }

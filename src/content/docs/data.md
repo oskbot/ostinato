@@ -17,6 +17,7 @@ There is no account and no server keeping anything about you. What the app remem
 | lighting the keys in exercises | `ostinato:hints` |
 | how fast ↻ loops (0.5 to 2) | `ostinato:speed` |
 | silent keys, for a keyboard with its own sound | `ostinato:quiet` |
+| your last [sketch](/tools/sketchpad), as its link text (a link you send carries its own notes) | `ostinato:sketch` |
 
 Clearing the site's data in the browser forgets all of it.
 
