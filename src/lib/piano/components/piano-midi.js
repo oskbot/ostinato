@@ -1,5 +1,6 @@
 import { midiAccess } from "./midi-access.js";
 import { MIDI_NOTES_MAP } from "../midi-gm.js";
+import { ui } from "../../i18n/index.js";
 
 /*
   <piano-midi> pick the MIDI keyboard that plays the <piano-layout input-midi>s
@@ -27,9 +28,9 @@ export default class PianoMidi extends HTMLElement {
 		if (!this.$status) {
 			this.innerHTML = `
 				<p name="status" role="status"></p>
-				<button name="connect" type="button">Use a MIDI keyboard</button>
-				<label name="input">Input <select name="input"></select></label>
-				<label name="output">Output <select name="output"></select></label>
+				<button name="connect" type="button"></button>
+				<label name="input"><span></span> <select name="input"></select></label>
+				<label name="output"><span></span> <select name="output"></select></label>
 				<output name="last" aria-live="off"></output>`;
 			this.$status = this.querySelector('p[name="status"]');
 			this.$connect = this.querySelector('button[name="connect"]');
@@ -40,11 +41,13 @@ export default class PianoMidi extends HTMLElement {
 			this.$input.addEventListener("change", () => midiAccess.select(this.$input.value));
 			this.$output.addEventListener("change", () => midiAccess.selectOutput(this.$output.value));
 		}
+		document.addEventListener("lang:change", this.update);
 		midiAccess?.addEventListener("change", this.update);
 		midiAccess?.addEventListener("message", this.onMessage);
 		this.update();
 	}
 	disconnectedCallback() {
+		document.removeEventListener("lang:change", this.update);
 		midiAccess?.removeEventListener("change", this.update);
 		midiAccess?.removeEventListener("message", this.onMessage);
 	}
@@ -53,6 +56,9 @@ export default class PianoMidi extends HTMLElement {
 		const state = m ? m.state : "unsupported";
 		const inputs = m ? m.inputs : [];
 		const outputs = m ? m.outputs : [];
+		this.$connect.textContent = ui("midi_use");
+		this.$input.previousElementSibling.textContent = ui("midi_input");
+		this.$output.previousElementSibling.textContent = ui("midi_output");
 		this.setAttribute("state", state);
 		this.setAttribute("inputs", inputs.length);
 		this.$connect.hidden = !["idle", "denied", "failed"].includes(state);
@@ -68,36 +74,36 @@ export default class PianoMidi extends HTMLElement {
 		const picked = m?.selected || "all";
 		// keep a saved keyboard in the list while it's unplugged, so the choice isn't lost
 		const listed = picked !== "all" && picked !== "none" && !inputs.some((i) => i.name === picked) ? [...inputs, { name: picked }] : inputs;
-		opts(this.$input, ["all", inputs.length > 1 ? "All keyboards" : "Any keyboard"], listed, picked, [["none", "None"]]);
-		opts(this.$output, ["", "None"], outputs, m?.outputName || "");
+		opts(this.$input, ["all", ui(inputs.length > 1 ? "midi_all" : "midi_any")], listed, picked, [["none", ui("none")]]);
+		opts(this.$output, ["", ui("none")], outputs, m?.outputName || "");
 		this.dispatchEvent(new CustomEvent("midi:change", { bubbles: true, detail: { state, inputs: inputs.map((i) => i.name), input: picked, output: m?.outputName || "" } }));
 	}
 	statusText(state, inputs) {
 		switch (state) {
 			case "unsupported":
-				return "This browser can't use a MIDI keyboard: it has no Web MIDI. On iPhone and iPad no browser has it. Chrome, Edge, Firefox or Opera on a computer or Android do. The keys on screen and your computer keys play here as always.";
+				return ui("midi_unsupported");
 			case "idle":
-				return "Plug in a MIDI keyboard to play the keys below with it.";
+				return ui("midi_idle");
 			case "pending":
 				// Firefox can sit here without asking: its question hides behind an icon in the address bar
 				clearTimeout(this._slow);
 				this._slow = setTimeout(() => {
-					if (midiAccess.state === "pending") this.$status.textContent = "Still waiting. No question showed up? Look for a small icon at the left of the address bar and allow MIDI there. Firefox may refuse MIDI on shared addresses like github.io; Chrome or Edge work.";
+					if (midiAccess.state === "pending") this.$status.textContent = ui("midi_slow");
 				}, 6000);
-				return "Waiting for the browser to allow MIDI…";
+				return ui("midi_pending");
 			case "denied":
-				return "MIDI was not allowed. Allow it for this site in the browser's settings, then try again. Firefox asks you to add a small site permission add-on first.";
+				return ui("midi_denied");
 			case "failed":
 				// Chrome on Linux: it couldn't open the ALSA sequencer, /dev/snd/seq
 				if (midiAccess.error?.name === "InvalidStateError" && /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent))
-					return "The browser couldn't reach the computer's MIDI system. Ubuntu's Chromium or Firefox is a Snap: run sudo snap connect chromium:alsa (or firefox:alsa). Otherwise run sudo modprobe snd-seq. Then quit the browser completely and open it again.";
-				return `The browser couldn't open MIDI (${midiAccess.error?.name || "error"}: ${midiAccess.error?.message || "no reason given"}).`;
+					return ui("midi_snap");
+				return ui("midi_failed", { error: `${midiAccess.error?.name || "Error"}: ${midiAccess.error?.message || ui("midi_no_reason")}` });
 			default: {
-				if (!inputs.length) return "MIDI is on, but the browser sees no keyboard. Plug one in and it shows up here. On Linux, a browser installed as a Flatpak or Snap can't see MIDI devices.";
+				if (!inputs.length) return ui("midi_no_keyboard");
 				const sel = midiAccess.selected;
-				if (sel === "none") return "MIDI keyboards are ignored.";
-				if (sel !== "all" && !inputs.some((i) => i.name === sel)) return `${sel} is unplugged. Plug it back in, or pick another.`;
-				return `Playing from ${sel === "all" ? inputs.map((i) => i.name).join(", ") : sel}.`;
+				if (sel === "none") return ui("midi_ignored");
+				if (sel !== "all" && !inputs.some((i) => i.name === sel)) return ui("midi_unplugged", { name: sel });
+				return ui("midi_playing", { names: sel === "all" ? inputs.map((i) => i.name).join(", ") : sel });
 			}
 		}
 	}
@@ -105,9 +111,10 @@ export default class PianoMidi extends HTMLElement {
 		const type = data[0] & 0xf0;
 		if (type === 0x90 && data[2] > 0) {
 			const n = MIDI_NOTES_MAP[data[1]];
-			this.$last.textContent = `${n ? n.name : data[1]} · velocity ${data[2]}`;
+			this.$last.textContent = `${n ? n.name : data[1]} · ${ui("velocity", { n: data[2] })}`;
 		} else if (type === 0xb0 && data[1] === 64) {
 			this.toggleAttribute("pedal", data[2] >= 64);
+			this.$last.dataset.pedal = ui("pedal");
 		}
 	}
 }

@@ -33,10 +33,14 @@ export default class KeyShortcuts extends HTMLElement {
 		if (!this.hasAttribute("list")) return;
 		this._seen = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && this.render());
 		this._seen.observe(this);
+		// the labels it lists change language a moment after the page does
+		this._onLang ??= () => requestAnimationFrame(() => this.render());
+		document.addEventListener("lang:change", this._onLang);
 		this.render();
 	}
 	disconnectedCallback() {
 		this._seen?.disconnect();
+		document.removeEventListener("lang:change", this._onLang);
 	}
 	render() {
 		const seen = new Set();
@@ -48,6 +52,6 @@ export default class KeyShortcuts extends HTMLElement {
 			seen.add(key);
 			rows.push(`<dt><kbd>${key}</kbd></dt><dd>${(what + also(el)).replace(/</g, "&lt;")}</dd>`);
 		}
-		this.innerHTML = rows.length ? `<p>With ${modifier()}:</p><dl>${rows.join("")}</dl>` : "";
+		this.innerHTML = rows.length ? `<p>${ui("shortcuts_with", { key: modifier() })}</p><dl>${rows.join("")}</dl>` : "";
 	}
 }

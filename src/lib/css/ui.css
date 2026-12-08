@@ -32,6 +32,7 @@ quest-list > header output {
 /* ‹ back a step: quiet, next to the count, there once a step is done */
 quest-list > header button[name="back"] {
 	align-self: center;
+	flex: none; /* a longer title or count (Du bist dran · 0 von 2) never squeezes it under a thumb */
 	width: 2.75rem;
 	height: 2.75rem;
 	margin: -0.6rem -0.6rem -0.6rem 0;
@@ -323,13 +324,29 @@ quest-list > ol li[current] small {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+/* the lesson's title is its own element (lang="en"): it gets the ellipsis itself */
+#content > .page > nav.steps > a.next > span {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
 #content > .page > nav.steps > a.next.quiet {
+	display: flex;
+	gap: 0;
 	align-self: stretch;
 	align-items: center;
 	padding: 0.4rem 1rem;
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
 	background: var(--color-surface);
+}
+#content > .page > nav.steps > a.next.quiet::before,
+#content > .page > nav.steps > a.next.quiet::after {
+	flex: none;
+	white-space: pre;
+}
+#content > .page > nav.steps > a.next.quiet > span {
+	min-width: 0;
 }
 #content > .page > nav.steps > a.prev {
 	flex: none;
@@ -533,6 +550,8 @@ body > div > header li::before {
 }
 body > div > header li > * {
 	display: block;
+	min-width: 2.75rem; /* a short place name (Töne) is still a full tap */
+	text-align: center;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	line-height: 2.75rem;
@@ -596,7 +615,10 @@ body > div > header > button[name="search"] {
 		letter-spacing: 0.06em;
 		color: var(--color-text-info);
 	}
+	/* i18n your_turn, here before any script runs (by html[lang], not :lang(): a lesson body is lang="en") */
 	quest-list:not(:defined):not([title])::before { content: "Your turn"; }
+	html[lang="de"] quest-list:not(:defined):not([title])::before { content: "Du bist dran"; }
+	html[lang="fr"] quest-list:not(:defined):not([title])::before { content: "À toi"; }
 	quest-list:not(:defined) > quest-item {
 		width: 0.7rem;
 		height: 0.7rem;

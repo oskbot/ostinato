@@ -19,6 +19,7 @@
 */
 import { parseChord, pretty } from "../music/chords.js";
 import { parseTimed, describe, staffLayout } from "../music/notation.js";
+import { ui } from "../i18n/index.js";
 
 const STYLE = `
 note-view { display: block; min-width: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -94,7 +95,7 @@ export const staffSvg = (events, { clef, chord, steps = 16 } = {}) => {
 		}
 	}
 	const label = layout.moments.map((m) => m.heads.map((h) => pretty(h.name)).join(" ")).join(", ");
-	return `<svg viewBox="0 ${top} ${W} ${bottom - top}" role="img" aria-label="${layout.clef} clef: ${label}">${parts.join("")}</svg>`;
+	return `<svg viewBox="0 ${top} ${W} ${bottom - top}" role="img" aria-label="${ui(layout.clef === "bass" ? "clef_bass" : "clef_treble", { notes: label })}">${parts.join("")}</svg>`;
 };
 
 export default class NoteView extends HTMLElement {

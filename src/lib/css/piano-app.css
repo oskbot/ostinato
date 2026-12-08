@@ -237,7 +237,7 @@ piano-midi[state="unsupported"] output[name="last"] {
 	display: none;
 }
 piano-midi[pedal] output[name="last"]::after {
-	content: " · pedal";
+	content: " · " attr(data-pedal);
 }
 piano-app select {
 	font: inherit;
@@ -288,8 +288,8 @@ piano-app form[name="settings"] > piano-midi::before {
 	min-width: 7.5rem;
 	opacity: 0.7;
 }
-piano-app form[name="settings"] > piano-audio::before { content: "Sound"; }
-piano-app form[name="settings"] > piano-midi::before { content: "MIDI keyboard"; }
+piano-app form[name="settings"] > piano-audio::before,
+piano-app form[name="settings"] > piano-midi::before { content: attr(data-label); }
 piano-app form[name="settings"] > piano-midi p[name="status"] { flex: 1 1 12rem; }
 /* transposed: the bar says so, a tap opens the settings to change it back */
 piano-app > menu button[name="key"] {

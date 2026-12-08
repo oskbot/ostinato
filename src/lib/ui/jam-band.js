@@ -29,6 +29,9 @@ import { parseChord as parse } from "../music/chords.js";
 import { DRUMS, BASS, PIANO, FEELS, find, hitsAt, swungStep, bassNotes, pianoNotes, formatRows } from "../music/patterns.js";
 import { VIEWS, describe } from "../music/notation.js";
 import { engine } from "../band/sounds.js";
+import { ui, pageLang, named } from "../i18n/index.js";
+/* a word of the interface, or the data's own name when there's no word for it (Rock, Swing) */
+const word = (key, own) => (ui(key) === key ? own : ui(key));
 
 // Chord symbol -> { label, names, voicing (right hand, from E3 up), bass (octave 2) }
 const parseChord = (symbol) => {
@@ -186,8 +189,8 @@ export default class JamBand extends HTMLElement {
 			p.toggleAttribute("muted", this.muted.has(id));
 			const b = p.querySelector('button[name="mute"]');
 			b.setAttribute("aria-pressed", this.muted.has(id));
-			b.textContent = this.muted.has(id) ? (id === "piano" ? "you play" : "muted") : "sound on";
-			b.setAttribute("aria-label", `${this.muted.has(id) ? "Unmute" : "Mute"} ${id}`);
+			b.textContent = ui(this.muted.has(id) ? (id === "piano" ? "band_you_play" : "band_muted") : "band_sound_on");
+			b.setAttribute("aria-label", ui(this.muted.has(id) ? "band_unmute" : "band_mute", { part: ui("part_" + id) }));
 		});
 	}
 	get view() {
@@ -196,20 +199,22 @@ export default class JamBand extends HTMLElement {
 
 	render() {
 		const chords = this.chords;
+		// the band's words in the page's language, even inside an English lesson
+		this.lang = pageLang();
 		this.innerHTML = `
-			<jam-chords><jam-chord now>${chords.map((c) => c.label).join(" ")}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
+			<jam-chords><jam-chord now>${chords.map((c) => named(c.symbol)).join(" ")}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
 			<menu>
-				<button name="play" accesskey="p">▶ Play with the band</button>
-				<label>tempo <input name="tempo" type="range" min="50" max="130" value="${this.bpm}"> <output name="bpm">${this.bpm}</output></label>
+				<button name="play" accesskey="p">${ui("band_play")}</button>
+				<label>${ui("band_tempo")} <input name="tempo" type="range" min="50" max="130" value="${this.bpm}"> <output name="bpm">${this.bpm}</output></label>
 			</menu>
 			<jam-feedback></jam-feedback>
-			<jam-bars role="group" aria-label="Bars">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="Bar ${i + 1}, ${c.label}">${c.label}</button>`).join("")}</jam-bars>
-			<details name="band"${this.hasAttribute("open") ? " open" : ""}><summary>The band: drums, bass, piano</summary>
-			<jam-views role="group" aria-label="Write the notes as">${VIEWS.map((v) => `<button name="view" value="${v.id}" aria-pressed="${v.id === this.view}">${v.name}</button>`).join("")}</jam-views>
+			<jam-bars role="group" aria-label="${ui("band_bars")}">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="${ui("band_bar", { n: i + 1, chord: named(c.symbol) })}">${named(c.symbol)}</button>`).join("")}</jam-bars>
+			<details name="band"${this.hasAttribute("open") ? " open" : ""}><summary>${ui("band_parts")}</summary>
+			<jam-views role="group" aria-label="${ui("band_views")}">${VIEWS.map((v) => `<button name="view" value="${v.id}" aria-pressed="${v.id === this.view}">${word("view_" + v.id, v.name)}</button>`).join("")}</jam-views>
 			${PARTS.map(
 				(p) => `<jam-part name="${p.id}">
-				<header><b>${p.name}</b>
-					<select name="${p.id}" aria-label="${p.name} pattern">${p.list.map((x) => `<option value="${x.id}">${x.name}</option>`).join("")}</select>
+				<header><b>${ui("part_" + p.id)}</b>
+					<select name="${p.id}" aria-label="${ui("band_pattern", { part: ui("part_" + p.id) })}">${p.list.map((x) => `<option value="${x.id}">${word("pattern_" + x.id, x.name)}</option>`).join("")}</select>
 					<button name="mute" value="${p.id}"></button>
 				</header>
 				${p.id === "drums" ? "<step-grid></step-grid>" : `<note-view clef="${p.id === "bass" ? "bass" : "treble"}"></note-view><piano-roll></piano-roll>`}
@@ -352,7 +357,7 @@ export default class JamBand extends HTMLElement {
 		this.slots = []; // by bar: { chord, onset (perf ms), heard: Set, firstMs }
 		this.startPerf = null;
 		this.$feedback.innerText = "";
-		this.$play.innerText = "■ Stop";
+		this.$play.innerText = ui("band_stop");
 		this.$tempo.disabled = true;
 		this.toggleAttribute("playing", true);
 		this.timer = setInterval(() => this.schedule(), 25);
@@ -371,13 +376,13 @@ export default class JamBand extends HTMLElement {
 		cancelAnimationFrame(this.raf);
 		this.cues = [];
 		this.out?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
-		this.$play.innerText = "▶ Play with the band";
+		this.$play.innerText = ui("band_play");
 		this.$tempo.disabled = false;
 		this.toggleAttribute("playing", false);
 		this.$beats.forEach((b) => b.removeAttribute("on"));
 		this.showStep(-1);
 		this.clearHints();
-		this.$now.innerText = this._chords.map((c) => c.label).join(" ");
+		this.$now.innerText = this._chords.map((c) => named(c.symbol)).join(" ");
 		this.$next.innerText = "";
 		this.$feedback.innerText = this.feedback();
 		// tell the page how it went: a full round of the loop with every chord found is a pass
@@ -442,7 +447,7 @@ export default class JamBand extends HTMLElement {
 			this.cue(t, () => {
 				this.showBeat(beat);
 				this.$now.innerText = `${beat + 1}…`;
-				this.$next.innerText = `then ${chords[0].label}`;
+				this.$next.innerText = ui("band_then", { chord: named(chords[0].symbol) });
 				if (beat === 0) this.showBar(0);
 				if (beat === this.beats - 1) this.showHints(null, chords[0]);
 			});
@@ -462,9 +467,9 @@ export default class JamBand extends HTMLElement {
 			() => {
 				if (inBar === 0) {
 					this.showBar(bar);
-					this.$now.innerText = chord.label;
+					this.$now.innerText = named(chord.symbol);
 					this.$now.getAnimations?.().forEach((a) => (a.cancel(), a.play()));
-					this.$next.innerText = `next ${next.label}`;
+					this.$next.innerText = ui("band_next", { chord: named(next.symbol) });
 					this.showHints(chord, null);
 				}
 				this.showStep(inBar);
@@ -521,23 +526,23 @@ export default class JamBand extends HTMLElement {
 		const played = slots.filter((s) => s.heard.size);
 		this.result = { bars: slots.length, full: 0, passed: false };
 		if (!slots.length) return "";
-		if (!played.length) return "The band played alone that time. Join in on the next round, even with one note.";
+		if (!played.length) return ui("band_alone");
 		const lines = [];
 		const full = slots.filter((s) => s.heard.size === s.chord.names.length).length;
 		this.result = { bars: slots.length, full, passed: full === slots.length && slots.length >= chords.length };
-		if (full === slots.length) lines.push("You found every chord.");
+		if (full === slots.length) lines.push(ui("band_every_chord"));
 		else {
 			const misses = {};
-			slots.filter((s) => s.heard.size < s.chord.names.length).forEach((s) => (misses[s.chord.label] = (misses[s.chord.label] || 0) + 1));
+			slots.filter((s) => s.heard.size < s.chord.names.length).forEach((s) => (misses[named(s.chord.symbol)] = (misses[named(s.chord.symbol)] || 0) + 1));
 			const worst = Object.entries(misses).sort((a, b) => b[1] - a[1])[0][0];
-			lines.push(full ? `Most chords landed; ${worst} kept slipping away. Try it alone a few times, slowly.` : `The chords are still forming. Start with just the bass note, then add the rest.`);
+			lines.push(full ? ui("band_slipping", { chord: worst }) : ui("band_forming"));
 		}
 		const times = played.map((s) => s.firstMs).filter((x) => x !== null);
 		const avg = times.reduce((a, b) => a + b, 0) / (times.length || 1);
 		const beatMs = 60000 / this.bpm;
-		if (avg > beatMs * 0.35) lines.push("You come in late; feel the chord on the beat, not after it. Look ahead at the next one.");
-		else if (avg < -beatMs * 0.1) lines.push("You're rushing a little. Let the band land first.");
-		else if (full) lines.push("Right on the beat. Nice and steady. Try it with the keys unlit.");
+		if (avg > beatMs * 0.35) lines.push(ui("band_late"));
+		else if (avg < -beatMs * 0.1) lines.push(ui("band_rushing"));
+		else if (full) lines.push(ui("band_steady"));
 		return lines.join(" ");
 	}
 }

@@ -11,17 +11,17 @@
 	$effect(() => subscribe((s) => (mine = s)));
 	const count = (kind, list, id) => list.filter((x) => mine[`${kind}:${x[id]}`]).length;
 	const sections = $derived([
-		{ href: "/library/chords", title: "Chords", n: count("chord", chords, "slug"), of: chords.length, about: "Three or four notes at once: eight kinds, on every key." },
-		{ href: "/library/intervals", title: "Intervals", n: count("interval", INTERVALS, "id"), of: INTERVALS.length, about: "Two notes and the distance between them." },
-		{ href: "/library/scales", title: "Scales", n: count("scale", SCALES, "id"), of: SCALES.length, about: "The notes a song lives in. Play a riff, find its scale." },
+		{ href: "/library/chords", title: ui("nav_chords"), n: count("chord", chords, "slug"), of: chords.length, about: ui("lib_chords_about") },
+		{ href: "/library/intervals", title: ui("nav_intervals"), n: count("interval", INTERVALS, "id"), of: INTERVALS.length, about: ui("lib_intervals_about") },
+		{ href: "/library/scales", title: ui("nav_scales"), n: count("scale", SCALES, "id"), of: SCALES.length, about: ui("lib_scales_about") },
 		{ href: "/library/notes", title: ui("nav_notes"), about: ui("notes_about") },
 	]);
 </script>
 
-<svelte:head><title>Library · ostinato</title></svelte:head>
+<svelte:head><title>{ui("nav_library")} · ostinato</title></svelte:head>
 
-<h1>Library</h1>
-<p>What music is made of. Play one yourself and it's collected.</p>
+<h1>{ui("nav_library")}</h1>
+<p>{ui("lib_intro")}</p>
 
 <ul class="sections">
 	{#each sections as s}
@@ -31,7 +31,7 @@
 				<span>{s.about}</span>
 				{#if s.of}
 					<meter min="0" max={s.of} value={s.n}></meter>
-					<small>{s.n} of {s.of} found</small>
+					<small>{ui("lib_found", { n: s.n, of: s.of })}</small>
 				{/if}
 			</a>
 		</li>

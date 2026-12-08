@@ -20,7 +20,9 @@ export function setNames(n) {
 	try {
 		n === "auto" ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, n);
 	} catch (e) {}
-	document.dispatchEvent(new CustomEvent("names:change", { detail: { names: n } }));
+	const html = document.documentElement;
+	html.dataset.names = systemFor(html.lang, n === "auto" ? "auto" : n);
+	document.dispatchEvent(new CustomEvent("names:change", { detail: { names: html.dataset.names } }));
 }
 /** the system in use for a page language */
 export const systemFor = (lang = "en", pick = names()) => (pick === "auto" ? BY_LANG[lang] || "letters" : pick);

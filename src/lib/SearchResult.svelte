@@ -2,15 +2,13 @@
 	// one search result: what it is, its name and a line under it, a link to its page.
 	// Things you can hear get ▶ and ⋯ beside them (<entry-card>). Used by /search and the menu.
 	import { resolve } from "$app/paths";
-	import { TYPES } from "#lib/search.js";
 	import { ui } from "#lib/i18n/index.js";
 
 	let { r } = $props();
-	const label = Object.fromEntries(TYPES);
 	const href = $derived(resolve(r.href.split("?")[0]) + (r.href.includes("?") ? "?" + r.href.split("?")[1] : ""));
 </script>
 
-{#snippet link()}<a {href}><small>{r.kind ? ui("search_chord_kind") : label[r.type].replace(/s$/, "")}</small> <strong>{r.title}</strong>{#if r.sub}<span>{r.sub}</span>{/if}</a>{/snippet}
+{#snippet link()}<a {href}><small>{r.kind ? ui("search_chord_kind") : ui(`one_${r.type}`)}</small> <strong lang="en">{r.title}</strong>{#if r.sub}<span lang="en">{r.sub}</span>{/if}</a>{/snippet}
 {#if r.midi}
 	<entry-card notes={r.midi.join(" ")} gap={r.gap || undefined} label={r.title}>{@render link()}</entry-card>
 {:else}

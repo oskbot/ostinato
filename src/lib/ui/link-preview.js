@@ -1,3 +1,4 @@
+import { ui } from "../i18n/index.js";
 /*
   <link-preview></link-preview>   (one per page, anywhere)
 
@@ -87,6 +88,8 @@ export default class LinkPreview extends HTMLElement {
 		document.addEventListener("click", this.on.click, true);
 		document.addEventListener("keydown", this.on.key);
 		addEventListener("popstate", this.on.nav);
+		// a preview open in the old language just closes; the next one is in the new
+		document.addEventListener("lang:change", this.on.nav);
 	}
 	disconnectedCallback() {
 		document.removeEventListener("pointerover", this.on.over);
@@ -94,6 +97,7 @@ export default class LinkPreview extends HTMLElement {
 		document.removeEventListener("click", this.on.click, true);
 		document.removeEventListener("keydown", this.on.key);
 		removeEventListener("popstate", this.on.nav);
+		document.removeEventListener("lang:change", this.on.nav);
 	}
 	/** a link we preview: same site, another page, in running text */
 	link(target) {
@@ -139,18 +143,18 @@ export default class LinkPreview extends HTMLElement {
 		// only when it tells you more than the link already does: keys to hear, or a real description
 		if (!s || !adds(s, a)) return this.close();
 		this.innerHTML = `<article>
-			<strong></strong>
+			<strong lang="en"></strong>
 			${s.notes ? `<key-map play="chord"></key-map>` : ""}
-			<p></p>
-			<button name="close" aria-label="Close">✕</button>
-			<footer><a>Open</a></footer>
+			<p lang="en"></p>
+			<button name="close" aria-label="${ui("close")}">✕</button>
+			<footer><a>${ui("open_page", { name: "<span lang=en></span>" })}</a></footer>
 		</article>`;
 		this.querySelector("strong").textContent = s.title;
 		this.querySelector("p").textContent = s.about;
 		this.querySelector("key-map")?.setAttribute("notes", s.notes);
 		const open = this.querySelector("footer a");
 		open.href = a.href;
-		open.textContent = `Open ${s.title.split(" · ")[0]}`;
+		open.querySelector("span").textContent = s.title.split(" · ")[0];
 		this.setAttribute("open", "");
 		this.place(a);
 		this.dispatchEvent(new CustomEvent("preview:open", { bubbles: true, detail: { href: a.href } }));
