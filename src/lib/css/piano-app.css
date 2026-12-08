@@ -248,7 +248,6 @@ piano-app > menu button[name="key"] {
 	background: var(--color-hint, gold);
 	color: #000;
 }
-piano-app > menu button[hidden] { display: none; }
 piano-app output[name="transpose"] {
 	min-width: 6.5rem;
 	text-align: center;
@@ -275,4 +274,3 @@ piano-app output[name="speed"] {
 	font-variant-numeric: tabular-nums;
 }
 
-piano-app > menu button[hidden] { display: none; }

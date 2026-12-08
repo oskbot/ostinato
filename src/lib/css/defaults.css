@@ -216,3 +216,6 @@ button:has(> svg[data-icon]:only-child), summary:has(> svg[data-icon]:only-child
 
 /* a table breathes like a paragraph */
 #content table { margin-block: 0 1.2rem; }
+
+/* hidden means hidden, whatever display a rule gives it */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
