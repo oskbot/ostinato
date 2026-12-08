@@ -50,6 +50,7 @@ import { chordBySlug } from "../../music/library.js";
 import { ui, named } from "../../i18n/index.js";
 import { settings, setSettings } from "../../store/settings.js";
 import { device, setDevice } from "../../store/device.js";
+import { VIEWS, notation, setNotation } from "../../store/notation.js";
 const LINGER = 3000; // ms what you let go of stays in the bar
 const MIN_OCTAVE = 1;
 const MAX_OCTAVE = 8;
@@ -80,6 +81,8 @@ const WORDS = [
 	['[name="up"]', "octave_up"],
 	['fieldset[name="quiet"] span', "silent_keys", true, ""],
 	['fieldset[name="quiet"] small', "silent_keys_about", true, ""],
+	['fieldset[name="notation"] legend', "band_views", true, ""],
+	...VIEWS.map((v) => [`fieldset[name="notation"] button[value="${v.id}"]`, `view_${v.id}`, true, ""]),
 	['fieldset[name="speed"] legend', "loop_speed", true, ""],
 	['[name="slower"]', "slower"],
 	['[name="faster"]', "faster"],
@@ -127,6 +130,7 @@ export default class PianoApp extends HTMLElement {
 		window.removeEventListener("resize", this._onResize);
 		document.removeEventListener("lang:change", this._onLang);
 		document.removeEventListener("names:change", this._onLang);
+		document.removeEventListener("notation:change", this._onNotation);
 		document.removeEventListener("notes:play", this._onPlay);
 		document.removeEventListener("notes:stop", this._onStop);
 		clearTimeout(this._loopTimer);
@@ -160,6 +164,10 @@ export default class PianoApp extends HTMLElement {
 					<button name="up" type="button" title="${ui("octave_up")}" aria-label="${ui("octave_up")}" accesskey=".">${icon("right")}</button>
 				</fieldset>
 				<fieldset name="quiet"><label><input type="checkbox" name="quiet" /> <span>${ui("silent_keys")}</span></label><small>${ui("silent_keys_about")}</small></fieldset>
+				<fieldset name="notation" role="group">
+					<legend>${ui("band_views")}</legend>
+					${VIEWS.map((v) => `<button type="button" name="notation" value="${v.id}" aria-pressed="false">${ui(`view_${v.id}`)}</button>`).join("")}
+				</fieldset>
 				<fieldset name="speed">
 					<legend>${ui("loop_speed")}</legend>
 					<button name="slower" type="button" title="${ui("slower")}" aria-label="${ui("slower")}">${icon("minus")}</button>
@@ -247,6 +255,15 @@ export default class PianoApp extends HTMLElement {
 		};
 		$quiet.addEventListener("change", () => quiet($quiet.checked));
 		quiet(!!device().quiet);
+		// how notes are written, app-wide: a button each, aria-pressed marks the one in use
+		this.$notation = this.querySelector('fieldset[name="notation"]');
+		this.$notation.addEventListener("click", (e) => {
+			const b = e.target.closest('button[name="notation"]');
+			if (b) setNotation(b.value);
+		});
+		this._onNotation = () => this.showNotation();
+		document.addEventListener("notation:change", this._onNotation);
+		this.showNotation();
 		this.querySelector('[name="slower"]').addEventListener("click", () => this.setSpeed(this.speed - 0.25));
 		this.querySelector('[name="faster"]').addEventListener("click", () => this.setSpeed(this.speed + 0.25));
 		this.setSpeed(Number(settings().speed) || 1);
@@ -312,6 +329,10 @@ export default class PianoApp extends HTMLElement {
 	transposeBy(by) {
 		const t = Math.max(-11, Math.min(11, this.transpose + by));
 		t ? this.setAttribute("transpose", t) : this.removeAttribute("transpose");
+	}
+	showNotation() {
+		const v = notation();
+		this.$notation?.querySelectorAll('button[name="notation"]').forEach((b) => b.setAttribute("aria-pressed", String(b.value === v)));
 	}
 	showOctave() {
 		// note names as the page names them (C, do); the octave number stays

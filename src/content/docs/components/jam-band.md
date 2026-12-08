@@ -21,7 +21,7 @@ A backing band that loops a chord progression. You play along on the dock; it li
 | `feel` | `rock` (default) or `swing`: picks the patterns and sounds |
 | `voice-lead` | each chord in the shape nearest the one before |
 | `drums`, `bass`, `piano` | pattern ids, to choose other than the feel's |
-| `notation` | how notes are written: `names`, `chord`, `staff`, `midi` |
+| `notation` | how notes are written: `names`, `chord`, `staff`, `midi`; left out, it follows (and changes) the app-wide setting the dock's ⚙ has |
 | `mute` | parts that stay quiet, space separated (default `piano`: that's you) |
 | `open` | the band's parts shown |
 
