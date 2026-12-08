@@ -1,0 +1,24 @@
+import test from "ava";
+import { quantise, timed, tidy } from "../src/lib/music/clip.js";
+import { phraseOf } from "../src/lib/store/recordings.js";
+
+test("timed is quantise's way back: a clip through ms and back is the same clip", (t) => {
+	const clip = tidy({ bpm: 90, bars: 2, notes: [{ midi: 57, step: 0, len: 4 }, { midi: 60, step: 6, len: 2, vel: 70 }, { midi: 64, step: 16, len: 16 }] });
+	const ms = timed(clip);
+	t.deepEqual(ms[0], { midi: 57, on: 0, off: 4 * (60000 / 90 / 4), vel: 100 });
+	t.deepEqual(tidy({ ...clip, notes: quantise(ms, clip) }).notes, clip.notes);
+});
+
+test("timed swings the off-beats", (t) => {
+	const [, off] = timed({ bpm: 60, swing: 2 / 3, notes: [{ midi: 60, step: 0, len: 2 }, { midi: 62, step: 2, len: 2 }] });
+	t.is(Math.round(off.on), 670);
+});
+
+test("a phrase starts after the last silence over 4 s; held notes end now", (t) => {
+	const notes = [{ midi: 60, on: 0, off: 500 }, { midi: 62, on: 600, off: 900 }, { midi: 64, on: 5000, off: 5400 }, { midi: 65, on: 5500 }];
+	t.deepEqual(phraseOf(notes, 6000).map((n) => [n.midi, n.off]), [[64, 5400], [65, 6000]]);
+	t.is(phraseOf(notes.slice(0, 2), 1000).length, 2);
+	t.deepEqual(phraseOf([], 0), []);
+	// a long held note bridges the gap
+	t.is(phraseOf([{ midi: 48, on: 0, off: 4800 }, { midi: 60, on: 5000, off: 5100 }], 6000).length, 2);
+});

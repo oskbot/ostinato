@@ -26,9 +26,10 @@ piano-app:not(:defined)::before {
 	height: calc(2.75rem + 0.4rem);
 }
 /* someone who has said what they play on (html[data-instrument], set before the first
-   paint in app.html), on a page that plays: the keys will open, so their room is there */
+   paint in app.html), on a page that plays, or anyone on home: the keys will open, so their room is there */
 @media not ((orientation: landscape) and (max-height: 500px)) {
-	html[data-instrument] body:has(#content :is(quest-list, jam-band, ear-quiz, scale-view, chord-view, gm-sounds, step-grid, piano-layout, [data-plays])) piano-app:not(:defined)::after {
+	html[data-instrument] body:has(#content :is(quest-list, jam-band, ear-quiz, scale-view, chord-view, gm-sounds, step-grid, piano-layout, [data-plays])) piano-app:not(:defined)::after,
+	body:has(#content [data-plays="always"]) piano-app:not(:defined)::after {
 		content: "";
 		height: calc(clamp(8rem, 30dvh, 18rem) + 0.25rem);
 	}

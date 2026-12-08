@@ -10,11 +10,14 @@
 	import { t, LANGS } from "#lib/i18n/index.js";
 	import { apply, setLang, chosen, deviceLang } from "#lib/store/lang.js";
 	import { systemFor } from "#lib/store/names.js";
+	import { start as startCapture } from "#lib/store/recordings.js";
 	import { input, setInput } from "#lib/store/input.js";
 	import SearchResult from "#lib/SearchResult.svelte";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
 	onMount(() => import("#lib/register.js"));
+	// everything you play on the dock, this session (home shows it rising over the keys)
+	onMount(startCapture);
 
 	// what you play by yourself lands in your collection; a new find says hello
 	let found = $state(null);
@@ -60,8 +63,11 @@
 		// closed until you've said what you play on (the first lesson asks, gently)
 		const chosen = !!input();
 		const asking = !!document.querySelector("#content instrument-pick:not([picked])");
-		const plays = chosen && !!document.getElementById("content")?.querySelector(PLAYS);
-		app.toggleAttribute("folded", asking || !plays || folded);
+		const content = document.getElementById("content");
+		// home is played before anything is asked: its keys are open from the first frame
+		const always = !!content?.querySelector('[data-plays="always"]');
+		const plays = always || (chosen && !!content?.querySelector(PLAYS));
+		app.toggleAttribute("folded", (asking && !always) || !plays || folded);
 	}
 	onMount(() => {
 		const app = document.querySelector("piano-app");
@@ -77,6 +83,16 @@
 				});
 		};
 		app?.addEventListener("click", onClick);
+		// a touch on a key on home is an answer too: the screen
+		const onTouch = (e) => {
+			const d = e.detail;
+			if (!d || d.demo || !document.querySelector('#content [data-plays="always"]')) return;
+			if (d.source === "pointer" && !input()) setInput("screen");
+			// MIDI and computer keys may start outside a phone's visible octave.
+			if (["midi", "keyboard"].includes(d.source) && !app.hasAttribute("folded") && !app.querySelector("piano-layout")?._pointers?.size)
+				document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [d.midi] } }));
+		};
+		app?.addEventListener("noteon", onTouch);
 		// decide again whenever the page's content changes
 		let queued = false;
 		const watch = new MutationObserver(() => {
@@ -87,7 +103,7 @@
 		watch.observe(document.getElementById("content"), { childList: true, subtree: true });
 		customElements.whenDefined("piano-app").then(dock);
 		document.addEventListener("input:change", dock);
-		return () => (app?.removeEventListener("click", onClick), watch.disconnect());
+		return () => (app?.removeEventListener("click", onClick), app?.removeEventListener("noteon", onTouch), watch.disconnect());
 	});
 
 	// ☆ in the dock keeps what you hold, as played; it shows filled when that's kept already
