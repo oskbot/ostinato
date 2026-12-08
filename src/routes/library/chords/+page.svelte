@@ -11,20 +11,20 @@
 </script>
 
 <svelte:head>
-	<title>Chords · ostinato</title>
-	<meta property="og:title" content="Chords" />
-	<meta name="description" content="Three or four notes played together. Eight kinds of chord on all twelve keys, to see, hear and play." />
+	<title>{ui("nav_chords")} · ostinato</title>
+	<meta property="og:title" content={ui("nav_chords")} />
+	<meta name="description" content={ui("chords_meta")} />
 </svelte:head>
 
-<h1>Chords</h1>
-<p>Three or four notes played together. Hold one on the keys, anywhere in the app, and it lights up here.</p>
+<h1>{ui("nav_chords")}</h1>
+<p>{ui("chords_intro")}</p>
 <p>{ui("chords_by_kind")}</p>
 
 {#each KINDS as k}
 	{@const all = chordsOfKind(k.id)}
 	<section>
-		<h2><a href={resolve(`/library/chords/${k.id}`)}>{k.name} <b>{sign(k)}</b></a></h2>
-		<p>{k.mood} · {all.filter((c) => mine[`chord:${c.slug}`]).length}/12</p>
+		<h2 lang="en"><a href={resolve(`/library/chords/${k.id}`)}>{k.name} <b>{sign(k)}</b></a></h2>
+		<p><span lang="en">{k.mood}</span> · {all.filter((c) => mine[`chord:${c.slug}`]).length}/12</p>
 		<ul>
 			{#each all as c}
 				<li><a href={resolve(`/library/chords/${c.slug}`)} data-found={mine[`chord:${c.slug}`] ? "" : undefined}>{c.label}</a></li>

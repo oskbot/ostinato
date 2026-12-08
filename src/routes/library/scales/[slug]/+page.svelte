@@ -6,6 +6,7 @@
 	import { chordBySlug } from "#lib/music/library.js";
 	import { pretty } from "#lib/music/chords.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
+	import { ui } from "#lib/i18n/index.js";
 	let { data } = $props();
 
 	let root = $state("C");
@@ -31,8 +32,8 @@
 </script>
 
 <svelte:head>
-	<title>{scale.name} scale · ostinato</title>
-	<meta property="og:title" content="{scale.name} scale" />
+	<title>{ui("scale_title", { name: scale.name })} · ostinato</title>
+	<meta property="og:title" content={ui("scale_title", { name: scale.name })} />
 	<meta name="description" content="{scale.mood}. {scale.about}" />
 	<meta name="ostinato:notes" content={[...buildScale(scale.id, "C").notes, "C"].join(" ")} />
 </svelte:head>
@@ -41,29 +42,29 @@
 
 <KeepToggle id="scale:{scale.id}" notes={s.midi} name="{pretty(root)} {scale.name.toLowerCase()}" extra={{ root }} />
 
-<p>{scale.about}</p>
-{#if scale.aka}<p class="aka">Also called {scale.aka.join(", ")}.</p>{/if}
+<p lang="en">{scale.about}</p>
+{#if scale.aka}{@const [before, after] = ui("also_called", { names: "\u0000" }).split("\u0000")}<p class="aka">{before}<span lang="en">{scale.aka.join(", ")}</span>{after}</p>{/if}
 
 {#key s.sharps.join()}
-	<quest-list title="Your turn">
+	<quest-list title={ui("your_turn")}>
 		<quest-item type="sequence" quest-id="scale-{scale.id}" notes={[...s.sharps, s.sharps[0]].join(" ")}
-			>Play {pretty(root)} {scale.name.toLowerCase()} up: {[...s.notes, s.notes[0]].map(pretty).join(" ")}</quest-item
+			>{ui("quest_scale_up", { scale: `${pretty(root)} ${scale.name.toLowerCase()}`, notes: [...s.notes, s.notes[0]].map(pretty).join(" ") })}</quest-item
 		>
 	</quest-list>
 {/key}
 
 {#if rel.length || same.length}
-	<h2>Same keys, another home</h2>
-	<ul class="chips">
+	<h2>{ui("same_keys")}</h2>
+	<ul class="chips" lang="en">
 		{#each same as t}<li><a href={resolve(`/library/scales/${t.id}`) + `?key=${encodeURIComponent(root)}`}>{pretty(root)} {t.name.toLowerCase()}</a></li>{/each}
 		{#each rel as r}<li><a href={resolve(`/library/scales/${r.scale.id}`) + `?key=${encodeURIComponent(r.root)}`}>{pretty(r.root)} {r.scale.name.toLowerCase()}</a></li>{/each}
 	</ul>
-	<p class="aka">These use exactly the keys of {pretty(root)} {scale.name.toLowerCase()}, starting somewhere else. Hear how the home note changes the mood.</p>
+	<p class="aka">{ui("same_keys_about", { scale: `${pretty(root)} ${scale.name.toLowerCase()}` })}</p>
 {/if}
 
 {#if triads.length}
-	<h2>Its chords</h2>
-	<p class="aka">Stack every other note of the scale, starting on each note in turn.</p>
+	<h2>{ui("its_chords")}</h2>
+	<p class="aka">{ui("its_chords_about")}</p>
 	<ol class="chords">
 		{#each triads as c, i}
 			<li>
@@ -77,9 +78,9 @@
 
 
 
-<nav class="more">
+<nav class="more" aria-label={ui("other_scales")}>
 	{#each others as o}
-		<a href={resolve(`/library/scales/${o.id}`)} aria-current={o === scale ? "page" : undefined}>{o.name}</a>
+		<a lang="en" href={resolve(`/library/scales/${o.id}`)} aria-current={o === scale ? "page" : undefined}>{o.name}</a>
 	{/each}
 </nav>
 

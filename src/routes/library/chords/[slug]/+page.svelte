@@ -17,8 +17,8 @@
 
 <svelte:head>
 	{#if chord}
-	<title>{chord.label} chord · ostinato</title>
-	<meta property="og:title" content="{chord.label} chord" />
+	<title>{ui("chord_title", { name: chord.label })} · ostinato</title>
+	<meta property="og:title" content={ui("chord_title", { name: chord.label })} />
 	<meta name="description" content={chord.about} />
 	<meta name="ostinato:notes" content={chord.notes.join(" ")} />
 	{/if}
@@ -32,13 +32,13 @@
 
 <KeepToggle id="chord:{chord.slug}" notes={chord.voicing} name={chord.label} />
 
-<p>{chord.about}</p>
+<p lang="en">{chord.about}</p>
 <p><a name="kind" href={resolve(`/library/chords/${kind.id}`)}>{ui("chord_kind_link", { kind: kind.name })} ›</a></p>
 
 {#key chord.symbol}
-	<quest-list title="Your turn">
+	<quest-list title={ui("your_turn")}>
 		<quest-item type="chord" quest-id="lib-{chord.slug}" notes={chord.sharps.join(" ")} window-ms="1200"
-			>Play {chord.notes.join(" ").replaceAll("#", "♯").replace(/([A-G])b/g, "$1♭")} together</quest-item
+			>{ui("quest_together", { notes: chord.notes.join(" ").replaceAll("#", "♯").replace(/([A-G])b/g, "$1♭") })}</quest-item
 		>
 	</quest-list>
 {/key}
@@ -46,7 +46,7 @@
 {#if lessons.length}
 	<h2>{ui("where_you_meet")}</h2>
 	<ul>
-		{#each lessons as l}<li><a href={resolve(`/${l.path}`)}>{tidyTitle(l.title)}</a></li>{/each}
+		{#each lessons as l}<li lang="en"><a href={resolve(`/${l.path}`)}>{tidyTitle(l.title)}</a></li>{/each}
 	</ul>
 {/if}
 

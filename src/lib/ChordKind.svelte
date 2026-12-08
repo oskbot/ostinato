@@ -30,18 +30,18 @@
 </script>
 
 <svelte:head>
-	<title>{kind.name} chords · ostinato</title>
-	<meta property="og:title" content="{kind.name} chords" />
+	<title>{ui("kind_title", { kind: kind.name })} · ostinato</title>
+	<meta property="og:title" content={ui("kind_title", { kind: kind.name })} />
 	<meta name="description" content="{kind.mood[0].toUpperCase() + kind.mood.slice(1)}. {kind.about}" />
 	<meta name="ostinato:notes" content={chordBySlug(symbolOf(kind, "C")).notes.join(" ")} />
 </svelte:head>
 
 <article>
 	<header>
-		<h1>{kind.name}</h1>
+		<h1 lang="en">{kind.name}</h1>
 		<b>{kind.symbol ? sign(kind.symbol) : pretty(root)}</b>
 	</header>
-	<p name="mood">{kind.mood}</p>
+	<p name="mood" lang="en">{kind.mood}</p>
 
 	<fieldset>
 		<legend>{ui("key")}</legend>
@@ -55,14 +55,14 @@
 		{ui("kind_written", { symbol: kind.symbol ? chord.label : `${chord.label}, ${ui("kind_letter")}` })}{#if kind.aka.length}, {ui("kind_also", { symbols: kind.aka.map((a) => pretty(root) + a).join(", ") })}{/if}.
 	</p>
 
-	<p>{kind.about}</p>
+	<p lang="en">{kind.about}</p>
 
 	<h2>{ui("recipe")}</h2>
 	<ol name="recipe">
 		{#each kind.recipe as part, n}
 			<li>
 				<b>{pretty(chord.notes[n])}</b>
-				{#if part.interval}<a href={resolve(`/library/intervals/${part.interval}`)}>{part.name}</a>{:else}<span>{part.name}</span>{/if}
+				{#if part.interval}<a lang="en" href={resolve(`/library/intervals/${part.interval}`)}>{part.name}</a>{:else}<span lang="en">{part.name}</span>{/if}
 				<small>+{part.steps}</small>
 			</li>
 		{/each}
@@ -72,7 +72,7 @@
 	<h2>{ui("next_to_it")}</h2>
 	<p name="note">{ui("next_to_it_about")}</p>
 	<ul name="near">
-		{#each near as n}<li><a href={keyed(n.kind, n.root || root)}>{n.text}</a></li>{/each}
+		{#each near as n}<li lang="en"><a href={keyed(n.kind, n.root || root)}>{n.text}</a></li>{/each}
 	</ul>
 
 	<h2>{ui("every_key")}</h2>
@@ -85,18 +85,18 @@
 	{#if lessons.length}
 		<h2>{ui("where_you_meet")}</h2>
 		<ul>
-			{#each lessons as l}<li><a href={resolve(`/${l.path}`)}>{tidyTitle(l.title)}</a></li>{/each}
+			{#each lessons as l}<li lang="en"><a href={resolve(`/${l.path}`)}>{tidyTitle(l.title)}</a></li>{/each}
 		</ul>
 	{/if}
 
 	<details>
 		<summary>{ui("more_about")}</summary>
-		<p>{kind.more}</p>
+		<p lang="en">{kind.more}</p>
 	</details>
 
 	<nav aria-label={ui("other_kinds")}>
-		{#if KINDS[i - 1]}<a href={keyed(KINDS[i - 1], root)}>‹ {KINDS[i - 1].name}</a>{/if}
-		{#if KINDS[i + 1]}<a href={keyed(KINDS[i + 1], root)}>{KINDS[i + 1].name} ›</a>{/if}
+		{#if KINDS[i - 1]}<a lang="en" href={keyed(KINDS[i - 1], root)}>‹ {KINDS[i - 1].name}</a>{/if}
+		{#if KINDS[i + 1]}<a lang="en" href={keyed(KINDS[i + 1], root)}>{KINDS[i + 1].name} ›</a>{/if}
 	</nav>
 </article>
 

@@ -4,6 +4,7 @@
 	import { chordBySlug } from "#lib/music/library.js";
 	import { pretty } from "#lib/music/chords.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
+	import { ui } from "#lib/i18n/index.js";
 	let { data } = $props();
 	const iv = $derived(intervalById(data.slug));
 	const n = $derived(intervalNotes(iv));
@@ -22,36 +23,36 @@
 	<meta name="ostinato:notes" content={n.names.join(" ")} />
 </svelte:head>
 
-<h1>{iv.name}</h1>
-<p class="mood">{iv.mood}</p>
+<h1 lang="en">{iv.name}</h1>
+<p class="mood" lang="en">{iv.mood}</p>
 
 <key-map notes={n.names.join(" ")} marks="from {iv.short}" play="notes"></key-map>
 <menu class="hear" data-plays>
-	<button type="button" onclick={() => play(n.midi, 450)}>Apart</button>
-	<button type="button" onclick={() => play(n.midi, 0)}>Together</button>
+	<button type="button" onclick={() => play(n.midi, 450)}>{ui("apart")}</button>
+	<button type="button" onclick={() => play(n.midi, 0)}>{ui("together")}</button>
 </menu>
 
 <KeepToggle id="interval:{iv.id}" notes={n.midi} name={iv.name} />
 
-<p>{iv.about}</p>
+<p lang="en">{iv.about}</p>
 
 {#if chords.length}
-	<h2>In the chords</h2>
+	<h2>{ui("in_chords")}</h2>
 	<ul class="chips">
 		{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a></li>{/each}
 	</ul>
 {/if}
 
 {#key iv.id}
-	<quest-list title="Your turn">
-		<quest-item type="sequence" quest-id="iv-{iv.id}-c" notes={n.sharps.join(" ")}>From C: play {names(n)}</quest-item>
-		<quest-item type="sequence" quest-id="iv-{iv.id}-f" notes={other.sharps.join(" ")}>Same distance from F: {names(other)}</quest-item>
+	<quest-list title={ui("your_turn")}>
+		<quest-item type="sequence" quest-id="iv-{iv.id}-c" notes={n.sharps.join(" ")}>{ui("quest_from_c", { notes: names(n) })}</quest-item>
+		<quest-item type="sequence" quest-id="iv-{iv.id}-f" notes={other.sharps.join(" ")}>{ui("quest_same_from_f", { notes: names(other) })}</quest-item>
 	</quest-list>
 {/key}
 
-<nav class="more" aria-label="Other intervals">
-	{#if INTERVALS[i - 1]}<a href={resolve(`/library/intervals/${INTERVALS[i - 1].id}`)}>‹ {INTERVALS[i - 1].name}</a>{/if}
-	{#if INTERVALS[i + 1]}<a href={resolve(`/library/intervals/${INTERVALS[i + 1].id}`)}>{INTERVALS[i + 1].name} ›</a>{/if}
+<nav class="more" aria-label={ui("other_intervals")}>
+	{#if INTERVALS[i - 1]}<a lang="en" href={resolve(`/library/intervals/${INTERVALS[i - 1].id}`)}>‹ {INTERVALS[i - 1].name}</a>{/if}
+	{#if INTERVALS[i + 1]}<a lang="en" href={resolve(`/library/intervals/${INTERVALS[i + 1].id}`)}>{INTERVALS[i + 1].name} ›</a>{/if}
 </nav>
 
 <style>

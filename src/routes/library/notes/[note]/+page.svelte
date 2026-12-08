@@ -30,7 +30,7 @@
 
 <h2>{ui("note_where")}</h2>
 <key-map notes={note.midi} from="C" octaves="1" play="chord"></key-map>
-<p>{note.where}</p>
+<p lang="en">{note.where}</p>
 <menu data-plays>
 	<button type="button" onclick={() => play([note.midi], 0)}>▶ {ui("hear_it")}</button>
 	<button type="button" onclick={() => play([note.midi - 12, note.midi, note.midi + 12], 500)}>{ui("note_octaves")}</button>
@@ -48,17 +48,17 @@
 
 <h2>{ui("note_chords", { note: pretty(note.name) })}</h2>
 <ul name="chips">
-	{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{c.label} <small>{kindById(c.kind).name.toLowerCase()}</small></a></li>{/each}
+	{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{c.label} <small lang="en">{kindById(c.kind).name.toLowerCase()}</small></a></li>{/each}
 </ul>
 
 <h2>{ui("note_scales", { note: pretty(note.name) })}</h2>
 <ul name="chips">
-	{#each everyday as s}<li><a href={scaleHref(s)}>{pretty(note.name)} {s.name.toLowerCase()}</a></li>{/each}
+	{#each everyday as s}<li lang="en"><a href={scaleHref(s)}>{pretty(note.name)} {s.name.toLowerCase()}</a></li>{/each}
 </ul>
 <details>
 	<summary>{ui("note_all_scales", { n: SCALES.length })}</summary>
 	<ul name="chips">
-		{#each rest as s}<li><a href={scaleHref(s)}>{pretty(note.name)} {s.name.toLowerCase()}</a></li>{/each}
+		{#each rest as s}<li lang="en"><a href={scaleHref(s)}>{pretty(note.name)} {s.name.toLowerCase()}</a></li>{/each}
 	</ul>
 </details>
 
