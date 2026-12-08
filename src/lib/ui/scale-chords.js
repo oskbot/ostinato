@@ -169,7 +169,7 @@ export default class ScaleChords extends HTMLElement {
 		const c = this.current;
 		if (!c || !this.$map) return;
 		this.$strong.textContent = this.titleOf(c);
-		this.$notes.textContent = c.notes.map((n) => named(n)).join("–");
+		this.$notes.textContent = c.notes.map((n) => named(n)).join(" – ");
 		const href = this.chordHref(c.symbol);
 		if (href) {
 			this.$link.href = href;
