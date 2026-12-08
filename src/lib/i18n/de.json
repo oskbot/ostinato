@@ -382,5 +382,18 @@
 	"sketch_copy_failed": "Kopieren ging nicht: siehe Adresszeile.",
 	"sketch_open": "Im Skizzenblock öffnen",
 	"roll_note": "{name}, Takt {bar} Schlag {beat}, {len} Schläge",
-	"roll_note_one": "{name}, Takt {bar} Schlag {beat}, 1 Schlag"
+	"roll_note_one": "{name}, Takt {bar} Schlag {beat}, 1 Schlag",
+	"fav_inversion_1": "erste Umkehrung",
+	"fav_inversion_2": "zweite Umkehrung",
+	"fav_inversion_3": "dritte Umkehrung",
+	"fav_empty_dock": "Noch nichts behalten: solange Töne klingen, tippe auf ☆ in der Leiste.",
+	"keep_practise": "{name} üben",
+	"keep_play": "Spiel {name}: {notes}",
+	"keep_played": "✓ {name}",
+	"keep_played_say": "Ja, das ist {name}.",
+	"keep_sketch": "{name} zur Skizze hinzufügen",
+	"keep_sketch_short": "Skizze",
+	"keep_added": "{name} zur Skizze hinzugefügt.",
+	"keep_added_short": "Sketchpad öffnen",
+	"keep_in_sketch": "✓ In der Skizze"
 }

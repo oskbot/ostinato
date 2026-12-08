@@ -382,5 +382,18 @@
 	"sketch_copy_failed": "Copie impossible : vois la barre d'adresse.",
 	"sketch_open": "Ouvrir dans le carnet",
 	"roll_note": "{name}, mesure {bar} temps {beat}, {len} temps",
-	"roll_note_one": "{name}, mesure {bar} temps {beat}, 1 temps"
+	"roll_note_one": "{name}, mesure {bar} temps {beat}, 1 temps",
+	"fav_inversion_1": "premier renversement",
+	"fav_inversion_2": "deuxième renversement",
+	"fav_inversion_3": "troisième renversement",
+	"fav_empty_dock": "Rien de gardé : pendant que des notes sonnent, touche ☆ dans la barre.",
+	"keep_practise": "Travailler {name}",
+	"keep_play": "Joue {name} : {notes}",
+	"keep_played": "✓ {name}",
+	"keep_played_say": "Oui, c'est {name}.",
+	"keep_sketch": "Ajouter {name} à l'esquisse",
+	"keep_sketch_short": "Esquisse",
+	"keep_added": "{name} ajouté à l'esquisse.",
+	"keep_added_short": "Ouvrir le Sketchpad",
+	"keep_in_sketch": "✓ Dans l'esquisse"
 }

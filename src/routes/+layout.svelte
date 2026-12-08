@@ -218,7 +218,7 @@
 </main>
 
 <!-- the big piano stays mounted while you move between pages -->
-<piano-app folded
+<piano-app folded favourites="favourites"
 	><fieldset name="keys">
 		<legend>{t(lang, "computer_keys")}</legend>
 		<p>{t(lang, "computer_keys_about")}</p>
@@ -226,6 +226,8 @@
 	</fieldset>
 	<p><a href={resolve("/docs/midi")}>{t(lang, "help_midi")}</a> · <a href={resolve("/docs/keys")}>{t(lang, "computer_keys_link")}</a></p></piano-app
 >
+<!-- your favourites, behind the dock's door: practise one, open it, add it to the sketch -->
+<keep-list panel="favourites" base={resolve("/")}></keep-list>
 <dialog id="site-menu" closedby="any" aria-labelledby="site-menu-title" onclose={(e) => unpin(e.currentTarget)} onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
 <header><h2 id="site-menu-title">{t(lang, "menu")}</h2><button name="close" type="button" onclick={closeMenu} aria-label={t(lang, "close")} title={t(lang, "close")}>{@html icon("close")}</button></header>
 <form role="search" action={resolve("/search")} method="get"

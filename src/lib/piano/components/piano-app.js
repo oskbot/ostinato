@@ -21,6 +21,8 @@
   - held (reflected): the midi numbers the bar shows, two or more; what you let
     go of stays there 3 s
   - keep: show ☆ while the bar shows two notes or more; kept: ☆ is pressed
+  - favourites: the id of a popover with your favourites (a <keep-list>'s panel):
+    a door to it starts the bar
   - names: how the keys are labelled: letters (default), german, solfege
   - settings: the sound and MIDI settings are open
   Reflects: from (MIDI number of the first key on screen), keys (how many
@@ -37,7 +39,8 @@
   Events: noteon / noteoff bubble up from the keyboard, as everywhere;
   notes:keep { midi, keep } when ☆ is tapped (the page keeps them and sets kept).
   Listens on document: notes:play { midi, gap, duration, hidden, loop }, notes:stop (ends a loop),
-  notes:show { midi }, and the computer keys (keydown / keyup) unless
+  notes:show { midi }, notes:hint { kind, midi, state, label } (lights keys as
+  kind-hint="state", the bar says label while nothing sounds), and the computer keys (keydown / keyup) unless
   you're typing in a field.
 */
 import { icon } from "../../ui/icons.js";
@@ -82,6 +85,7 @@ const WORDS = [
 	['[name="lower"]', "transpose_down"],
 	['[name="raise"]', "transpose_up"],
 	['[name="keep"]', "keep_notes"],
+	['menu [name="favourites"]', "nav_favourites"],
 	// the settings' section titles are drawn by CSS (piano-app.css), from data-label
 	['form[name="settings"] > piano-audio', "sound", false, "data-label"],
 	['form[name="settings"] > piano-midi', "midi_keyboard", false, "data-label"],
@@ -110,6 +114,7 @@ export default class PianoApp extends HTMLElement {
 		document.addEventListener("names:change", this._onLang);
 		document.addEventListener("notes:play", this._onPlay);
 		document.addEventListener("notes:show", this._onShow);
+		document.addEventListener("notes:hint", this._onHint);
 		document.addEventListener("keydown", this._onKey);
 		document.addEventListener("keyup", this._onKey);
 		this._follow.observe(this.$layout, { subtree: true, attributeFilter: ["quest-hint", "jam-hint"] });
@@ -124,6 +129,7 @@ export default class PianoApp extends HTMLElement {
 		document.removeEventListener("notes:stop", this._onStop);
 		clearTimeout(this._loopTimer);
 		document.removeEventListener("notes:show", this._onShow);
+		document.removeEventListener("notes:hint", this._onHint);
 		document.removeEventListener("keydown", this._onKey);
 		document.removeEventListener("keyup", this._onKey);
 		this._follow.disconnect();
@@ -134,6 +140,7 @@ export default class PianoApp extends HTMLElement {
 		const own = [...this.children];
 		this.innerHTML = `
 			<menu>
+				<button name="favourites" type="button" title="${ui("nav_favourites")}" aria-label="${ui("nav_favourites")}" aria-expanded="false" hidden>${icon("favourites")}</button>
 				<output name="notes" aria-live="off"></output>
 				<button name="keep" type="button" aria-pressed="false" hidden>${icon("star")}</button>
 				<button name="loop" type="button" aria-pressed="false" title="${ui("loop_last")}" aria-label="${ui("loop_last")}" hidden>${icon("repeat")}</button>
@@ -215,6 +222,8 @@ export default class PianoApp extends HTMLElement {
 			if (this.hasAttribute("folded")) this.removeAttribute("settings");
 		});
 		// ☆ asks to keep what the bar shows (or to let it go): notes:keep { midi, keep }
+		this.$door = this.querySelector('menu [name="favourites"]');
+		this.showDoor();
 		this.$keep = this.querySelector('[name="keep"]');
 		this.$keep.setAttribute("aria-label", ui("keep_notes"));
 		this.$keep.title = ui("keep_notes");
@@ -251,6 +260,8 @@ export default class PianoApp extends HTMLElement {
 		this._onLang = () => this.words();
 		this._onPlay = (e) => this.playNotes(e.detail || {});
 		this._onShow = (e) => this.show(e.detail?.midi || []);
+		this._onHint = (e) => this.hint(e.detail || {});
+		this._hints = {};
 		this._onKey = (e) => this.onKey(e);
 		this._timers = new Set();
 		// what sounds, by name, in the bar: also notes from a MIDI keyboard off screen
@@ -355,7 +366,10 @@ export default class PianoApp extends HTMLElement {
 			this.setAttribute("chord", label);
 		} else {
 			this.removeAttribute("chord");
-			this.$notes.replaceChildren(...(text ? [span] : []));
+			// nothing sounding: what a hint asks you to play, if one does
+			const ask = Object.values(this._hints || {}).find(Boolean);
+			if (!text && ask) span.textContent = ask;
+			this.$notes.replaceChildren(...(span.textContent ? [span] : []));
 			if (held.length >= 3) {
 				const hint = document.createElement("small");
 				hint.textContent = ui("fav_no_name");
@@ -365,6 +379,23 @@ export default class PianoApp extends HTMLElement {
 		// two notes or more can be kept, as they are
 		midi.length >= 2 ? this.setAttribute("held", midi.join(" ")) : this.removeAttribute("held");
 		this.showKeep();
+	}
+	/* notes:hint { kind, midi, state, label }: light these keys as the dock's own state,
+	   kind-hint="state" on each (keep-hint, say); an empty midi clears that kind.
+	   label is what the bar says while nothing sounds ("Play C/E: E G C") */
+	hint({ kind = "keep", midi = [], state = "", label = "" } = {}) {
+		if (!/^[a-z]+$/.test(kind) || !this.$layout) return;
+		const attr = `${kind}-hint`;
+		this.$layout.querySelectorAll(`piano-note[${attr}]`).forEach((n) => n.removeAttribute(attr));
+		for (const m of midi) this.$layout.querySelector(`piano-note[midi="${Number(m)}"]`)?.setAttribute(attr, state);
+		this._hints[kind] = midi.length ? label : "";
+		this.showSounding();
+	}
+	/* the door to your favourites (favourites="<popover id>"): there when asked for */
+	showDoor() {
+		const id = this.getAttribute("favourites");
+		this.$door.hidden = !id;
+		id ? this.$door.setAttribute("popovertarget", id) : this.$door.removeAttribute("popovertarget");
 	}
 	/* ☆ shows when asked for (keep) and there's something to keep; kept says it is already */
 	showKeep() {
@@ -436,8 +467,10 @@ export default class PianoApp extends HTMLElement {
 	/* open the dock and move it so these notes are on screen */
 	show(midi) {
 		if (!midi.length) return;
+		const folded = this.hasAttribute("folded");
 		this.removeAttribute("folded");
-		this.view(midi, true);
+		// unfolding fits the keys on the next frame: move after that, or it moves us back
+		folded ? requestAnimationFrame(() => this.view(midi, true)) : this.view(midi, true);
 	}
 	/* move the view so these notes are on screen, the fewest keys away */
 	view(midi, smooth) {
@@ -523,10 +556,11 @@ export default class PianoApp extends HTMLElement {
 		requestAnimationFrame(() => this.scrollToIndex(index));
 	}
 	static get observedAttributes() {
-		return ["folded", "root-octave", "octaves", "settings", "transpose", "names", "keep", "kept"];
+		return ["folded", "root-octave", "octaves", "settings", "transpose", "names", "keep", "kept", "favourites"];
 	}
 	attributeChangedCallback(name, oldVal, newVal) {
 		if (!this.$fold || oldVal === newVal) return;
+		if (name === "favourites") return this.showDoor();
 		if (name === "keep" || name === "kept") return this.showKeep();
 		if (name === "transpose") return this.showOctave();
 		if (name === "names") return newVal ? this.$layout?.setAttribute("names", newVal) : this.$layout?.removeAttribute("names");

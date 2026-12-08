@@ -26,6 +26,7 @@ Buttons you put inside join its bar; a paragraph becomes the footer of its setti
 | `held` | set by it: the midi numbers the bar shows, when two or more (`52 55 60`) |
 | `keep` | show ☆ in the bar while it shows two notes or more |
 | `kept` | ☆ shows pressed (filled): what the bar shows is kept already. The page sets it |
+| `favourites` | the id of a popover with your favourites ([`<keep-list>`](/docs/components/keep-list)'s panel): a door to it, a starred square, starts the bar |
 | `chord-library` | path to the chord library, including the site's base path if needed; defaults to `/library/chords` |
 | `settings` | the settings are open |
 
@@ -52,6 +53,10 @@ document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [57, 60, 
 ## Keep
 
 With `keep`, ☆ shows in the bar while it shows two notes or more, held or just let go. A tap fires `notes:keep { midi, keep }` (bubbling): `keep` is true to keep those exact notes, false to let them go (when `kept` is set). The page stores them and sets `kept`; ostinato keeps them in your [favourites](/favourites) ([your data](/docs/data)).
+
+## Hints
+
+`notes:hint { kind, midi, state, label }` on `document` lights keys as the dock's own state: each gets `kind-hint="state"` (`keep-hint`, `keep-hint="done"`), an empty `midi` clears that kind, and `label` is what the bar says while nothing sounds ("Play C/E: E G C"). A lesson's own lit keys win when both light at once. `<keep-list>` uses it to practise a favourite; lessons and the band will move to it.
 
 ## Loop
 

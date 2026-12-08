@@ -681,3 +681,77 @@ body > div > header > button[name="search"] {
 		ear-quiz:not(:defined) { min-height: 331px; }
 	}
 }
+
+/* <keep-list>: your favourites, a sheet just above the dock (its door is in the dock's bar) */
+keep-list > section[popover] {
+	inset: auto 0.4rem auto 0.4rem;
+	width: auto;
+	max-width: 26rem;
+	max-height: min(60dvh, 30rem);
+	margin: 0;
+	padding: 0.2rem 0.4rem 0.4rem;
+	overflow: auto;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	color: var(--color-text);
+	box-shadow: 0 0.3rem 1.2rem rgb(0 0 0 / 0.3);
+}
+keep-list > section > header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-left: 0.4rem;
+}
+keep-list > section > header h2 { margin: 0; font-size: 1.05rem; }
+keep-list > section button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.2rem;
+	flex: none;
+	min-width: 2.75rem;
+	height: 2.75rem;
+	padding: 0 0.4rem;
+	border: 0;
+	border-radius: 99rem;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+keep-list > section ul { margin: 0; padding: 0; list-style: none; }
+keep-list > section li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3rem;
+	border-top: 1px solid var(--color-bg-2);
+}
+keep-list > section li > button[name="practise"] { width: 2.75rem; padding: 0; background: var(--color-bg-2); }
+keep-list > section li > button[name="practise"][aria-pressed="true"] { background: var(--color-hint); color: #000; }
+keep-list > section li > :is(a, span) {
+	flex: 1;
+	min-width: 0;
+	min-height: 2.75rem;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	color: inherit;
+}
+keep-list > section li small { color: var(--color-text-info); }
+keep-list > section li > button small { color: inherit; }
+keep-list > section li > p[name="added"] { flex: 1 0 100%; margin: -0.3rem 0 0.3rem 3.05rem; font-size: 0.9rem; color: var(--color-text-info); }
+keep-list > section li > p[name="added"] a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+keep-list > section > p[name="empty"] { margin: 0.4rem; }
+keep-list > section > p[name="empty"]:empty { display: none; }
+/* heard, not seen */
+keep-list > p[name="say"] {
+	position: fixed;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	margin: 0;
+}
