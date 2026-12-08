@@ -1,0 +1,20 @@
+---
+title: "Gypsy Woman: the whole riff"
+description: "Eight bars of Crystal Waters' organ riff with both hands."
+---
+
+Four bars now: bar 2 brings two new chords, and bar 4 walks the bass down into bar 1.
+
+<jam-band riff="gypsy-woman" bars="1-4" bpm="96" mute="bass piano"></jam-band>
+
+Bar 2 is G B♭ D F over G, then G B♭ D E over C: move one finger. Bar 4 is bar 3 again,
+with the bass stepping down D, B, B♭ so it lands on the A.
+
+Then the second half. It starts like the first, and bar 6 slides: E7,
+E♭7, then back home to Dm7, with the bass sliding E, D♯, D under it.
+
+<jam-band riff="gypsy-woman" bars="5-8" bpm="96" mute="bass piano"></jam-band>
+
+When it sits, play the bass in **octaves**: the same note with your
+thumb and little finger, eight white keys apart. That's how the record
+plays it. Then bring the tempo up toward 120.

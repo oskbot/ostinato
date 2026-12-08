@@ -83,6 +83,7 @@ export const PIANO = [
 export const FEELS = {
 	rock: { drums: "rock", bass: "roots", piano: "whole", programs: { bass: 33, piano: 4 } }, // finger bass, electric piano
 	swing: { drums: "swing", bass: "walk", piano: "charleston", programs: { bass: 32, piano: 0 } }, // upright bass, grand piano
+	house: { drums: "four", bass: "eighths", piano: "offbeats", programs: { bass: 38, piano: 17 } }, // synth bass, percussive organ
 };
 
 export const find = (list, id) => list.find((p) => p.id === id) || list[0];

@@ -18,11 +18,13 @@ A backing band that loops a chord progression. You play along on the dock; it li
 | --- | --- |
 | `chords` | JSON list of chord symbols, one bar each |
 | `bpm`, `beats` | tempo, and beats in a bar (4) |
-| `feel` | `rock` (default) or `swing`: picks the patterns and sounds |
+| `feel` | `rock` (default), `swing` or `house`: picks the patterns and sounds |
+| `riff` | a riff from a song, as clips (`src/lib/music/riffs.js`, say `gypsy-woman`): the band plays its bass and keys note for note over its drums, instead of patterns on chords. The lit keys are the next notes of the parts you play, the chord line follows the changes inside a bar, and after a round your notes are drawn as strips in the part's roll, under the band's, with no word on timing. Its fold links the riff to the sketchpad and adds the looped bars to your sketch |
+| `bars` | with `riff`: the bars to loop, `1 3` or `1-4` (all when left out) |
 | `voice-lead` | each chord in the shape nearest the one before |
 | `drums`, `bass`, `piano` | pattern ids, to choose other than the feel's |
 | `notation` | how notes are written: `names`, `chord`, `staff`, `midi`; left out, it follows (and changes) the app-wide setting the dock's ⚙ has |
-| `mute` | parts that stay quiet, space separated (default `piano`: that's you) |
+| `mute` | parts that stay quiet, space separated (default `piano`: that's you; with `riff`, `bass` too can be yours) |
 | `open` | the band's parts shown |
 
 Reflects `playing`. Methods `start()` and `stop()`; Space plays.

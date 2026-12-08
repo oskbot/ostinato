@@ -18,6 +18,12 @@
 	  notation    names (default) | chord | staff | midi: given in the markup, it pins the
 	              band to that view; left out, it follows (and changes) the app-wide setting
 	  mute        parts that don't sound, space separated (default "piano": that's you)
+	riff        a riff from src/lib/music/riffs.js ("gypsy-woman"): the band plays its clips,
+	            bass and organ note for note over its drums, instead of patterns on chords.
+	            The lit keys are the next notes of the parts you play (muted), and after a
+	            round your notes are drawn in the part's roll beside the band's, unjudged.
+	  bars        with riff: which bars to loop, "1 3" or "1-4" (all of them when left out)
+	  sketchpad   with riff: the Sketchpad's address (default: the site's /tools/sketchpad)
 	Events: jam:end { bars, full, passed } when it stops; passed is a full
 	round of the loop with every chord found. notes:show { midi } on start.
 	pattern:change { part, pattern } when a drum step is tapped.
@@ -32,6 +38,23 @@ import { VIEWS, describe } from "../music/notation.js";
 import { notation, setNotation } from "../store/notation.js";
 import { engine } from "../band/sounds.js";
 import { ui, pageLang, named } from "../i18n/index.js";
+import { riff, pickBars, barOf } from "../music/riffs.js";
+import { encode, MAX_BARS } from "../music/clip.js";
+import { appendToSketch } from "../favourite.js";
+import { NAMES } from "../music/chords.js";
+const SKETCH = "ostinato:sketch";
+/* a bar's chords as shown: "Am7 B♭maj7" */
+const label = (c) => (c.labels ? c.labels.map((l) => named(l)).join(" ") : named(c.symbol));
+/* the steps where a riff bar's chords change: wherever the bass moves to a new note */
+const changesOf = (labels, bass) => {
+	const out = [{ step: 0, label: labels[0] || "" }];
+	let prev = bass[0]?.midi;
+	for (const n of bass) {
+		if (n.midi !== prev && out.length < labels.length) out.push({ step: n.step, label: labels[out.length] });
+		prev = n.midi;
+	}
+	return out;
+};
 /* a word of the interface, or the data's own name when there's no word for it (Rock, Swing) */
 const word = (key, own) => (ui(key) === key ? own : ui(key));
 
@@ -84,12 +107,19 @@ jam-band jam-bars, jam-band jam-views { display: flex; flex-wrap: wrap; gap: 0.3
 jam-band jam-views { margin-top: 0.4rem; }
 jam-band jam-bars button, jam-band jam-views button { flex: 1 1 0; min-width: 0; min-height: 2.4rem; padding: 0.2rem 0.2rem; border: 0; border-radius: 0.4rem; background: var(--color-bg-2, #eee); font: inherit; font-weight: 600; color: inherit; }
 jam-band jam-views button { font-size: 0.85rem; }
+/* a riff's bars hold two or three chords each: whole names, smaller, never broken mid-word */
+jam-band[riff] jam-bars button { font-size: 0.8rem; word-break: keep-all; overflow-wrap: normal; line-height: 1.25; }
 jam-band jam-bars button[now] { background: var(--color-hint, gold); }
 jam-band jam-views button[aria-pressed="true"] { background: var(--color-text, black); color: var(--color-bg, white); }
 jam-band details[name="band"] { margin-top: 0.6rem; border-top: 1px solid var(--color-bg-2, #eee); }
 jam-band details[name="band"] > summary { display: flex; align-items: center; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
 jam-band details[name="band"] > summary::after { content: "▾"; margin-left: auto; transition: transform 0.15s; }
 jam-band details[name="band"][open] > summary::after { transform: rotate(180deg); }
+jam-band jam-riff { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; margin: 0.3rem 0 0.6rem; }
+jam-band jam-riff a, jam-band jam-riff button { display: inline-flex; align-items: center; min-height: 2.75rem; }
+jam-band jam-riff button { padding: 0 0.8rem; border: 1px solid var(--color-border, #0003); border-radius: 0.4rem; background: none; color: inherit; font: inherit; }
+jam-band jam-riff output { flex: 1 1 100%; font-size: 0.85rem; }
+jam-band jam-riff output:empty { display: none; }
 jam-band jam-part { display: block; margin-top: 0.9rem; }
 jam-band jam-part header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; margin-bottom: 0.35rem; }
 jam-band jam-part header b { font-size: 1rem; margin-right: auto; }
@@ -102,7 +132,40 @@ jam-band jam-part note-view svg { max-width: 24rem; }
 `;
 
 export default class JamBand extends HTMLElement {
+	/* the riff it plays, or null: then it plays patterns on chords */
+	get riff() {
+		return riff(this.getAttribute("riff"));
+	}
+	/* a riff's looped bars, shaped like chords so the rest of the band reads them alike */
+	riffBars(r) {
+		return pickBars(this.getAttribute("bars"), r.clips.piano.bars).map((b) => {
+			const piano = barOf(r.clips.piano, b);
+			const bass = barOf(r.clips.bass, b);
+			const labels = r.chords[b] || [];
+			const c = {
+				riffBar: b,
+				labels,
+				symbol: labels.join(" "),
+				changes: changesOf(labels, bass),
+				pianoNotes: piano,
+				bassNotes: bass,
+				voicing: [...new Set(piano.map((n) => n.midi))].sort((a, b) => a - b),
+				bass: bass[0]?.midi ?? 48,
+			};
+			// what you're listened for: the notes of the parts you play
+			c.names = this.expected(c);
+			return c;
+		});
+	}
+	/* what the parts you play (the muted ones) ask of you in a riff bar, as the keyboard names them */
+	expected(c) {
+		if (!this.muted) return [];
+		const notes = [...(this.muted.has("bass") ? c.bassNotes : []), ...(this.muted.has("piano") ? c.pianoNotes : [])];
+		return [...new Set(notes.map((n) => NAMES[n.midi % 12]))];
+	}
 	get chords() {
+		const r = this.riff;
+		if (r) return this.riffBars(r);
 		let chords;
 		try {
 			chords = JSON.parse(this.getAttribute("chords")).map(parseChord);
@@ -112,7 +175,7 @@ export default class JamBand extends HTMLElement {
 		return this.hasAttribute("voice-lead") ? voiceLead(chords) : chords;
 	}
 	static get observedAttributes() {
-		return ["chords", "feel", "voice-lead", "drums", "bass", "piano", "notation", "mute"];
+		return ["chords", "feel", "voice-lead", "drums", "bass", "piano", "notation", "mute", "riff", "bars"];
 	}
 	attributeChangedCallback(name, before, after) {
 		if (!this.$play || before === after) return;
@@ -153,8 +216,8 @@ export default class JamBand extends HTMLElement {
 			s.textContent = STYLE;
 			document.head.append(s);
 		}
-		this.bpm = Number(this.getAttribute("bpm")) || 70;
-		this.feel = this.getAttribute("feel") || "rock";
+		this.bpm = Number(this.getAttribute("bpm")) || (this.riff ? 96 : 70);
+		this.feel = this.getAttribute("feel") || this.riff?.feel || "rock";
 		this.playing = false;
 		this.hints = hintsOn();
 		this._onHints = (e) => {
@@ -173,10 +236,13 @@ export default class JamBand extends HTMLElement {
 		this.readMute();
 		this._onNoteOn = this.onNoteOn.bind(this);
 		document.addEventListener("noteon", this._onNoteOn, true);
+		this._onNoteOff = this.onNoteOff.bind(this);
+		document.addEventListener("noteoff", this._onNoteOff, true);
 		this.render();
 	}
 	disconnectedCallback() {
 		document.removeEventListener("noteon", this._onNoteOn, true);
+		document.removeEventListener("noteoff", this._onNoteOff, true);
 		document.removeEventListener("hints:change", this._onHints);
 		document.removeEventListener("notation:change", this._onNotation);
 		this.stop();
@@ -199,32 +265,43 @@ export default class JamBand extends HTMLElement {
 			p.toggleAttribute("muted", this.muted.has(id));
 			const b = p.querySelector('button[name="mute"]');
 			b.setAttribute("aria-pressed", this.muted.has(id));
-			b.textContent = ui(this.muted.has(id) ? (id === "piano" ? "band_you_play" : "band_muted") : "band_sound_on");
-			b.setAttribute("aria-label", ui(this.muted.has(id) ? "band_unmute" : "band_mute", { part: ui("part_" + id) }));
+			b.textContent = ui(this.muted.has(id) ? (id === "piano" || (this.riff && id === "bass") ? "band_you_play" : "band_muted") : "band_sound_on");
+			b.setAttribute("aria-label", ui(this.muted.has(id) ? "band_unmute" : "band_mute", { part: this.partName(id) }));
 		});
 	}
 	get view() {
 		return this.getAttribute("notation") || "names";
 	}
+	/* a part's name: the piano part is the organ when the band plays it on an organ */
+	partName(id) {
+		const p = this.programs?.[id];
+		return id === "piano" && p >= 16 && p <= 23 ? ui("part_organ") : ui("part_" + id);
+	}
+	/* the Sketchpad, from this page: the site's root is what comes before /ex/ */
+	get sketchpad() {
+		return this.getAttribute("sketchpad") || location.pathname.replace(/\/(ex|tools|library|docs)\/.*$/, "").replace(/\/$/, "") + "/tools/sketchpad";
+	}
 
 	render() {
 		const chords = this.chords;
+		const r = this.riff;
 		// the band's words in the page's language, even inside an English lesson
 		this.lang = pageLang();
 		this.innerHTML = `
-			<jam-chords><jam-chord now>${chords.map((c) => named(c.symbol)).join(" ")}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
+			<jam-chords><jam-chord now>${this.resting(chords)}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
 			<menu>
 				<button name="play" accesskey="p">${ui("band_play")}</button>
 				<label>${ui("band_tempo")} <input name="tempo" type="range" min="50" max="130" value="${this.bpm}"> <output name="bpm">${this.bpm}</output></label>
 			</menu>
 			<jam-feedback></jam-feedback>
-			<jam-bars role="group" aria-label="${ui("band_bars")}">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="${ui("band_bar", { n: i + 1, chord: named(c.symbol) })}">${named(c.symbol)}</button>`).join("")}</jam-bars>
-			<details name="band"${this.hasAttribute("open") ? " open" : ""}><summary>${ui("band_parts")}</summary>
+			<jam-bars role="group" aria-label="${ui("band_bars")}">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="${ui("band_bar", { n: (c.riffBar ?? i) + 1, chord: label(c) })}">${label(c)}</button>`).join("")}</jam-bars>
+			<details name="band"${this.hasAttribute("open") ? " open" : ""}><summary>${ui(r ? "band_parts_riff" : "band_parts")}</summary>
+			${r ? `<jam-riff><a href="${this.sketchpad}#${encode([r.clips.piano, r.clips.bass])}">${ui("sketch_open")}</a><button type="button" name="sketch">${ui("band_add_sketch")}</button><output></output></jam-riff>` : ""}
 			<jam-views role="group" aria-label="${ui("band_views")}">${VIEWS.map((v) => `<button name="view" value="${v.id}" aria-pressed="${v.id === this.view}">${word("view_" + v.id, v.name)}</button>`).join("")}</jam-views>
 			${PARTS.map(
 				(p) => `<jam-part name="${p.id}">
-				<header><b>${ui("part_" + p.id)}</b>
-					<select name="${p.id}" aria-label="${ui("band_pattern", { part: ui("part_" + p.id) })}">${p.list.map((x) => `<option value="${x.id}">${word("pattern_" + x.id, x.name)}</option>`).join("")}</select>
+				<header><b>${this.partName(p.id)}</b>
+					${r && p.id !== "drums" ? "" : `<select name="${p.id}" aria-label="${ui("band_pattern", { part: this.partName(p.id) })}">${p.list.map((x) => `<option value="${x.id}">${word("pattern_" + x.id, x.name)}</option>`).join("")}</select>`}
 					<button name="mute" value="${p.id}"></button>
 				</header>
 				${p.id === "drums" ? "<step-grid></step-grid>" : `<note-view clef="${p.id === "bass" ? "bass" : "treble"}"></note-view><piano-roll></piano-roll>`}
@@ -269,6 +346,7 @@ export default class JamBand extends HTMLElement {
 				this.setAttribute("mute", [...this.muted].join(" "));
 			}),
 		);
+		this.querySelector('jam-riff button[name="sketch"]')?.addEventListener("click", () => this.addToSketch());
 		this.$grid.addEventListener("step:toggle", (e) => {
 			this.parts.drums.rows = e.detail.rows;
 			// heard at once when stopped; when playing, the loop picks it up as it comes round
@@ -277,6 +355,23 @@ export default class JamBand extends HTMLElement {
 		});
 		this.readMute();
 		this.renderParts();
+	}
+	/* what the chord line says while stopped: the riff's name, or every chord */
+	resting(chords = this._chords || this.chords) {
+		const r = this.riff;
+		return r ? r.title : chords.map(label).join(" ");
+	}
+	/* + Sketch: the looped bars of the riff's organ onto the end of your sketch */
+	addToSketch() {
+		const r = this.riff;
+		if (!r) return;
+		const notes = this.chords.flatMap((c, i) => c.pianoNotes.map((n) => ({ ...n, step: n.step + i * r.clips.piano.steps })));
+		let text = null;
+		try {
+			text = appendToSketch(localStorage.getItem(SKETCH), notes);
+			if (text) localStorage.setItem(SKETCH, text);
+		} catch (e) {}
+		this.querySelector("jam-riff output").textContent = text ? ui("keep_in_sketch") : ui("sketch_full", { max: MAX_BARS });
 	}
 	renderParts() {
 		this.querySelectorAll("jam-part select").forEach((s) => (s.value = this.parts[s.name].id));
@@ -295,6 +390,10 @@ export default class JamBand extends HTMLElement {
 		const chords = (this._chords ||= this.chords);
 		const chord = chords[i % chords.length];
 		const next = chords[(i + 1) % chords.length];
+		if (chord.riffBar != null) {
+			const at = (notes, level) => notes.map((n) => ({ step: n.step, len: n.len, midi: n.midi, level: ((n.vel ?? 100) / 100) * level }));
+			return { chord, next, bass: at(chord.bassNotes, 0.75), piano: at(chord.pianoNotes, 0.4) };
+		}
 		return { chord, next, bass: bassNotes(this.parts.bass, chord, next), piano: pianoNotes(this.parts.piano, chord, next) };
 	}
 	showBar(i) {
@@ -303,13 +402,32 @@ export default class JamBand extends HTMLElement {
 		this.bar = i;
 		const { chord, bass, piano } = this.barNotes(i);
 		this.$bars.forEach((b, j) => b.toggleAttribute("now", j === i));
+		const yours = this.yoursIn(i, { bass, piano });
+		// a riff bar is spelled by its chord with flats when it has one (B♭, not A♯, in D minor)
+		const symbol = chord.labels ? chord.labels.find((l) => /^[A-G]b|b/.test(l) && parse(l)) || chord.labels.find((l) => parse(l)) || "" : chord.symbol;
 		for (const [part, notes] of Object.entries({ bass, piano })) {
 			const json = JSON.stringify(notes.map(({ step, len, midi, level }) => ({ step, len, midi, level })));
-			this.$rolls[part].setAttribute("chord", chord.symbol);
-			this.$rolls[part].setAttribute("notes", json);
-			this.$views[part].setAttribute("chord", chord.symbol);
+			this.$rolls[part].setAttribute("chord", symbol);
+			this.$rolls[part].setAttribute("notes", yours[part].length ? JSON.stringify([...JSON.parse(json), ...yours[part]]) : json);
+			this.$views[part].setAttribute("chord", symbol);
 			this.$views[part].setAttribute("notes", json);
 		}
+	}
+	/*
+		your notes in loop bar i, the last time it came round, split between the rolls of the
+		parts you played: low notes to the bass when you played both. Marked "you", drawn as
+		played (to the nearest step), with no word on whether they were right.
+	*/
+	yoursIn(i, { bass }) {
+		const out = { bass: [], piano: [] };
+		const notes = this.yours?.get(i) || [];
+		const both = this.muted.has("bass") && this.muted.has("piano");
+		const top = Math.max(0, ...bass.map((n) => n.midi));
+		for (const n of notes) {
+			const part = both ? (n.midi <= top ? "bass" : "piano") : this.muted.has("bass") ? "bass" : "piano";
+			out[part].push({ ...n, mark: "you" });
+		}
+		return out;
 	}
 	showStep(step) {
 		const s = step < 0 ? "-1" : String(step);
@@ -348,6 +466,8 @@ export default class JamBand extends HTMLElement {
 		return ctx;
 	}
 	get programs() {
+		const r = this.riff;
+		if (r) return { bass: r.clips.bass.program, piano: r.clips.piano.program };
 		return (FEELS[this.feel] || FEELS.rock).programs;
 	}
 	audition(key) {
@@ -356,9 +476,15 @@ export default class JamBand extends HTMLElement {
 	}
 	start() {
 		// make sure the right hand's keys are on screen
-		this.dispatchEvent(new CustomEvent("notes:show", { bubbles: true, detail: { midi: this.chords.flatMap((c) => c.voicing) } }));
+		const chords = this.chords;
+		const show = this.riff
+			? chords.flatMap((c) => [...(this.muted.has("piano") || !this.muted.has("bass") ? c.voicing : []), ...(this.muted.has("bass") ? c.bassNotes.map((n) => n.midi) : [])])
+			: chords.flatMap((c) => c.voicing);
+		this.dispatchEvent(new CustomEvent("notes:show", { bubbles: true, detail: { midi: show } }));
 		const ctx = this.audio();
-		this._chords = this.chords;
+		this._chords = chords;
+		this.played = [];
+		this.yours = null;
 		this.playing = true;
 		this.countSteps = this.stepsPerBar; // count-in: one bar
 		this.step = -this.countSteps;
@@ -394,9 +520,10 @@ export default class JamBand extends HTMLElement {
 		this.$beats.forEach((b) => b.removeAttribute("on"));
 		this.showStep(-1);
 		this.clearHints();
-		this.$now.innerText = this._chords.map((c) => named(c.symbol)).join(" ");
+		this.$now.innerText = this.resting();
 		this.$next.innerText = "";
 		this.$feedback.innerText = this.feedback();
+		if (this.riff) this.trace();
 		// tell the page how it went: a full round of the loop with every chord found is a pass
 		const r = this.result || {};
 		this.dispatchEvent(new CustomEvent("jam:end", { bubbles: true, detail: r }));
@@ -459,9 +586,9 @@ export default class JamBand extends HTMLElement {
 			this.cue(t, () => {
 				this.showBeat(beat);
 				this.$now.innerText = `${beat + 1}…`;
-				this.$next.innerText = ui("band_then", { chord: named(chords[0].symbol) });
+				this.$next.innerText = ui("band_then", { chord: chords[0].changes ? named(chords[0].changes[0].label) : label(chords[0]) });
 				if (beat === 0) this.showBar(0);
-				if (beat === this.beats - 1) this.showHints(null, chords[0]);
+				if (beat === this.beats - 1) chords[0].riffBar != null ? this.riffHints(0, -1) : this.showHints(null, chords[0]);
 			});
 			return;
 		}
@@ -477,8 +604,17 @@ export default class JamBand extends HTMLElement {
 		this.cue(
 			t,
 			() => {
-				if (inBar === 0) {
-					this.showBar(bar);
+				if (inBar === 0) this.showBar(bar);
+				if (chord.changes) {
+					// a riff: the chord line follows the changes inside the bar, the keys the next notes
+					const k = chord.changes.findIndex((c) => c.step === inBar);
+					if (k >= 0) {
+						const after = chord.changes[k + 1] || next.changes[0];
+						this.$now.innerText = named(chord.changes[k].label);
+						this.$next.innerText = ui("band_next", { chord: named(after.label) });
+					}
+					this.riffHints(bar, inBar);
+				} else if (inBar === 0) {
 					this.$now.innerText = named(chord.symbol);
 					this.$now.getAnimations?.().forEach((a) => (a.cancel(), a.play()));
 					this.$next.innerText = ui("band_next", { chord: named(next.symbol) });
@@ -486,7 +622,7 @@ export default class JamBand extends HTMLElement {
 				}
 				this.showStep(inBar);
 				if (inBar % 4 === 0) this.showBeat(inBar / 4);
-				if (inBar === S - 4) this.showHints(chord, next);
+				if (inBar === S - 4 && !chord.changes) this.showHints(chord, next);
 			},
 			true,
 		);
@@ -511,11 +647,42 @@ export default class JamBand extends HTMLElement {
 		}
 	}
 
+	/*
+		a riff's lit keys: for each part you play, the hit sounding now, else the next one
+		(over the barline too). inBar -1: before the bar starts, so its first hits.
+	*/
+	riffHints(bar, inBar) {
+		this.clearHints();
+		if (!this.hints) return;
+		const chords = this._chords;
+		const here = chords[((bar % chords.length) + chords.length) % chords.length];
+		const after = chords[(bar + 1) % chords.length];
+		const S = this.stepsPerBar;
+		const mark = (midi, kind) => document.querySelectorAll(`piano-note[midi="${midi}"]`).forEach((n) => n.setAttribute("jam-hint", kind));
+		for (const part of ["bass", "piano"]) {
+			if (!this.muted.has(part)) continue;
+			const key = part === "bass" ? "bassNotes" : "pianoNotes";
+			const notes = [...here[key], ...after[key].map((n) => ({ ...n, step: n.step + S }))];
+			const now = notes.filter((n) => n.step <= inBar && inBar < n.step + n.len);
+			const first = notes.find((n) => n.step > inBar);
+			const soon = now.length ? now : first ? notes.filter((n) => n.step === first.step) : [];
+			const kind = now.length ? (part === "bass" ? "bass" : "now") : "next";
+			soon.forEach((n) => mark(n.midi, kind));
+		}
+	}
+
 	/* listening */
+	onNoteOff(ev) {
+		const note = ev.detail || {};
+		if (!this.playing || this.startPerf == null || !this.played) return;
+		const p = this.played.findLast((p) => p.midi === note.midi && p.off == null);
+		if (p) p.off = performance.now() - this.startPerf;
+	}
 	onNoteOn(ev) {
 		const note = ev.detail || {};
 		if (note.demo || !this.playing || this.startPerf == null || !note.name) return;
 		const now = performance.now();
+		if (this.played && note.midi != null) this.played.push({ midi: note.midi, on: now - this.startPerf });
 		const beatMs = 60000 / this.bpm;
 		const barMs = beatMs * this.beats;
 		// a note up to a third of a beat before a downbeat counts for that chord
@@ -530,6 +697,35 @@ export default class JamBand extends HTMLElement {
 		slot.heard.add(name);
 		if (slot.firstMs === null) slot.firstMs = at - slot.onset;
 	}
+	/*
+		a riff, stopped: your notes to the nearest step, kept per loop bar from the last time
+		it came round, and shown in the rolls (opened) next to the band's. No words on timing:
+		without knowing the delay of your speakers or keyboard, we can't tell you you're late.
+	*/
+	trace() {
+		const played = this.played || [];
+		if (!played.length) return;
+		const S = this.stepsPerBar;
+		const n = this._chords.length;
+		const stepMs = 60000 / this.bpm / 4;
+		const last = new Map();
+		const yours = new Map();
+		for (const p of played) {
+			const at = Math.round(p.on / stepMs);
+			const bar = Math.floor(at / S);
+			if (bar < 0) continue;
+			const i = bar % n;
+			if ((last.get(i) ?? -1) < bar) (last.set(i, bar), yours.set(i, []));
+			if (last.get(i) !== bar) continue;
+			const len = p.off == null ? 1 : Math.max(1, Math.min(S, Math.round((p.off - p.on) / stepMs)));
+			yours.get(i).push({ midi: p.midi, step: at - bar * S, len: Math.min(len, S - (at - bar * S)), level: 0.6 });
+		}
+		this.yours = yours;
+		const first = [...yours.keys()].sort((a, b) => a - b)[0] ?? 0;
+		this.querySelector('details[name="band"]').open = true;
+		this.showBar(first);
+		this.$feedback.innerText = [this.$feedback.innerText, ui("band_trace")].filter(Boolean).join(" ");
+	}
 	feedback() {
 		// every full bar the band played counts, played along or not
 		const bars = this.startPerf == null ? 0 : Math.floor((performance.now() - this.startPerf) / ((60000 / this.bpm) * this.beats));
@@ -542,13 +738,15 @@ export default class JamBand extends HTMLElement {
 		const lines = [];
 		const full = slots.filter((s) => s.heard.size === s.chord.names.length).length;
 		this.result = { bars: slots.length, full, passed: full === slots.length && slots.length >= chords.length };
-		if (full === slots.length) lines.push(ui("band_every_chord"));
+		if (full === slots.length) lines.push(ui(this.riff ? "band_every_note" : "band_every_chord"));
 		else {
 			const misses = {};
-			slots.filter((s) => s.heard.size < s.chord.names.length).forEach((s) => (misses[named(s.chord.symbol)] = (misses[named(s.chord.symbol)] || 0) + 1));
+			slots.filter((s) => s.heard.size < s.chord.names.length).forEach((s) => (misses[label(s.chord)] = (misses[label(s.chord)] || 0) + 1));
 			const worst = Object.entries(misses).sort((a, b) => b[1] - a[1])[0][0];
 			lines.push(full ? ui("band_slipping", { chord: worst }) : ui("band_forming"));
 		}
+		// a riff's timing is shown in the rolls, not told
+		if (this.riff) return lines.join(" ");
 		const times = played.map((s) => s.firstMs).filter((x) => x !== null);
 		const avg = times.reduce((a, b) => a + b, 0) / (times.length || 1);
 		const beatMs = 60000 / this.bpm;

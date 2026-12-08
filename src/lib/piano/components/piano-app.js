@@ -555,8 +555,10 @@ export default class PianoApp extends HTMLElement {
 			if (this.$layout?._pointers?.size) return void (this._followPending = true);
 			this._followPending = false;
 			const lit = (sel) => [...this.$layout.querySelectorAll(sel)].map((n) => Number(n.getAttribute("midi")));
+			// a band playing leads: its keys come round again and again, a quest's wait
+			const jam = lit("piano-note[jam-hint]");
 			const now = lit('piano-note[quest-hint], piano-note[jam-hint="now"]');
-			const midi = now.length ? now : lit("piano-note[jam-hint]");
+			const midi = jam.length ? jam : now;
 			if (midi.length) this.view(midi, true);
 		});
 	}
