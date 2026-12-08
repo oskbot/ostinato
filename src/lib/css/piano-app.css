@@ -76,6 +76,14 @@ piano-app > menu output[name="notes"] {
 	font-variant-numeric: tabular-nums;
 	opacity: 0.85;
 }
+/* a chord you hold gets its name, big */
+piano-app > menu output[name="notes"] strong {
+	margin-right: 0.3rem;
+	font-size: 1.5rem;
+	line-height: 1;
+	vertical-align: -0.15rem;
+	color: var(--color-hint);
+}
 piano-app[folded] piano-vst {
 	display: none;
 }

@@ -16,6 +16,7 @@
     with 2, the C key plays D, so the white keys play D major (default 0)
   - octaves: show exactly this many octaves instead of fitting the screen
   - folded: keys hidden, only the bar shows
+  - chord (reflected): the name of the chord you hold, like "Am"; it shows big in the bar
   - names: how the keys are labelled: letters (default), german, solfege
   - settings: the sound and MIDI settings are open
   Reflects: from (MIDI number of the first key on screen), keys (how many
@@ -34,6 +35,8 @@
   you're typing in a field.
 */
 import { icon } from "../../ui/icons.js";
+import { detectChord } from "../../music/notation.js";
+import { pretty } from "../../music/chords.js";
 const MIN_OCTAVE = 1;
 const MAX_OCTAVE = 8;
 const LOW = MIN_OCTAVE * 12; // first key held by the keyboard
@@ -243,9 +246,24 @@ export default class PianoApp extends HTMLElement {
 		if (!open && this.$dialog.open) this.$dialog.close();
 	}
 	showSounding() {
-		const names = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
+		const held = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]);
+		const names = held.map(([, n]) => n);
 		const pedal = this.$layout?.hasAttribute("sustain");
-		this.$notes.textContent = names.join(" ") + (pedal ? (names.length ? " · " : "") + "pedal" : "");
+		const text = names.join(" ") + (pedal ? (names.length ? " · " : "") + "pedal" : "");
+		// three notes or more that make a chord: its name, big, and it stays a moment after you let go
+		const chord = held.length >= 3 && detectChord(held.map(([m]) => Number(m)));
+		clearTimeout(this._chordTimer);
+		if (chord) {
+			this._chord = pretty(chord);
+			this.$notes.replaceChildren(Object.assign(document.createElement("strong"), { textContent: this._chord }), " " + text);
+			this.setAttribute("chord", this._chord);
+		} else if (this._chord && !held.length) {
+			this._chordTimer = setTimeout(() => ((this._chord = null), this.removeAttribute("chord"), this.showSounding()), 1500);
+		} else {
+			this._chord = null;
+			this.removeAttribute("chord");
+			this.$notes.textContent = text;
+		}
 	}
 
 	/* a demo: played on the keys so you see and hear it; quests ignore notes marked demo */

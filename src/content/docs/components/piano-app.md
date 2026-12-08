@@ -21,6 +21,7 @@ Buttons you put inside join its bar; a paragraph becomes the footer of its setti
 | `transpose` | semitones every key plays above itself, -11 to 11 |
 | `octaves` | show exactly this many, instead of fitting the screen |
 | `folded` | only the bar shows |
+| `chord` | set by it: the chord you hold, like `Am`, shown big in the bar; stays 1.5 s after you let go |
 | `settings` | the settings are open |
 
 It reflects `from` (MIDI number of the first key on screen) and `keys` (white keys on screen). It shows about one key per 48 px, and moves by itself to keys a lesson lights, never while you hold one.
