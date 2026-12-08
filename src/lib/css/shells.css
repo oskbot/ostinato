@@ -1,0 +1,267 @@
+/*
+  The app shell and the page shells.
+
+  App shell: three bands. The bar at the top (where you are, search, menu), the
+  content band (#content, scrolls), the dock (the keys). The content band fills
+  everything between them at every size; it is a size container ("band"), so a
+  page can ask how much room it really has with the keys open or folded.
+
+  Page shells (src/lib/Shell.svelte): every page but home is one of
+  - entry      one thing to learn: a lesson step, a note, an interval, a chord, a kind, a scale
+  - index      lists of things to open
+  - prose      text to read, "on this page" beside it where it fits
+  - workspace  a tool that takes the whole band
+  Places are attributes: data-shell on the <article>, data-slot on its parts.
+  Pages of one shell put the same slot at the same place, so going from one to
+  the next moves nothing but the content. Sizes are rem, so a bigger root size
+  (stage mode) enlarges a page whole.
+*/
+
+#content {
+	container: band / size;
+	/* the same width with or without a scrollbar, so nothing shifts sideways between pages */
+	scrollbar-gutter: stable;
+}
+#content > .page:has(> [data-shell]) {
+	max-width: none;
+}
+
+:root {
+	/* (the root is 18px) the text column reads at about 75 characters; main, gap and side
+	   together fit the band of a 1280 screen, so the page is the same from 1280 up */
+	--shell-main: 38rem;
+	--shell-side: 22rem;
+	--shell-gap: 3rem;
+	--shell-rail: 14rem;
+}
+
+/* the head: a small label (what kind of page), the big name, one line */
+[data-shell] > [data-slot="head"] {
+	margin: 0 0 1.2rem;
+}
+[data-slot="label"] {
+	/* always there, empty or not, so the name sits at the same height on every page */
+	min-height: 1.5em;
+	margin: 0;
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--color-text-info);
+}
+[data-shell] > [data-slot="head"] > h1 {
+	margin: 0.3rem 0 0;
+}
+[data-slot="line"] {
+	min-height: 1.5em;
+	margin: 0.3rem 0 0;
+	font-size: 1.1rem;
+	color: var(--color-text-info);
+}
+
+/* ---------- entry ---------- */
+
+/* the Next row: the next step, or this entry's neighbours. One compact row. */
+[data-slot="next"] {
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: stretch;
+	gap: 0.5rem;
+	margin-top: 2.5rem;
+	/* it and the card read as one block: nothing shows through between them */
+	background: var(--color-bg);
+	box-shadow: 0 0 0 0.6rem var(--color-bg);
+}
+[data-slot="next"] > a[rel="next"] {
+	flex: 1;
+	min-width: 0;
+	min-height: 3rem;
+	display: block;
+	align-content: center;
+	padding: 0.4rem 1rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	color: var(--color-text-info);
+	text-decoration: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+[data-slot="next"] > a[rel="prev"] {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 3rem;
+	min-height: 3rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	color: var(--color-text-info);
+	text-decoration: none;
+	font-size: 1.3rem;
+}
+
+/* the rail: where this sits among its kind (steps of the stage, the twelve chords…),
+   only where it fits beside the page without moving it */
+[data-slot="rail"] {
+	display: none;
+}
+[data-slot="rail"] :is(ol, ul) {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+[data-slot="rail"] a {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0 0.7rem;
+	border-radius: calc(var(--radius) * 0.7);
+	color: var(--color-text-info);
+	text-decoration: none;
+}
+[data-slot="rail"] a:hover {
+	background: var(--color-bg-2);
+	color: var(--color-text);
+}
+/* where you are: bold, a bar at its edge and the page's own colour, not colour alone */
+[data-slot="rail"] a[aria-current] {
+	font-weight: 700;
+	color: var(--color-text);
+	background: var(--color-surface);
+	box-shadow: inset 0.25rem 0 0 var(--color-accent);
+}
+[data-slot="rail"] h2 {
+	margin: 0 0 0.4rem;
+	padding: 0 0.7rem;
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--color-text-info);
+}
+
+@container band (width < 50rem) {
+	/* a phone: one column. The card holds to the bottom of the band, right above
+	   the keys, with the Next row under it, but only where the band is tall enough
+	   to leave the page room above them; in a short band they sit where they are */
+	[data-shell="entry"] > quest-list:only-of-type {
+		top: auto;
+		bottom: calc(var(--next-h, 3.5rem) + 0.9rem);
+	}
+	[data-shell="entry"] > [data-slot="next"] {
+		position: sticky;
+		bottom: 0.5rem;
+		z-index: 2;
+		margin-top: 1rem;
+	}
+}
+@container band (width < 50rem) and (height < 30rem) {
+	[data-shell="entry"] > quest-list:only-of-type,
+	[data-shell="entry"] > [data-slot="next"] {
+		position: static;
+	}
+}
+
+@container band (width >= 50rem) {
+	[data-shell="entry"] {
+		display: grid;
+		grid-template-columns:
+			[rail-start] minmax(0, 1fr) [rail-end main-start] minmax(0, var(--shell-main))
+			[main-end] var(--shell-gap) [side-start] var(--shell-side) [side-end] minmax(0, 1fr);
+		align-items: start;
+	}
+	[data-shell="entry"] > * {
+		grid-column: main;
+	}
+	/* the side: the card at the top, level with the label, and the Next row right under it */
+	[data-shell="entry"] > quest-list:only-of-type,
+	[data-shell="entry"] > [data-slot="next"] {
+		grid-column: side;
+		grid-row: 1 / span 99;
+		position: sticky;
+		top: 1rem;
+		z-index: 2;
+		margin: 0;
+	}
+	[data-shell="entry"] > [data-slot="next"] {
+		top: calc(1.9rem + var(--quest-h, 0px));
+		margin-top: calc(0.9rem + var(--quest-h, 0px));
+	}
+	/* room for a step with a two-line tip at least, so most cards match */
+	[data-shell="entry"] > quest-list:only-of-type > ol {
+		min-height: max(var(--steps-h, 0px), 7rem);
+	}
+}
+/* the rail fits in the margin left of the centred page: the page doesn't move for it
+   (63rem of page and 2 × 17rem of margin) */
+@container band (width >= 97rem) {
+	[data-shell="entry"] > [data-slot="rail"] {
+		display: block;
+		grid-column: rail;
+		grid-row: 1 / span 99;
+		justify-self: end;
+		width: var(--shell-rail);
+		margin-right: var(--shell-gap);
+		position: sticky;
+		top: 1rem;
+	}
+}
+
+/* ---------- index ---------- */
+
+[data-shell="index"] {
+	max-width: 90rem;
+	margin: 0 auto;
+}
+
+/* ---------- prose ---------- */
+
+[data-shell="prose"] {
+	max-width: var(--shell-main);
+	margin: 0 auto;
+}
+/* an exercise in the text stays in the text */
+[data-shell="prose"] quest-list {
+	position: static;
+}
+@container band (width >= 55rem) {
+	[data-shell="prose"] {
+		max-width: none;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) [rail-start] 14rem [rail-end] var(--shell-gap) [main-start] minmax(0, var(--shell-main)) [main-end] minmax(0, 1fr);
+		align-items: start;
+	}
+	[data-shell="prose"] > * {
+		grid-column: main;
+	}
+	[data-shell="prose"] > [data-slot="rail"] {
+		display: block;
+		grid-column: rail;
+		grid-row: 1 / span 999;
+		position: sticky;
+		top: 1rem;
+		max-height: calc(100cqh - 2rem);
+		overflow-y: auto;
+	}
+}
+
+/* ---------- workspace ---------- */
+
+/* the whole band, edge to edge between its paddings. A page's tool marked
+   data-slot="tool" takes all the height left under the head, and should size
+   itself to that box (scrolling inside itself if it must) */
+#content > .page:has(> [data-shell="workspace"]) {
+	flex: 1 0 auto;
+	display: flex;
+	flex-direction: column;
+}
+[data-shell="workspace"] {
+	flex: 1 0 auto;
+	display: flex;
+	flex-direction: column;
+}
+[data-shell="workspace"] > [data-slot="tool"] {
+	flex: 1 1 auto;
+	min-height: 0;
+}

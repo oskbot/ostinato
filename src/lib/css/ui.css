@@ -262,89 +262,11 @@ quest-list > ol li[current] small {
 	color: var(--color-text-info);
 }
 @media (max-width: 59.99rem) {
-	/* the tracker comes after the reading and holds on to the keys */
-	#content > .page:has(> quest-list:only-of-type) { display: flex; flex-direction: column; }
-	#content > .page:has(> quest-list:only-of-type) > quest-list { order: 1; top: auto; }
-	#content > .page:has(> quest-list:only-of-type) > nav.steps { order: 2; }
-	#content > .page:has(> quest-list:only-of-type) > quest-list { bottom: calc(var(--next-h, 3.5rem) + 0.9rem); }
 	quest-list { padding: 0.7rem 0.9rem; margin: 1rem 0; }
 	quest-list > header { margin-bottom: 0.2rem; }
 	quest-list > ol li[current] { min-height: 0; }
 }
-@media (min-width: 60rem) {
-	#content > .page:has(> quest-list:only-of-type) {
-		max-width: 64rem;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 21rem;
-		column-gap: 3rem;
-		align-items: start;
-	}
-	#content > .page:has(> quest-list:only-of-type) > * { grid-column: 1; }
-	/* a lesson starts at the top, not centred: the card and Next keep one place from page to page */
-	#content > .page:has(> quest-list:only-of-type) { margin-top: 0; }
-	/* room for a step with a two-line tip at least, so most lessons' cards match */
-	#content > .page > quest-list:only-of-type > ol { min-height: max(var(--steps-h, 0px), 7rem); }
-	#content > .page:has(> quest-list:only-of-type) > quest-list {
-		grid-column: 2;
-		grid-row: 1 / span 40;
-		top: 2rem;
-		margin: 2rem 0 0;
-	}
-	/* Next sits right under the exercise in the side column */
-	#content > .page:has(> quest-list:only-of-type) > nav.steps {
-		grid-column: 2;
-		grid-row: 1 / span 40;
-		align-self: start;
-		top: calc(2.6rem + var(--quest-h, 8rem));
-		margin: calc(2.6rem + var(--quest-h, 8rem)) 0 0;
-	}
-}
-/* every lesson step: Next holds at the bottom (under the exercise when there is one), one compact row */
-#content > .page > nav.steps {
-	position: sticky;
-	bottom: 0.5rem;
-	z-index: 2;
-	flex-direction: row-reverse;
-	align-items: stretch;
-	gap: 0.5rem;
-}
-@media (max-width: 59.99rem) {
-	#content > .page:has(> quest-list:only-of-type) > nav.steps { margin-top: 0; }
-}
-#content > .page > nav.steps > a.next {
-	flex: 1;
-	min-width: 0;
-	min-height: 3rem;
-	display: block;
-	align-content: center;
-	padding: 0.4rem 1rem;
-	font-size: 1rem;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-#content > .page > nav.steps > a.next.quiet {
-	align-self: stretch;
-	align-items: center;
-	padding: 0.4rem 1rem;
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius);
-	background: var(--color-surface);
-}
-#content > .page > nav.steps > a.prev {
-	flex: none;
-	display: grid;
-	place-items: center;
-	width: 3rem;
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius);
-	background: var(--color-surface);
-	text-decoration: none;
-	font-size: 1.3rem;
-}
-#content > .page > nav.steps > a.prev span { display: none; }
-#content > .page > nav.steps > a.next small { font-size: 0.85rem; }
-#content > .page > nav.steps > a.next small::after { content: " "; }
+/* where the lesson card and Next row sit: shells.css */
 
 /* <entry-card>: a library card with its own quick actions. The card is the
    element; the link inside fills it and opens the entry, ▶ and ⋯ sit along its foot */
@@ -566,11 +488,6 @@ body > div > header > button[name="search"] {
 	body > div > header li:not(:last-child) { display: none; }
 }
 
-/* Next and the exercise read as one block: nothing shows through between them */
-#content > .page > nav.steps {
-	background: var(--color-bg);
-	box-shadow: 0 0 0 0.6rem var(--color-bg);
-}
 
 /* Before its script defines an element, it holds its final place: the same box,
    as tall as the least it will be, so the page doesn't jump when it arrives
