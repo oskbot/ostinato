@@ -4,7 +4,7 @@
 	import { chords } from "#lib/music/library.js";
 	import { SCALES } from "#lib/music/scales.js";
 	import { INTERVALS } from "#lib/music/intervals.js";
-	import { subscribe } from "#lib/store/collection.js";
+	import { subscribe } from "#lib/store/found.js";
 	import { ui } from "#lib/i18n/index.js";
 
 	// what you've played yourself, kept on this device

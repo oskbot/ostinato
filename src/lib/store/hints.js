@@ -1,16 +1,8 @@
-/* "light the keys": one choice for every lesson, kept on this device.
+/* "light the keys": one choice for every lesson, in your settings (store/settings.js).
    Changing it anywhere tells everyone with a "hints:change" event on document. */
-const KEY = "ostinato:hints";
-export function hintsOn() {
-	try {
-		return localStorage.getItem(KEY) !== "off";
-	} catch (e) {
-		return true;
-	}
-}
+import { settings, setSettings } from "./settings.js";
+export const hintsOn = () => settings().hints !== false;
 export function setHints(on) {
-	try {
-		localStorage.setItem(KEY, on ? "on" : "off");
-	} catch (e) {}
+	setSettings({ hints: !!on });
 	document.dispatchEvent(new CustomEvent("hints:change", { detail: { on } }));
 }

@@ -25,4 +25,4 @@ Inside: `<p name="status">`, `<button name="connect">`, `<select name="input">`,
 
 `midi:change { state, inputs, input, output }` whenever any of it changes: plugging, unplugging, picking.
 
-One Web MIDI connection serves the whole page: every `<piano-layout input-midi="true">` plays from the keyboard picked here, and `output-midi="true"` sends to the output. Keyboards come and go while you play; one unplugged mid-note has its notes let go, so nothing hangs. The choice is kept in `org.internet4000.ostinato.midi`.
+One Web MIDI connection serves the whole page: every `<piano-layout input-midi="true">` plays from the keyboard picked here, and `output-midi="true"` sends to the output. Keyboards come and go while you play; one unplugged mid-note has its notes let go, so nothing hangs. The choice is kept on this device as `midiIn` and `midiOut` in `ostinato:device`.

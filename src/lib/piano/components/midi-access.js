@@ -14,14 +14,13 @@
   - "message": detail { data: Uint8Array, input: { id, name }, synthetic? }
     clock and active sensing are dropped here
 */
-const STORE = "org.internet4000.ostinato.midi";
-
+import { device, setDevice } from "../../store/device.js";
+// the ports you picked, kept on this device only (midiIn, midiOut)
 const read = () => {
-	try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
+	const d = device();
+	return { input: d.midiIn, output: d.midiOut };
 };
-const write = (v) => {
-	try { localStorage.setItem(STORE, JSON.stringify({ ...read(), ...v })); } catch (e) {}
-};
+const write = (v) => setDevice({ ...("input" in v ? { midiIn: v.input } : {}), ...("output" in v ? { midiOut: v.output } : {}) });
 
 class MidiAccess extends EventTarget {
 	constructor() {

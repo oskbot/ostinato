@@ -4,7 +4,7 @@
 	import { chordsOfKind } from "#lib/music/library.js";
 	import { KINDS } from "#lib/music/kinds.js";
 	import { pretty } from "#lib/music/chords.js";
-	import { subscribe } from "#lib/store/collection.js";
+	import { subscribe } from "#lib/store/found.js";
 	import { ui, named } from "#lib/i18n/index.js";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));

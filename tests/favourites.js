@@ -5,8 +5,8 @@ const mem = new Map();
 globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
 globalThis.window = new EventTarget();
 const fav = await import("../src/lib/store/favourites.js");
-const { history } = await import("../src/lib/store/collection.js");
-const KEY = "org.internet4000.ostinato.favourites";
+const { history } = await import("../src/lib/store/found.js");
+const KEY = "ostinato:favourites";
 
 test.beforeEach(() => mem.clear());
 test.serial("notes you play are kept as played, each set once", (t) => {
@@ -18,10 +18,10 @@ test.serial("notes you play are kept as played, each set once", (t) => {
 	t.true(fav.has("notes:60,64,67"));
 	t.false(fav.has("notes:52,55,60"));
 });
-test.serial("a library entry keeps its notes and what else it's given", (t) => {
+test.serial("a library entry keeps its root, and takes its notes from the library", (t) => {
 	fav.add("scale:blues", { notes: [57, 60, 62], root: "A" });
 	const [s] = fav.list();
-	t.like(s, { id: "scale:blues", kind: "scale", ref: "blues", root: "A", notes: [57, 60, 62] });
+	t.like(s, { id: "scale:blues", kind: "scale", ref: "blues", root: "A", notes: [69, 72, 74, 75, 76, 79, 81] });
 });
 test.serial("list is newest first; remove forgets one", (t) => {
 	fav.add("chord:Am", { notes: [57, 60, 64], at: "2026-01-01T10:00:00.000Z" });

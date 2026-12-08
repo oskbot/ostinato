@@ -21,7 +21,7 @@ Buttons you put inside join its bar; a paragraph becomes the footer of its setti
 | `transpose` | semitones every key plays above itself, -11 to 11 |
 | `octaves` | show exactly this many, instead of fitting the screen |
 | `folded` | only the bar shows |
-| `quiet` | set by it: Silent keys in its settings; what you play makes no sound, lessons and the band still do (`ostinato:quiet`) |
+| `quiet` | set by it: Silent keys in its settings; what you play makes no sound, lessons and the band still do (`quiet` in `ostinato:device`) |
 | `chord` | set by it: the chord you hold, like `Am`, shown big in the bar |
 | `held` | set by it: the midi numbers the bar shows, when two or more (`52 55 60`) |
 | `keep` | show ☆ in the bar while it shows two notes or more |
@@ -60,6 +60,6 @@ With `keep`, ☆ shows in the bar while it shows two notes or more, held or just
 
 ## Loop
 
-After a page plays something through `notes:play`, ↻ shows in the bar: press it and that sound repeats until you press it again, fold the keys, or a page sends `notes:stop`. Send `loop: true` to start looping straight away. A new sound while it loops takes over the loop. Loop speed (½× to 2×) is in the settings, kept in `ostinato:speed`. It fires `loop:start` and `loop:stop`.
+After a page plays something through `notes:play`, ↻ shows in the bar: press it and that sound repeats until you press it again, fold the keys, or a page sends `notes:stop`. Send `loop: true` to start looping straight away. A new sound while it loops takes over the loop. Loop speed (½× to 2×) is in the settings, kept as `speed` in `ostinato:settings`. It fires `loop:start` and `loop:stop`.
 
 Notes it plays this way carry `demo: true`, so exercises don't count them as yours. Shortcuts are on [computer keys](/docs/keys).

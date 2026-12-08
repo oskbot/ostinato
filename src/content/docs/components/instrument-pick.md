@@ -15,4 +15,4 @@ The keys on the screen are always offered first: a phone or tablet with nothing 
 
 Choosing opens the piano. MIDI also asks the browser for permission and opens the piano settings, where you see your keyboard arrive.
 
-Reflects `picked` once chosen. Fires `instrument:change { instrument }` on document; kept as `ostinato:instrument` ([your data](/docs/data)).
+Reflects `picked` once chosen. Fires `input:change { input }` on document; kept as `input` in `ostinato:device` ([your data](/docs/data)).

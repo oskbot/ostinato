@@ -1,36 +1,37 @@
 /*
-  Your collection, kept on this device: every chord, interval and scale
+  What you found, kept on this device: every chord, interval and scale
   you have played yourself, anywhere in the app. Like a pokedex for music:
   the library shows what you found and what's still out there.
 
-  { "chord:Am": "<iso date>", "interval:minor-3rd": "...", "scale:blues": "..." }
+  stored, ostinato:found:
+  { $type: "org.internet4000.ostinato.found", v: 1, updatedAt,
+    items: { "chord:Am": { kind: "chord", ref: "Am", foundAt: "<iso date>" }, … } }
+  read() hands out { "chord:Am": "<iso date>", "interval:minor-3rd": "...", … }.
+  Built once from org.internet4000.ostinato.collection (that same map).
 
-  Fires "collection:new" { id, kind, key } on document when something is found
-  for the first time, and "ostinato:collection" on window on every change.
+  Fires "found:new" { id, kind, key } on document when something is found
+  for the first time, and "ostinato:found" on window on every change.
 */
 import { chords } from "../music/library.js";
 import { intervalBySemis } from "../music/intervals.js";
+import { load, save, oldJSON } from "./doc.js";
 
-const KEY = "org.internet4000.ostinato.collection";
+const KEY = "ostinato:found";
+const item = (key, at) => ({ kind: key.split(":")[0], ref: key.slice(key.indexOf(":") + 1), foundAt: String(at) });
+const fromOld = () => ({ items: Object.fromEntries(Object.entries(oldJSON("org.internet4000.ostinato.collection") || {}).filter(([k]) => k.includes(":")).map(([k, at]) => [k, item(k, at)])) });
+const doc = () => load(KEY, "found", fromOld);
 
-export const read = () => {
-	try {
-		return JSON.parse(localStorage.getItem(KEY)) || {};
-	} catch (e) {
-		return {};
-	}
-};
+export const read = () => Object.fromEntries(Object.entries(doc().items || {}).map(([k, x]) => [k, x.foundAt]));
 export const has = (kind, id, state = read()) => !!state[`${kind}:${id}`];
 export const add = (kind, id) => {
 	const state = read();
 	const key = `${kind}:${id}`;
 	if (state[key]) return false;
 	state[key] = new Date().toISOString();
-	try {
-		localStorage.setItem(KEY, JSON.stringify(state));
-	} catch (e) {}
-	window.dispatchEvent(new CustomEvent("ostinato:collection", { detail: state }));
-	document.dispatchEvent(new CustomEvent("collection:new", { detail: { kind, id, key } }));
+	const d = doc();
+	save(KEY, { ...d, items: { ...d.items, [key]: item(key, state[key]) } });
+	window.dispatchEvent(new CustomEvent("ostinato:found", { detail: state }));
+	document.dispatchEvent(new CustomEvent("found:new", { detail: { kind, id, key } }));
 	return true;
 };
 /** what you found, by day, newest first: [{ day: "2026-12-08", items: [{ kind, id, at }] }] (days in local time) */
@@ -51,11 +52,11 @@ export const history = (state = read()) => {
 export const subscribe = (fn) => {
 	const on = () => fn(read());
 	const onStorage = (e) => e.key === KEY && fn(read());
-	window.addEventListener("ostinato:collection", on);
+	window.addEventListener("ostinato:found", on);
 	window.addEventListener("storage", onStorage);
 	fn(read());
 	return () => {
-		window.removeEventListener("ostinato:collection", on);
+		window.removeEventListener("ostinato:found", on);
 		window.removeEventListener("storage", onStorage);
 	};
 };

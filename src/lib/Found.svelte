@@ -1,7 +1,7 @@
 <script>
 	// what you found, by day, newest first: each a link to its page
 	import { resolve } from "$app/paths";
-	import { subscribe, history } from "#lib/store/collection.js";
+	import { subscribe, history } from "#lib/store/found.js";
 	import { chordBySlug } from "#lib/music/library.js";
 	import { intervalById } from "#lib/music/intervals.js";
 	import { scaleById } from "#lib/music/scales.js";
