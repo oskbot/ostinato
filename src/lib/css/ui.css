@@ -7,11 +7,7 @@ quest-list {
 	padding: 1rem 1.1rem;
 	border-radius: var(--radius);
 	background: var(--color-surface, white);
-	box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
-	border-left: 0.35rem solid var(--color-hint);
-}
-quest-list[complete] {
-	border-left-color: var(--color-done);
+	border: 1px solid var(--color-border);
 }
 quest-list > header {
 	display: flex;
@@ -19,7 +15,15 @@ quest-list > header {
 	align-items: baseline;
 	margin-bottom: 0.5rem;
 }
-quest-list > header strong { margin-right: auto; }
+/* a small label, like a form legend: what kind of thing this is */
+quest-list > header strong {
+	margin-right: auto;
+	font-size: 0.8rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--color-text-info);
+}
 quest-list > header output {
 	color: var(--color-text-info);
 	font-size: 0.85rem;
@@ -66,10 +70,7 @@ quest-list > ol li[current] {
 	font-weight: 600;
 	font-size: 1.1rem;
 }
-quest-list > ol li[current]::before {
-	content: "▸";
-	color: var(--color-text);
-}
+quest-list > ol li[current]::before { content: none; }
 quest-list > ol li[done] {
 	color: var(--color-done);
 }
@@ -77,8 +78,7 @@ quest-list > ol li[done]::before {
 	content: "✓";
 }
 quest-list[complete] > header strong::after {
-	content: " — done, nice.";
-	font-weight: normal;
+	content: " · done ✓";
 	color: var(--color-done);
 }
 /* ⋯ an exercise's own settings (ui/more-menu.js), in its corner */
@@ -207,19 +207,14 @@ quest-list {
 	top: 0.5rem;
 	bottom: 0.5rem;
 	z-index: 2;
-	box-shadow: 0 0.2rem 1.2rem rgb(0 0 0 / 0.14);
+	box-shadow: 0 0.2rem 1rem rgb(0 0 0 / 0.1);
 }
 quest-list > ol li[current] {
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 0.15rem;
-	padding-left: 1.7rem;
-	position: relative;
 }
-quest-list > ol li[current]::before {
-	position: absolute;
-	left: 0;
-}
+
 quest-list > ol li[current] small {
 	font-weight: normal;
 	font-size: 0.95rem;
@@ -250,3 +245,75 @@ quest-list > ol li[current] small {
 		margin: 2rem 0 0;
 	}
 }
+
+/* <entry-card>: a library card with its own quick actions. The card is the
+   element; the link inside fills it and opens the entry, ▶ and ⋯ sit along its foot */
+entry-card {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	border-radius: var(--radius);
+	background: var(--color-bg-2);
+	color: var(--color-text-info);
+}
+entry-card:has(> a[data-found]),
+entry-card:has(> a > key-map) {
+	background: var(--color-surface, white);
+	box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
+	color: var(--color-text);
+}
+entry-card > a {
+	flex: 1;
+	background: none !important;
+	box-shadow: none !important;
+	padding-bottom: 0.2rem !important;
+}
+entry-card > [name="actions"] {
+	display: flex;
+	justify-content: space-between;
+	padding: 0 0.15rem 0.15rem;
+}
+entry-card > [name="actions"] > button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 0;
+	border-radius: 99rem;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+entry-card > [name="actions"] > button:hover,
+entry-card > [name="actions"] > button:focus-visible { background: var(--color-bg-2); color: var(--color-text); }
+entry-card > [name="actions"] > button:active { transform: scale(0.92); }
+entry-card > [name="actions"] > button[name="play"] svg { width: 1em; height: 1em; }
+entry-card menu[popover] {
+	inset: auto;
+	min-width: 12rem;
+	margin: 0;
+	padding: 0.3rem;
+	list-style: none;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	color: var(--color-text);
+	box-shadow: 0 0.3rem 1.2rem rgb(0 0 0 / 0.25);
+}
+entry-card menu[popover] button {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0 0.7rem;
+	border: 0;
+	border-radius: calc(var(--radius) * 0.7);
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+entry-card menu[popover] button:hover,
+entry-card menu[popover] button:focus-visible { background: var(--color-bg-2); }

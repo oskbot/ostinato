@@ -1,0 +1,77 @@
+import { icon } from "./icons.js";
+
+/*
+  <entry-card notes="57 60 64" gap="0" label="A minor">
+    <a href="/library/chords/Am">…</a>
+  </entry-card>
+  A library card: the link inside opens it, and it gets quick actions of its own.
+  ▶ plays it right there; ⋯ (or a right click / long press) opens its menu:
+  Play, One by one, Show on the keys, Open, Copy link.
+  Attributes: notes (midi numbers), gap (ms between notes for ▶, 0 = together),
+  label (what the buttons say it is), found (reflected by the page: collected).
+  Events: card:play { midi, gap } bubbles before it plays.
+*/
+export default class EntryCard extends HTMLElement {
+	connectedCallback() {
+		if (this.$menu) return;
+		const label = this.getAttribute("label") || this.querySelector("a")?.textContent.trim() || "";
+		const id = `card-menu-${Math.random().toString(36).slice(2, 8)}`;
+		const bar = document.createElement("div");
+		bar.setAttribute("name", "actions");
+		bar.innerHTML = `
+			<button type="button" name="play" aria-label="Play ${label}" title="Play">${icon("play")}</button>
+			<button type="button" name="more" aria-label="More for ${label}" title="More" popovertarget="${id}">${icon("more")}</button>
+			<menu popover id="${id}" aria-label="${label}">
+				<li><button type="button" name="play">${icon("play")} Play</button></li>
+				<li><button type="button" name="arpeggio">${icon("arpeggio")} One by one</button></li>
+				<li><button type="button" name="show">${icon("piano")} Show on the keys</button></li>
+				<li><button type="button" name="open">${icon("right")} Open</button></li>
+				<li><button type="button" name="copy">${icon("link")} Copy link</button></li>
+			</menu>`;
+		this.append(bar);
+		this.$menu = bar.querySelector("menu");
+		bar.addEventListener("click", (e) => this.act(e.target.closest("button")?.name));
+		// the menu opens under its button, or where you right-clicked
+		this.$menu.addEventListener("beforetoggle", (e) => e.newState === "open" && this.place(this._at));
+		this.$menu.addEventListener("toggle", (e) => e.newState === "closed" && (this._at = null));
+		this.addEventListener("contextmenu", (e) => {
+			e.preventDefault();
+			this._at = { x: e.clientX, y: e.clientY };
+			this.$menu.showPopover();
+		});
+	}
+	get midi() {
+		return (this.getAttribute("notes") || "").split(/[\s,]+/).map(Number).filter(Number.isFinite);
+	}
+	act(name) {
+		if (!name || name === "more") return;
+		const midi = this.midi;
+		if (this.$menu.matches(":popover-open")) this.$menu.hidePopover();
+		if (name === "play" || name === "arpeggio") {
+			const gap = name === "arpeggio" ? 350 : Number(this.getAttribute("gap") || 0);
+			this.dispatchEvent(new CustomEvent("card:play", { bubbles: true, detail: { midi, gap } }));
+			document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1600 } }));
+		}
+		if (name === "show") document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi } }));
+		if (name === "open") this.querySelector("a")?.click();
+		if (name === "copy") {
+			const href = this.querySelector("a")?.href;
+			if (href) navigator.clipboard?.writeText(href).catch(() => {});
+		}
+	}
+	/* keep the menu on screen: below its button, or at the pointer */
+	place(at) {
+		const m = this.$menu;
+		const b = this.querySelector('[name="actions"] > [name="more"]').getBoundingClientRect();
+		m.style.position = "fixed";
+		m.style.margin = "0";
+		requestAnimationFrame(() => {
+			const w = m.offsetWidth, h = m.offsetHeight;
+			let x = at ? at.x : b.right - w;
+			let y = at ? at.y : b.bottom + 4;
+			if (y + h > innerHeight - 8) y = (at ? at.y : b.top - 4) - h;
+			m.style.left = `${Math.max(8, Math.min(x, innerWidth - w - 8))}px`;
+			m.style.top = `${Math.max(8, y)}px`;
+		});
+	}
+}

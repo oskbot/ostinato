@@ -20,9 +20,9 @@
 <ul class="grid">
 	{#each INTERVALS as iv}
 		<li>
-			<a href={resolve(`/library/intervals/${iv.id}`)} data-found={mine[`interval:${iv.id}`] ? "" : undefined}
+			<entry-card notes={intervalNotes(iv).midi.join(" ")} gap="500" label={iv.name}><a href={resolve(`/library/intervals/${iv.id}`)} data-found={mine[`interval:${iv.id}`] ? "" : undefined}
 				><strong>{iv.short}</strong><span>{iv.name}</span><small>{intervalNotes(iv).names.map(pretty).join(" → ")} · {iv.semis}</small></a
-			>
+			></entry-card>
 		</li>
 	{/each}
 </ul>

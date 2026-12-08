@@ -19,9 +19,9 @@
 <ul class="grid">
 	{#each chords as c}
 		<li>
-			<a href={resolve(`/library/chords/${c.slug}`)} data-found={mine[`chord:${c.slug}`] ? "" : undefined}
+			<entry-card notes={c.voicing.join(" ")} label={c.label}><a href={resolve(`/library/chords/${c.slug}`)} data-found={mine[`chord:${c.slug}`] ? "" : undefined}
 				><strong>{c.label}</strong><small>{c.notes.join(" ").replaceAll("#", "♯").replace(/([A-G])b/g, "$1♭")}</small></a
-			>
+			></entry-card>
 		</li>
 	{/each}
 </ul>

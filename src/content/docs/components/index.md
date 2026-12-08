@@ -15,6 +15,7 @@ Every part of ostinato is a custom HTML element: attributes in, DOM events out, 
 
 ## Lessons
 
+- [`<entry-card>`](/docs/components/entry-card): a library card with ▶ and a ⋯ menu
 - [`<quest-list>`](/docs/components/quest-list): an exercise, with `<quest-item>`s
 - [`<ai-chat>`](/docs/components/ai-chat): talk with an AI you bring; it plays keys and opens lessons
 - [`<instrument-pick>`](/docs/components/instrument-pick): what do you play on? Opens the piano

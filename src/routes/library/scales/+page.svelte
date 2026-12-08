@@ -48,11 +48,11 @@
 		{#each SCALES.filter((s) => s.family === family) as s}
 			{@const b = sample(s)}
 			<li>
-				<a href={resolve(`/library/scales/${s.id}`)} data-found={mine[`scale:${s.id}`] ? "" : undefined}>
+				<entry-card notes={b.midi.join(" ")} gap="220" label={s.name}><a href={resolve(`/library/scales/${s.id}`)} data-found={mine[`scale:${s.id}`] ? "" : undefined}>
 					<strong>{s.name}</strong>
 					<small>{s.mood}</small>
 					<key-map notes={[...b.notes, "C"].join(" ")} labels="none" play="none"></key-map>
-				</a>
+				</a></entry-card>
 			</li>
 		{/each}
 	</ul>

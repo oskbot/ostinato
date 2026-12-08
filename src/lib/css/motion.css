@@ -65,7 +65,7 @@ quest-list > ol li[done] {
 	60% { transform: scale(1.35); }
 }
 quest-list {
-	transition: border-color 300ms ease-out, box-shadow 300ms ease-out;
+	transition: box-shadow 300ms ease-out;
 }
 quest-list[complete] {
 	animation: glow 900ms ease-out;

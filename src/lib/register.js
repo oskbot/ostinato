@@ -16,6 +16,7 @@ import GmSounds from "./ui/gm-sounds.js";
 import KeyShortcuts from "./ui/key-shortcuts.js";
 import InstrumentPick from "./ui/instrument-pick.js";
 import AiChat from "./ui/ai-chat.js";
+import EntryCard from "./ui/entry-card.js";
 
 const elements = {
 	"quest-list": QuestList,
@@ -34,6 +35,7 @@ const elements = {
 	"key-shortcuts": KeyShortcuts,
 	"instrument-pick": InstrumentPick,
 	"ai-chat": AiChat,
+	"entry-card": EntryCard,
 };
 for (const [name, cls] of Object.entries(elements)) {
 	if (!customElements.get(name)) customElements.define(name, cls);
