@@ -5,6 +5,7 @@ import { icon } from "./icons.js";
     <a href="/library/chords/Am">…</a>
   </entry-card>
   A library card: the link inside opens it, and it gets quick actions of its own.
+  With no link inside (a sound with no page), its menu has no Open or Copy link.
   ▶ plays it right there; ⋯ (or a right click / long press) opens its menu:
   Play, One by one, Loop, Show on the keys, Open, Copy link.
   Attributes: notes (midi numbers), gap (ms between notes for ▶, 0 = together),
@@ -31,6 +32,8 @@ export default class EntryCard extends HTMLElement {
 			</menu>`;
 		this.append(bar);
 		this.$menu = bar.querySelector("menu");
+		// with no page to open, no Open or Copy link
+		if (!this.querySelector("a")) this.$menu.querySelectorAll('[name="open"], [name="copy"]').forEach((b) => b.parentElement.remove());
 		bar.addEventListener("click", (e) => this.act(e.target.closest("button")?.name));
 		// the menu opens under its button, or where you right-clicked
 		this.$menu.addEventListener("beforetoggle", (e) => e.newState === "open" && this.place(this._at));

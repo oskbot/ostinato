@@ -4,6 +4,7 @@
 	import { SCALES } from "#lib/music/scales.js";
 	import { INTERVALS } from "#lib/music/intervals.js";
 	import { subscribe } from "#lib/store/collection.js";
+	import { ui } from "#lib/i18n/index.js";
 
 	// what you've played yourself, kept on this device
 	let mine = $state({});
@@ -32,6 +33,12 @@
 			</a>
 		</li>
 	{/each}
+	<li>
+		<a href={resolve("/favourites")}>
+			<strong>{ui("nav_favourites")}</strong>
+			<span>{ui("fav_about")}</span>
+		</a>
+	</li>
 </ul>
 
 

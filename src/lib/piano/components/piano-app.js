@@ -18,6 +18,9 @@
   - folded: keys hidden, only the bar shows
   - quiet (reflected): silent keys, set in its settings (ostinato:quiet)
   - chord (reflected): the name of the chord you hold, like "Am"; it shows big in the bar
+  - held (reflected): the midi numbers the bar shows, two or more; what you let
+    go of stays there 3 s
+  - keep: show ☆ while the bar shows two notes or more; kept: ☆ is pressed
   - names: how the keys are labelled: letters (default), german, solfege
   - settings: the sound and MIDI settings are open
   Reflects: from (MIDI number of the first key on screen), keys (how many
@@ -30,7 +33,8 @@
   h shows or hides the keys, s opens the settings, , and . an octave down / up.
   The settings are a modal <dialog>: Escape or a tap outside closes them.
 
-  Events: noteon / noteoff bubble up from the keyboard, as everywhere.
+  Events: noteon / noteoff bubble up from the keyboard, as everywhere;
+  notes:keep { midi, keep } when ☆ is tapped (the page keeps them and sets kept).
   Listens on document: notes:play { midi, gap, duration, hidden, loop }, notes:stop (ends a loop),
   notes:show { midi }, and the computer keys (keydown / keyup) unless
   you're typing in a field.
@@ -39,6 +43,8 @@ import { icon } from "../../ui/icons.js";
 import { detectChord } from "../../music/notation.js";
 import { pretty } from "../../music/chords.js";
 import { chordBySlug } from "../../music/library.js";
+import { ui } from "../../i18n/index.js";
+const LINGER = 3000; // ms what you let go of stays in the bar
 const MIN_OCTAVE = 1;
 const MAX_OCTAVE = 8;
 const LOW = MIN_OCTAVE * 12; // first key held by the keyboard
@@ -101,6 +107,7 @@ export default class PianoApp extends HTMLElement {
 		this.innerHTML = `
 			<menu>
 				<output name="notes" aria-live="off"></output>
+				<button name="keep" type="button" aria-pressed="false" hidden>${icon("star")}</button>
 				<button name="loop" type="button" aria-pressed="false" title="Loop the last sound" aria-label="Loop the last sound" hidden>${icon("repeat")}</button>
 				<button name="key" type="button" title="Transposed: open the settings" hidden></button>
 				<button name="fold" type="button" title="Hide the keys" aria-label="Hide the keys" accesskey="h"></button>
@@ -175,6 +182,14 @@ export default class PianoApp extends HTMLElement {
 		this.$fold.addEventListener("click", () => {
 			this.toggleAttribute("folded");
 			if (this.hasAttribute("folded")) this.removeAttribute("settings");
+		});
+		// ☆ asks to keep what the bar shows (or to let it go): notes:keep { midi, keep }
+		this.$keep = this.querySelector('[name="keep"]');
+		this.$keep.setAttribute("aria-label", ui("keep_notes"));
+		this.$keep.title = ui("keep_notes");
+		this.$keep.addEventListener("click", () => {
+			const midi = (this.getAttribute("held") || "").split(" ").filter(Boolean).map(Number);
+			if (midi.length) this.dispatchEvent(new CustomEvent("notes:keep", { bubbles: true, detail: { midi, keep: !this.hasAttribute("kept") } }));
 		});
 		// ↻ repeats the last sound a page played, at the loop speed, until pressed again
 		this.$loop = this.querySelector('[name="loop"]');
@@ -260,32 +275,49 @@ export default class PianoApp extends HTMLElement {
 	}
 	showSounding(releasing = false) {
 		const held = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]);
+		const last = this._shown || [];
+		clearTimeout(this._lingerTimer);
+		// letting go of two notes or more: they stay in the bar a moment, to read, open or keep
+		const fewer = releasing && last.length >= 2 && held.length < last.length && held.every(([m]) => last.some(([n]) => n === m));
+		if (fewer) {
+			this._lingerTimer = setTimeout(() => ((this._shown = null), this.showSounding()), LINGER);
+			return;
+		}
+		this._shown = held;
 		const names = held.map(([, n]) => n);
 		const pedal = this.$layout?.hasAttribute("sustain");
 		const text = names.join(" ") + (pedal ? (names.length ? " · " : "") + "pedal" : "");
-		// three notes or more that make a chord: its name, big, and it stays a moment after you let go
-		const chord = held.length >= 3 && detectChord(held.map(([m]) => Number(m)));
-		clearTimeout(this._chordTimer);
+		const midi = held.map(([m]) => Number(m));
+		// three notes or more that make a chord: its name, big
+		const chord = held.length >= 3 && detectChord(midi);
+		const span = document.createElement("span");
+		span.textContent = text;
 		if (chord) {
-			this._chord = pretty(chord);
+			const label = pretty(chord);
 			const entry = chordBySlug(chord.replace("#", "sharp"));
 			const name = document.createElement(entry ? "a" : "strong");
 			if (entry) name.href = `${this.getAttribute("chord-library") || "/library/chords"}/${entry.slug}`;
-			name.textContent = this._chord;
-			this.$notes.replaceChildren(name, " " + text);
-			this.setAttribute("chord", this._chord);
-		} else if (this._chord && (!held.length || (releasing && held.length < 3))) {
-			this._chordTimer = setTimeout(() => ((this._chord = null), this.removeAttribute("chord"), this.showSounding()), 1500);
+			name.textContent = label;
+			this.$notes.replaceChildren(name, span);
+			this.setAttribute("chord", label);
 		} else {
-			this._chord = null;
 			this.removeAttribute("chord");
-			this.$notes.textContent = text;
+			this.$notes.replaceChildren(...(text ? [span] : []));
 			if (held.length >= 3) {
 				const hint = document.createElement("small");
-				hint.textContent = "no name yet";
-				this.$notes.append(" ", hint);
+				hint.textContent = ui("fav_no_name");
+				this.$notes.append(hint);
 			}
 		}
+		// two notes or more can be kept, as they are
+		midi.length >= 2 ? this.setAttribute("held", midi.join(" ")) : this.removeAttribute("held");
+		this.showKeep();
+	}
+	/* ☆ shows when asked for (keep) and there's something to keep; kept says it is already */
+	showKeep() {
+		if (!this.$keep) return;
+		this.$keep.hidden = !this.hasAttribute("keep") || !this.hasAttribute("held");
+		this.$keep.setAttribute("aria-pressed", String(this.hasAttribute("kept")));
 	}
 
 	/* a demo: played on the keys so you see and hear it; quests ignore notes marked demo */
@@ -438,10 +470,11 @@ export default class PianoApp extends HTMLElement {
 		requestAnimationFrame(() => this.scrollToIndex(index));
 	}
 	static get observedAttributes() {
-		return ["folded", "root-octave", "octaves", "settings", "transpose", "names"];
+		return ["folded", "root-octave", "octaves", "settings", "transpose", "names", "keep", "kept"];
 	}
 	attributeChangedCallback(name, oldVal, newVal) {
 		if (!this.$fold || oldVal === newVal) return;
+		if (name === "keep" || name === "kept") return this.showKeep();
 		if (name === "transpose") return this.showOctave();
 		if (name === "names") return newVal ? this.$layout?.setAttribute("names", newVal) : this.$layout?.removeAttribute("names");
 		if (name === "settings") return this.showSettings();

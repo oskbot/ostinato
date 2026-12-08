@@ -22,11 +22,18 @@ Buttons you put inside join its bar; a paragraph becomes the footer of its setti
 | `octaves` | show exactly this many, instead of fitting the screen |
 | `folded` | only the bar shows |
 | `quiet` | set by it: Silent keys in its settings; what you play makes no sound, lessons and the band still do (`ostinato:quiet`) |
-| `chord` | set by it: the chord you hold, like `Am`, shown big in the bar; stays 1.5 s after you let go |
+| `chord` | set by it: the chord you hold, like `Am`, shown big in the bar |
+| `held` | set by it: the midi numbers the bar shows, when two or more (`52 55 60`) |
+| `keep` | show ☆ in the bar while it shows two notes or more |
+| `kept` | ☆ shows pressed (filled): what the bar shows is kept already. The page sets it |
 | `chord-library` | path to the chord library, including the site's base path if needed; defaults to `/library/chords` |
 | `settings` | the settings are open |
 
 Tap a chord name to open its library page. Chords without a page show as plain text. If you hold three or more notes the dock doesn't recognize as a chord, it shows “no name yet” after the notes.
+
+When you let go of two notes or more, the bar keeps showing them (and the chord name) for 3 s, to read, open or keep.
+
+The bar has one height whatever it shows: its buttons are 44 px, and the notes stay on one line that ends in … when the bar is narrow.
 
 It reflects `from` (MIDI number of the first key on screen) and `keys` (white keys on screen). It shows about one key per 48 px, and moves by itself to keys a lesson lights, never while you hold one.
 
@@ -41,6 +48,10 @@ document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 64, 
 // move the dock so these keys are on screen
 document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [57, 60, 64] } }));
 ```
+
+## Keep
+
+With `keep`, ☆ shows in the bar while it shows two notes or more, held or just let go. A tap fires `notes:keep { midi, keep }` (bubbling): `keep` is true to keep those exact notes, false to let them go (when `kept` is set). The page stores them and sets `kept`; ostinato keeps them in your [favourites](/favourites) ([your data](/docs/data)).
 
 ## Loop
 

@@ -3,6 +3,7 @@
 	import { INTERVALS, intervalById, intervalNotes } from "#lib/music/intervals.js";
 	import { chordBySlug } from "#lib/music/library.js";
 	import { pretty } from "#lib/music/chords.js";
+	import KeepToggle from "#lib/KeepToggle.svelte";
 	let { data } = $props();
 	const iv = $derived(intervalById(data.slug));
 	const n = $derived(intervalNotes(iv));
@@ -29,6 +30,8 @@
 	<button type="button" onclick={() => play(n.midi, 450)}>Apart</button>
 	<button type="button" onclick={() => play(n.midi, 0)}>Together</button>
 </menu>
+
+<KeepToggle id="interval:{iv.id}" notes={n.midi} name={iv.name} />
 
 <p>{iv.about}</p>
 

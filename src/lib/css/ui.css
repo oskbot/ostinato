@@ -345,7 +345,7 @@ entry-card {
 	color: var(--color-text-info);
 }
 entry-card:has(> a[data-found]),
-entry-card:has(> a > key-map) {
+entry-card:has(key-map) {
 	background: var(--color-surface, white);
 	box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 	color: var(--color-text);

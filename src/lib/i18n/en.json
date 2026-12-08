@@ -56,5 +56,20 @@
 	"band_forming": "The chords are still forming. Start with just the bass note, then add the rest.",
 	"band_late": "You come in late; feel the chord on the beat, not after it. Look ahead at the next one.",
 	"band_rushing": "You're rushing a little. Let the band land first.",
-	"band_steady": "Right on the beat. Nice and steady. Try it with the keys unlit."
+	"band_steady": "Right on the beat. Nice and steady. Try it with the keys unlit.",
+	"nav_favourites": "Favourites",
+	"keep": "Keep",
+	"keep_notes": "Keep these notes",
+	"keep_entry": "Keep {name}",
+	"fav_intro": "Sounds you kept, newest first. While notes sound, tap ☆ in the bar above the keys. On a chord, scale or interval page, tap Keep.",
+	"fav_empty": "Nothing kept yet.",
+	"fav_remove": "Remove {name}",
+	"fav_no_name": "no name yet",
+	"fav_bass": "{note} in the bass",
+	"fav_about": "Sounds you kept, to play again.",
+	"found_title": "What you found",
+	"found_empty": "Nothing yet. Hold a chord or two notes on the keys, anywhere in the app, and it shows up here.",
+	"kind_chord": "chord",
+	"kind_interval": "interval",
+	"kind_scale": "scale"
 }

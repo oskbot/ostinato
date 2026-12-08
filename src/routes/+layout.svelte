@@ -6,6 +6,7 @@
 	import { onMount } from "svelte";
 	import { icon } from "#lib/ui/icons.js";
 	import { pages, STAGES, tidyTitle } from "#lib/content.js";
+	import { t, langOf } from "#lib/i18n/index.js";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
 	onMount(() => import("#lib/register.js"));
@@ -86,6 +87,26 @@
 		return () => (app?.removeEventListener("click", onClick), watch.disconnect());
 	});
 
+	// ☆ in the dock keeps what you hold, as played; it shows filled when that's kept already
+	onMount(() => {
+		const app = document.querySelector("piano-app");
+		if (!app) return;
+		let store, stop;
+		const mark = () => {
+			const held = (app.getAttribute("held") || "").split(" ").filter(Boolean);
+			app.toggleAttribute("kept", !!store && held.length > 0 && store.has(store.idOf(held)));
+		};
+		const onKeep = (e) => {
+			const id = store?.idOf(e.detail.midi);
+			if (id) e.detail.keep ? store.add(id) : store.remove(id);
+		};
+		const watch = new MutationObserver(mark);
+		watch.observe(app, { attributeFilter: ["held"] });
+		app.addEventListener("notes:keep", onKeep);
+		import("#lib/store/favourites.js").then((s) => ((store = s), (stop = s.subscribe(mark)), app.setAttribute("keep", "")));
+		return () => (stop?.(), watch.disconnect(), app.removeEventListener("notes:keep", onKeep));
+	});
+
 	// the AI's open_page tool asks to go somewhere
 	onMount(() => {
 		const go = (e) => {
@@ -96,14 +117,18 @@
 		return () => document.removeEventListener("site:open", go);
 	});
 	let { children } = $props();
-	const menu = [
-		["Lessons", "/ex"],
-		["Library", "/library"],
-		["Your progress", "/progress"],
-		["Docs", "/docs"],
-		["About", "/info"],
-	];
 	const here = $derived(page.url.pathname);
+	const menu = $derived.by(() => {
+		const lang = langOf(here.slice(resolve("/").length));
+		return [
+			["nav_lessons", "/ex"],
+			["nav_library", "/library"],
+			["nav_favourites", "/favourites"],
+			["nav_progress", "/progress"],
+			["nav_docs", "/docs"],
+			["nav_about", "/info"],
+		].map(([key, href]) => [t(lang, key), href]);
+	});
 	// the menu closes when you go somewhere
 	afterNavigate(() => document.getElementById("site-menu")?.close?.());
 

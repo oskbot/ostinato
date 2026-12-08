@@ -16,10 +16,13 @@ piano-app {
 	user-select: none;
 	-webkit-user-select: none;
 }
+/* the bar keeps one height whatever it shows: 44px taps, one line of notes */
 piano-app > menu {
 	display: flex;
 	align-items: center;
 	gap: 0.25rem;
+	box-sizing: border-box;
+	height: calc(2.75rem + 0.4rem);
 	margin: 0;
 	padding: 0.2rem 0.4rem;
 }
@@ -28,7 +31,7 @@ piano-app > menu button {
 	font-size: 1.1rem;
 	line-height: 1;
 	min-width: 2.75rem;
-	min-height: 2.25rem;
+	height: 2.75rem;
 	border: 0;
 	border-radius: var(--radius);
 	background: var(--color-piano-2);
@@ -68,8 +71,13 @@ piano-app piano-layout:focus-visible {
 piano-app > menu output[name="notes"] {
 	flex: 1;
 	min-width: 0;
+	height: 2.75rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.3rem;
 	overflow: hidden;
-	overflow-wrap: anywhere;
+	white-space: nowrap;
 	text-align: center;
 	font-size: 0.95rem;
 	font-variant-numeric: tabular-nums;
@@ -77,11 +85,10 @@ piano-app > menu output[name="notes"] {
 }
 /* a chord you hold gets its name, big */
 piano-app > menu output[name="notes"] :is(strong, a) {
-	margin-right: 0.3rem;
+	flex: none;
 	font-size: 1.5rem;
 	font-weight: 700;
 	line-height: 1;
-	vertical-align: -0.15rem;
 	color: var(--color-hint);
 }
 piano-app > menu output[name="notes"] a {
@@ -92,8 +99,14 @@ piano-app > menu output[name="notes"] a {
 	min-height: 44px;
 }
 piano-app > menu output[name="notes"] a:focus-visible { outline-offset: -2px; }
+/* the notes as text shorten with … when the bar is narrow */
+piano-app > menu output[name="notes"] span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
 piano-app > menu output[name="notes"] small {
-	display: inline-block;
+	flex: none;
 	opacity: 0.8;
 }
 piano-app[folded] piano-vst {
@@ -225,6 +238,7 @@ piano-app select {
 		padding-left: env(safe-area-inset-left);
 	}
 	piano-app:not([folded]) > menu {
+		height: auto;
 		flex-direction: column;
 		justify-content: flex-start;
 		padding: 0.2rem;
@@ -300,3 +314,11 @@ piano-app form[name="settings"] > fieldset[name="quiet"] { flex-wrap: wrap; row-
 piano-app fieldset[name="quiet"] label { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
 piano-app fieldset[name="quiet"] input { width: 1.4rem; height: 1.4rem; margin: 0; }
 piano-app fieldset[name="quiet"] small { flex: 1 0 100%; font-size: 0.8rem; line-height: 1.3; color: var(--color-text-info); }
+
+/* ☆ keeps what the bar shows: filled once it's kept */
+piano-app > menu button[name="keep"][aria-pressed="true"] {
+	color: var(--color-hint, gold);
+}
+piano-app > menu button[name="keep"][aria-pressed="true"] svg {
+	fill: currentColor;
+}
