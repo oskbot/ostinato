@@ -21,8 +21,7 @@ ln -s ../sctlib-piano/node_modules /home/osk/piano/ostinato-<topic>/node_modules
 
 ## Landing (only when your lead says so)
 
-1. In the main checkout, clean and not mid-merge: `git merge <topic>` into `jamal-chords`; keep both sides of a conflict.
-2. `node tools/deploy.mjs "<your thread or name>"`: one deploy at a time (it waits for the lock and says who holds it), runs ava, pushes oskbot `main` and `sveltekit`, builds in its own worktree, pushes `gh-pages` and waits until the live site serves the new sha (`/ostinato/version.txt`). Then look at your change live.
+`node tools/deploy.mjs "<your thread or name>" <your-branch>`, from anywhere. Under one lock (it waits and says who holds it) it merges your branch into `jamal-chords` in the main checkout (on a conflict it aborts, leaves everything as it was and names the files: merge `jamal-chords` into your branch, fix, run again), runs ava, pushes oskbot `main` and `sveltekit`, builds in its own worktree, pushes `gh-pages` and waits until the live site serves the new sha (`/ostinato/version.txt`). Then look at your change live. Without a branch it lands `jamal-chords` as it is.
 
 Nothing goes to `origin` (internet4000) or anywhere else.
 
