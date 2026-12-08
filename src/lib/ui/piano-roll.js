@@ -6,7 +6,8 @@
   play get a row, so it stays small on a phone.
 
   Attributes:
-    notes  "midi@step+len" words, 16 steps to a bar: "45@0+6 45@8+6 41@14+2"; or JSON [{ step, len, midi, vel? }]
+    notes  "midi@step+len" words, 16 steps to a bar: "45@0+6 45@8+6 41@14+2"; or JSON [{ step, len, midi, vel?, mark? }]
+           (mark: a word, reflected on the note, for a second voice drawn as a strip under the first: "you")
            (vel is MIDI velocity 1–127, shown as strength; the band's level 0–1 still works)
     steps  steps in the bar (default 16)
     beats  beats in the bar (default 4): where the beat lines go
@@ -48,6 +49,8 @@ piano-roll roll-lane { grid-column: 2 / -1; background: repeating-linear-gradien
 piano-roll roll-lane[black] { background-color: #0000000a; }
 piano-roll roll-note { z-index: 1; display: flex; align-items: center; min-width: 0; overflow: hidden; margin-right: 2px; padding: 0 0.25rem; border-radius: 0.25rem; background: var(--color-accent, teal); color: var(--color-on-accent, white); font-weight: 600; white-space: nowrap; }
 piano-roll roll-note[now] { background: var(--color-hint-deep, orange); color: black; }
+/* a second voice in the same roll, like what you played against the band: a strip along the row's foot, so both show */
+piano-roll roll-note[mark] { z-index: 2; align-self: end; height: 40%; padding: 0; background: var(--color-link, blue); opacity: 1 !important; }
 piano-roll roll-head { z-index: 2; grid-row: 1 / -1; width: 2px; margin-left: -1px; background: var(--color-hint-deep, orange); pointer-events: none; }
 piano-roll roll-head[hidden] { display: none; }
 piano-roll roll-empty { grid-column: 1 / -1; padding: 0 0.4rem; align-self: center; color: var(--color-text-info, gray); }
@@ -195,6 +198,7 @@ export default class PianoRoll extends HTMLElement {
 				.map((n, i) => {
 					const span = Math.max(1, Math.min(n.len, cols - n.step));
 					const a = edit ? ` tabindex="0" role="button" aria-label="${this.describe(n)}"` : "";
+					if (n.mark) return `<roll-note n="${i}" mark="${String(n.mark).replace(/\W/g, "")}" style="grid-row: ${row(n.midi)}; grid-column: ${n.step + 2} / span ${span}"></roll-note>`;
 					return `<roll-note n="${i}"${a} style="grid-row: ${row(n.midi)}; grid-column: ${n.step + 2} / span ${span}${n.vel || n.level ? `; opacity: ${0.55 + (n.vel ? n.vel / 127 : n.level) * 0.45}` : ""}">${n.len >= 2 ? this.label(n.midi) : ""}</roll-note>`;
 				})
 				.join("") +
