@@ -26,7 +26,7 @@
 			/* what has no words to change shows at once: the bar and its icons, the dock, lessons and theory (lang="en"), symbols (translate="no") */
 			html[data-wait] :is(body > div > header, piano-app, [lang="en"], [translate="no"]) { visibility: visible; }
 			html[data-wait] :is(body > div > header nav, [data-ui]) { visibility: hidden; }
-			html[data-wait] :is(body > div > header nav, [data-ui]) :is([lang="en"], [translate="no"]) { visibility: visible; }
+			html[data-wait] :is(body > div > header nav, [data-ui]) :is([lang="en"], [translate="no"]):not([data-ui]) { visibility: visible; }
 			/* buttons keep their place and colour; their words come with the rest */
 			html[data-wait] :is([data-ui="box"], [data-ui="box"] *) { visibility: visible; color: transparent !important; }
 		</style>
