@@ -12,6 +12,10 @@
 
   The synth hears a note before anything else on the page does: it listens
   on window, in the capture phase, ahead of lessons listening on document.
+
+  A key can sound for a demo and for you at once (each with its own noteon,
+  see piano-layout): it rings until both have let go, and you striking it
+  strikes it again.
 */
 const WAKE = ["pointerdown", "touchend", "keydown"];
 export default class PianoVst extends HTMLElement {
@@ -23,6 +27,15 @@ export default class PianoVst extends HTMLElement {
 		this.onFirstTouch = this.onFirstTouch.bind(this);
 		this._pedal = false; // sustain pedal down (when the synth takes notes, not MIDI)
 		this._sustained = new Map(); // midi -> note let go while the pedal is down
+		this._on = new Map(); // "channel:midi" -> Set of who sounds it: "demo", "you"
+	}
+	/* who sounds a key: on adds, off takes away; answers whether the key still sounds */
+	sounds(channel, midi, who, on) {
+		const key = `${channel || 0}:${midi}`;
+		const set = this._on.get(key) || new Set();
+		on ? set.add(who) : set.delete(who);
+		set.size ? this._on.set(key, set) : this._on.delete(key);
+		return set.size > 0;
 	}
 	get audioTakesMidi() {
 		return typeof this.$pianoAudio?.midiMessage === "function";
@@ -35,6 +48,8 @@ export default class PianoVst extends HTMLElement {
 		const { name, octave, midi, velocity, channel } = detail;
 		const note = { name, octave, midi, velocity, channel };
 		const audio = this.$pianoAudio;
+		// the other one still holds it: let it ring
+		if (this.sounds(channel, midi, detail.demo ? "demo" : "you", type === "noteon") && type === "noteoff") return;
 		if (type === "noteon") {
 			// struck again under the pedal: end the ringing one first
 			if (this._sustained.delete(midi)) audio.stopNote(note);
@@ -47,6 +62,13 @@ export default class PianoVst extends HTMLElement {
 	}
 	onMidi({ target, detail }) {
 		if (target !== this.$pianoLayout || !this.audioTakesMidi || this.hasAttribute("quiet")) return;
+		const [status = 0, d1, d2] = detail.data || [];
+		const type = status & 0xf0;
+		if (type === 0x90 || type === 0x80) {
+			const on = type === 0x90 && d2 > 0;
+			// a MIDI key let go where a demo still holds it: the demo rings on
+			if (this.sounds(status & 0x0f, d1, "you", on) && !on) return;
+		}
 		this.$pianoAudio.midiMessage(detail.data);
 	}
 	/* the pedal, for a synth that only takes notes: hold back note offs until it lifts */
@@ -70,6 +92,7 @@ export default class PianoVst extends HTMLElement {
 	/* stop everything, held notes and pedal included */
 	panic() {
 		this.$pianoLayout?.releaseAll();
+		this._on.clear();
 		this._pedal = false;
 		this.releaseSustained();
 		const audio = this.$pianoAudio;

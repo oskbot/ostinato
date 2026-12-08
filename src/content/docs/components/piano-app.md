@@ -48,7 +48,21 @@ document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 64, 
 // hidden: true plays without lighting (ear training)
 // move the dock so these keys are on screen
 document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [57, 60, 64] } }));
+// unfold: false moves the keys there but leaves a folded dock folded
+document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [57, 60, 64], unfold: false } }));
 ```
+
+## Hold
+
+`notes:play { midi, hold: owner }` holds keys down until that owner says otherwise, for a sound that stays while a page changes it (a chord moving one voice at a time). The owner is whoever asks, the element itself or a string. Each call is the whole shape it holds now: the dock lets go of what's gone, presses what's new, and a note in both rings on without being struck again. `midi: []` lets go of all of it.
+
+```js
+document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 64, 67], hold: this } }));
+document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 65, 69], hold: this } })); // C rings on
+document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [], hold: this } })); // let go, on disconnect too
+```
+
+A page that holds notes is its own keyboard, so holding never opens a folded dock or moves its keys (send `notes:show` with `unfold: false` if you want them there). Held notes are demos: they light the keys, and lessons don't count them. You can still play the same keys: a lesson hears your note, and the key rings until both you and the hold let go. The window losing focus lets go of your keys, not of a hold; folding the keys lets go of every hold. Holds don't loop and aren't what ↻ repeats.
 
 ## Keep
 

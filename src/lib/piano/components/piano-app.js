@@ -39,7 +39,9 @@
   Events: noteon / noteoff bubble up from the keyboard, as everywhere;
   notes:keep { midi, keep } when ☆ is tapped (the page keeps them and sets kept).
   Listens on document: notes:play { midi, gap, duration, hidden, loop }, notes:stop (ends a loop),
-  notes:show { midi }, notes:hint { kind, midi, state, label } (lights keys as
+  notes:play { midi, hold: owner } (holds those keys down until that owner sends
+  other notes, by what changed, or midi: [] to let go),
+  notes:show { midi, unfold } (unfold: false moves the keys without opening a folded dock), notes:hint { kind, midi, state, label } (lights keys as
   kind-hint="state", the bar says label while nothing sounds), and the computer keys (keydown / keyup) unless
   you're typing in a field.
 */
@@ -68,6 +70,28 @@ const whiteAt = (index) => {
 };
 const TOTAL_WHITE = (MAX_OCTAVE - MIN_OCTAVE + 1) * 7;
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+/* notes:play { midi, hold: owner }: the keys that owner holds down, as a whole. Each call
+   lets go of what's gone and presses what's new; a note in both sounds on, unstruck.
+   The owner is anything with an identity (the element asking, or a string).
+   Its keys are its own sources (hold:<n>:<midi>), so your fingers, the computer keys
+   and a MIDI keyboard on the same key neither cut it nor get cut by it.
+   holds: owner -> Set of midi; answers what that owner holds now */
+const holdIds = new Map();
+let lastHoldId = 0;
+const holdId = (owner) => {
+	if (!holdIds.has(owner)) holdIds.set(owner, ++lastHoldId);
+	return holdIds.get(owner);
+};
+export function holdNotes($l, holds, owner, midi = []) {
+	const next = new Set(midi.map(Number).filter(Number.isInteger));
+	const id = holdId(owner);
+	for (const m of holds.get(owner) || []) if (!next.has(m)) $l.release(`hold:${id}:${m}`);
+	// a key it still holds is left alone (press skips it); one let go of meanwhile sounds again
+	for (const m of next) $l.playNote({ midi: m, source: `hold:${id}:${m}`, demo: true });
+	if (!next.size) holdIds.delete(owner);
+	next.size ? holds.set(owner, next) : holds.delete(owner);
+	return next;
+}
 /* the interface words, by selector: [selector, key, text too]; words() puts them in again on lang:change */
 const WORDS = [
 	['menu [name="loop"]', "loop_last"],
@@ -136,6 +160,7 @@ export default class PianoApp extends HTMLElement {
 		document.removeEventListener("keyup", this._onKey);
 		this._follow.disconnect();
 		this._timers?.forEach(clearTimeout);
+		this.letGo();
 	}
 	build() {
 		// buttons you put inside join the bar, the rest joins the settings
@@ -261,7 +286,7 @@ export default class PianoApp extends HTMLElement {
 		this._onResize = () => this.fit();
 		this._onLang = () => this.words();
 		this._onPlay = (e) => this.playNotes(e.detail || {});
-		this._onShow = (e) => this.show(e.detail?.midi || []);
+		this._onShow = (e) => this.show(e.detail?.midi || [], e.detail || {});
 		this._onHint = (e) => this.hint(e.detail || {});
 		this._hints = {};
 		this._onKey = (e) => this.onKey(e);
@@ -434,8 +459,22 @@ export default class PianoApp extends HTMLElement {
 		this.$loop?.setAttribute("aria-pressed", "false");
 		this.dispatchEvent(new CustomEvent("loop:stop", { bubbles: true }));
 	}
-	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false } = {}) {
+	/* notes:play with hold: owner, see holdNotes */
+	hold(owner, midi = []) {
+		if (!this.$layout) return;
+		this._holds ??= new Map();
+		// a page that holds notes is its own keyboard: the dock stays as it is, folded or where it was
+		holdNotes(this.$layout, this._holds, owner, midi);
+	}
+	/* let go of every hold (folded, gone) */
+	letGo() {
+		this.$layout?.releaseAll((s) => s.startsWith("hold:"));
+		for (const owner of this._holds?.keys() || []) holdIds.delete(owner);
+		this._holds?.clear();
+	}
+	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold } = {}) {
 		const $l = this.$layout;
+		if (hold != null) return this.hold(hold, midi);
 		if (!$l || !midi.length) return;
 		// a new sound is the one ↻ repeats; asking for a loop starts it, a loop going on takes it over
 		if (!again && !hidden) {
@@ -466,10 +505,12 @@ export default class PianoApp extends HTMLElement {
 			later(() => $l.stopNote({ midi: m, source }), i * gap + duration);
 		});
 	}
-	/* open the dock and move it so these notes are on screen */
-	show(midi) {
+	/* open the dock and move it so these notes are on screen; unfold: false leaves it folded,
+	   the keys moved there for when it opens */
+	show(midi, { unfold = true } = {}) {
 		if (!midi.length) return;
 		const folded = this.hasAttribute("folded");
+		if (folded && !unfold) return this.view(midi);
 		this.removeAttribute("folded");
 		// unfolding fits the keys on the next frame: move after that, or it moves us back
 		folded ? requestAnimationFrame(() => this.view(midi, true)) : this.view(midi, true);
@@ -568,7 +609,7 @@ export default class PianoApp extends HTMLElement {
 		if (name === "names") return newVal ? this.$layout?.setAttribute("names", newVal) : this.$layout?.removeAttribute("names");
 		if (name === "settings") return this.showSettings();
 		if (name === "folded") {
-			if (newVal !== null) (this.stopLoop(), this.$vst.panic?.());
+			if (newVal !== null) (this.stopLoop(), this.letGo(), this.$vst.panic?.());
 			return this.fit();
 		}
 		if (name === "root-octave") {

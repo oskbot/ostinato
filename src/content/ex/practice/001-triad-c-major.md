@@ -2,6 +2,8 @@
 title: "Practice — C major triad"
 ---
 
+<tone-shift notes="C E G" selected="1" compare="lower" base="../.."></tone-shift>
+
 Three notes at once make a chord. Start with [C major](/library/chords/C): C, E and G.
 
 <quest-list title="Your turn">

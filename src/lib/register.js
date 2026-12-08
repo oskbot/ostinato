@@ -5,6 +5,7 @@ import QuestList, { QuestItem } from "./ui/quest-list.js";
 import QuestPractice from "./ui/quest-practice.js";
 import JamBand from "./ui/jam-band.js";
 import ChordView from "./ui/chord-view.js";
+import ToneShift from "./ui/tone-shift.js";
 import KeyMap from "./ui/key-map.js";
 import StepGrid from "./ui/step-grid.js";
 import PianoRoll from "./ui/piano-roll.js";
@@ -32,6 +33,7 @@ const elements = {
 	"chord-view": ChordView,
 	"ear-quiz": EarQuiz,
 	"key-map": KeyMap,
+	"tone-shift": ToneShift,
 	"scale-view": ScaleView,
 	"scale-chords": ScaleChords,
 	"link-preview": LinkPreview,
