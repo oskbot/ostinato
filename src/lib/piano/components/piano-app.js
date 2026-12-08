@@ -83,6 +83,9 @@ const WORDS = [
 	['[name="raise"]', "transpose_up"],
 	['[name="reset"]', "transpose_reset"],
 	['[name="keep"]', "keep_notes"],
+	// the settings' section titles are drawn by CSS (piano-app.css), from data-label
+	['form[name="settings"] > piano-audio', "sound", false, "data-label"],
+	['form[name="settings"] > piano-midi', "midi_keyboard", false, "data-label"],
 ];
 
 export default class PianoApp extends HTMLElement {

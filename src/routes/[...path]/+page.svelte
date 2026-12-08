@@ -98,11 +98,11 @@
 {#if steps}
 	<nav class="steps" aria-label={ui("lesson_steps")} {lang}>
 		{#if steps.next}
-			<a class="next" class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
+			<a class="next" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
 				><small>{#if steps.newStage}{justDone ? ui("nice") + " " : ""}{ui("next_stage", { stage: "" })}<span lang="en">{stageOf(steps.next.path)?.title}</span>{:else}{justDone ? ui("nice_next") : ui("next")}{/if}</small><span lang="en">{tidyTitle(steps.next.title)}</span></a
 			>
 		{:else}
-			<a class="next" class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
+			<a class="next" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
 				><small>{#if justDone}{ui("last_here")}{:else}{ui("end_of", { stage: "" })}<span lang="en">{steps.folder}</span>{/if}</small>{ui("back_to_lessons")}</a
 			>
 		{/if}
@@ -189,7 +189,7 @@
 	.steps .next.quiet small { display: none; }
 	.steps .next.quiet::after { content: " ›"; }
 	.steps .next.quiet { flex-direction: row; gap: 0.3rem; }
-	.steps .next.quiet::before { content: "Next:\00a0"; }
+	.steps .next.quiet::before { content: attr(data-next); }
 	.steps .next small {
 		font-weight: normal;
 		font-size: 0.8rem;

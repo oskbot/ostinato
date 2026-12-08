@@ -43,7 +43,7 @@
 	"quest_back": "Zurück zu: {next}",
 	"of": "{n} von {of}",
 	"exercise_settings": "Einstellungen der Übung",
-	"light_keys": "Tasten leuchten",
+	"light_keys": "Tasten leuchten lassen",
 	"start_again": "Von vorn",
 	"find_note": "Finde {note}",
 	"play_chord": "Spiel {chord}",
@@ -345,5 +345,7 @@
 	"quiz_said_major": "Dur",
 	"quiz_said_minor": "Moll",
 	"quiz_said_maj7": "Dur-7",
-	"quiz_said_m7": "Moll-7"
+	"quiz_said_m7": "Moll-7",
+	"midi_keyboard": "MIDI-Keyboard",
+	"up_next": "als Nächstes"
 }

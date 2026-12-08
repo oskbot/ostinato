@@ -345,5 +345,7 @@
 	"quiz_said_major": "majeur",
 	"quiz_said_minor": "mineur",
 	"quiz_said_maj7": "majeur 7",
-	"quiz_said_m7": "mineur 7"
+	"quiz_said_m7": "mineur 7",
+	"midi_keyboard": "Clavier MIDI",
+	"up_next": "à suivre"
 }

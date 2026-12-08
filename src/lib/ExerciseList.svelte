@@ -30,7 +30,7 @@
 				<a
 					href={resolve(`/${page.path}`)}
 					data-done={progress.steps[page.path]?.done ? "" : undefined}
-					data-next={next?.path === page.path ? "" : undefined}>{tidyTitle(page.title)}</a
+					data-next={next?.path === page.path ? ui("up_next") : undefined}>{tidyTitle(page.title)}</a
 				>
 			</li>
 		{/each}
@@ -117,7 +117,7 @@
 		background: var(--color-hint);
 	}
 	.path a[data-next]::after {
-		content: "up next";
+		content: attr(data-next);
 		margin-left: auto;
 		font-size: 0.75rem;
 		font-weight: normal;

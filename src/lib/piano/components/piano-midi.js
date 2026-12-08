@@ -114,6 +114,7 @@ export default class PianoMidi extends HTMLElement {
 			this.$last.textContent = `${n ? n.name : data[1]} · ${ui("velocity", { n: data[2] })}`;
 		} else if (type === 0xb0 && data[1] === 64) {
 			this.toggleAttribute("pedal", data[2] >= 64);
+			this.$last.dataset.pedal = ui("pedal");
 		}
 	}
 }
