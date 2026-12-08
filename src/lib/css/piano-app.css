@@ -16,6 +16,15 @@ piano-app {
 	user-select: none;
 	-webkit-user-select: none;
 }
+/* until its script defines it, the dock is its empty bar, in its place: what the
+   page put inside is for the settings, and waits there unseen */
+piano-app:not(:defined) > * {
+	display: none;
+}
+piano-app:not(:defined)::before {
+	content: "";
+	height: calc(2.75rem + 0.4rem);
+}
 /* the bar keeps one height whatever it shows: 44px taps, one line of notes */
 piano-app > menu {
 	display: flex;
