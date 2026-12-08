@@ -77,3 +77,11 @@ With `keep`, ☆ shows in the bar while it shows two notes or more, held or just
 After a page plays something through `notes:play`, ↻ shows in the bar: press it and that sound repeats until you press it again, fold the keys, or a page sends `notes:stop`. Send `loop: true` to start looping straight away. A new sound while it loops takes over the loop. Loop speed (½× to 2×) is in the settings, kept as `speed` in `ostinato:settings`. It fires `loop:start` and `loop:stop`.
 
 Notes it plays this way carry `demo: true`, so exercises don't count them as yours. Shortcuts are on [computer keys](/docs/keys).
+
+## How notes are written
+
+The settings also hold "Write the notes as": names, chord symbols, a staff or MIDI numbers
+(`notation` in `ostinato:settings`, `src/lib/store/notation.js`). Changing it there, or in
+[`<jam-band>`](/docs/components/jam-band)'s own switch, tells every page at once
+(`notation:change` on `document`) and sticks after reload; [`<note-view>` and `<piano-roll>`](/docs/components/groovebox)
+follow it unless a page pins one of them to a view.
