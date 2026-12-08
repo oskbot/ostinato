@@ -19,6 +19,7 @@ import AiChat from "./ui/ai-chat.js";
 import EntryCard from "./ui/entry-card.js";
 import SketchPad from "./ui/sketch-pad.js";
 import KeepList from "./ui/keep-list.js";
+import NoteFall from "./ui/note-fall.js";
 
 const elements = {
 	"quest-list": QuestList,
@@ -40,6 +41,7 @@ const elements = {
 	"entry-card": EntryCard,
 	"sketch-pad": SketchPad,
 	"keep-list": KeepList,
+	"note-fall": NoteFall,
 };
 for (const [name, cls] of Object.entries(elements)) {
 	if (!customElements.get(name)) customElements.define(name, cls);

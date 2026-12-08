@@ -14,6 +14,8 @@
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
 	onMount(() => import("#lib/register.js"));
+	// everything you play on the dock, this session (home shows it rising over the keys)
+	onMount(() => import("#lib/store/recordings.js").then((r) => r.start()));
 
 	// what you play by yourself lands in your collection; a new find says hello
 	let found = $state(null);
@@ -59,8 +61,11 @@
 		// closed until you've said what you play on (the first lesson asks, gently)
 		const chosen = (() => { try { return !!localStorage.getItem("ostinato:instrument"); } catch (e) { return true; } })();
 		const asking = !!document.querySelector("#content instrument-pick:not([picked])");
-		const plays = chosen && !!document.getElementById("content")?.querySelector(PLAYS);
-		app.toggleAttribute("folded", asking || !plays || folded);
+		const content = document.getElementById("content");
+		// home is played before anything is asked: its keys are open from the first frame
+		const always = !!content?.querySelector('[data-plays="always"]');
+		const plays = always || (chosen && !!content?.querySelector(PLAYS));
+		app.toggleAttribute("folded", (asking && !always) || !plays || folded);
 	}
 	onMount(() => {
 		const app = document.querySelector("piano-app");
@@ -77,6 +82,13 @@
 				});
 		};
 		app?.addEventListener("click", onClick);
+		// a touch on a key on home is an answer too: the screen
+		const onTouch = async (e) => {
+			if (e.detail?.source !== "pointer" || !document.querySelector('#content [data-plays="always"]')) return;
+			const s = await import("#lib/store/instrument.js");
+			if (!s.instrument()) s.setInstrument("screen");
+		};
+		app?.addEventListener("noteon", onTouch);
 		// decide again whenever the page's content changes
 		let queued = false;
 		const watch = new MutationObserver(() => {
@@ -87,7 +99,7 @@
 		watch.observe(document.getElementById("content"), { childList: true, subtree: true });
 		customElements.whenDefined("piano-app").then(dock);
 		document.addEventListener("instrument:change", dock);
-		return () => (app?.removeEventListener("click", onClick), watch.disconnect());
+		return () => (app?.removeEventListener("click", onClick), app?.removeEventListener("noteon", onTouch), watch.disconnect());
 	});
 
 	// ☆ in the dock keeps what you hold, as played; it shows filled when that's kept already

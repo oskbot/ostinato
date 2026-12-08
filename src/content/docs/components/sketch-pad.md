@@ -34,7 +34,7 @@ Listens on document for `clip:add`: notes from elsewhere join the clip. `{ midi:
 
 ## The tools
 
-Under the buttons, one line says what to do now. Then one row: the tempo (− and + in steps of 5), or, while a note is selected, its tools in that place (shorter, longer, delete); undo and the list of notes on the right. The roll shows the whole clip: when every key won't fit, only the keys that play (and one above and below), with a dashed line where keys are left out.
+Under the buttons, one line says what to do now. Then one row: the tempo (− and + in steps of 5), or, while a note is selected, its tools in that place (shorter, longer, delete); on the right the view switch, undo and the list of notes. The switch shows the same clip as [falling notes](/docs/components/note-fall) in the roll's place (it reflects `view="fall"`): played back, the notes fall onto the keys of the dock; while recording, what you play rises from them. The roll shows the whole clip: when every key won't fit, only the keys that play (and one above and below), with a dashed line where keys are left out.
 
 ## Recording
 

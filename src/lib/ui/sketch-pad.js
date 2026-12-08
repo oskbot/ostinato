@@ -14,7 +14,8 @@
     link     read the clip from the page's address (#1/…) and keep the address
              up to date as you change it, so the address is always the link
     bpm      tempo for a new recording (default 90)
-  Reflects: counting (the count-in), recording, playing, fresh (opened from a link, not played yet)
+  Reflects: counting (the count-in), recording, playing, fresh (opened from a link, not played yet),
+           view="fall" (the notes falling onto the keys instead of the roll; the switch is in its tools)
 
   Events: clip:change { clip, text } on every change.
   Listens on document: noteon / noteoff (not demo notes) while recording.
@@ -23,7 +24,7 @@
   Keys, with focus in the pad: Ctrl/⌘+Z undoes. On a note in the roll, see
   <piano-roll edit>. Letter keys stay the piano's.
 */
-import { encode, decode, tidy, quantise, beatOf, MAX_BARS, MAX_LINK, VEL } from "../music/clip.js";
+import { encode, decode, tidy, quantise, beatOf, timed, MAX_BARS, MAX_LINK, VEL } from "../music/clip.js";
 import { engine } from "../band/sounds.js";
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
@@ -56,8 +57,16 @@ sketch-pad sketch-tempo > span { font-size: 0.85rem; color: var(--color-text-inf
 sketch-pad sketch-tempo output { min-width: 3.4rem; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
 sketch-pad sketch-tempo output small { font-weight: 400; font-size: 0.75em; color: var(--color-text-info, gray); }
 @media (max-width: 30rem) { sketch-pad sketch-tempo > span { display: none; } }
+/* a small phone: the tempo is just its number, so the view switch, undo and the list still fit */
+@media (max-width: 22rem) { sketch-pad sketch-tools, sketch-pad sketch-tools > span { gap: 0.15rem; } sketch-pad sketch-tempo { gap: 0; } sketch-pad sketch-tempo output { min-width: 1.8rem; } sketch-pad sketch-tempo output small { display: none; } sketch-pad sketch-tools button { width: 44px; height: 44px; } }
 sketch-pad sketch-stage { position: relative; flex: 1 1 0; min-height: 3.5rem; display: flex; flex-direction: column; }
 sketch-pad sketch-stage piano-roll { flex: 1 1 0; min-height: 0; }
+/* the other view of the same clip: it takes the roll's box, so switching moves nothing */
+sketch-pad sketch-stage note-fall { flex: 1 1 0; min-height: 0; }
+/* as the page's tool, its columns run edge to edge like the keys under them */
+sketch-pad[data-slot="tool"] sketch-stage note-fall { margin-inline: calc(-1 * var(--band-pad-x, 0px)); }
+sketch-pad sketch-stage [hidden] { display: none; }
+sketch-pad sketch-tools button[aria-pressed="true"] { background: var(--color-bg-2, #0001); }
 sketch-pad sketch-count { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; font-size: clamp(4rem, 20vmin, 9rem); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--color-accent, teal); text-shadow: 0 0 0.5rem var(--color-bg, white); }
 sketch-pad sketch-count[hidden] { display: none; }
 sketch-pad sketch-count[beat] { animation: sketch-beat 0.25s ease-out; }
@@ -154,12 +163,14 @@ export default class SketchPad extends HTMLElement {
 					<button type="button" name="delete" aria-label="${ui("sketch_delete")}" title="${ui("sketch_delete")}">${icon("trash")}</button>
 				</span>
 				<span>
+					<button type="button" name="view" aria-pressed="false" aria-label="${ui("sketch_view_fall")}" title="${ui("sketch_view_fall")}">${icon("fall")}</button>
 					<button type="button" name="undo" aria-label="${ui("sketch_undo")}" title="${ui("sketch_undo")}" aria-keyshortcuts="Control+Z Meta+Z">${icon("undo")}</button>
 					<button type="button" name="list" aria-expanded="false" aria-controls="${(this._id ||= "sketch-list-" + Math.random().toString(36).slice(2, 8))}">${icon("list")}</button>
 				</span>
 			</sketch-tools>
 			<sketch-stage>
 				<piano-roll edit rows="pitch"></piano-roll>
+				<note-fall direction="down" hidden></note-fall>
 				<sketch-count hidden aria-hidden="true"></sketch-count>
 			</sketch-stage>
 			<sketch-list id="${this._id}" hidden><ol></ol><button type="button" name="add">${ui("sketch_add")}</button></sketch-list>`;
@@ -172,6 +183,9 @@ export default class SketchPad extends HTMLElement {
 		this.$noteTools = $('span[name="note"]');
 		this.$status = $(":scope > output");
 		this.$roll = $("piano-roll");
+		this.$fall = $("note-fall");
+		this.$view = $('[name="view"]');
+		this.$view.addEventListener("click", () => this.setView(this.$fall.hidden ? "fall" : "roll"));
 		this.$count = $("sketch-count");
 		this.$listBtn = $('[name="list"]');
 		this.$listBox = $("sketch-list");
@@ -337,6 +351,38 @@ export default class SketchPad extends HTMLElement {
 		}
 		return { low: Math.max(0, low), high: Math.min(127, high) };
 	}
+	/* the roll or the notes falling onto the keys: one clip, two views in one box */
+	setView(view) {
+		const fall = view === "fall";
+		this.$fall.hidden = !fall;
+		this.$roll.hidden = fall;
+		this.$view.setAttribute("aria-pressed", String(fall));
+		fall ? this.setAttribute("view", "fall") : this.removeAttribute("view");
+		if (fall) this.selected = -1;
+		this.show();
+	}
+	/* the falling view: the clip coming down (looped far enough ahead), or, while recording, what you play rising */
+	showFall(ms) {
+		if (this.$fall.hidden) return;
+		const f = this.$fall;
+		if (this.recording || this.counting) {
+			f.setAttribute("direction", "up");
+			f.notes = [...(this.played || []), ...[...(this.held || [])].map(([midi, h]) => ({ midi, on: h.on, vel: h.vel }))];
+			f.time = ms;
+			return;
+		}
+		f.setAttribute("direction", "down");
+		const c = this.clip;
+		const loop = this.timeOf(c.steps * c.bars) * 1000;
+		if (this._fallFor !== this.clip) {
+			this._fallFor = this.clip;
+			const once = timed(c);
+			const copies = Math.ceil(5000 / loop) + 1;
+			this._fallNotes = Array.from({ length: copies }, (_, i) => once.map((n) => ({ ...n, on: n.on + i * loop, off: n.off + i * loop }))).flat();
+			f.notes = this._fallNotes;
+		}
+		f.time = ms == null ? 0 : ms % loop;
+	}
 	/* centre: scroll the roll to the notes (after a recording, or a clip that just came in) */
 	show(centre = false) {
 		const c = this.clip;
@@ -354,6 +400,7 @@ export default class SketchPad extends HTMLElement {
 		this.toggleAttribute("empty", !c.notes.length);
 		this.showTools();
 		this.showList();
+		if (!this.playing) this.showFall(this.recording || this.counting ? 0 : null);
 		if (centre) requestAnimationFrame(() => this.$roll.centre());
 	}
 	showTools() {
@@ -453,6 +500,7 @@ export default class SketchPad extends HTMLElement {
 		}
 		this.$count.hidden = true;
 		this.$roll.removeAttribute("step");
+		if (this.$fall) this.showFall(null);
 		this.press(this.$play, false, "play", "sketch_play");
 		this.press(this.$record, false, "record", "sketch_record");
 		this.showTools();
@@ -545,6 +593,7 @@ export default class SketchPad extends HTMLElement {
 		if (e.type === "noteon") this.held.set(midi, { on: at, vel: Number(d.velocity) || VEL });
 		this._lastMidi = midi;
 		this.drawTake(at);
+		this.showFall(at);
 	}
 	/* what's been played so far, as the clip */
 	take(at) {
@@ -591,6 +640,7 @@ export default class SketchPad extends HTMLElement {
 			}
 			const step = Math.floor(at / (this.stepSec * 1000));
 			if (step >= MAX_BARS * this.clip.steps) return this.stopRecording(true);
+			this.showFall(at);
 			if (String(step) !== this.$roll.getAttribute("step")) {
 				this.drawTake(at);
 				this.$roll.setAttribute("step", step);
@@ -602,6 +652,7 @@ export default class SketchPad extends HTMLElement {
 			const heard = this.ctx.currentTime - (this.ctx.outputLatency || 0);
 			const step = Math.floor((heard - this.t0) / this.stepSec);
 			this.$roll.setAttribute("step", step < 0 ? -1 : step % total);
+			this.showFall(Math.max(0, heard - this.t0) * 1000);
 		}
 	}
 	stopRecording(full = false) {

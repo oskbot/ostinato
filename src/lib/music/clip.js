@@ -181,6 +181,17 @@ export const quantise = (played, { bpm = 90, steps = 16, beats = 4 } = {}) => {
 	return notes;
 };
 
+/*
+  A clip back to notes in time, quantise's way round: [{ midi, on, off, vel }]
+  in ms from its start, swing and tempo applied. What <note-fall> draws, so a
+  clip and a free-time performance go through one view. In the clip's order.
+*/
+export const timed = (clip) => {
+	const c = tidy(clip);
+	const ms = (step) => (beatOf(step, c) * 60000) / c.bpm;
+	return c.notes.map((n) => ({ midi: n.midi, on: ms(n.step), off: ms(n.step + n.len), vel: n.vel ?? VEL }));
+};
+
 /* when a step sounds, in beats from the start: swing moves the off-beat half of each beat */
 export const beatOf = (step, { beats = 4, steps = 16, swing = 0.5 } = {}) => {
 	const per = steps / beats;
