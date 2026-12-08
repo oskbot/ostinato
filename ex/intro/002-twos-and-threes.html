@@ -8,6 +8,8 @@
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<link rel="icon" href="../../favicon.svg" />
+		<!-- said what you play on: the dock will open its keys on pages that play (piano-app.css keeps their room) -->
+		<script>try { if (localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
 		<link href="../../_app/immutable/entry/start.CpMobnBJ.js" rel="modulepreload">
 		<link href="../../_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
@@ -16,8 +18,8 @@
 		<link href="../../_app/immutable/chunks/B2CRzqpY.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/B1YVMW9v.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../../_app/immutable/entry/app.TgiXPx1r.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/0.DDQyWW8c.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.DptvMF-c.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.CMW6ytE4.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/o9pFVsbF.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/CgxoxcMc.js" rel="modulepreload">
@@ -36,7 +38,7 @@
 		<link href="../../_app/immutable/assets/content.bcQwLo2j.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/progress.DK2ZIIO-.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/SearchResult.CJp1V2OT.css" rel="stylesheet">
-		<link href="../../_app/immutable/assets/0.Buler-Su.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/0.UdZC24vP.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/2.CXROIoxq.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
@@ -46,17 +48,17 @@ an <strong><strong>octave</strong></strong>. The piano is the same twelve notes,
 			
 			<script>
 				{
-					__sveltekit_1ycndj = {
+					__sveltekit_8tarh = {
 						base: new URL("../..", location).pathname.slice(0, -1),
-						version: "1796749263987",
+						version: "1796749283772",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../../_app/immutable/entry/start.CpMobnBJ.js").then(async (kit) => {
-						kit.init(__sveltekit_1ycndj);
-						const app = await import("../../_app/immutable/entry/app.TgiXPx1r.js");
+						kit.init(__sveltekit_8tarh);
+						const app = await import("../../_app/immutable/entry/app.DptvMF-c.js");
 						kit.start(app, element, {
 							node_ids: [0, 2],
 							data: [null,null],
