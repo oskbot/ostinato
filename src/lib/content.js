@@ -15,6 +15,7 @@ export const pages = [
 		path: toPath(file),
 		file,
 		title: metadata[file]?.title || toPath(file).split("/").at(-1),
+		description: metadata[file]?.description || "",
 	})),
 	...Object.entries(lessons).map(([file, lesson]) => ({ path: toPath(file), file, title: pick(lesson.title), lesson })),
 ];

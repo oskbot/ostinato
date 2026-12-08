@@ -121,7 +121,7 @@
 	afterNavigate(() => document.getElementById("site-menu")?.close?.());
 
 	// where you are: the places above this page, each a way back up
-	const NAMES = { ex: "Lessons", library: "Library", chords: "Chords", scales: "Scales", intervals: "Intervals", docs: "Docs", components: "Components", info: "About" };
+	const NAMES = { search: "Search", ex: "Lessons", library: "Library", chords: "Chords", scales: "Scales", intervals: "Intervals", docs: "Docs", components: "Components", info: "About" };
 	const PLACES = ["library", "library/chords", "library/scales", "library/intervals"];
 	const crumbs = $derived.by(() => {
 		const root = resolve("/").replace(/\/$/, "");
@@ -164,6 +164,9 @@
 >
 <dialog id="site-menu" closedby="any" aria-labelledby="site-menu-title" onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
 <header><h2 id="site-menu-title">Menu</h2><button name="close" type="button" onclick={closeMenu} aria-label="Close" title="Close">{@html icon("close")}</button></header>
+<form role="search" action={resolve("/search")} method="get"
+	><input type="search" name="query" placeholder="Search" aria-label="Search" autocomplete="off" enterkeyhint="search" /></form
+>
 <nav aria-label="ostinato">
 	{#each menu as [label, href, full]}
 		<a href={resolve(href)} data-full={full ? "" : undefined} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
@@ -229,6 +232,18 @@
 		.found { animation: none; }
 	}
 	/* the menu: the shared dialog look (ui.css) */
+	#site-menu > form { flex: none; padding-bottom: 0.2rem; }
+	#site-menu > form input {
+		width: 100%;
+		min-height: 3rem;
+		padding: 0 1rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
+		background: var(--color-surface);
+		color: inherit;
+		font: inherit;
+		font-size: 1.1rem;
+	}
 	#site-menu > nav {
 		display: flex;
 		flex-direction: column;
