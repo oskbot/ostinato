@@ -1,27 +1,28 @@
-// Open every route at phone sizes and report anything that makes a page scroll sideways
-// or sticks out past the screen (ignoring things inside their own horizontal scroller).
-// Usage: node tools/sweep.mjs <base-url> [routes-file | -] [widths, default 320,360,390,430]
-// Routes: one path per line ("" is home); without a file (or with - or ""), every page in the
-// repo's build/ (run `npx vite build` first). Disabled inputs don't count as tap targets.
-import { spawn } from "node:child_process";
+// Open pages at phone sizes and report anything that makes a page scroll sideways
+// or sticks out past the screen (ignoring things inside their own horizontal scroller),
+// and tap targets under 24px (disabled inputs don't count).
+// Usage: node tools/sweep.mjs <base-url> [routes] [widths, default 320,360,390,430]
+// routes: - or "" (or nothing): every page in this checkout's build/ (`npx vite build` first);
+//         changed: the pages your branch changed since jamal-chords (committed or not), plus a
+//                  few that show the shared parts (home, library, a chord, a lesson, docs, search);
+//         a file with one path per line ("" is home); or paths with commas: "/,library,docs/keys".
+// TABS=6 pages at a time (default 6): every page at 320,390 takes about a minute.
 import fs from "node:fs";
-import os from "node:os";
-const [base, file, widths = "320,360,390,430"] = process.argv.slice(2);
-const build = new URL("../build/", import.meta.url).pathname;
-const routes = file && file !== "-"
-	? fs.readFileSync(file, "utf8").split("\n").filter((l, i, a) => i < a.length - 1 || l)
-	: fs.globSync("**/*.html", { cwd: build }).map((f) => f.replace(/\.html$/, "").replace(/(^|\/)index$/, "")).sort();
-const bin = fs.globSync(os.homedir() + "/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell")[0];
-const port = Number(process.env.CDP_PORT) || 9400 + Math.floor(Math.random() * 2000);
-const chrome = spawn(bin, [`--remote-debugging-port=${port}`, `--user-data-dir=/tmp/cdp-${port}`, "--no-sandbox", "about:blank"], { stdio: "ignore" });
+import { execFileSync } from "node:child_process";
+import { chrome } from "./chrome.mjs";
+const [base, which = "-", widths = "320,360,390,430"] = process.argv.slice(2);
+const repo = new URL("..", import.meta.url).pathname;
+const all = () => fs.globSync("**/*.html", { cwd: repo + "build" }).map((f) => f.replace(/\.html$/, "").replace(/(^|\/)index$/, "")).sort();
+const changed = () => {
+	const git = (...a) => execFileSync("git", a, { cwd: repo, encoding: "utf8" }).trim();
+	const files = git("diff", "--name-only", git("merge-base", "jamal-chords", "HEAD")).split("\n").concat(git("ls-files", "--others", "--exclude-standard").split("\n")).filter(Boolean);
+	const pages = files.map((f) => f.match(/^src\/content\/(.+)\.(md|json)$/)?.[1].replace(/(^|\/)index$/, "") ?? f.match(/^src\/routes\/(.*?)\/?\+page\.svelte$/)?.[1].replace(/\/?\[.*$/, ""));
+	const known = new Set(all());
+	return [...new Set(["", "library", "library/chords/Am", "ex/intro/001-make-a-sound", "docs", "search", ...pages.filter((p) => p != null)])].filter((p) => known.has(p));
+};
+const routes = !which || which === "-" ? all() : which === "changed" ? changed() : fs.existsSync(which) ? fs.readFileSync(which, "utf8").split("\n").filter((l, i, a) => i < a.length - 1 || l) : which.split(",").map((r) => r.replace(/^\//, ""));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let target;
-for (let i = 0; i < 50 && !target; i++) { await sleep(200); try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page"); } catch {} }
-const ws = new WebSocket(target.webSocketDebuggerUrl);
-await new Promise((r) => (ws.onopen = r));
-let id = 0; const pending = new Map();
-ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) pending.get(d.id)(d), pending.delete(d.id); };
-const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const browser = await chrome();
 const probe = `(() => {
   const W = innerWidth, out = [];
   for (const el of [document.documentElement, document.body, document.querySelector("#content")]) if (el && el.scrollWidth > el.clientWidth + 1) out.push((el.id||el.tagName) + " scrolls " + el.scrollWidth);
@@ -31,15 +32,29 @@ const probe = `(() => {
   if (small) out.push(small + " tap targets under 24px");
   return out;
 })()`;
-let bad = 0;
-for (const w of widths.split(",").map(Number)) {
-	await send("Emulation.setDeviceMetricsOverride", { width: w, height: 800, deviceScaleFactor: 1, mobile: true });
-	for (const r of routes) {
-		await send("Page.navigate", { url: base + "/" + r });
-		await sleep(900);
-		const v = (await send("Runtime.evaluate", { expression: probe, returnByValue: true })).result?.result?.value || ["?"];
-		if (v.length) { bad++; console.log(w, "/" + r, "\n   " + v.join("\n   ")); }
+const jobs = widths.split(",").map(Number).flatMap((w) => routes.map((r) => [w, r]));
+const found = [];
+const worker = async () => {
+	const tab = await browser.tab();
+	let loaded = () => {};
+	tab.on((d) => d.method === "Page.loadEventFired" && loaded());
+	await tab.send("Page.enable");
+	let width;
+	for (let job; (job = jobs.shift()); ) {
+		const [w, r] = job;
+		if (w !== width) await tab.send("Emulation.setDeviceMetricsOverride", { width: (width = w), height: 800, deviceScaleFactor: 1, mobile: true });
+		// loaded, then a moment for the components to settle
+		const load = new Promise((r) => ((loaded = r), setTimeout(r, 15000)));
+		await tab.send("Page.navigate", { url: base + "/" + r });
+		await load;
+		await sleep(700);
+		const v = (await tab.send("Runtime.evaluate", { expression: probe, returnByValue: true })).result?.result?.value || ["?"];
+		if (v.length) found.push([w, r, v]);
 	}
-}
-console.log(bad ? `${bad} problems` : "all clean");
-ws.close(); chrome.kill();
+};
+const n = jobs.length;
+await Promise.all(Array.from({ length: Math.min(Number(process.env.TABS) || 6, n) }, worker));
+for (const [w, r, v] of found.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]))) console.log(w, "/" + r, "\n   " + v.join("\n   "));
+console.log(found.length ? `${found.length} problems in ${n} page views` : `all clean, ${n} page views`);
+await browser.close();
+process.exit(found.length ? 1 : 0);

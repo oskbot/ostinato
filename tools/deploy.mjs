@@ -1,9 +1,10 @@
 // Land jamal-chords: one deploy at a time, from a clean main checkout to the live site.
-// Usage: node tools/deploy.mjs "<who: your thread or name>" [branch]
+// Usage: node tools/deploy.mjs [branch] ["<who: your thread or name>"], in either order
+//   (an argument that names a local branch is the branch; who defaults to the branch)
 // Takes a lock (waits, says who holds it); refuses a dirty or mid-merge main checkout;
 // merges the branch, if given, into jamal-chords (on a conflict: aborts, says which files);
-// runs ava; pushes oskbot main+sveltekit; builds HEAD with BASE_PATH=/ostinato in its own
-// temporary worktree (never the shared build/); puts it on gh-pages via /tmp/ghp, synced from
+// runs ava; builds HEAD with BASE_PATH=/ostinato in its own temporary worktree (never the
+// shared build/); only then pushes oskbot main+sveltekit and puts the build on gh-pages via /tmp/ghp, synced from
 // the remote first; then waits until https://oskbot.github.io/ostinato/version.txt shows the sha.
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -12,8 +13,10 @@ const MAIN = process.env.OSTINATO_MAIN || "/home/osk/piano/sctlib-piano";
 const PAGES = "/tmp/ghp", LOCK = "/tmp/ostinato-deploy.lock", HOLDER = LOCK + ".holder";
 const REMOTE = "https://github.com/oskbot/ostinato.git", LIVE = "https://oskbot.github.io/ostinato/";
 const AUTH = ["-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential"];
-const who = process.argv[2] || process.env.USER, branch = process.argv[3];
+const isBranch = (b) => b && b !== "jamal-chords" && !spawnSync("git", ["show-ref", "-q", "--verify", `refs/heads/${b}`], { cwd: MAIN }).status;
+const args = process.argv.slice(2), branch = args.find(isBranch), who = args.find((a) => a !== branch) || branch || process.env.USER;
 const say = (...a) => console.log("deploy:", ...a);
+if (args.length > 1 && !branch) (say(`no local branch among: ${args.join(", ")}`), process.exit(1));
 const run = (cmd, args, cwd = MAIN) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim();
 const git = (args, cwd = MAIN) => run("git", args, cwd);
 
@@ -44,26 +47,30 @@ if (branch) {
 		process.exit(1);
 	}
 	say(`merged ${branch}`);
-}
+} else say("no branch given: landing jamal-chords as it is");
 const sha = git(["rev-parse", "--short=7", "HEAD"]);
 say(`landing ${sha} (${git(["log", "-1", "--format=%s"])})`);
-try { run("npx", ["ava"]); } catch {
+// tests and the build first: nothing is pushed unless both pass
+let tmp;
+const fail = (what) => {
+	if (tmp) git(["worktree", "remove", "--force", tmp]);
 	if (branch) git(["reset", "-q", "--hard", before]);
-	say(`tests fail${branch ? `; took ${branch} back out, jamal-chords is as it was` : ""}`);
+	say(`${what}${branch ? `; took ${branch} back out, jamal-chords is as it was` : ""}`);
 	process.exit(1);
-}
-git([...AUTH, "push", "-q", "oskbot", "HEAD:main", "HEAD:sveltekit"]);
-say("pushed main and sveltekit");
+};
+try { run("npx", ["ava"]); } catch { fail("tests fail"); }
 
 // build HEAD in a throwaway worktree, so nobody's build/ or .svelte-kit is touched
-const tmp = fs.mkdtempSync("/tmp/ostinato-build-");
+tmp = fs.mkdtempSync("/tmp/ostinato-build-");
 try {
 	git(["worktree", "add", "-q", "--detach", tmp, sha]);
 	fs.symlinkSync(`${MAIN}/node_modules`, `${tmp}/node_modules`);
-	execFileSync("npx", ["vite", "build"], { cwd: tmp, env: { ...process.env, BASE_PATH: "/ostinato" }, stdio: "ignore" });
-	if (!fs.existsSync(`${tmp}/build/ex.html`)) throw new Error("build has no ex.html");
+	try { execFileSync("npx", ["vite", "build"], { cwd: tmp, env: { ...process.env, BASE_PATH: "/ostinato" }, stdio: "ignore" }); } catch {}
+	if (!fs.existsSync(`${tmp}/build/ex.html`)) fail("the build fails (npx vite build)");
 	fs.writeFileSync(`${tmp}/build/version.txt`, sha + "\n");
 
+	git([...AUTH, "push", "-q", "oskbot", "HEAD:main", "HEAD:sveltekit"]);
+	say("pushed main and sveltekit");
 	git(["fetch", "-q", REMOTE, "gh-pages"], PAGES);
 	git(["reset", "-q", "--hard", "FETCH_HEAD"], PAGES);
 	for (const f of fs.readdirSync(PAGES)) if (f !== ".git") fs.rmSync(`${PAGES}/${f}`, { recursive: true, force: true });

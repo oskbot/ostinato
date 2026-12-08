@@ -1,5 +1,6 @@
 // Drive headless chrome over CDP: open a page, run JS, optionally screenshot.
 // Usage: node tools/check.mjs <url> "<async js body, return a value>" [screenshot.png]
+//    or: node tools/check.mjs <url> body.js [screenshot.png]   (the body read from a file)
 // Env, all optional, applied in this order after the page loads (2.5 s):
 //   SIZE=390x844   viewport (default 1000x1400; MOBILE=1 alone gives 390x844 and mobile emulation)
 //   VIEWPORT=1     screenshot only the viewport, not the full page
@@ -9,38 +10,23 @@
 //                  pipeline: a plain letter types into a focused field or plays the piano;
 //                  modifiers Control (or Ctrl), Meta (or Cmd), Alt, Shift.
 //                  Accesskeys (Alt+letter) do NOT fire over CDP: test those by hand.
-//   CDP_PORT=9xxx  fixed debugging port (default random)
 // Exceptions and console errors print after the result.
-import { spawn } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
+import { chrome } from "./chrome.mjs";
 
-const [url, expr, shot] = process.argv.slice(2);
+const [url, body, shot] = process.argv.slice(2);
+const expr = /\.m?js$/.test(body) && fs.existsSync(body) ? fs.readFileSync(body, "utf8") : body;
 const MOBILE = !!process.env.MOBILE;
 const [W, H] = process.env.SIZE ? process.env.SIZE.split("x").map(Number) : MOBILE ? [390, 844] : [1000, 1400];
-const bin = fs.globSync(os.homedir() + "/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell")[0];
-const port = Number(process.env.CDP_PORT) || 9400 + Math.floor(Math.random() * 2000);
-const chrome = spawn(bin, [`--remote-debugging-port=${port}`, `--user-data-dir=/tmp/cdp-${port}`, "--no-sandbox", "--autoplay-policy=no-user-gesture-required", `--window-size=${W},${H}`, "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let ws;
+const browser = await chrome(["--autoplay-policy=no-user-gesture-required", `--window-size=${W},${H}`]);
 try {
-	let target;
-	for (let i = 0; i < 50 && !target; i++) {
-		await sleep(200);
-		try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page"); } catch {}
-	}
-	ws = new WebSocket(target.webSocketDebuggerUrl);
-	await new Promise((r) => (ws.onopen = r));
-	let id = 0;
-	const pending = new Map();
+	const { send, on } = await browser.tab();
 	const logs = [];
-	ws.onmessage = (m) => {
-		const d = JSON.parse(m.data);
-		if (d.id && pending.has(d.id)) pending.get(d.id)(d), pending.delete(d.id);
+	on((d) => {
 		if (d.method === "Runtime.exceptionThrown") logs.push("EXC " + d.params.exceptionDetails.exception?.description);
 		if (d.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(d.params.type)) logs.push(d.params.type + " " + d.params.args.map((a) => a.value ?? a.description).join(" "));
-	};
-	const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+	});
 	await send("Runtime.enable");
 	await send("Page.enable");
 	await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: MOBILE });
@@ -78,6 +64,6 @@ try {
 		fs.writeFileSync(shot, Buffer.from(s.result.data, "base64"));
 	}
 } finally {
-	ws?.close();
-	chrome.kill();
+	await browser.close();
+	process.exit();
 }
