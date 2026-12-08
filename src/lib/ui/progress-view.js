@@ -43,7 +43,7 @@ export default class ProgressView extends HTMLElement {
 		this.$text.textContent = " " + ui("progress_done", { n: done, of: total });
 		let over = this.querySelector('[name="over"]');
 		if (done && !over) {
-			over = Object.assign(document.createElement("p"), { lang });
+			over = Object.assign(document.createElement("p"), { lang: pageLang() });
 			over.setAttribute("name", "over");
 			over.setAttribute("data-ui", "");
 			const btn = Object.assign(document.createElement("button"), { type: "button", textContent: ui("start_over") });
