@@ -10,6 +10,7 @@ const ICONS = {
 	right: '<path d="m9 18 6-6-6-6"/>',
 	minus: '<path d="M5 12h14"/>',
 	plus: '<path d="M5 12h14"/> <path d="M12 5v14"/>',
+	close: '<path d="M18 6 6 18"/> <path d="m6 6 12 12"/>',
 	more: '<circle cx="12" cy="12" r="1"/> <circle cx="19" cy="12" r="1"/> <circle cx="5" cy="12" r="1"/>',
 	play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
 	piano: '<path d="M10 13v4"/> <path d="M14 13v4"/> <path d="M18 13v4"/> <path d="M2 13h20"/> <path d="M22 11.5A3.5 3.5 0 0 0 18.5 8a3.52 3.52 0 0 1-3.173-2A7 7 0 0 0 2 9v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z"/> <path d="M6 13v4"/>',

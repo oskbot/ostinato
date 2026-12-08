@@ -33,7 +33,6 @@
 	<meta name="ostinato:notes" content={[...buildScale(scale.id, "C").notes, "C"].join(" ")} />
 </svelte:head>
 
-<p class="step"><a href={resolve("/library")}>Library</a> · <a href={resolve("/library/scales")}>scales</a> · {scale.family}</p>
 <scale-view scale={scale.id} {root}></scale-view>
 
 <p>{scale.about}</p>
@@ -79,16 +78,6 @@
 </nav>
 
 <style>
-	.step {
-		margin: 0 0 0.5rem;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--color-text-info);
-	}
-	.step a {
-		color: inherit;
-	}
 	.aka {
 		color: var(--color-text-info);
 		font-size: 0.9rem;

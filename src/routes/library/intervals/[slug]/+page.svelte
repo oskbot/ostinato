@@ -21,7 +21,6 @@
 	<meta name="ostinato:notes" content={n.names.join(" ")} />
 </svelte:head>
 
-<p class="step"><a href={resolve("/library")}>Library</a> · <a href={resolve("/library/intervals")}>intervals</a> · {iv.semis} half steps</p>
 <h1>{iv.name}</h1>
 <p class="mood">{iv.mood}</p>
 
@@ -53,16 +52,6 @@
 </nav>
 
 <style>
-	.step {
-		margin: 0 0 0.5rem;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--color-text-info);
-	}
-	.step a {
-		color: inherit;
-	}
 	h1 {
 		margin-bottom: 0;
 	}

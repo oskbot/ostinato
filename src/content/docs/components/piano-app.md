@@ -7,11 +7,11 @@ The instrument dock: thumb-sized keys across the full width of the screen, a bar
 
 ```html
 <piano-app>
-  <button name="menu" popovertarget="site-menu">☰</button>
+  <p><a href="/docs/midi">Help with MIDI keyboards</a></p>
 </piano-app>
 ```
 
-Buttons you put inside start its bar; anything else joins the end of its settings.
+Buttons you put inside join its bar; a paragraph becomes the footer of its settings; anything else joins the end of its settings. The settings are a modal dialog in the site's shared dialog look: a header with a title and ✕, a scrolling middle, a footer.
 
 ## Attributes
 

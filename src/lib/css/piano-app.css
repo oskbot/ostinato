@@ -81,28 +81,9 @@ piano-app[folded] piano-vst {
 }
 /* ⚙ the piano's settings, above the keys: octave, sound, MIDI, computer keys */
 /* a modal dialog: the page dims behind it; Escape or a tap outside closes it */
-piano-app dialog[name="settings"] {
-	inset: auto 0 calc(0.5rem + env(safe-area-inset-bottom)) 0;
-	width: min(100% - 1rem, 34rem);
-	max-width: none;
-	max-height: min(80dvh, 40rem);
-	margin: 0 auto;
-	padding: 0;
-	border: 0;
-	border-radius: 1rem;
-	background: var(--color-piano);
-	color: var(--color-note-white);
-	overflow-y: auto;
-	overscroll-behavior: contain;
-}
-piano-app dialog[name="settings"]::backdrop {
-	background: rgb(0 0 0 / 0.6);
-}
 piano-app form[name="settings"] {
 	display: grid;
 	gap: 0.2rem;
-	padding: 0.4rem 0.9rem 0.6rem;
-	animation: settings-in 180ms var(--ease-spring, ease-out);
 	font-size: 0.9rem;
 	user-select: text;
 	-webkit-user-select: text;
@@ -116,8 +97,8 @@ piano-app form[name="settings"] > * {
 	margin: 0;
 	padding: 0.4rem 0;
 	border: 0;
-	border-top: 1px solid rgb(255 255 255 / 0.12);
-	color: var(--color-note-white);
+	border-top: 1px solid var(--color-bg-2);
+	color: inherit;
 }
 piano-app form[name="settings"] > :first-child { border-top: 0; }
 piano-app form[name="settings"] legend {
@@ -131,7 +112,7 @@ piano-app form[name="settings"] button {
 	min-height: 2.75rem;
 	border: 0;
 	border-radius: var(--radius);
-	background: var(--color-piano-2);
+	background: var(--color-bg-2);
 	color: inherit;
 	font: inherit;
 }
@@ -165,7 +146,7 @@ piano-app kbd {
 	min-width: 1.6em;
 	padding: 0.05rem 0.4rem;
 	border-radius: 0.3rem;
-	background: rgb(255 255 255 / 0.15);
+	background: var(--color-bg-2);
 	font: 600 0.85rem ui-monospace, monospace;
 	text-align: center;
 }
@@ -275,8 +256,7 @@ piano-app output[name="transpose"] {
 }
 piano-app form[name="settings"] button[hidden] { display: none; }
 
-@keyframes settings-in { from { opacity: 0; translate: 0 0.6rem; scale: 0.98; } }
-@media (prefers-reduced-motion: reduce) { piano-app form[name="settings"] { animation: none; } }
+
 /* narrow: the label sits on its own line, the controls keep one row */
 @media (max-width: 30rem) {
 	piano-app form[name="settings"] legend { float: none; width: 100%; }

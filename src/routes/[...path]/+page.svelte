@@ -76,7 +76,7 @@
 
 {#if steps}
 	<p class="step">
-		{steps.folder} · step {steps.n} of {steps.of}
+		Step {steps.n} of {steps.of}
 		{#if done}<span class="done">✓ done</span>{/if}
 	</p>
 {/if}

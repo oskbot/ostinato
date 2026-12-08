@@ -89,7 +89,7 @@ export default class PianoApp extends HTMLElement {
 		this._timers?.forEach(clearTimeout);
 	}
 	build() {
-		// buttons you put inside (a menu button, say) start the bar, the rest joins the settings
+		// buttons you put inside join the bar, the rest joins the settings
 		const own = [...this.children];
 		this.innerHTML = `
 			<menu>
@@ -98,7 +98,9 @@ export default class PianoApp extends HTMLElement {
 				<button name="fold" type="button" title="Hide the keys" aria-label="Hide the keys" accesskey="h"></button>
 				<button name="sound" type="button" title="Piano settings" aria-label="Piano settings" aria-expanded="false" accesskey="s">${icon("settings")}</button>
 			</menu>
-			<dialog name="settings" aria-label="Piano settings" closedby="any"><form name="settings" method="dialog">
+			<dialog name="settings" aria-labelledby="piano-settings-title" closedby="any">
+			<header><h2 id="piano-settings-title">Piano settings</h2><button name="close" type="button" aria-label="Close" title="Close">${icon("close")}</button></header>
+			<form name="settings" method="dialog">
 				<fieldset name="octave">
 					<legend>Octave</legend>
 					<button name="down" type="button" title="Lower octave" aria-label="Lower octave" accesskey=",">${icon("left")}</button>
@@ -112,7 +114,9 @@ export default class PianoApp extends HTMLElement {
 					<button name="raise" type="button" title="Transpose up" aria-label="Transpose up">${icon("plus")}</button>
 					<button name="reset" type="button" title="Back to C" aria-label="Back to C">C</button>
 				</fieldset>
-			</form></dialog>`;
+			</form>
+			<footer></footer>
+			</dialog>`;
 		// on the right, first of the buttons, under the thumb
 		this.querySelector("menu > output").after(...own.filter((el) => el.localName === "button"));
 		this.$settings = this.querySelector('form[name="settings"]');
@@ -120,6 +124,7 @@ export default class PianoApp extends HTMLElement {
 		this.$settings.addEventListener("submit", (e) => e.preventDefault());
 		// Escape, or a tap on the backdrop (where closedby isn't known yet), closes it
 		this.$dialog.addEventListener("close", () => this.removeAttribute("settings"));
+		this.$dialog.querySelector('[name="close"]').addEventListener("click", () => this.$dialog.close());
 		this.$dialog.addEventListener("click", (e) => {
 			if (e.target !== this.$dialog) return;
 			const r = this.$dialog.getBoundingClientRect();
@@ -142,7 +147,9 @@ export default class PianoApp extends HTMLElement {
 		this.append(this.$vst);
 		// the synth's sound picker and the MIDI picker show in the settings
 		const settle = () => {
-			this.$settings.append(...[this.$vst.$pianoAudio, this.$vst.$pianoMidi].filter(Boolean), ...this.$extra);
+			// a paragraph you put inside (help links, say) is the footer; the rest are settings
+			this.$settings.append(...[this.$vst.$pianoAudio, this.$vst.$pianoMidi].filter(Boolean), ...this.$extra.filter((el) => el.localName !== "p"));
+			this.$dialog.querySelector("footer").append(...this.$extra.filter((el) => el.localName === "p"));
 			this.showOctave();
 		};
 		this.$vst.$pianoAudio ? settle() : customElements.whenDefined("piano-vst").then(() => requestAnimationFrame(settle));

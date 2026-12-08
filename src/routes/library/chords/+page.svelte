@@ -12,7 +12,6 @@
 	<meta name="description" content="Three or four notes played together. Every chord the lessons use, to see, hear and play." />
 </svelte:head>
 
-<p class="step"><a href={resolve("/library")}>Library</a> · chords</p>
 <h1>Chords</h1>
 <p>Three or four notes played together. Hold one on the keys, anywhere in the app, and it lights up here.</p>
 
@@ -27,16 +26,6 @@
 </ul>
 
 <style>
-	.step {
-		margin: 0 0 0.5rem;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--color-text-info);
-	}
-	.step a {
-		color: inherit;
-	}
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));

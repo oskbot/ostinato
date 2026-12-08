@@ -24,7 +24,6 @@
 
 <svelte:head><title>Scales · ostinato</title></svelte:head>
 
-<p class="step"><a href={resolve("/library")}>Library</a> · scales</p>
 <h1>Scales</h1>
 <p>A scale is a set of notes a piece of music lives in. Here they all start on C so you can compare them; open one to hear it and move it to any key.</p>
 
@@ -59,16 +58,6 @@
 {/each}
 
 <style>
-	.step {
-		margin: 0 0 0.5rem;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--color-text-info);
-	}
-	.step a {
-		color: inherit;
-	}
 	.finder {
 		padding: 0.8rem 1rem;
 		border-radius: var(--radius);

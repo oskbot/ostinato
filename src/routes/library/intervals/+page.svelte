@@ -13,7 +13,6 @@
 	<meta name="description" content="The distance between two notes, counted in keys. Every chord and scale is built from them." />
 </svelte:head>
 
-<p class="step"><a href={resolve("/library")}>Library</a> · intervals</p>
 <h1>Intervals</h1>
 <p>The distance between two notes, counted in half steps: every key, black and white, from one note to the next. Chords and scales are made of them, so once your ear knows these, it knows a lot. Play two notes together and the interval between them lights up here.</p>
 
@@ -28,16 +27,6 @@
 </ul>
 
 <style>
-	.step {
-		margin: 0 0 0.5rem;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--color-text-info);
-	}
-	.step a {
-		color: inherit;
-	}
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));

@@ -15,7 +15,6 @@
 	<meta name="ostinato:notes" content={chord.notes.join(" ")} />
 </svelte:head>
 
-<p class="step"><a href={resolve("/library")}>Library</a> · <a href={resolve("/library/chords")}>chords</a></p>
 <chord-view name={chord.symbol}></chord-view>
 
 <p>{chord.about}</p>
@@ -41,16 +40,6 @@
 </nav>
 
 <style>
-	.step {
-		margin: 0 0 0.5rem;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--color-text-info);
-	}
-	.step a {
-		color: inherit;
-	}
 	.more {
 		display: flex;
 		justify-content: space-between;

@@ -43,8 +43,12 @@ piano-app:not([folded]) piano-vst {
 @keyframes dock-in {
 	from { transform: translateY(1.5rem); opacity: 0; }
 }
-piano-app dialog[name="settings"][open] {
-	animation: fade-down 200ms var(--ease-out);
+/* every modal dialog comes forward, from where it'll sit */
+dialog:modal {
+	animation: dialog-in 180ms var(--ease-out);
+}
+@keyframes dialog-in {
+	from { opacity: 0; scale: 0.97; }
 }
 @keyframes fade-down {
 	from { transform: translateY(-0.4rem); opacity: 0; }

@@ -5,6 +5,7 @@
 	import { afterNavigate, onNavigate, goto } from "$app/navigation";
 	import { onMount } from "svelte";
 	import { icon } from "#lib/ui/icons.js";
+	import { pages, STAGES, tidyTitle } from "#lib/content.js";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
 	onMount(() => import("#lib/register.js"));
@@ -118,29 +119,58 @@
 	onMount(() => import("#lib/store/theme.js").then(({ theme }) => (look = theme())));
 	const pick = async (t) => ((look = t), (await import("#lib/store/theme.js")).setTheme(t));
 	afterNavigate(() => document.getElementById("site-menu")?.close?.());
+
+	// where you are: the places above this page, each a way back up
+	const NAMES = { ex: "Lessons", library: "Library", chords: "Chords", scales: "Scales", intervals: "Intervals", docs: "Docs", components: "Components", info: "About" };
+	const PLACES = ["library", "library/chords", "library/scales", "library/intervals"];
+	const crumbs = $derived.by(() => {
+		const root = resolve("/").replace(/\/$/, "");
+		const parts = here.slice(root.length).split("/").filter(Boolean);
+		return parts.slice(0, -1).map((part, i) => {
+			const p = parts.slice(0, i + 1).join("/");
+			const stage = STAGES.find((s) => s.folder === p);
+			const pg = pages.find((x) => x.path === p);
+			return { label: stage?.title || NAMES[part] || (pg ? tidyTitle(pg.title) : part), href: pg || PLACES.includes(p) ? resolve("/" + p) : null };
+		});
+	});
+	const openMenu = () => document.getElementById("site-menu").showModal();
+	const closeMenu = () => document.getElementById("site-menu").close();
 </script>
+
+<header>
+	<a href={resolve("/")} aria-label="ostinato, home" aria-current={here === resolve("/") ? "page" : undefined}>{@html icon("piano")}<span>ostinato</span></a>
+	{#if crumbs.length}
+		<nav aria-label="You are in">
+			<ol>
+				{#each crumbs as c}<li>{#if c.href}<a href={c.href}>{c.label}</a>{:else}<span>{c.label}</span>{/if}</li>{/each}
+			</ol>
+		</nav>
+	{/if}
+	<button name="menu" type="button" onclick={openMenu} aria-haspopup="dialog" aria-label="Menu" title="Menu" accesskey="m">{@html icon("menu")}</button>
+</header>
 
 <main id="content" class="content">
 	<div class="page">{@render children()}</div>
 </main>
 
-<!-- the big piano stays mounted while you move between pages; the way
-     around the site is its first button, under your thumb -->
+<!-- the big piano stays mounted while you move between pages -->
 <piano-app folded
-	><button name="menu" type="button" onclick={() => document.getElementById("site-menu").showModal()} aria-haspopup="dialog" aria-label="Menu" title="Menu" accesskey="m">{@html icon("menu")}</button>
-	<fieldset name="keys">
+	><fieldset name="keys">
 		<legend>Computer keys</legend>
 		<p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p>
 		<key-shortcuts list></key-shortcuts>
 	</fieldset>
 	<p><a href={resolve("/docs/midi")}>Help with MIDI keyboards</a> · <a href={resolve("/docs/keys")}>computer keys</a></p></piano-app
 >
-<dialog id="site-menu" closedby="any" aria-label="Menu" onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}><nav aria-label="ostinato">
-	<a href={resolve("/")} aria-current={here === resolve("/") ? "page" : undefined}><strong>ostinato</strong></a>
+<dialog id="site-menu" closedby="any" aria-labelledby="site-menu-title" onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
+<header><h2 id="site-menu-title">Menu</h2><button name="close" type="button" onclick={closeMenu} aria-label="Close" title="Close">{@html icon("close")}</button></header>
+<nav aria-label="ostinato">
 	{#each menu as [label, href, full]}
 		<a href={resolve(href)} data-full={full ? "" : undefined} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
 	{/each}
-	<button type="button" name="ask" onclick={() => (document.getElementById("site-menu").close(), document.getElementById("ai-sheet").showPopover())}>Ask the AI</button>
+	<button type="button" name="ask" onclick={() => (closeMenu(), document.getElementById("ai-sheet").showPopover())}>Ask the AI</button>
+</nav>
+<footer>
 	<fieldset>
 		<legend>Look</legend>
 		{#each [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] as [t, label]}
@@ -152,7 +182,8 @@
 		<button type="button" aria-pressed={!open} onclick={() => setOpen(false)}>Lessons</button>
 		<button type="button" aria-pressed={open} onclick={() => setOpen(true)}>Everything</button>
 	</fieldset>
-</nav></dialog>
+</footer>
+</dialog>
 <!-- the AI you bring, a sheet over the page that keeps talking as you move around -->
 <section id="ai-sheet" popover="manual" aria-label="Ask the AI"
 	><button name="close" type="button" popovertarget="ai-sheet" popovertargetaction="hide" aria-label="Close" title="Close">{@html icon("down")}</button
@@ -170,7 +201,7 @@
 	.found {
 		position: fixed;
 		z-index: 30;
-		top: calc(0.8rem + env(safe-area-inset-top));
+		top: calc(4rem + env(safe-area-inset-top));
 		left: 50%;
 		translate: -50% 0;
 		display: flex;
@@ -197,27 +228,11 @@
 	@media (prefers-reduced-motion: reduce) {
 		.found { animation: none; }
 	}
-	/* the menu: a sheet from the bottom, over the keys */
-	#site-menu {
-		inset: auto 0 0 0;
-		max-height: 100dvh;
-		width: 100%;
-		max-width: 32rem;
-		margin: 0 auto;
-		padding: 0.6rem 0.8rem calc(0.8rem + env(safe-area-inset-bottom));
-		border: 0;
-		border-radius: 1rem 1rem 0 0;
-		background: var(--color-surface);
-		color: var(--color-text);
-		box-shadow: 0 -0.4rem 1.5rem rgb(0 0 0 / 0.25);
-	}
+	/* the menu: the shared dialog look (ui.css) */
 	#site-menu > nav {
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;
-	}
-	#site-menu::backdrop {
-		background: rgb(0 0 0 / 0.6);
 	}
 	#site-menu button[name="ask"] {
 		min-height: 3rem;
@@ -270,16 +285,15 @@
 	#site-menu fieldset {
 		display: flex;
 		gap: 0.3rem;
-		margin: 0.5rem 0 0;
-		padding: 0.6rem 0 0;
+		margin: 0;
+		padding: 0.2rem 0;
 		border: 0;
-		border-top: 1px solid var(--color-bg-2);
 	}
 	#site-menu legend {
 		float: left;
 		align-self: center;
 		margin-right: auto;
-		padding: 0 1rem;
+		padding: 0;
 		color: var(--color-text-info);
 	}
 	#site-menu fieldset button {
@@ -295,11 +309,5 @@
 	#site-menu fieldset button[aria-pressed="true"] {
 		background: var(--color-text);
 		color: var(--color-bg);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		#site-menu:popover-open { animation: sheet-in 220ms var(--ease-out, ease-out); }
-	}
-	@keyframes sheet-in {
-		from { translate: 0 100%; }
 	}
 </style>
