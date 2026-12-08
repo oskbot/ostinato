@@ -12,7 +12,10 @@
     beats  beats in the bar (default 4): where the beat lines go
     step   the step playing now: a playhead, and the notes sounding are lit
     chord  a chord symbol, to spell the notes (Bb, not A#) and give degrees
-    view   how notes are labelled: "names" (default), "midi", "chord" (degrees: 1 ♭3 5)
+    view   how notes are labelled: "names" (default), "midi", "chord" (degrees: 1 ♭3 5);
+           left out, it follows the app-wide "how notes are written" setting
+           (store/notation.js), live; "staff" (that setting's fourth view) shows as names,
+           this component drawing no staff of its own
 
   Editing (the sketchpad's roll):
     edit       every pitch from low to high gets a row, and the notes can be changed:
@@ -33,6 +36,7 @@
 */
 import { parseChord, pretty } from "../music/chords.js";
 import { spell, degree, parseTimed, formatTimed } from "../music/notation.js";
+import { notation } from "../store/notation.js";
 import { ui } from "../i18n/index.js";
 
 const BLACK = [1, 3, 6, 8, 10];
@@ -94,6 +98,10 @@ export default class PianoRoll extends HTMLElement {
 			s.textContent = STYLE;
 			document.head.append(s);
 		}
+		if (!this._onNotation) {
+			this._onNotation = () => !this.hasAttribute("view") && this.render();
+			document.addEventListener("notation:change", this._onNotation);
+		}
 		if (!this._wired) {
 			this._wired = true;
 			// fit: fold or unfold as the room changes (turning the phone, folding the keys)
@@ -115,14 +123,23 @@ export default class PianoRoll extends HTMLElement {
 		}
 		this.render();
 	}
+	disconnectedCallback() {
+		document.removeEventListener("notation:change", this._onNotation);
+		this._onNotation = null;
+	}
 	attributeChangedCallback(name, before, after) {
 		if (!this.isConnected || before === after) return;
 		if (name === "step") this.light();
 		else if (name === "selected") this.markSelected();
 		else this.render();
 	}
+	/* names | midi | chord: "staff" (no staff view here) shows as names */
+	get view() {
+		const v = this.getAttribute("view") || notation();
+		return v === "staff" ? "names" : v;
+	}
 	label(midi) {
-		const view = this.getAttribute("view") || "names";
+		const view = this.view;
 		const chord = parseChord(this.getAttribute("chord"));
 		if (view === "midi") return String(midi);
 		if (view === "chord" && chord) return degree(midi, chord.bass);
@@ -188,14 +205,16 @@ export default class PianoRoll extends HTMLElement {
 		this.markSelected(hadFocus);
 		this.light();
 	}
-	/* "E5, bar 1 beat 2, 1 beat": what a note is, for screen readers (octaves as the keys name them: C5 is MIDI 60) */
+	/* "E5, bar 1 beat 2, 1 beat": what a note is (octaves as the keys name them: C5 is MIDI 60),
+	   in the view (names, midi, chord degrees); for screen readers, and the sketchpad's list */
 	describe(n) {
 		const steps = this.steps;
 		const per = steps / this.beats;
 		const bar = Math.floor(n.step / steps) + 1;
 		const beat = (n.step % steps) / per + 1;
 		const len = n.len / per;
-		return ui(len === 1 ? "roll_note_one" : "roll_note", { name: `${nameOf(n.midi)}${Math.floor(n.midi / 12)}`, bar, beat: +beat.toFixed(2), len: +len.toFixed(2) });
+		const name = this.view === "names" ? `${nameOf(n.midi)}${Math.floor(n.midi / 12)}` : this.label(n.midi);
+		return ui(len === 1 ? "roll_note_one" : "roll_note", { name, bar, beat: +beat.toFixed(2), len: +len.toFixed(2) });
 	}
 	markSelected(focus = false) {
 		if (!this.$notes) return;

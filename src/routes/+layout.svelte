@@ -55,7 +55,7 @@
 
 	// the keys take a third of a phone: open them where you play, fold them
 	// where you read. Folding them yourself on a playing page sticks.
-	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, scale-chords, chord-view, gm-sounds, step-grid, piano-layout, sketch-pad, [data-plays]";
+	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, scale-chords, chord-view, tone-shift, gm-sounds, step-grid, piano-layout, sketch-pad, [data-plays]";
 	let folded = false;
 	function dock() {
 		const app = document.querySelector("piano-app");
@@ -73,7 +73,8 @@
 		const app = document.querySelector("piano-app");
 		app?.setAttribute("chord-library", resolve("/library/chords"));
 		const onClick = (e) => {
-			if (e.target.closest?.('[name="fold"]'))
+			// The button replaces its SVG when it toggles; the tapped icon is now detached.
+			if (e.composedPath().some((el) => el.matches?.('button[name="fold"]')))
 				requestAnimationFrame(async () => {
 					folded = app.hasAttribute("folded");
 					// opening the keys yourself is an answer too: the screen

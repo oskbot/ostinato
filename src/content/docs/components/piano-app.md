@@ -48,7 +48,21 @@ document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 64, 
 // hidden: true plays without lighting (ear training)
 // move the dock so these keys are on screen
 document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [57, 60, 64] } }));
+// unfold: false moves the keys there but leaves a folded dock folded
+document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [57, 60, 64], unfold: false } }));
 ```
+
+## Hold
+
+`notes:play { midi, hold: owner }` holds keys down until that owner says otherwise, for a sound that stays while a page changes it (a chord moving one voice at a time). The owner is whoever asks, the element itself or a string. Each call is the whole shape it holds now: the dock lets go of what's gone, presses what's new, and a note in both rings on without being struck again. `midi: []` lets go of all of it.
+
+```js
+document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 64, 67], hold: this } }));
+document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 65, 69], hold: this } })); // C rings on
+document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [], hold: this } })); // let go, on disconnect too
+```
+
+A page that holds notes is its own keyboard, so holding never opens a folded dock or moves its keys (send `notes:show` with `unfold: false` if you want them there). Held notes are demos: they light the keys, and lessons don't count them. You can still play the same keys: a lesson hears your note, and the key rings until both you and the hold let go. The window losing focus lets go of your keys, not of a hold; folding the keys lets go of every hold. Holds don't loop and aren't what ↻ repeats.
 
 ## Keep
 
@@ -63,3 +77,11 @@ With `keep`, ☆ shows in the bar while it shows two notes or more, held or just
 After a page plays something through `notes:play`, ↻ shows in the bar: press it and that sound repeats until you press it again, fold the keys, or a page sends `notes:stop`. Send `loop: true` to start looping straight away. A new sound while it loops takes over the loop. Loop speed (½× to 2×) is in the settings, kept as `speed` in `ostinato:settings`. It fires `loop:start` and `loop:stop`.
 
 Notes it plays this way carry `demo: true`, so exercises don't count them as yours. Shortcuts are on [computer keys](/docs/keys).
+
+## How notes are written
+
+The settings also hold "Write the notes as": names, chord symbols, a staff or MIDI numbers
+(`notation` in `ostinato:settings`, `src/lib/store/notation.js`). Changing it there, or in
+[`<jam-band>`](/docs/components/jam-band)'s own switch, tells every page at once
+(`notation:change` on `document`) and sticks after reload; [`<note-view>` and `<piano-roll>`](/docs/components/groovebox)
+follow it unless a page pins one of them to a view.

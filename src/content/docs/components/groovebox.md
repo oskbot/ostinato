@@ -6,6 +6,10 @@ The pieces `<jam-band>` is made of, usable on their own. Each is plain
 HTML: attributes in, DOM events out. The patterns are data in
 `src/lib/music/patterns.js`.
 
+`<note-view>`'s and `<piano-roll>`'s `view` picks how notes are written for
+that one; left out, it follows the app-wide setting (the same one the dock's
+⚙ and `<jam-band>` change), live, on every page.
+
 ### `<note-view>`: notes, written four ways
 
 ```html

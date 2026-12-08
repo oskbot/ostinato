@@ -70,6 +70,7 @@ export default class PianoLayout extends HTMLElement {
 		this._held = new Map(); // source -> note it holds down
 		this._sounding = new Map(); // midi -> Set of sources holding it
 		this._pointers = new Map(); // pointerId -> source while the finger is down
+		this._out = new Map(); // midi -> channel of a note on sent to the MIDI output
 		this.keyboardTable = null;
 		this.onKeydown = this.onKeydown.bind(this);
 		this.onKeyup = this.onKeyup.bind(this);
@@ -163,17 +164,20 @@ export default class PianoLayout extends HTMLElement {
 			this.releaseAll((s) => s.startsWith("key:"));
 		}
 	}
-	/* tab hidden, window left, page gone: keyups and pointerups won't come */
+	/* tab hidden, window left, page gone: keyups and pointerups won't come.
+	   A MIDI keyboard still sends its own; code that holds keys (hold:) lets go itself */
 	onHide(e) {
 		if (e.type === "visibilitychange" && document.visibilityState !== "hidden") return;
-		this.releaseAll((s) => !s.startsWith("midi:"));
+		this.releaseAll((s) => !s.startsWith("midi:") && !s.startsWith("hold:"));
 		this._pointers.clear();
 	}
 
 	/* ---- the one place notes start and stop ---- */
 
-	/* source: who holds the key ("pointer:3", "key:KeyA", "midi:<input>:0:60", "api:60");
-	   a key sounds while any source holds it */
+	/* source: who holds the key ("pointer:3", "key:KeyA", "midi:<input>:0:60", "api:60",
+	   "hold:1:60"); a key sounds while any source holds it. Demos and you are told apart:
+	   each gets its own noteon when the first of its kind presses a key and its own noteoff
+	   when the last of its kind lets go, so a lesson hears your note on a key a demo holds */
 	press(source, base, { velocity, channel, kind, shift = true, demo } = {}) {
 		if (!base) return;
 		const midi = base.midi + (shift ? this.modalShift : 0);
@@ -185,12 +189,23 @@ export default class PianoLayout extends HTMLElement {
 		const note = { ...info, velocity: velocity ?? this.velocity, channel: channel ?? 0, source: kind || source.split(":")[0] };
 		if (demo) note.demo = true;
 		this._held.set(source, note);
-		const holders = this._sounding.get(midi);
-		if (holders) return void holders.add(source);
-		this._sounding.set(midi, new Set([source]));
-		this.dispatchEvent(new CustomEvent("noteon", { bubbles: true, detail: note }));
-		if (this.outputMidi && note.source !== "midi") midiAccess?.send([0x90 | note.channel, midi, note.velocity]);
+		const holders = this._sounding.get(midi) || new Set();
+		const first = !holders.size;
+		const kin = this.kin(holders, note);
+		holders.add(source);
+		this._sounding.set(midi, holders);
+		if (!kin) this.dispatchEvent(new CustomEvent("noteon", { bubbles: true, detail: note }));
+		if (!first) return;
+		if (this.outputMidi && note.source !== "midi") {
+			midiAccess?.send([0x90 | note.channel, midi, note.velocity]);
+			this._out.set(midi, note.channel);
+		}
 		this.querySelectorNote(note)?.visualPlay?.(note);
+	}
+	/* does another of these sources hold its key the way note does (demo, or you)? */
+	kin(sources, note) {
+		for (const s of sources) if (!!this._held.get(s)?.demo === !!note.demo) return true;
+		return false;
 	}
 	release(source) {
 		const note = this._held.get(source);
@@ -198,10 +213,12 @@ export default class PianoLayout extends HTMLElement {
 		this._held.delete(source);
 		const holders = this._sounding.get(note.midi);
 		holders?.delete(source);
+		if (!holders || !this.kin(holders, note)) this.dispatchEvent(new CustomEvent("noteoff", { bubbles: true, detail: note }));
 		if (holders?.size) return;
 		this._sounding.delete(note.midi);
-		this.dispatchEvent(new CustomEvent("noteoff", { bubbles: true, detail: note }));
-		if (this.outputMidi && note.source !== "midi") midiAccess?.send([0x80 | note.channel, note.midi, 0]);
+		// the output hears the off for every on it got, whoever lets go last (a MIDI key, say)
+		if (this._out.has(note.midi)) midiAccess?.send([0x80 | this._out.get(note.midi), note.midi, 0]);
+		this._out.delete(note.midi);
 		this.querySelectorNote(note)?.visualStop?.(note);
 	}
 	releaseAll(filter = () => true) {
@@ -218,8 +235,9 @@ export default class PianoLayout extends HTMLElement {
 	stopNote(noteData) {
 		if (!noteData) return;
 		if (noteData.source && this._held.has(noteData.source)) return this.release(noteData.source);
+		// no source: what code started on that key, never your fingers or another's hold
 		const midi = noteData.midi + this.modalShift;
-		for (const [source, note] of [...this._held]) if (note.midi === midi) this.release(source);
+		for (const [source, note] of [...this._held]) if (note.midi === midi && source.startsWith("api:")) this.release(source);
 	}
 
 	/* ---- touch, mouse, pen ---- */

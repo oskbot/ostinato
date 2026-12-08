@@ -15,10 +15,12 @@
     chord  a chord symbol: spells the notes (Bb in Gm) and gives the degrees
     clef   "treble", "bass", or left out to pick from the notes
     steps  steps in the bar (default 16)
-    view   names | midi | chord | staff
+    view   names | midi | chord | staff; left out, it follows the app-wide
+           "how notes are written" setting (store/notation.js), live
 */
 import { parseChord, pretty } from "../music/chords.js";
 import { parseTimed, describe, staffLayout } from "../music/notation.js";
+import { notation } from "../store/notation.js";
 import { ui } from "../i18n/index.js";
 
 const STYLE = `
@@ -109,7 +111,15 @@ export default class NoteView extends HTMLElement {
 			s.textContent = STYLE;
 			document.head.append(s);
 		}
+		if (!this._onNotation) {
+			this._onNotation = () => !this.hasAttribute("view") && this.render();
+			document.addEventListener("notation:change", this._onNotation);
+		}
 		this.render();
+	}
+	disconnectedCallback() {
+		document.removeEventListener("notation:change", this._onNotation);
+		this._onNotation = null;
 	}
 	attributeChangedCallback(name, before, after) {
 		if (this.isConnected && before !== after) this.render();
@@ -120,7 +130,7 @@ export default class NoteView extends HTMLElement {
 	render() {
 		const events = this.events;
 		const chord = parseChord(this.getAttribute("chord")) || undefined;
-		const view = this.getAttribute("view") || "names";
+		const view = this.getAttribute("view") || notation();
 		if (!events.length) {
 			this.innerHTML = "";
 			return;

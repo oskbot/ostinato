@@ -96,6 +96,9 @@
 	<p name="note">{ui("recipe_count", { steps: gaps.join(" + ") })}</p>
 
 	<h2>{ui("next_to_it")}</h2>
+	{#if kind.id === "major" || kind.id === "minor"}
+		<tone-shift notes={chord.notes.join(" ")} selected="1" compare={kind.id === "major" ? "lower" : "raise"} base="../.."></tone-shift>
+	{/if}
 	<p name="note">{ui("next_to_it_about")}</p>
 	<ul name="near">
 		{#each near as n}<li lang="en"><a href={keyed(n.kind, n.root || root)}>{n.text}</a></li>{/each}

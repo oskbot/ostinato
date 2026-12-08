@@ -15,7 +15,8 @@
 	  feel        "rock" (default) or "swing": picks the band's patterns
 	  voice-lead  each chord in the shape nearest the one before
 	  drums, bass, piano  pattern ids, to pick other than the feel's
-	  notation    names (default) | chord | staff | midi
+	  notation    names (default) | chord | staff | midi: given in the markup, it pins the
+	              band to that view; left out, it follows (and changes) the app-wide setting
 	  mute        parts that don't sound, space separated (default "piano": that's you)
 	Events: jam:end { bars, full, passed } when it stops; passed is a full
 	round of the loop with every chord found. notes:show { midi } on start.
@@ -28,6 +29,7 @@ import { moreMenu } from "./more-menu.js";
 import { parseChord as parse } from "../music/chords.js";
 import { DRUMS, BASS, PIANO, FEELS, find, hitsAt, swungStep, bassNotes, pianoNotes, formatRows } from "../music/patterns.js";
 import { VIEWS, describe } from "../music/notation.js";
+import { notation, setNotation } from "../store/notation.js";
 import { engine } from "../band/sounds.js";
 import { ui, pageLang, named } from "../i18n/index.js";
 /* a word of the interface, or the data's own name when there's no word for it (Rock, Swing) */
@@ -160,6 +162,13 @@ export default class JamBand extends HTMLElement {
 			if (!this.hints) this.clearHints();
 		};
 		document.addEventListener("hints:change", this._onHints);
+		// no notation given in the markup: it follows the app-wide setting (and changes it)
+		this._pinned = this.hasAttribute("notation");
+		if (!this._pinned) this.setAttribute("notation", notation());
+		this._onNotation = (e) => {
+			if (!this._pinned) this.setAttribute("notation", e.detail.notation);
+		};
+		document.addEventListener("notation:change", this._onNotation);
 		this.parts = this.readParts();
 		this.readMute();
 		this._onNoteOn = this.onNoteOn.bind(this);
@@ -169,6 +178,7 @@ export default class JamBand extends HTMLElement {
 	disconnectedCallback() {
 		document.removeEventListener("noteon", this._onNoteOn, true);
 		document.removeEventListener("hints:change", this._onHints);
+		document.removeEventListener("notation:change", this._onNotation);
 		this.stop();
 	}
 
@@ -244,7 +254,9 @@ export default class JamBand extends HTMLElement {
 		});
 		this.querySelector("jam-views").addEventListener("click", (e) => {
 			const b = e.target.closest("button");
-			if (b) this.setAttribute("notation", b.value);
+			if (!b) return;
+			// pinned by the page: changes this band only; else the app-wide setting (notation:change tells everyone, this band included)
+			this._pinned ? this.setAttribute("notation", b.value) : setNotation(b.value);
 		});
 		this.querySelectorAll("jam-part select").forEach((s) =>
 			s.addEventListener("change", () => {
