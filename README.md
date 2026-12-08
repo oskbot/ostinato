@@ -36,7 +36,7 @@ For GitHub Pages under a sub path: `BASE_PATH=/ostinato npm run build`.
 
 ## When a concept is done
 
-A note, interval, chord, chord kind, scale, rhythm or new concept is done when all seven are true:
+A note, interval, chord, chord kind, scale, rhythm or new concept is done when all eight are true:
 1. It has a page of its own, with its own address.
 2. You can hear it on that page.
 3. You can play it yourself; the app listens and answers.
@@ -44,6 +44,7 @@ A note, interval, chord, chord kind, scale, rhythm or new concept is done when a
 5. The page links to what it is made of and what it is part of: an interval in a chord, a chord in a scale.
 6. A lesson step introduces it. Its page starts there and lets you go deeper a little at a time.
 7. You can play it again, then play it moved: again, loop, next key, every root. No counters or scores; you stop when you want.
+8. It is tangible: tap a root, widen an interval or move one chord tone. You hear and see it change at once, with nothing to read or submit first.
 
 ## Writing a page
 
