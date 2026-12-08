@@ -113,7 +113,8 @@ export default class PianoApp extends HTMLElement {
 					<button name="reset" type="button" title="Back to C" aria-label="Back to C">C</button>
 				</fieldset>
 			</form></dialog>`;
-		this.querySelector("menu").prepend(...own.filter((el) => el.localName === "button"));
+		// on the right, first of the buttons, under the thumb
+		this.querySelector("menu > output").after(...own.filter((el) => el.localName === "button"));
 		this.$settings = this.querySelector('form[name="settings"]');
 		this.$dialog = this.querySelector('dialog[name="settings"]');
 		this.$settings.addEventListener("submit", (e) => e.preventDefault());
