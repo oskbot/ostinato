@@ -1,0 +1,4 @@
+import{J as e,K as t,L as n,ft as r,y as i,z as a}from"./h2fl8v99.js";import"./CGYDI3FE.js";var o={title:`Gypsy Woman: both hands`,description:`Bass, organ, bass, organ: the hands take turns.`},s=a(`<p>Press play and listen once, then join in: left hand on the blue key, right hand on the yellow.</p> <jam-band></jam-band> <p>The organ comes <strong>just after</strong> each bass note, never with it. Don&#39;t
+count it; let your right hand answer your left.</p> <p>Too much at once? Tap <strong>you play</strong> next to one part under the band, so
+the band takes it back, and play the other.</p> <p>When you stop, your notes show as blue strips under the band&#39;s, bar by
+bar. See where they fell, then go again.</p>`,1);function c(a){var o=s(),c=e(t(o),2);i(c,`riff`,`gypsy-woman`),i(c,`bars`,`1 3`),i(c,`bpm`,`90`),i(c,`mute`,`bass piano`),r(6),n(a,o)}export{c as default,o as metadata};
