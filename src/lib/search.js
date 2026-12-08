@@ -6,6 +6,9 @@ import { chords } from "./music/library.js";
 import { SCALES, ROOTS, buildScale, pcOf } from "./music/scales.js";
 import { INTERVALS, intervalNotes } from "./music/intervals.js";
 import { noteName } from "./music/names.js";
+import { KINDS, kindById } from "./music/kinds.js";
+import { NOTES } from "./music/notes.js";
+import { pretty } from "./music/chords.js";
 
 export const TYPES = [
 	["lesson", "Lessons"],
@@ -45,15 +48,28 @@ let INDEX, DOCS;
 const index = (docs = []) =>
 	(INDEX = DOCS === docs ? INDEX : ((DOCS = docs), [
 		...docs.map((d) => ({ ...d, words: words(d.title, d.sub, d.text) })),
-		...chords.map((c) => ({
+		// a kind first: "maj7" is the major seventh, then its twelve chords
+		...KINDS.map((k, n) => ({
 			type: "chord",
+			kind: true,
+			n: n - KINDS.length,
+			title: k.name,
+			sub: `${k.symbol ? pretty("C" + k.symbol).slice(1).replace("b5", "♭5") + " · " : ""}${k.mood}`,
+			href: `/library/chords/${k.id}`,
+			midi: chords.find((c) => c.kind === k.id).voicing,
+			quality: k.symbol,
+			words: words(k.name, k.id, k.symbol, k.mood, "chord", "kind"),
+		})),
+		...chords.map((c, n) => ({
+			type: "chord",
+			n,
 			title: c.label,
-			sub: `${c.quality} · ${c.notes.join(" ")}`,
+			sub: `${c.quality} · ${c.notes.map(pretty).join(" ")}`,
 			href: `/library/chords/${c.slug}`,
 			midi: c.voicing,
 			quality: c.quality,
 			pc: pcOf(c.root),
-			words: words(c.symbol, c.quality, c.mood, "chord"),
+			words: words(c.symbol, c.quality, kindById(c.kind).symbol, c.mood, "chord"),
 		})),
 		...SCALES.map((s) => ({
 			type: "scale",
@@ -71,14 +87,14 @@ const index = (docs = []) =>
 			midi: intervalNotes(iv).midi,
 			words: words(iv.name, iv.id, iv.short, iv.mood, "interval", iv.semis + ""),
 		})),
-		...ROOTS.map((r) => ({
+		...NOTES.map((x) => ({
 			type: "note",
-			note: r,
-			title: r,
+			note: x.name,
+			title: x.name,
 			sub: "",
-			href: `/library/scales/major?key=${encodeURIComponent(r)}`,
-			midi: [60 + pcOf(r)],
-			pc: pcOf(r),
+			href: `/library/notes/${x.id}`,
+			midi: [x.midi],
+			pc: x.pc,
 			words: words("note", "key"),
 		})),
 	]));
@@ -125,7 +141,7 @@ export function search(query, { type = "", system = "letters", limit = 60, docs 
 		}
 		if (!ok) continue;
 		const names = [e.title, e.quality, e.scale?.name, e.scale?.id.replaceAll("-", " "), ...(e.scale?.aka || [])].filter(Boolean).map(norm);
-		if (rest && names.some((t) => t === rest)) score += 4;
+		if (rest && names.some((t) => t === rest)) score += 4 + (e.kind ? 1 : 0);
 		else if (rest && names.some((t) => rest.split(" ").every((w) => t.split(/[^a-z0-9#]+/).includes(w)))) score += 2;
 		// a scale asked for in a key: C major, ré mineur
 		if (e.type === "scale" && usedNote && !rest) continue;
@@ -145,7 +161,7 @@ export function search(query, { type = "", system = "letters", limit = 60, docs 
 	}
 	const order = Object.fromEntries(TYPES.map(([t], i) => [t, i]));
 	return out
-		.sort((a, b) => b.score - a.score || order[a.type] - order[b.type] || a.title.length - b.title.length || a.title.localeCompare(b.title))
+		.sort((a, b) => b.score - a.score || order[a.type] - order[b.type] || (a.n ?? 0) - (b.n ?? 0) || a.title.length - b.title.length || a.title.localeCompare(b.title))
 		.slice(0, limit)
-		.map(({ words, scale, pc, note, score, quality, ...r }) => r);
+		.map(({ words, scale, pc, note, score, quality, kind, n, ...r }) => r);
 }

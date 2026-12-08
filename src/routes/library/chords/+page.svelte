@@ -1,57 +1,81 @@
 <script>
 	import { resolve } from "$app/paths";
-	import { chords } from "#lib/music/library.js";
+	import { chordsOfKind } from "#lib/music/library.js";
+	import { KINDS } from "#lib/music/kinds.js";
+	import { pretty } from "#lib/music/chords.js";
 	import { subscribe } from "#lib/store/collection.js";
+	import { ui } from "#lib/i18n/index.js";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));
+	const sign = (k) => (k.symbol ? pretty("C" + k.symbol).slice(1).replace("b5", "♭5") : "");
 </script>
 
 <svelte:head>
 	<title>Chords · ostinato</title>
 	<meta property="og:title" content="Chords" />
-	<meta name="description" content="Three or four notes played together. Every chord the lessons use, to see, hear and play." />
+	<meta name="description" content="Three or four notes played together. Eight kinds of chord on all twelve keys, to see, hear and play." />
 </svelte:head>
 
 <h1>Chords</h1>
 <p>Three or four notes played together. Hold one on the keys, anywhere in the app, and it lights up here.</p>
+<p>{ui("chords_by_kind")}</p>
 
-<ul class="grid">
-	{#each chords as c}
-		<li>
-			<entry-card notes={c.voicing.join(" ")} label={c.label}><a href={resolve(`/library/chords/${c.slug}`)} data-found={mine[`chord:${c.slug}`] ? "" : undefined}
-				><strong>{c.label}</strong><small>{c.notes.join(" ").replaceAll("#", "♯").replace(/([A-G])b/g, "$1♭")}</small></a
-			></entry-card>
-		</li>
-	{/each}
-</ul>
+{#each KINDS as k}
+	{@const all = chordsOfKind(k.id)}
+	<section>
+		<h2><a href={resolve(`/library/chords/${k.id}`)}>{k.name} <b>{sign(k)}</b></a></h2>
+		<p>{k.mood} · {all.filter((c) => mine[`chord:${c.slug}`]).length}/12</p>
+		<ul>
+			{#each all as c}
+				<li><a href={resolve(`/library/chords/${c.slug}`)} data-found={mine[`chord:${c.slug}`] ? "" : undefined}>{c.label}</a></li>
+			{/each}
+		</ul>
+	</section>
+{/each}
 
 <style>
-	.grid {
+	section {
+		margin-top: 1.6rem;
+	}
+	h2 {
+		margin: 0;
+	}
+	h2 a {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		color: inherit;
+	}
+	h2 b {
+		color: var(--color-accent);
+	}
+	section p {
+		margin: 0 0 0.5rem;
+		color: var(--color-text-info);
+		font-size: 0.9rem;
+	}
+	ul {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
-		gap: 0.6rem;
+		grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr));
+		gap: 0.35rem;
 		padding: 0;
 		list-style: none;
 	}
-	.grid a {
+	ul a {
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		padding: 0.9rem 0.4rem;
+		justify-content: center;
+		min-height: 2.75rem;
 		border-radius: var(--radius);
 		background: var(--color-bg-2);
 		color: var(--color-text-info);
 		text-decoration: none;
+		font-weight: 600;
 	}
-	.grid a[data-found] {
+	ul a[data-found] {
 		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 		color: inherit;
-	}
-	.grid strong {
-		font-size: 1.8rem;
-	}
-	.grid small {
-		color: var(--color-text-info);
 	}
 </style>

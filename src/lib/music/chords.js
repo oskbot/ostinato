@@ -17,6 +17,11 @@ export const QUALITIES = {
 	m7b5: { name: "half-diminished", steps: [0, 3, 6, 10], mood: "unsettled, a question" },
 	dim7: { name: "diminished seventh", steps: [0, 3, 6, 9], mood: "suspense, silent-movie danger" },
 };
+/* which letter each step takes, counted from the root's: 3rds two letters up, 5ths four, 6ths five, 7ths six.
+   A diminished 7th is nine half steps but a 7th: A♭ in Bdim7; in Cdim7 it would be B𝄫, so it reads A. */
+const LETTERS = "CDEFGAB";
+const NATURAL = [0, 2, 4, 5, 7, 9, 11];
+const DEGREE = { 0: 0, 3: 2, 4: 2, 6: 4, 7: 4, 9: 5, 10: 6, 11: 6 };
 const INTERVALS = { 0: "root", 3: "minor third", 4: "major third", 6: "flat fifth", 7: "fifth", 9: "sixth", 10: "flat seventh", 11: "major seventh" };
 
 export const pretty = (n) => n.replace(/^([A-G])##/, "$1𝄪").replace(/^([A-G])bb/, "$1𝄫").replace("#", "♯").replace(/^([A-G])b/, "$1♭");
@@ -33,6 +38,13 @@ export const parseChord = (symbol) => {
 	// spell with flats in flat keys: Bb is B♭–D–F, not A♯–D–F
 	const flat = m[2] === "b" || (m[1] === "F" && !m[2]) || (/^m/.test(m[3] || "") && ["C", "D", "G", "F"].includes(m[1]) && !m[2]) || m[3] === "dim7";
 	const names = flat ? FLAT_NAMES : NAMES;
+	// each note takes the letter of its degree (D♭7 is D♭–F–A♭–C♭), unless that needs a double sharp or flat
+	const spell = (pc, i) => {
+		const deg = q === QUALITIES.dim7 && i === 3 ? 6 : DEGREE[q.steps[i]];
+		const letter = LETTERS[(LETTERS.indexOf(m[1]) + deg) % 7];
+		const acc = { 0: "", 1: "#", 11: "b" }[(pc - NATURAL[LETTERS.indexOf(letter)] + 12) % 12];
+		return acc === undefined ? names[pc] : letter + acc;
+	};
 	// right hand: lowest voicing with the root at or above E3 (midi 52)
 	let low = 48 + r;
 	if (low < 52) low += 12;
@@ -43,9 +55,9 @@ export const parseChord = (symbol) => {
 		quality: q.name,
 		steps: q.steps,
 		mood: q.mood,
-		notes: pcs.map((pc) => names[pc]),
+		notes: pcs.map(spell),
 		sharps: pcs.map((pc) => NAMES[pc]), // as the keyboard names them, for matching what you play
-		parts: q.steps.map((s, i) => ({ note: names[pcs[i]], interval: INTERVALS[s], steps: s })),
+		parts: q.steps.map((s, i) => ({ note: spell(pcs[i], i), interval: INTERVALS[s], steps: s })),
 		voicing: q.steps.map((s) => low + s),
 		bass: 36 + r,
 	};

@@ -1,8 +1,12 @@
 /*
-  The library: every chord the path uses, with what it feels like
-  and where you meet it. Lessons link here, and each entry links back.
+  The library's chords: every kind on every root, 8 × 12 = 96, built from
+  the recipes in kinds.js. The ones the path uses have their own words and
+  the lessons where you meet them; lessons link here, and each entry links back.
+  The rest say what they are, plainly, from their kind.
 */
-import { parseChord } from "./chords.js";
+import { parseChord, pretty, NAMES } from "./chords.js";
+import { KINDS, rootsOf, kindBySymbol } from "./kinds.js";
+import { pcOf } from "./scales.js";
 
 const entries = [
 	{ symbol: "C", lessons: ["ex/practice/001-triad-c-major", "ex/ear/001-major-or-minor", "ex/practice/004-triad-shape", "ex/practice/005-four-chord-loop", "ex/practice/007-jam-with-the-band"], about: "The first chord most people learn: all white keys, C–E–G. Skip a key, play a key, skip a key, play a key." },
@@ -23,7 +27,40 @@ const entries = [
 	{ symbol: "E7", lessons: [], about: "E–G♯–B–D. The V7 of A minor, the drama before the tears. Black key in it: G♯." },
 ];
 
-export const chords = entries.map((e) => ({ ...e, ...parseChord(e.symbol), slug: e.symbol.replace("#", "sharp") }));
-export const chordBySlug = (slug) => chords.find((c) => c.slug === slug);
+const COUNT = ["No black keys", "One black key", "Two black keys", "Three black keys", "Four black keys"];
+const and = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs.at(-1));
+// a plain line for a chord nobody wrote about yet: its notes, its kind, its black keys
+const about = (c, kind) => {
+	const black = c.notes.filter((n) => NAMES[pcOf(n)].includes("#")).map(pretty);
+	const odd = c.notes.filter((n) => /^(Cb|Fb|E#|B#)$/.test(n)).map((n) => `${pretty(n)} is the key you know as ${NAMES[pcOf(n)]}.`);
+	const mood = kind.mood[0].toUpperCase() + kind.mood.slice(1);
+	return [`${c.notes.map(pretty).join("–")}: the ${kind.name.toLowerCase()} chord on ${pretty(c.root)}. ${mood}.`, COUNT[black.length] + (black.length ? `: ${and(black)}.` : "."), ...odd].join(" ");
+};
+
+const written = new Map(entries.map((e) => [e.symbol, e]));
+const slugOf = (symbol) => symbol.replace("#", "sharp");
+/** all 96, kind by kind, each kind from C up */
+export const chords = KINDS.flatMap((kind) =>
+	rootsOf(kind).map((root) => {
+		const symbol = root + kind.symbol;
+		const c = parseChord(symbol);
+		const e = written.get(symbol);
+		return { lessons: [], ...c, ...e, kind: kind.id, written: !!e, about: e?.about || about(c, kind), slug: slugOf(symbol) };
+	}),
+);
+const bySlug = new Map(chords.map((c) => [c.slug, c]));
+/** a chord by its slug, or by any spelling of it: "Dbm" finds C♯m */
+export const chordBySlug = (slug) => {
+	if (bySlug.has(slug)) return bySlug.get(slug);
+	const c = parseChord(String(slug).replace("sharp", "#"));
+	return c ? chords.find((x) => x.quality === c.quality && pcOf(x.root) === pcOf(c.root)) : undefined;
+};
+/** the chords of a kind, from C up */
+export const chordsOfKind = (id) => chords.filter((c) => c.kind === id);
+/** chords with this root (any spelling), one per kind */
+export const chordsOnRoot = (root) => chords.filter((c) => pcOf(c.root) === pcOf(root));
+/** the lessons that use any chord of a kind */
+export const lessonsOfKind = (id) => [...new Set(chordsOfKind(id).flatMap((c) => c.lessons))];
+export { kindBySymbol };
 /** library entries a lesson uses */
 export const chordsInLesson = (path) => chords.filter((c) => c.lessons.includes(path));

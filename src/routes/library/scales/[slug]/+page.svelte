@@ -22,7 +22,10 @@
 	const same = $derived(twins(scale));
 	const triads = $derived(chordsOf(scale.steps, root));
 	const sevenths = $derived(chordsOf(scale.steps, root, true));
-	const chordLink = (symbol) => symbol && chordBySlug(symbol.replace("#", "sharp")) && resolve(`/library/chords/${symbol.replace("#", "sharp")}`);
+	const chordLink = (symbol) => {
+		const c = symbol && chordBySlug(symbol.replace("#", "sharp"));
+		return c && resolve(`/library/chords/${c.slug}`);
+	};
 	const label = (sym) => pretty(sym).replace("b5", "♭5").replace("#5", "♯5");
 	const others = $derived(SCALES.filter((x) => x.family === scale.family));
 </script>

@@ -35,3 +35,20 @@ test("a note name doesn't find pages by their first letters", (t) => {
 	const r = search("do", { docs: [{ type: "page", title: "Docs", sub: "", href: "/docs", text: "" }] });
 	t.false(r.some((x) => x.title === "Docs"));
 });
+test("maj7: the kind first, then its twelve chords", (t) => {
+	const r = search("maj7", { docs });
+	t.is(r[0].title, "Major seventh");
+	t.is(r[0].href, "/library/chords/major-seventh");
+	t.deepEqual(r.slice(1, 13).map((x) => x.title), ["Cmaj7", "D♭maj7", "Dmaj7", "E♭maj7", "Emaj7", "Fmaj7", "F♯maj7", "Gmaj7", "A♭maj7", "Amaj7", "B♭maj7", "Bmaj7"]);
+});
+test("a kind by its name", (t) => {
+	t.is(search("major seventh", { docs })[0].href, "/library/chords/major-seventh");
+	t.is(search("half diminished", { docs })[0].href, "/library/chords/half-diminished");
+	t.is(search("m7", { docs })[0].title, "Minor seventh");
+});
+test("a note finds its page first", (t) => {
+	const r = search("C", { docs });
+	t.is(r[0].type, "note");
+	t.is(r[0].href, "/library/notes/C");
+	t.is(search("cis", { docs })[0].href, "/library/notes/Db");
+});
