@@ -4,4 +4,4 @@ description: "Short steps, each ending in music."
 shell: workspace
 ---
 
-<note-scratch data-slot="tool"></note-scratch>
+<note-scratch data-slot="tool" data-plays="always"></note-scratch>

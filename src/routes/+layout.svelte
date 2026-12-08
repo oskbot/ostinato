@@ -39,7 +39,7 @@
 	// the page scrolls inside main, so a new page starts at its top
 	afterNavigate(({ type }) => {
 		if (type !== "popstate") document.getElementById("content")?.scrollTo(0, 0);
-		folded = false;
+		folded = null;
 	});
 
 	// pages glide into each other where the browser can
@@ -54,9 +54,10 @@
 	});
 
 	// the keys take a third of a phone: open them where you play, fold them
-	// where you read. Folding them yourself on a playing page sticks.
+	// where you read. Folding or opening them yourself sticks until you change page:
+	// the page changing under you (a note drawn, a quest ticked) never undoes it.
 	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, scale-chords, chord-view, tone-shift, gm-sounds, step-grid, piano-layout, sketch-pad, [data-plays]";
-	let folded = false;
+	let folded = null; // what you chose with the dock's own button on this page, or null
 	function dock() {
 		const app = document.querySelector("piano-app");
 		if (!app) return;
@@ -67,7 +68,7 @@
 		// home is played before anything is asked: its keys are open from the first frame
 		const always = !!content?.querySelector('[data-plays="always"]');
 		const plays = always || (chosen && !!content?.querySelector(PLAYS));
-		app.toggleAttribute("folded", (asking && !always) || !plays || folded);
+		app.toggleAttribute("folded", folded ?? ((asking && !always) || !plays));
 	}
 	onMount(() => {
 		const app = document.querySelector("piano-app");

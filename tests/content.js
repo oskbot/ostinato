@@ -22,3 +22,8 @@ test("every component is documented", (t) => {
 	t.true(tags.length > 10);
 	t.deepEqual(missing, []);
 });
+
+// home is played before anything is asked: without this the layout folds its keys on every note drawn
+test("home's keys are always open", (t) => {
+	t.regex(fs.readFileSync("src/content/index.md", "utf8"), /data-plays="always"/);
+});
