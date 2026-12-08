@@ -20,11 +20,19 @@ const changed = () => {
 	const known = new Set(all());
 	return [...new Set(["", "library", "library/chords/Am", "ex/intro/001-make-a-sound", "docs", "search", ...pages.filter((p) => p != null)])].filter((p) => known.has(p));
 };
-const routes = !which || which === "-" ? all() : which === "changed" ? changed() : fs.existsSync(which) ? fs.readFileSync(which, "utf8").split("\n").filter((l, i, a) => i < a.length - 1 || l) : which.split(",").map((r) => r.replace(/^\//, ""));
+const routes = !which || which === "-" ? all() : which === "changed" ? changed() : fs.statSync(which, { throwIfNoEntry: false })?.isFile() ? fs.readFileSync(which, "utf8").split("\n").filter((l, i, a) => i < a.length - 1 || l) : which.split(",").map((r) => r.replace(/^\//, ""));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// a server that isn't there would sweep Chrome's error pages and call them clean
+try {
+	await fetch(base, { signal: AbortSignal.timeout(5000) });
+} catch (e) {
+	console.error(`nothing answers at ${base}: is the preview running? (${e.cause?.code || e.message})`);
+	process.exit(2);
+}
 const browser = await chrome();
 const probe = `(() => {
   const W = innerWidth, out = [];
+  if (!document.querySelector("#content")) return ["not the app: " + (document.title || location.href)];
   for (const el of [document.documentElement, document.body, document.querySelector("#content")]) if (el && el.scrollWidth > el.clientWidth + 1) out.push((el.id||el.tagName) + " scrolls " + el.scrollWidth);
   const scroller = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === "auto" || o === "scroll") && p.id !== "content") return true; } return false; };
   for (const e of document.querySelectorAll("body *")) { const r = e.getBoundingClientRect(); if (r.width && (r.right > W + 1 || r.left < -1) && !scroller(e) && getComputedStyle(e).position !== "fixed") { out.push(e.tagName.toLowerCase() + (e.getAttribute("name") ? "[name=" + e.getAttribute("name") + "]" : "") + " " + Math.round(r.left) + "→" + Math.round(r.right)); if (out.length > 6) break; } }
@@ -45,7 +53,12 @@ const worker = async () => {
 		if (w !== width) await tab.send("Emulation.setDeviceMetricsOverride", { width: (width = w), height: 800, deviceScaleFactor: 1, mobile: true });
 		// loaded, then a moment for the components to settle
 		const load = new Promise((r) => ((loaded = r), setTimeout(r, 15000)));
-		await tab.send("Page.navigate", { url: base + "/" + r });
+		const nav = await tab.send("Page.navigate", { url: base + "/" + r });
+		// ERR_ABORTED is the page before giving way, not a failure
+		if (nav.result?.errorText && nav.result.errorText !== "net::ERR_ABORTED") {
+			found.push([w, r, ["did not load: " + nav.result.errorText]]);
+			continue;
+		}
 		await load;
 		await sleep(700);
 		const v = (await tab.send("Runtime.evaluate", { expression: probe, returnByValue: true })).result?.result?.value || ["?"];

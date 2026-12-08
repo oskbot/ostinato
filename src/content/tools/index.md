@@ -8,6 +8,10 @@ web-browsers, as well as the [MIDI standard](https://en.wikipedia.org/wiki/MIDI)
 piano element as midi input and/or output, with other pages, or midi
 devices detected by the browser.
 
+### Sketchpad
+
+The [sketchpad](/tools/sketchpad): play a few bars on the keys, fix them by touch, and send them to a friend as a link.
+
 ### MIDI
 
 The midi settings are on the right edge of the piano layout:

@@ -51,7 +51,7 @@
 
 	// the keys take a third of a phone: open them where you play, fold them
 	// where you read. Folding them yourself on a playing page sticks.
-	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, chord-view, gm-sounds, step-grid, piano-layout, [data-plays]";
+	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, chord-view, gm-sounds, step-grid, piano-layout, sketch-pad, [data-plays]";
 	let folded = false;
 	function dock() {
 		const app = document.querySelector("piano-app");
@@ -155,7 +155,9 @@
 	const crumbs = $derived.by(() => {
 		const root = resolve("/").replace(/\/$/, "");
 		const parts = here.slice(root.length).split("/").filter(Boolean);
-		return parts.slice(0, -1).map((part, i) => {
+		// a workspace page (a tool, full screen) has no big title: its name is the last crumb
+		const tool = page.data?.metadata?.shell === "workspace" && page.data.metadata.title;
+		const trail = parts.slice(0, -1).map((part, i) => {
 			const p = parts.slice(0, i + 1).join("/");
 			const stage = STAGES.find((s) => s.folder === p);
 			const pg = pages.find((x) => x.path === p);
@@ -163,6 +165,7 @@
 			// stage and page titles are lesson text, English for now
 			return { label: stage?.title || (own ? t(lang, NAMES[part]) : pg ? tidyTitle(pg.title) : part), en: !own && lang !== "en" ? "en" : undefined, href: pg || PLACES.includes(p) ? resolve("/" + p) : null };
 		});
+		return tool ? [...trail, { label: tidyTitle(tool), en: lang !== "en" ? "en" : undefined, href: null }] : trail;
 	});
 	const openMenu = () => document.getElementById("site-menu").showModal();
 	const closeMenu = () => document.getElementById("site-menu").close();
