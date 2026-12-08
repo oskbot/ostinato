@@ -1,26 +1,39 @@
 <script>
 	import { resolve } from "$app/paths";
-	import { chords, chordBySlug } from "#lib/music/library.js";
+	import { chordBySlug, chordsOfKind } from "#lib/music/library.js";
+	import { kindById } from "#lib/music/kinds.js";
+	import { ui } from "#lib/i18n/index.js";
+	import ChordKind from "#lib/ChordKind.svelte";
 	import { pages, tidyTitle } from "#lib/content.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
 	let { data } = $props();
-	const chord = $derived(chordBySlug(data.slug));
-	const lessons = $derived(chord.lessons.map((path) => pages.find((p) => p.path === path)).filter(Boolean));
+	const chord = $derived(data.slug && chordBySlug(data.slug));
+	const kind = $derived(kindById(data.kind || chord.kind));
+	const lessons = $derived(chord ? chord.lessons.map((path) => pages.find((p) => p.path === path)).filter(Boolean) : []);
+	// next and back go round the twelve of its kind
+	const chords = $derived(chordsOfKind(kind.id));
 	const i = $derived(chords.indexOf(chord));
 </script>
 
 <svelte:head>
+	{#if chord}
 	<title>{chord.label} chord · ostinato</title>
 	<meta property="og:title" content="{chord.label} chord" />
 	<meta name="description" content={chord.about} />
 	<meta name="ostinato:notes" content={chord.notes.join(" ")} />
+	{/if}
 </svelte:head>
+
+{#if data.kind}
+	<ChordKind {kind} />
+{:else}
 
 <chord-view name={chord.symbol}></chord-view>
 
 <KeepToggle id="chord:{chord.slug}" notes={chord.voicing} name={chord.label} />
 
 <p>{chord.about}</p>
+<p><a name="kind" href={resolve(`/library/chords/${kind.id}`)}>{ui("chord_kind_link", { kind: kind.name })} ›</a></p>
 
 {#key chord.symbol}
 	<quest-list title="Your turn">
@@ -31,26 +44,33 @@
 {/key}
 
 {#if lessons.length}
-	<h2>Where you meet it</h2>
+	<h2>{ui("where_you_meet")}</h2>
 	<ul>
 		{#each lessons as l}<li><a href={resolve(`/${l.path}`)}>{tidyTitle(l.title)}</a></li>{/each}
 	</ul>
 {/if}
 
-<nav class="more" aria-label="Other chords">
-	{#if chords[i - 1]}<a href={resolve(`/library/chords/${chords[i - 1].slug}`)}>‹ {chords[i - 1].label}</a>{/if}
-	{#if chords[i + 1]}<a href={resolve(`/library/chords/${chords[i + 1].slug}`)}>{chords[i + 1].label} ›</a>{/if}
+<nav aria-label={ui("other_chords", { kind: kind.name.toLowerCase() })}>
+	<a href={resolve(`/library/chords/${chords.at(i - 1).slug}`)}>‹ {chords.at(i - 1).label}</a>
+	<a href={resolve(`/library/chords/${chords[(i + 1) % 12].slug}`)}>{chords[(i + 1) % 12].label} ›</a>
 </nav>
+{/if}
 
 <style>
-	.more {
+	[name="kind"] {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		font-weight: 600;
+	}
+	nav {
 		display: flex;
 		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		margin-top: 2rem;
 	}
-	.more a {
+	nav a {
 		min-width: 3rem;
 		padding: 0.6rem 0.8rem;
 		text-align: center;
@@ -59,9 +79,5 @@
 		color: inherit;
 		text-decoration: none;
 		font-weight: 600;
-	}
-	.more a[aria-current] {
-		background: var(--color-accent);
-		color: var(--color-on-accent, white);
 	}
 </style>

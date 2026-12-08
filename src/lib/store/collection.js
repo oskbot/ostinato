@@ -62,14 +62,19 @@ export const subscribe = (fn) => {
 
 /* listen to what you play (not demos): a held chord or a two-note interval is found */
 const pcsKey = (pcs) => [...new Set(pcs)].sort((a, b) => a - b).join(",");
-const CHORD_BY_PCS = new Map(chords.map((c) => [pcsKey(c.voicing.map((m) => m % 12)), c]));
+// some chords share their keys (C6 is Am7, Cdim7 is E♭dim7): the lowest note you hold picks the root
+const CHORDS_BY_PCS = Map.groupBy(chords, (c) => pcsKey(c.voicing.map((m) => m % 12)));
+export const chordOf = (notes) => {
+	const all = CHORDS_BY_PCS.get(pcsKey(notes.map((m) => m % 12)));
+	return all && (all.find((c) => c.voicing[0] % 12 === Math.min(...notes) % 12) || all.find((c) => c.written) || all[0]);
+};
 export const listen = (target = document) => {
 	const held = new Set();
 	let timer;
 	const check = () => {
 		const notes = [...held].sort((a, b) => a - b);
 		if (notes.length >= 3) {
-			const c = CHORD_BY_PCS.get(pcsKey(notes.map((m) => m % 12)));
+			const c = chordOf(notes);
 			if (c) add("chord", c.slug);
 		} else if (notes.length === 2) {
 			const iv = intervalBySemis(notes[1] - notes[0]);

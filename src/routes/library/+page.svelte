@@ -11,9 +11,10 @@
 	$effect(() => subscribe((s) => (mine = s)));
 	const count = (kind, list, id) => list.filter((x) => mine[`${kind}:${x[id]}`]).length;
 	const sections = $derived([
-		{ href: "/library/chords", title: "Chords", n: count("chord", chords, "slug"), of: chords.length, about: "Three or four notes at once." },
+		{ href: "/library/chords", title: "Chords", n: count("chord", chords, "slug"), of: chords.length, about: "Three or four notes at once: eight kinds, on every key." },
 		{ href: "/library/intervals", title: "Intervals", n: count("interval", INTERVALS, "id"), of: INTERVALS.length, about: "Two notes and the distance between them." },
 		{ href: "/library/scales", title: "Scales", n: count("scale", SCALES, "id"), of: SCALES.length, about: "The notes a song lives in. Play a riff, find its scale." },
+		{ href: "/library/notes", title: ui("nav_notes"), about: ui("notes_about") },
 	]);
 </script>
 
@@ -28,8 +29,10 @@
 			<a href={resolve(s.href)}>
 				<strong>{s.title}</strong>
 				<span>{s.about}</span>
-				<meter min="0" max={s.of} value={s.n}></meter>
-				<small>{s.n} of {s.of} found</small>
+				{#if s.of}
+					<meter min="0" max={s.of} value={s.n}></meter>
+					<small>{s.n} of {s.of} found</small>
+				{/if}
 			</a>
 		</li>
 	{/each}
