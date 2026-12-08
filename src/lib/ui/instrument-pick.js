@@ -1,4 +1,5 @@
 import { icon } from "./icons.js";
+import { ui, pageLang } from "../i18n/index.js";
 import { instrument, setInstrument } from "../store/instrument.js";
 import { midiAccess } from "../piano/components/midi-access.js";
 
@@ -13,19 +14,21 @@ import { midiAccess } from "../piano/components/midi-access.js";
   Events: instrument:change { instrument } on document (store/instrument.js).
 */
 const CHOICES = [
-	{ id: "screen", icon: "screen", label: "The keys on the screen", note: "Touch them, or click." },
-	{ id: "midi", icon: "midi", label: "A keyboard I plug in", note: "With a cable or Bluetooth (MIDI)." },
-	{ id: "computer", icon: "keyboard", label: "My computer keys", note: "The letters play notes: Q W E R…" },
+	{ id: "screen", icon: "screen" },
+	{ id: "midi", icon: "midi" },
+	{ id: "computer", icon: "keyboard" },
 ];
 export default class InstrumentPick extends HTMLElement {
 	connectedCallback() {
 		const midi = !!midiAccess?.supported;
 		const keys = matchMedia("(any-pointer: fine)").matches && matchMedia("(any-hover: hover)").matches;
 		const offered = CHOICES.filter((c) => c.id === "screen" || (c.id === "midi" && midi) || (c.id === "computer" && keys));
+		// the interface's language, even inside an English lesson
+		this.lang = pageLang();
 		this.innerHTML = `
-			<p name="ask">What will you play on?</p>
+			<p name="ask">${ui("pick_ask")}</p>
 			<menu>${offered
-				.map((c) => `<li><button type="button" value="${c.id}">${icon(c.icon)}<span><strong>${c.label}</strong><small>${c.note}</small></span></button></li>`)
+				.map((c) => `<li><button type="button" value="${c.id}">${icon(c.icon)}<span><strong>${ui("pick_" + c.id)}</strong><small>${ui("pick_" + c.id + "_note")}</small></span></button></li>`)
 				.join("")}</menu>
 			<p name="said" role="status"></p>`;
 		this.querySelectorAll("button[value]").forEach(($b) => $b.addEventListener("click", () => this.pick($b.value)));
@@ -47,11 +50,7 @@ export default class InstrumentPick extends HTMLElement {
 			const next = this.parentElement?.querySelector("instrument-pick ~ quest-list");
 			next?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 		}, 350);
-		this.querySelector('[name="said"]').textContent = {
-			screen: "The keys are at the bottom.",
-			midi: "Allow MIDI if the browser asks, then press a key on your keyboard.",
-			computer: "Q W E R T Y U are the white keys from C, the number row the black ones.",
-		}[id];
+		this.querySelector('[name="said"]').textContent = ui(`pick_${id}_said`);
 	}
 	show(id) {
 		this.setAttribute("picked", id);
