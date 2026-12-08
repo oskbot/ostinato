@@ -7,7 +7,7 @@
 	import { chordBySlug, chordsOfKind, lessonsOfKind } from "#lib/music/library.js";
 	import { pretty } from "#lib/music/chords.js";
 	import { pages, tidyTitle } from "#lib/content.js";
-	import { subscribe } from "#lib/store/collection.js";
+	import { subscribe } from "#lib/store/found.js";
 	import { ui, named } from "#lib/i18n/index.js";
 	import Shell from "#lib/Shell.svelte";
 	let { kind } = $props();

@@ -4,7 +4,7 @@
 	import { onMount } from "svelte";
 	import { SCALES, FAMILIES, scalesWith, buildScale } from "#lib/music/scales.js";
 	import { NAMES } from "#lib/music/chords.js";
-	import { subscribe } from "#lib/store/collection.js";
+	import { subscribe } from "#lib/store/found.js";
 	import { ui, named } from "#lib/i18n/index.js";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));

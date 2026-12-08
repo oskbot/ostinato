@@ -9,12 +9,15 @@
 		<meta name="mobile-web-app-capable" content="yes" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
 		<script>
-			// the language and note names before anything draws (store/lang.js keeps them after);
+			// the language and note names before anything draws (store/settings.js keeps them after,
+			// and the keys from before it until it is first built);
 			// the page is prerendered in English. In another language its interface words stay unpainted
 			// (visibility, so nothing moves) until the layout has put them in German or French: only
 			// lang="en" text (lessons, theory) and the logo show at once. At most 4 s, whatever happens.
 			try {
-				var ids = ["en", "de", "fr"], l = localStorage.getItem("ostinato:lang"), n = localStorage.getItem("ostinato:names"), h = document.documentElement;
+				var ids = ["en", "de", "fr"], s = {}, h = document.documentElement;
+				try { s = JSON.parse(localStorage.getItem("ostinato:settings")) || {}; } catch (e) {}
+				var l = s.$type ? s.lang : localStorage.getItem("ostinato:lang"), n = s.$type ? s.names : localStorage.getItem("ostinato:names");
 				if (ids.indexOf(l) < 0) l = (navigator.languages || [navigator.language]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).filter(function (x) { return ids.indexOf(x) >= 0; })[0] || "en";
 				h.lang = l;
 				h.dataset.names = ["letters", "german", "solfege"].indexOf(n) >= 0 ? n : { en: "letters", de: "german", fr: "solfege" }[l];
@@ -31,7 +34,7 @@
 			html[data-wait] :is([data-ui="box"], [data-ui="box"] *) { visibility: visible; color: transparent !important; }
 		</style>
 		<!-- said what you play on: the dock will open its keys on pages that play (piano-app.css keeps their room) -->
-		<script>try { if (localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
+		<script>try { var d = JSON.parse(localStorage.getItem("ostinato:device")) || {}; if (d.$type ? d.input : localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

@@ -1,12 +1,12 @@
 /* the language of the interface: English, Deutsch or Français, or "auto" for
-   the device's own (navigator.languages). Kept on this device (localStorage
-   ostinato:lang). The language in use is always <html lang>: components read
+   the device's own (navigator.languages). Kept in your settings
+   (store/settings.js). The language in use is always <html lang>: components read
    it from there (pageLang() in i18n), and a change tells everyone with a
    "lang:change" event on document, after "names:change" for the note names
    that follow it (html[data-names]). app.html sets both before the page draws. */
 import { LANGS, DEFAULT } from "../i18n/index.js";
 import { systemFor } from "./names.js";
-const KEY = "ostinato:lang";
+import { settings, setSettings } from "./settings.js";
 const IDS = LANGS.map((l) => l.id);
 
 /** the device's language, if we have it: "de-AT" is de */
@@ -16,12 +16,8 @@ export const deviceLang = () => {
 };
 /** what you picked: "auto", "en", "de" or "fr" */
 export function chosen() {
-	try {
-		const l = localStorage.getItem(KEY);
-		return IDS.includes(l) ? l : "auto";
-	} catch (e) {
-		return "auto";
-	}
+	const l = settings().lang;
+	return IDS.includes(l) ? l : "auto";
 }
 /** the language in use */
 export const lang = (pick = chosen()) => (pick === "auto" ? deviceLang() : pick);
@@ -40,8 +36,6 @@ export function apply(pick = chosen()) {
 	return l;
 }
 export function setLang(pick) {
-	try {
-		pick === "auto" ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, pick);
-	} catch (e) {}
+	setSettings({ lang: pick });
 	return apply(pick);
 }

@@ -10,6 +10,7 @@
 	import { t, LANGS } from "#lib/i18n/index.js";
 	import { apply, setLang, chosen, deviceLang } from "#lib/store/lang.js";
 	import { systemFor } from "#lib/store/names.js";
+	import { input, setInput } from "#lib/store/input.js";
 	import SearchResult from "#lib/SearchResult.svelte";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
@@ -21,7 +22,7 @@
 	let found = $state(null);
 	onMount(() => {
 		let stop, timer;
-		import("#lib/store/collection.js").then(({ listen }) => (stop = listen()));
+		import("#lib/store/found.js").then(({ listen }) => (stop = listen()));
 		const onNew = async (e) => {
 			const { kind, id } = e.detail;
 			const { chordBySlug } = await import("#lib/music/library.js");
@@ -31,8 +32,8 @@
 			clearTimeout(timer);
 			timer = setTimeout(() => (found = null), 4000);
 		};
-		document.addEventListener("collection:new", onNew);
-		return () => (stop?.(), clearTimeout(timer), document.removeEventListener("collection:new", onNew));
+		document.addEventListener("found:new", onNew);
+		return () => (stop?.(), clearTimeout(timer), document.removeEventListener("found:new", onNew));
 	});
 	// the page scrolls inside main, so a new page starts at its top
 	afterNavigate(({ type }) => {
@@ -59,7 +60,7 @@
 		const app = document.querySelector("piano-app");
 		if (!app) return;
 		// closed until you've said what you play on (the first lesson asks, gently)
-		const chosen = (() => { try { return !!localStorage.getItem("ostinato:instrument"); } catch (e) { return true; } })();
+		const chosen = !!input();
 		const asking = !!document.querySelector("#content instrument-pick:not([picked])");
 		const content = document.getElementById("content");
 		// home is played before anything is asked: its keys are open from the first frame
@@ -76,17 +77,15 @@
 					folded = app.hasAttribute("folded");
 					// opening the keys yourself is an answer too: the screen
 					if (!folded) {
-						const s = await import("#lib/store/instrument.js");
-						if (!s.instrument()) s.setInstrument("screen");
+						if (!input()) setInput("screen");
 					}
 				});
 		};
 		app?.addEventListener("click", onClick);
 		// a touch on a key on home is an answer too: the screen
-		const onTouch = async (e) => {
+		const onTouch = (e) => {
 			if (e.detail?.source !== "pointer" || !document.querySelector('#content [data-plays="always"]')) return;
-			const s = await import("#lib/store/instrument.js");
-			if (!s.instrument()) s.setInstrument("screen");
+			if (!input()) setInput("screen");
 		};
 		app?.addEventListener("noteon", onTouch);
 		// decide again whenever the page's content changes
@@ -98,7 +97,7 @@
 		});
 		watch.observe(document.getElementById("content"), { childList: true, subtree: true });
 		customElements.whenDefined("piano-app").then(dock);
-		document.addEventListener("instrument:change", dock);
+		document.addEventListener("input:change", dock);
 		return () => (app?.removeEventListener("click", onClick), app?.removeEventListener("noteon", onTouch), watch.disconnect());
 	});
 

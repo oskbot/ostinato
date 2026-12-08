@@ -39,9 +39,9 @@ import { GM_FAMILIES, DRUM_CHOKE, DRUM_CHANNEL } from "../synths/gm-names.js";
 import { mtof } from "../synths/gm-voice.js";
 import { Synth } from "../../libs/audiosynth.js";
 import { ui } from "../../i18n/index.js";
+import { settings, setSettings } from "../../store/settings.js";
 
 const DEFAULT_SOUND = "gm-0";
-const STORE_KEY = "org.internet4000.ostinato.sound";
 const MAX_VOICES = 32; // sounding at once, releases included; the oldest go first
 const NOTE_OFF = 0x80, NOTE_ON = 0x90, CC = 0xb0, PROGRAM = 0xc0, BEND = 0xe0;
 
@@ -94,9 +94,7 @@ export default class PianoAudio extends HTMLElement {
 		let initial = this.getAttribute("sound");
 		if (!initial && this.hasAttribute("program")) initial = gmSoundId(Number(this.getAttribute("program")));
 		if (!initial) {
-			try {
-				initial = localStorage.getItem(STORE_KEY);
-			} catch (e) {}
+			initial = settings().sound;
 		}
 		this.setSound(soundRegistry.has(initial) ? initial : DEFAULT_SOUND, { quiet: true });
 		this._onSelect = (e) => {
@@ -218,9 +216,7 @@ export default class PianoAudio extends HTMLElement {
 		const $select = this.querySelector("select");
 		if ($select) $select.value = id;
 		if (save) {
-			try {
-				localStorage.setItem(STORE_KEY, id);
-			} catch (e) {}
+			setSettings({ sound: id });
 		}
 		if (!quiet) {
 			this.dispatchEvent(

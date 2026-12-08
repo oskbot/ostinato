@@ -1,6 +1,6 @@
 import { icon } from "./icons.js";
 import { ui, pageLang } from "../i18n/index.js";
-import { instrument, setInstrument } from "../store/instrument.js";
+import { input, setInput } from "../store/input.js";
 import { midiAccess } from "../piano/components/midi-access.js";
 
 /*
@@ -11,7 +11,7 @@ import { midiAccess } from "../piano/components/midi-access.js";
   It opens the dock for you. Once chosen it says so, with a way to change.
 
   Reflects: picked="screen|midi|computer" once chosen (here or before).
-  Events: instrument:change { instrument } on document (store/instrument.js).
+  Events: input:change { input } on document (store/input.js).
 */
 const CHOICES = [
 	{ id: "screen", icon: "screen" },
@@ -32,11 +32,11 @@ export default class InstrumentPick extends HTMLElement {
 				.join("")}</menu>
 			<p name="said" role="status"></p>`;
 		this.querySelectorAll("button[value]").forEach(($b) => $b.addEventListener("click", () => this.pick($b.value)));
-		const was = instrument();
+		const was = input();
 		if (was) this.show(was);
 	}
 	pick(id) {
-		setInstrument(id);
+		setInput(id);
 		this.show(id);
 		const app = document.querySelector("piano-app");
 		app?.removeAttribute("folded");

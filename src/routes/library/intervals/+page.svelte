@@ -2,7 +2,7 @@
 	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { INTERVALS, intervalNotes } from "#lib/music/intervals.js";
-	import { subscribe } from "#lib/store/collection.js";
+	import { subscribe } from "#lib/store/found.js";
 	import { ui, named } from "#lib/i18n/index.js";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));

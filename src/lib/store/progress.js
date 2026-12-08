@@ -1,27 +1,32 @@
 /*
   Your progress, kept on this device (localStorage). No account needed.
-  Later the same shape syncs to a personal atproto space
-  (org.internet4000.ostinato.progress) when you sign in.
+  Later the same document syncs to a personal atproto space when you sign in.
 
-  { steps: { "<page path>": { done: "<iso date>" } }, last: "<page path>" }
+  stored, ostinato:progress:
+  { $type: "org.internet4000.ostinato.progress", v: 1,
+    steps: { "<page path>": { doneAt: "<iso date>" } }, last: "<page path>", updatedAt }
+  read() hands out { steps: { "<page path>": { done: "<iso date>" } }, last }, as pages read it.
+  Built once from org.internet4000.ostinato.progress ({ steps: { p: { done } }, last }).
 
   Fires "ostinato:progress" on window with the new state whenever it changes,
   also when another tab changes it.
 */
-const KEY = "org.internet4000.ostinato.progress";
+import { load, save, oldJSON } from "./doc.js";
+const KEY = "ostinato:progress";
 const empty = () => ({ steps: {}, last: null });
+const map = (steps, from, to) => Object.fromEntries(Object.entries(steps || {}).map(([p, s]) => [p, s?.[from] ? { [to]: s[from] } : {}]));
+const fromOld = () => {
+	const o = oldJSON("org.internet4000.ostinato.progress") || {};
+	return { steps: map(o.steps, "done", "doneAt"), last: o.last || null };
+};
 
 export const read = () => {
-	try {
-		return { ...empty(), ...JSON.parse(localStorage.getItem(KEY)) };
-	} catch (e) {
-		return empty();
-	}
+	const d = load(KEY, "progress", fromOld);
+	return { steps: map(d.steps, "doneAt", "done"), last: d.last || null };
 };
 const write = (state) => {
-	try {
-		localStorage.setItem(KEY, JSON.stringify(state));
-	} catch (e) {}
+	const d = load(KEY, "progress", fromOld);
+	save(KEY, { ...d, steps: map(state.steps, "done", "doneAt"), last: state.last || null });
 	window.dispatchEvent(new CustomEvent("ostinato:progress", { detail: state }));
 	return state;
 };

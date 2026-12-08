@@ -16,7 +16,7 @@
     with 2, the C key plays D, so the white keys play D major (default 0)
   - octaves: show exactly this many octaves instead of fitting the screen
   - folded: keys hidden, only the bar shows
-  - quiet (reflected): silent keys, set in its settings (ostinato:quiet)
+  - quiet (reflected): silent keys, set in its settings (kept in store/device.js)
   - chord (reflected): the name of the chord you hold, like "Am"; it shows big in the bar
   - held (reflected): the midi numbers the bar shows, two or more; what you let
     go of stays there 3 s
@@ -48,6 +48,8 @@ import { detectChord } from "../../music/notation.js";
 import { pretty } from "../../music/chords.js";
 import { chordBySlug } from "../../music/library.js";
 import { ui, named } from "../../i18n/index.js";
+import { settings, setSettings } from "../../store/settings.js";
+import { device, setDevice } from "../../store/device.js";
 const LINGER = 3000; // ms what you let go of stays in the bar
 const MIN_OCTAVE = 1;
 const MAX_OCTAVE = 8;
@@ -241,13 +243,13 @@ export default class PianoApp extends HTMLElement {
 			this.$vst.toggleAttribute("quiet", on);
 			this.toggleAttribute("quiet", on);
 			$quiet.checked = on;
-			try { on ? localStorage.setItem("ostinato:quiet", "on") : localStorage.removeItem("ostinato:quiet"); } catch (e) {}
+			if (device().quiet !== on) setDevice({ quiet: on });
 		};
 		$quiet.addEventListener("change", () => quiet($quiet.checked));
-		quiet((() => { try { return localStorage.getItem("ostinato:quiet") === "on"; } catch (e) { return false; } })());
+		quiet(!!device().quiet);
 		this.querySelector('[name="slower"]').addEventListener("click", () => this.setSpeed(this.speed - 0.25));
 		this.querySelector('[name="faster"]').addEventListener("click", () => this.setSpeed(this.speed + 0.25));
-		this.setSpeed(Number(localStorage.getItem("ostinato:speed")) || 1);
+		this.setSpeed(Number(settings().speed) || 1);
 		this._onStop = () => this.stopLoop();
 		document.addEventListener("notes:stop", this._onStop);
 		this.$gear = this.querySelector('[name="sound"]');
@@ -407,7 +409,7 @@ export default class PianoApp extends HTMLElement {
 	/* a demo: played on the keys so you see and hear it; quests ignore notes marked demo */
 	setSpeed(v) {
 		this.speed = Math.min(2, Math.max(0.5, v));
-		try { localStorage.setItem("ostinato:speed", String(this.speed)); } catch (e) {}
+		if (settings().speed !== this.speed) setSettings({ speed: this.speed });
 		this.$speed.textContent = `${this.speed}×`;
 	}
 	/** play the last sound again and again; each round waits for the one before to end */

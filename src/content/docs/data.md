@@ -3,22 +3,19 @@ title: "Your data"
 description: "Everything ostinato remembers stays in your browser. No account, no server."
 ---
 
-There is no account and no server keeping anything about you. What the app remembers, it keeps in your browser's storage, on this device only:
+There is no account and no server keeping anything about you. What the app remembers, it keeps in your browser's storage, on this device only. Each is one JSON document with its type (`$type`, an AT Protocol name under `org.internet4000.ostinato`) and a version (`v: 1`):
 
-| What | Stored as |
-| --- | --- |
-| lessons done, where you are | `org.internet4000.ostinato.progress` |
-| chords, intervals and scales you found, and when (the timeline on [Your progress](/progress)) | `org.internet4000.ostinato.collection` |
-| your [favourites](/favourites): notes you kept as you played them, and library entries | `org.internet4000.ostinato.favourites` |
-| the language you picked in the ☰ menu (none: your device's) | `ostinato:lang` |
-| the sound you picked | `org.internet4000.ostinato.sound` |
-| the MIDI keyboard and output you picked | `org.internet4000.ostinato.midi` |
-| what you play on: screen, MIDI or computer keys | `ostinato:instrument` |
-| your AI: OpenRouter key, model, read aloud (only here, sent only to OpenRouter) | `ostinato:ai` |
-| lighting the keys in exercises | `ostinato:hints` |
-| how fast ↻ loops (0.5 to 2) | `ostinato:speed` |
-| silent keys, for a keyboard with its own sound | `ostinato:quiet` |
-| your last [sketch](/tools/sketchpad), as its link text (a link you send carries its own notes) | `ostinato:sketch` |
+| What | Stored as | `$type` |
+| --- | --- | --- |
+| lessons done, where you are | `ostinato:progress` | `…progress` |
+| chords, intervals and scales you found, and when (the timeline on [Your progress](/progress)) | `ostinato:found` | `…found` |
+| your [favourites](/favourites): notes you kept as you played them (a one-bar clip), and library entries (which one) | `ostinato:favourites` | `…favourite` |
+| your settings: language and note names from the ☰ menu (`auto`: your device's), lighting the keys in exercises, how fast ↻ loops (0.5 to 2), the sound you picked | `ostinato:settings` | `…settings` |
+| this device only, never to be copied elsewhere: what you play on (screen, MIDI or computer keys), the MIDI keyboard and output you picked, silent keys | `ostinato:device` | `…device` |
+| your AI, this device only: OpenRouter key, model, read aloud (the key is sent only to OpenRouter) | `ostinato:ai` | `…ai` |
+| your last [sketch](/tools/sketchpad), as its link text (a link you send carries its own notes) | `ostinato:sketch` | (link text, starting `1/`) |
+
+Before these documents (December 2026) the app kept the same things in other keys. The first visit after the update copies them over once and leaves them where they were: `org.internet4000.ostinato.progress`, `org.internet4000.ostinato.collection`, `org.internet4000.ostinato.favourites`, `org.internet4000.ostinato.sound`, `org.internet4000.ostinato.midi`, `ostinato:lang`, `ostinato:names`, `ostinato:hints`, `ostinato:speed`, `ostinato:instrument`, `ostinato:quiet`.
 
 Clearing the site's data in the browser forgets all of it.
 
