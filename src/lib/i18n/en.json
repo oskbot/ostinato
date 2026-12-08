@@ -106,5 +106,6 @@
 	"kind_note": "note",
 	"nav_chords": "Chords",
 	"note_octaves": "Low, middle, high",
-	"search_chord_kind": "Chord kind"
+	"search_chord_kind": "Chord kind",
+	"lang_device": "Device language ({name})"
 }

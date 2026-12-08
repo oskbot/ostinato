@@ -106,5 +106,6 @@
 	"kind_note": "Ton",
 	"nav_chords": "Akkorde",
 	"note_octaves": "Tief, mittel, hoch",
-	"search_chord_kind": "Akkordart"
+	"search_chord_kind": "Akkordart",
+	"lang_device": "Sprache des Geräts ({name})"
 }

@@ -3,7 +3,8 @@
   Interface words live in en.json, de.json, fr.json (same keys; a missing
   one falls back to English). Lesson text sits in the lesson itself as
   { "en": "…", "de": "…", "fr": "…" }, or a plain string for English only.
-  Urls: /ex/… is English, /de/ex/… German, /fr/ex/… French.
+  Which one is in use is <html lang>, set from your pick (store/lang.js,
+  the ☰ menu) or the device's language; there are no per-language urls.
 */
 import en from "./en.json" with { type: "json" };
 import de from "./de.json" with { type: "json" };
@@ -27,25 +28,8 @@ export const t = (lang, key, vars = {}) => {
 /** lesson text in a language: a string is English; an object picks, falling back to English */
 export const pick = (text, lang = DEFAULT) => (text == null ? "" : typeof text === "string" ? text : text[lang] ?? text[DEFAULT] ?? "");
 
-/** "de/ex/practice/x" -> "de"; anything else is English */
-export const langOf = (path = "") => {
-	const first = path.replace(/^\//, "").split("/")[0];
-	return ids.includes(first) && first !== DEFAULT ? first : DEFAULT;
-};
-/** "de/ex/practice/x" -> "ex/practice/x" */
-export const stripLang = (path = "") => {
-	const p = path.replace(/^\//, "");
-	const lang = langOf(p);
-	return lang === DEFAULT ? p : p.slice(lang.length).replace(/^\//, "");
-};
-/** "/ex/practice/x" in German is "/de/ex/practice/x" */
-export const localize = (path = "/", lang = DEFAULT) => {
-	const p = "/" + stripLang(path);
-	if (lang === DEFAULT) return p;
-	return p === "/" ? `/${lang}` : `/${lang}${p}`;
-};
 
-/** the language of the page the browser shows, for the web components */
+/** the language in use: <html lang>, kept by store/lang.js (on the server, English) */
 export const pageLang = () => (typeof document !== "undefined" && ids.includes(document.documentElement.lang) ? document.documentElement.lang : DEFAULT);
 /** t() in the page's language */
 export const ui = (key, vars) => t(pageLang(), key, vars);

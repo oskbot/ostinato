@@ -8,6 +8,18 @@
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
+		<script>
+			// the language and note names before anything draws (store/lang.js keeps them after);
+			// a page in another language waits, hidden, until it's drawn in it (at most a second)
+			try {
+				var ids = ["en", "de", "fr"], l = localStorage.getItem("ostinato:lang"), n = localStorage.getItem("ostinato:names"), h = document.documentElement;
+				if (ids.indexOf(l) < 0) l = (navigator.languages || [navigator.language]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).filter(function (x) { return ids.indexOf(x) >= 0; })[0] || "en";
+				h.lang = l;
+				h.dataset.names = ["letters", "german", "solfege"].indexOf(n) >= 0 ? n : { en: "letters", de: "german", fr: "solfege" }[l];
+				if (l !== "en") (h.dataset.wait = ""), setTimeout(function () { delete h.dataset.wait; }, 1000);
+			} catch (e) {}
+		</script>
+		<style>html[data-wait] body { visibility: hidden; }</style>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

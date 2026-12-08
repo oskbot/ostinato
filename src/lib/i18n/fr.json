@@ -106,5 +106,6 @@
 	"kind_note": "note",
 	"nav_chords": "Accords",
 	"note_octaves": "Grave, médium, aigu",
-	"search_chord_kind": "Sorte d'accord"
+	"search_chord_kind": "Sorte d'accord",
+	"lang_device": "Langue de l'appareil ({name})"
 }

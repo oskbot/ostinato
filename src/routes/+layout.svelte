@@ -7,7 +7,9 @@
 	import { icon } from "#lib/ui/icons.js";
 	import { pages, STAGES, tidyTitle, searchDocs } from "#lib/content.js";
 	import { search } from "#lib/search.js";
-	import { t, langOf } from "#lib/i18n/index.js";
+	import { t, LANGS } from "#lib/i18n/index.js";
+	import { apply, setLang, chosen, deviceLang } from "#lib/store/lang.js";
+	import { systemFor } from "#lib/store/names.js";
 	import SearchResult from "#lib/SearchResult.svelte";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
@@ -118,10 +120,24 @@
 		document.addEventListener("site:open", go);
 		return () => document.removeEventListener("site:open", go);
 	});
+	// the language: app.html put it on <html lang> before anything drew; the page is
+	// prerendered in English, so once mounted it's drawn again in yours, and again on lang:change
+	let lang = $state("en");
+	let pick = $state("auto");
+	onMount(() => {
+		const on = (e) => ((lang = e.detail.lang), (system = systemFor(lang)));
+		document.addEventListener("lang:change", on);
+		pick = chosen();
+		lang = apply();
+		system = systemFor(lang);
+		requestAnimationFrame(() => delete document.documentElement.dataset.wait);
+		return () => document.removeEventListener("lang:change", on);
+	});
+	// lesson and page text is English for now: say so, so it's read out as English
+	const bodyLang = $derived(page.route.id === "/[...path]" && lang !== "en" ? "en" : undefined);
 	let { children } = $props();
 	const here = $derived(page.url.pathname);
 	const menu = $derived.by(() => {
-		const lang = langOf(here.slice(resolve("/").length));
 		return [
 			["nav_lessons", "/ex"],
 			["nav_library", "/library"],
@@ -152,10 +168,8 @@
 	const openSearch = () => (openMenu(), document.querySelector("#site-menu input").focus());
 
 	// the menu's search: the first few results as you type, all of them on /search
-	const lang = $derived(langOf(here.slice(resolve("/").length)));
 	let query = $state("");
 	let system = $state("letters");
-	onMount(async () => (system = (await import("#lib/store/names.js")).systemFor(lang)));
 	const hits = $derived(search(query, { system, docs: searchDocs, limit: 200 }));
 	const said = $derived(query.trim().length < 2 ? "" : hits.length ? t(lang, "search_found", { n: hits.length }) : t(lang, "search_none"));
 	// results grow the menu down from where it sits, so the field stays under your finger
@@ -182,7 +196,7 @@
 </header>
 
 <main id="content" class="content">
-	<div class="page">{@render children()}</div>
+	{#key lang}<div class="page" lang={bodyLang}>{@render children()}</div>{/key}
 </main>
 
 <!-- the big piano stays mounted while you move between pages -->
@@ -211,6 +225,15 @@
 	{/each}
 	<button type="button" name="ask" onclick={() => (closeMenu(), document.getElementById("ai-sheet").showPopover())}>Ask the AI</button>
 </nav>
+<footer
+	><label
+		>{t(lang, "language")}
+	<select value={pick} onchange={(e) => (pick = e.currentTarget.value) && setLang(pick)}>
+		<option value="auto">{t(lang, "lang_device", { name: LANGS.find((l) => l.id === deviceLang())?.name })}</option>
+		{#each LANGS as l}<option value={l.id} lang={l.id}>{l.name}</option>{/each}
+	</select></label
+	></footer
+>
 </dialog>
 <!-- the AI you bring, a sheet over the page that keeps talking as you move around -->
 <section id="ai-sheet" popover="manual" aria-label="Ask the AI"
@@ -289,6 +312,24 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;
+	}
+	/* the language, at the foot: a native select, one line */
+	#site-menu > footer label {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.8rem;
+	}
+	#site-menu > footer select {
+		flex: 1 1 10rem;
+		min-width: 0;
+		min-height: 2.75rem;
+		padding: 0 0.6rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
+		background: var(--color-surface);
+		color: inherit;
+		font: inherit;
 	}
 	#site-menu button[name="ask"] {
 		min-height: 3rem;
