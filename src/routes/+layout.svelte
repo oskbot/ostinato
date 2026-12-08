@@ -119,9 +119,10 @@
 		document.addEventListener("site:open", go);
 		return () => document.removeEventListener("site:open", go);
 	});
-	// the language: app.html put it on <html lang> before anything drew; the page is
-	// prerendered in English, so once mounted it's drawn again in yours, and again on lang:change
-	let lang = $state("en");
+	// the language: app.html put it on <html lang> before anything drew. The page is prerendered
+	// in English; in the browser this starts as <html lang>, so hydration draws it in yours at once.
+	// A change from the menu (lang:change) draws #content again ({#key lang} below).
+	let lang = $state(typeof document === "undefined" ? "en" : document.documentElement.lang || "en");
 	let pick = $state("auto");
 	onMount(() => {
 		const on = (e) => ((lang = e.detail.lang), (system = systemFor(lang)));
@@ -129,7 +130,6 @@
 		pick = chosen();
 		lang = apply();
 		system = systemFor(lang);
-		requestAnimationFrame(() => delete document.documentElement.dataset.wait);
 		return () => document.removeEventListener("lang:change", on);
 	});
 	// lesson and page text is English for now: say so, so it's read out as English
