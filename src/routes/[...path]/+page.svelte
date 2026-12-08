@@ -126,12 +126,12 @@
 	{#if data.metadata.title && data.metadata.heading !== false}<h1 class="title">{data.metadata.title}</h1>{/if}
 	<Page />
 {:else if steps}
-	<Shell shell={shell} label={stepLabel} title={tidyTitle(data.metadata.title)} line={data.metadata.description} next={lessonNext} nextLabel={ui("lesson_steps")} rail={stageRail} railLabel={ui("lesson_steps")}>
+	<Shell shell={shell} label={stepLabel} title={tidyTitle(data.metadata.title)} line={data.metadata.line || data.metadata.description} next={lessonNext} nextLabel={ui("lesson_steps")} rail={stageRail} railLabel={ui("lesson_steps")}>
 		<Page />
 		{@render related()}
 	</Shell>
 {:else}
-	<Shell {shell} {label} title={data.metadata.heading === false ? "" : data.metadata.title} line={data.metadata.description} rail={shell === "prose" && data.toc.length > 1 ? tocRail : undefined} railLabel={ui("on_this_page")}>
+	<Shell {shell} {label} title={data.metadata.heading === false ? "" : data.metadata.title} line={data.metadata.line || data.metadata.description} rail={shell === "prose" && data.toc.length > 1 ? tocRail : undefined} railLabel={ui("on_this_page")}>
 		<Page />
 		{@render related()}
 	</Shell>

@@ -1,5 +1,6 @@
 ---
 title: "Sounds"
+shell: workspace
 ---
 
 Every sound the keyboard can make: the 128 instruments of [General MIDI](https://en.wikipedia.org/wiki/General_MIDI), from the grand piano to the gunshot, and the drum kit. They are all made from scratch in your browser, with no recordings.

@@ -18,7 +18,7 @@ The head is always the same three lines: a small label ("Step 2 of 3", "Chord"),
 
 ## Workspace
 
-A tool page wraps itself in `<Shell shell="workspace" label="Tools" title="…" line="…">`, or as markdown under `tools/` gets it on its own (frontmatter `shell: workspace` too). Its tool is one element marked `data-slot="tool"`: it gets the band's whole width and all the height left under the head, sizes itself to that box and scrolls inside itself if it must. No second `<h1>`, no viewport units.
+A tool page wraps itself in `<Shell shell="workspace" title="…">`; as markdown it says `shell: workspace` in its frontmatter (then the bar shows its title as the last place in "you are in"). Its head takes no room: the name is in the bar, the `<h1>` stays for screen readers and the outline. Its tool is one element marked `data-slot="tool"`: it gets the band's whole width and all its height, sizes itself to that box and scrolls inside itself if it must. No second `<h1>`, no viewport units.
 
 ## Sizes
 
