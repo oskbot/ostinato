@@ -11,11 +11,11 @@ You don't need to memorise them all at once. Use the black keys:
 sit inside the three.
 
 <quest-list title="Find them">
-<quest-item type="pressNoteName" quest-id="find-d" name="D">Find a D: between the two black keys</quest-item>
-<quest-item type="pressNoteName" quest-id="find-e" name="E">Find an E</quest-item>
-<quest-item type="pressNoteName" quest-id="find-g" name="G">Find a G</quest-item>
-<quest-item type="pressNoteName" quest-id="find-a" name="A">Find an A</quest-item>
-<quest-item type="sequence" quest-id="c-to-c" notes="C D E F G A B C">Walk up the white keys from C to C</quest-item>
+<quest-item type="pressNoteName" quest-id="find-d" name="D" tip="Between the two black keys">Find a D</quest-item>
+<quest-item type="pressNoteName" quest-id="find-e" name="E" tip="Just right of the two black keys">Find an E</quest-item>
+<quest-item type="pressNoteName" quest-id="find-g" name="G" tip="Inside the three black keys, left of the middle one">Find a G</quest-item>
+<quest-item type="pressNoteName" quest-id="find-a" name="A" tip="Inside the three black keys, right of the middle one">Find an A</quest-item>
+<quest-item type="sequence" quest-id="c-to-c" notes="C D E F G A B C" tip="Every white key, one after the other">Walk up from C to C</quest-item>
 </quest-list>
 
 You just played a [C major scale](/library/scales/major), the "do re mi" everyone knows. When it

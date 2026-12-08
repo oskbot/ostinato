@@ -29,7 +29,7 @@ An exercise. It shows one task at a time, lights its keys on the dock, listens t
 | `sequence` | play these in order | `notes`: "C D E" |
 | `chord` | hold these together | `notes`, `window-ms` (how close in time, 1000) |
 
-The text inside a `<quest-item>` is what it asks; `quest-id` keeps its id steady. Note names climb: in "G B D F" each is the next key up with that name. Notes the app plays itself (a demo) don't count.
+The text inside a `<quest-item>` is what it asks, short; `tip` is how, a line shown under it while it is the current step; `quest-id` keeps its id steady. Note names climb: in "G B D F" each is the next key up with that name. Notes the app plays itself (a demo) don't count.
 
 ## The list
 
@@ -40,6 +40,10 @@ The text inside a `<quest-item>` is what it asks; `quest-id` keeps its id steady
 | `complete` | reflected once every quest is done |
 
 Its ⋯ menu has "Light the keys" and "Start again". A hidden `role="status"` line tells screen readers how it's going: "Yes. Next: …".
+
+## On the page
+
+The list is the lesson's quest tracker. On a phone it sits after the reading and holds on to the bottom of the screen, right above the keys, so the task stays next to your hands while you scroll. On a wide screen it takes its own column beside the reading and stays in view.
 
 ## Events
 

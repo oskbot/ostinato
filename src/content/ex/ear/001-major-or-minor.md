@@ -19,8 +19,8 @@ First with your hands: play C–E–G, then move the E down one key to E♭.
 Hear the light go out?
 
 <quest-list title="Your turn">
-<quest-item type="chord" quest-id="c-major" notes="C E G" window-ms="1200">Play C major (C–E–G)</quest-item>
-<quest-item type="chord" quest-id="c-minor" notes="C D# G" window-ms="1200">Play C minor (C–E♭–G)</quest-item>
+<quest-item type="chord" quest-id="c-major" notes="C E G" window-ms="1200" tip="C, E, G">C major</quest-item>
+<quest-item type="chord" quest-id="c-minor" notes="C D# G" window-ms="1200" tip="Move the middle note one key down, to E♭">C minor</quest-item>
 </quest-list>
 
 Now only your ears. Press play, listen, and say what you heard; the

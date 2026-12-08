@@ -13,9 +13,9 @@ The white key just **left of the two** black keys is **C**. Every one of
 them, high or low, is a C.
 
 <quest-list title="Find them">
-<quest-item type="pressNoteName" quest-id="find-c" name="C">Find a C: just left of the two black keys</quest-item>
-<quest-item type="sequence" quest-id="two-cs" notes="C4 C5">Play a low C, then the next C up</quest-item>
-<quest-item type="pressNoteName" quest-id="find-f" name="F">Find an F: just left of the three black keys</quest-item>
+<quest-item type="pressNoteName" quest-id="find-c" name="C" tip="Just left of the two black keys">Find a C</quest-item>
+<quest-item type="sequence" quest-id="two-cs" notes="C4 C5" tip="Same note, one high, one low: an octave">A low C, then the next C up</quest-item>
+<quest-item type="pressNoteName" quest-id="find-f" name="F" tip="Just left of the three black keys">Find an F</quest-item>
 </quest-list>
 
 Hear how the two Cs sound like the same note, one high, one low? That's

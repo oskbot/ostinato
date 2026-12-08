@@ -122,6 +122,7 @@ export default class QuestList extends HTMLElement {
   normalizeQuest(q) {
     const quest = { id: q.id || crypto.randomUUID(), type: q.type || "pressNote", label: q.label || "" };
     if (q.from) quest.from = q.from;
+    if (q.tip) quest.tip = q.tip;
     if (quest.type === "pressNote") {
       let midi = q.midi;
       if (!midi && q.note) midi = parseNoteToMidi(q.note);
@@ -316,6 +317,8 @@ export default class QuestList extends HTMLElement {
       ...this.quests.map((q) => {
         const li = document.createElement("li");
         li.textContent = q.label || q.id;
+        // the current step says how, in a line under it
+        if (q.tip && q === current) li.append(Object.assign(document.createElement("small"), { textContent: q.tip }));
         if (q.done) li.setAttribute("done", "");
         if (q === current) li.setAttribute("current", "");
         return li;
@@ -373,6 +376,7 @@ export class QuestItem extends HTMLElement {
     if (a("notes")) quest.notes = a("notes").split(/[\s,]+/).filter(Boolean);
     if (a("note")) quest.note = a("note");
     if (a("name")) quest.name = a("name");
+    if (a("tip")) quest.tip = a("tip");
     if (a("window-ms")) quest.windowMs = Number(a("window-ms"));
     return quest;
   }

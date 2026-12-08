@@ -8,13 +8,12 @@ E major is E–G♯–B. The G♯ is the black key between G and A: the first
 black key in these exercises. It's the same triad shape, just with the
 middle note nudged up.
 
-## Play the descent
-
-<quest-list></quest-list>
-<quest-item type="chord" quest-id="pull-am" notes="A C E" window-ms="1200">1. A minor (A–C–E)</quest-item>
-<quest-item type="chord" quest-id="pull-g" notes="G B D" window-ms="1200">2. G major (G–B–D)</quest-item>
-<quest-item type="chord" quest-id="pull-f" notes="F A C" window-ms="1200">3. F major (F–A–C)</quest-item>
-<quest-item type="chord" quest-id="pull-e" notes="E G# B" window-ms="1200">4. E major (E–G♯–B)</quest-item>
+<quest-list title="Play the descent">
+<quest-item type="chord" quest-id="pull-am" notes="A C E" window-ms="1200" tip="A, C, E: home">A minor</quest-item>
+<quest-item type="chord" quest-id="pull-g" notes="G B D" window-ms="1200" tip="Every finger one step down">G major</quest-item>
+<quest-item type="chord" quest-id="pull-f" notes="F A C" window-ms="1200" tip="One more step down">F major</quest-item>
+<quest-item type="chord" quest-id="pull-e" notes="E G# B" window-ms="1200" tip="E, G♯, B: the black key is the pull. Let it hang">E major</quest-item>
+</quest-list>
 
 ## Listen to the pull
 

@@ -21,9 +21,9 @@ jazz. Three kinds do most of the work:
 Same trick every time: skip a key, play a key, four times.
 
 <quest-list title="Your turn">
-<quest-item type="chord" quest-id="cmaj7" notes="C E G B" window-ms="1500">Play Cmaj7 (C–E–G–B)</quest-item>
-<quest-item type="chord" quest-id="dm7" notes="D F A C" window-ms="1500">Play Dm7 (D–F–A–C)</quest-item>
-<quest-item type="chord" quest-id="g7" notes="G B D F" window-ms="1500">Play G7 (G–B–D–F)</quest-item>
+<quest-item type="chord" quest-id="cmaj7" notes="C E G B" window-ms="1500" tip="C, E, G, B: C major plus the note just under the top C">Cmaj7</quest-item>
+<quest-item type="chord" quest-id="dm7" notes="D F A C" window-ms="1500" tip="D, F, A, C">Dm7</quest-item>
+<quest-item type="chord" quest-id="g7" notes="G B D F" window-ms="1500" tip="G, B, D, F">G7</quest-item>
 </quest-list>
 
 Now with your ears. These three are hard to tell apart at first; listen

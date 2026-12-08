@@ -29,9 +29,9 @@ One finger moves at a time, one key down. That's **voice leading**,
 and it's most of what makes Bill Evans sound like Bill Evans.
 
 <quest-list title="Guide tones">
-<quest-item type="chord" quest-id="ii" notes="F C" window-ms="1200">Dm7: F and C</quest-item>
-<quest-item type="chord" quest-id="v" notes="F B" window-ms="1200">G7: F and B</quest-item>
-<quest-item type="chord" quest-id="i" notes="E B" window-ms="1200">Cmaj7: E and B</quest-item>
+<quest-item type="chord" quest-id="ii" notes="F C" window-ms="1200" tip="Just F and C">Dm7</quest-item>
+<quest-item type="chord" quest-id="v" notes="F B" window-ms="1200" tip="Keep F, move C down to B">G7</quest-item>
+<quest-item type="chord" quest-id="i" notes="E B" window-ms="1200" tip="F falls to E, B stays">Cmaj7</quest-item>
 </quest-list>
 
 Then add the root in the left hand, low: D, then G, then C. Three

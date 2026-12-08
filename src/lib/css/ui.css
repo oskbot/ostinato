@@ -198,3 +198,55 @@ ai-chat details summary { color: var(--color-text-info); cursor: pointer; min-he
 ai-chat details label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; }
 ai-chat details input[type="checkbox"] { width: auto; min-height: 0; }
 ai-chat details button[name="forget"] { background: var(--color-bg-2); color: inherit; align-self: flex-start; }
+
+/* the quest tracker: the exercise stays in sight while you read and play.
+   On a phone it holds to the bottom of the page, right above the keys;
+   on a wide screen it sits in its own column beside the reading */
+quest-list {
+	position: sticky;
+	top: 0.5rem;
+	bottom: 0.5rem;
+	z-index: 2;
+	box-shadow: 0 0.2rem 1.2rem rgb(0 0 0 / 0.14);
+}
+quest-list > ol li[current] {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.15rem;
+	padding-left: 1.7rem;
+	position: relative;
+}
+quest-list > ol li[current]::before {
+	position: absolute;
+	left: 0;
+}
+quest-list > ol li[current] small {
+	font-weight: normal;
+	font-size: 0.95rem;
+	color: var(--color-text-info);
+}
+@media (max-width: 59.99rem) {
+	/* the tracker comes after the reading and holds on to the keys */
+	#content > .page:has(> quest-list:only-of-type) { display: flex; flex-direction: column; }
+	#content > .page:has(> quest-list:only-of-type) > quest-list { order: 1; top: auto; }
+	#content > .page:has(> quest-list:only-of-type) > nav { order: 2; }
+	quest-list { padding: 0.7rem 0.9rem; margin: 1rem 0; }
+	quest-list > header { margin-bottom: 0.2rem; }
+	quest-list > ol li[current] { min-height: 0; }
+}
+@media (min-width: 60rem) {
+	#content > .page:has(> quest-list:only-of-type) {
+		max-width: 64rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 21rem;
+		column-gap: 3rem;
+		align-items: start;
+	}
+	#content > .page:has(> quest-list:only-of-type) > * { grid-column: 1; }
+	#content > .page:has(> quest-list:only-of-type) > quest-list {
+		grid-column: 2;
+		grid-row: 1 / span 40;
+		top: 2rem;
+		margin: 2rem 0 0;
+	}
+}

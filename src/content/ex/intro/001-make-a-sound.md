@@ -7,7 +7,7 @@ Everything here works with your fingers on the screen. If you have a keyboard, y
 <instrument-pick></instrument-pick>
 
 <quest-list title="Your turn">
-<quest-item type="pressAnyNote" quest-id="first-sound">Press any key</quest-item>
+<quest-item type="pressAnyNote" quest-id="first-sound" tip="Any one: there's no wrong note yet">Press any key</quest-item>
 </quest-list>
 
 You're playing. There's no wrong note yet, so play around: left is low,

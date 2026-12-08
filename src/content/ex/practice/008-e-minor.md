@@ -12,10 +12,10 @@ Riffs like that sit on top of a chord, even when nobody plays the chord. This on
 The G is what makes it dark. It's a [minor third](/library/intervals/minor-3rd) above the E. Move it up one key to G♯ and the chord turns bright, which is E major, the chord from "the pull home". Grunge picks the dark one almost every time.
 
 <quest-list title="Find it">
-<quest-item type="pressNoteName" quest-id="em-root" name="E">Find E, the home of the riff</quest-item>
-<quest-item type="chord" quest-id="em-chord" notes="E G B" window-ms="1200">Play E minor: E, G and B together</quest-item>
-<quest-item type="chord" quest-id="em-power" notes="E B" window-ms="1200">Now drop the G: E and B, the power chord a guitar plays</quest-item>
-<quest-item type="chord" quest-id="d-chord" notes="D F# A" window-ms="1200">One step down: D major, D, F♯ and A</quest-item>
+<quest-item type="pressNoteName" quest-id="em-root" name="E" tip="The home of the riff, right of the two black keys">Find E</quest-item>
+<quest-item type="chord" quest-id="em-chord" notes="E G B" window-ms="1200" tip="E, G and B together">E minor</quest-item>
+<quest-item type="chord" quest-id="em-power" notes="E B" window-ms="1200" tip="Drop the G: the power chord a guitar plays">E and B</quest-item>
+<quest-item type="chord" quest-id="d-chord" notes="D F# A" window-ms="1200" tip="One step down: D, F♯, A">D major</quest-item>
 </quest-list>
 
 ## Two chords and a band
