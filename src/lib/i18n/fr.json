@@ -340,5 +340,10 @@
 	"its_chords_about": "Empile une note sur deux de la gamme, en partant de chaque note.",
 	"quest_scale_up": "Joue {scale} en montant : {notes}",
 	"other_scales": "Autres gammes",
-	"kind_title": "Accords : {kind}"
+	"kind_title": "Accords : {kind}",
+	"quiz_said_7": "septième",
+	"quiz_said_major": "majeur",
+	"quiz_said_minor": "mineur",
+	"quiz_said_maj7": "majeur 7",
+	"quiz_said_m7": "mineur 7"
 }

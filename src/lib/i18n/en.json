@@ -340,5 +340,10 @@
 	"its_chords_about": "Stack every other note of the scale, starting on each note in turn.",
 	"quest_scale_up": "Play {scale} up: {notes}",
 	"other_scales": "Other scales",
-	"kind_title": "{kind} chords"
+	"kind_title": "{kind} chords",
+	"quiz_said_7": "dominant 7",
+	"quiz_said_major": "major",
+	"quiz_said_minor": "minor",
+	"quiz_said_maj7": "major 7",
+	"quiz_said_m7": "minor 7"
 }

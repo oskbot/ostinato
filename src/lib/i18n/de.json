@@ -340,5 +340,10 @@
 	"its_chords_about": "Stapel jeden zweiten Ton der Tonleiter, von jedem Ton aus.",
 	"quest_scale_up": "Spiel {scale} hoch: {notes}",
 	"other_scales": "Andere Tonleitern",
-	"kind_title": "Akkorde: {kind}"
+	"kind_title": "Akkorde: {kind}",
+	"quiz_said_7": "Dominant-7",
+	"quiz_said_major": "Dur",
+	"quiz_said_minor": "Moll",
+	"quiz_said_maj7": "Dur-7",
+	"quiz_said_m7": "Moll-7"
 }

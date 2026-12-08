@@ -101,12 +101,12 @@ export default class EarQuiz extends HTMLElement {
 		if (!ok) $b.toggleAttribute("wrong", true);
 		const name = chord.label;
 		if (ok) {
-			this.$say.textContent = ui("quiz_yes", { name, kind: ui("quiz_" + kind), notes: chord.notes.map(pretty).join("–") });
+			this.$say.textContent = ui("quiz_yes", { name, kind: ui("quiz_said_" + kind), notes: chord.notes.map(pretty).join("–") });
 			this.play(this.current, 120);
 		} else {
 			// play what you said, then what it was, so the difference sticks
 			const said = parseChord(chord.root + KINDS[$b.value].suffix);
-			this.$say.textContent = ui("quiz_was", { name, kind: ui("quiz_" + kind) });
+			this.$say.textContent = ui("quiz_was", { name, kind: ui("quiz_said_" + kind) });
 			this.play({ chord: said });
 			const was = this.current;
 			setTimeout(() => this.play(was), 1500);
