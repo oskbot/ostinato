@@ -364,7 +364,7 @@
 	"shift_minor-6th": "Minor sixth",
 	"shift_minor-7th": "Minor seventh",
 	"shift_move": "Drag a marked key, or tap its neighbour.",
-	"shift_next": "Tap {to} to move {from}.",
+	"shift_next": "Move {from} to {to}.",
 	"shift_none": "No name yet",
 	"shift_octave": "Octave",
 	"shift_perfect-4th": "Perfect fourth",
