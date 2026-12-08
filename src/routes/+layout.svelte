@@ -10,13 +10,14 @@
 	import { t, LANGS } from "#lib/i18n/index.js";
 	import { apply, setLang, chosen, deviceLang } from "#lib/store/lang.js";
 	import { systemFor } from "#lib/store/names.js";
+	import { start as startCapture } from "#lib/store/recordings.js";
 	import { input, setInput } from "#lib/store/input.js";
 	import SearchResult from "#lib/SearchResult.svelte";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
 	onMount(() => import("#lib/register.js"));
 	// everything you play on the dock, this session (home shows it rising over the keys)
-	onMount(() => import("#lib/store/recordings.js").then((r) => r.start()));
+	onMount(startCapture);
 
 	// what you play by yourself lands in your collection; a new find says hello
 	let found = $state(null);
@@ -84,8 +85,12 @@
 		app?.addEventListener("click", onClick);
 		// a touch on a key on home is an answer too: the screen
 		const onTouch = (e) => {
-			if (e.detail?.source !== "pointer" || !document.querySelector('#content [data-plays="always"]')) return;
-			if (!input()) setInput("screen");
+			const d = e.detail;
+			if (!d || d.demo || !document.querySelector('#content [data-plays="always"]')) return;
+			if (d.source === "pointer" && !input()) setInput("screen");
+			// MIDI and computer keys may start outside a phone's visible octave.
+			if (["midi", "keyboard"].includes(d.source) && !app.hasAttribute("folded") && !app.querySelector("piano-layout")?._pointers?.size)
+				document.dispatchEvent(new CustomEvent("notes:show", { detail: { midi: [d.midi] } }));
 		};
 		app?.addEventListener("noteon", onTouch);
 		// decide again whenever the page's content changes

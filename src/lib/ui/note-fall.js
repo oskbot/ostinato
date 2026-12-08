@@ -117,6 +117,7 @@ export default class NoteFall extends HTMLElement {
 		this._raf = 0;
 	}
 	attributeChangedCallback(name, before, after) {
+		if (before === after) return;
 		if (name === "notes") {
 			let list = null;
 			try {
@@ -152,7 +153,7 @@ export default class NoteFall extends HTMLElement {
 	measure() {
 		const kb = this._kb;
 		const mine = this.getBoundingClientRect();
-		const keys = kb ? [...kb.querySelectorAll("piano-note[midi]")] : [];
+		const keys = kb && !this._lanesFor ? kb.querySelectorAll("piano-note[midi]") : [];
 		const box = this._keys?.getBoundingClientRect();
 		if (keys.length && box && box.width && !this._lanesFor) {
 			const scroll = this._keys.scrollLeft;
@@ -188,7 +189,11 @@ export default class NoteFall extends HTMLElement {
 		});
 	}
 	now() {
-		if (this.still) return Math.max(0, ...this._notes.map((n) => n.off ?? n.on)) + 1;
+		if (this.still) {
+			if (this.up) return this._notes.reduce((end, n) => Math.max(end, n.off ?? n.on), 0);
+			const page = (Number(this.getAttribute("seconds")) || 5) * 1000;
+			return Math.floor(this._time / page) * page; // playback: one still page at a time
+		}
 		return this.hasAttribute("live") ? performance.now() - this.origin : this._time;
 	}
 	/* returns whether anything is still on its way (so a live view keeps moving) */
@@ -222,8 +227,9 @@ export default class NoteFall extends HTMLElement {
 			const b = bar.style;
 			b.left = `${lane.x + 1}px`;
 			b.width = `${Math.max(2, lane.w - 2)}px`;
-			b.top = `${up ? n.on * k : -off * k}px`;
-			b.height = `${Math.max(2, (off - n.on) * k)}px`;
+			const height = Math.max(3, (off - n.on) * k);
+			b.top = `${up ? off * k - height : -off * k}px`;
+			b.height = `${height}px`;
 			bar.toggleAttribute("held", n.off == null);
 		}
 		for (const [n, bar] of this.bars) if (!seen.has(n)) (bar.remove(), this.bars.delete(n));

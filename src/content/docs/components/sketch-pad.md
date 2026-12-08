@@ -34,7 +34,7 @@ Listens on document for `clip:add`: notes from elsewhere join the clip. `{ midi:
 
 ## The tools
 
-Under the buttons, one line says what to do now. Then one row: the tempo (− and + in steps of 5), or, while a note is selected, its tools in that place (shorter, longer, delete); on the right the view switch, undo and the list of notes. The switch shows the same clip as [falling notes](/docs/components/note-fall) in the roll's place (it reflects `view="fall"`): played back, the notes fall onto the keys of the dock; while recording, what you play rises from them. The roll shows the whole clip: when every key won't fit, only the keys that play (and one above and below), with a dashed line where keys are left out.
+Under the buttons, one line says what to do now. Then one row: the tempo (− and + in steps of 5), or, while a note is selected, its tools in that place (shorter, longer, delete); on the right, undo and a view selector. Choose the piano roll, a note list or [falling notes](/docs/components/note-fall): three views of the same clip, in the same space. In Falling notes the notes fall onto the dock's keys during playback and rise from them during recording. The roll shows the whole clip: when every key won't fit, only the keys that play (and one above and below), with a dashed line where keys are left out.
 
 ## Recording
 
@@ -42,7 +42,7 @@ The tempo is the only clock. A bar of clicks counts in; then a soft click on eac
 
 ## Editing without a pointer
 
-Each note in the roll is a button. On a focused note: ↑ ↓ change its pitch (Shift: an octave), ← → move it, Shift+← → change its length, Delete removes it, Escape lets go. Ctrl+Z (⌘Z) undoes. Letter keys always play the piano. Under the roll, "Notes as a list" has every note with buttons to change it, for screen readers and anyone who prefers a list.
+Each note in the roll is a button. On a focused note: ↑ ↓ change its pitch (Shift: an octave), ← → move it, Shift+← → change its length, Delete removes it, Escape lets go. Ctrl+Z (⌘Z) undoes. Letter keys always play the piano. The List view has every note with buttons to change it, for screen readers and anyone who prefers a list.
 
 ## Parts
 

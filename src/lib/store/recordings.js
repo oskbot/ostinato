@@ -21,7 +21,7 @@ const tell = () => subs.forEach((fn) => fn(rec));
 
 function onNote(e) {
 	const d = e.detail;
-	if (!d || d.demo || d.midi == null) return;
+	if (!d || d.demo || d.midi == null || !e.target.closest?.("piano-app")) return;
 	const midi = Number(d.midi);
 	const now = performance.now();
 	if (!rec) {

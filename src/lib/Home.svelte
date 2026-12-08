@@ -17,7 +17,6 @@
 	let progress = $state(null);
 	$effect(() => progressOf((s) => (progress = s)));
 	const next = $derived(progress && continueStep(progress));
-	const begun = $derived(progress && Object.keys(progress.steps).length > 0);
 
 	let fall = $state();
 	let played = $state(false);
@@ -27,6 +26,7 @@
 			if (!rec) return;
 			fall.origin = rec.origin;
 			fall.notes = rec.tracks[0].notes;
+			if (fall.notes.at(-1)?.off == null) { kept = false; said = ""; }
 			played = true;
 		});
 	});
@@ -50,7 +50,7 @@
 		try {
 			text = appendToSketch(localStorage.getItem("ostinato:sketch"), moved);
 			if (text) localStorage.setItem("ostinato:sketch", text);
-		} catch (e) {}
+		} catch { text = null; }
 		kept = !!text;
 		said = text ? ui("scratch_kept", { n: moved.length }) : ui("sketch_full", { max: 8 });
 	}
@@ -64,11 +64,15 @@
 				{:else}
 					<a href={resolve("/ex/intro/001-make-a-sound")}>{ui("start_learning")} ›</a>
 				{/if}
-				{#if begun}<a href={resolve("/ex")}>{ui("all_steps")}</a>{/if}
+				<a href={resolve("/ex")}>{ui("all_steps")}</a>
 			</nav>
-			<button type="button" onclick={keep} disabled={!played} data-ui="box">+ {ui("keep_sketch_short")}</button>
+			{#if kept}
+				<a name="open" href={resolve("/tools/sketchpad")}>{ui("keep_added_short")}</a>
+			{:else}
+				<button type="button" onclick={keep} disabled={!played} data-ui="box">+ {ui("keep_sketch_short")}</button>
+			{/if}
 		</div>
-		<output aria-live="polite" {lang}>{said}{#if kept}{" "}<a href={resolve("/tools/sketchpad")}>{ui("keep_added_short")}</a>{/if}</output>
+		<output aria-live="polite" {lang}>{said}</output>
 		<note-fall live direction="up" bind:this={fall}></note-fall>
 	</div>
 </Shell>
@@ -108,10 +112,22 @@
 	nav a:first-child {
 		font-weight: 600;
 	}
-	.line button {
+	nav, nav a:last-child { flex: none; }
+	.line button { background: var(--color-surface); color: inherit; border: 1px solid var(--color-border); border-radius: var(--radius); }
+	.line button:disabled { visibility: hidden; }
+	.line > a { display: inline-flex; align-items: center; }
+	.line :is(button, a[name="open"]) {
 		flex: none;
 		min-height: 2.75rem;
 		padding: 0 1rem;
+	}
+	@media (max-width: 35rem) {
+		.line { gap: 0; }
+		nav { width: 100%; gap: 0.6rem; justify-content: space-between; }
+		nav a { font-size: 0.9rem; }
+		.line :is(button, a[name="open"]) { position: absolute; top: 3rem; right: 0; z-index: 1; }
+		.line a[name="open"] { padding: 0; font-size: 0.9rem; }
+		.scratch output { max-width: 46%; white-space: normal; }
 	}
 	output {
 		position: absolute;

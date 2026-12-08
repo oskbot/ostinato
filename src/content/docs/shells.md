@@ -5,7 +5,7 @@ description: "The frame every page shares, and the four layouts a page can be: e
 
 Every page sits in one frame: the bar at the top (where you are, search, menu), the content band, and the dock with the keys. The content band fills everything between the bar and the dock, at every size. It is a size container named `band`, so a page can ask how much room it has with the keys open or folded (`@container band (…)`).
 
-Every page but home is one of four shells, from `src/lib/Shell.svelte`, laid out in `src/lib/css/shells.css`. Places are attributes: `data-shell` on the page's `<article>`, `data-slot` on its parts. Pages of one shell put each slot at the same place, so moving between them moves only what's in the slots.
+Every page is one of four shells, from `src/lib/Shell.svelte`, laid out in `src/lib/css/shells.css`. Places are attributes: `data-shell` on the page's `<article>`, `data-slot` on its parts. Pages of one shell put each slot at the same place, so moving between them moves only what's in the slots.
 
 - **entry**: one thing to learn, a lesson step, a note, an interval, a chord, a chord kind, a scale. Slots: the head (label, name, one line), the stage, a `<quest-list>` as the side card, the Next row (`next`), the `rail`.
 - **index**: lists to open, the lessons, the library's lists, search, favourites, progress. Its plain lists become as many columns as fit.
@@ -17,6 +17,8 @@ Every page but home is one of four shells, from `src/lib/Shell.svelte`, laid out
 The head is always the same three lines: a small label ("Step 2 of 3", "Chord"), the name, one line. The stage, the thing to see and hear, starts right under it. On a wide screen the card goes to a side column level with the label, the Next row under it; on a very wide one a rail at the far left lists where this sits among its kind (the steps of the stage, the twelve chords of a kind, all scales), in the margin, so the page itself never moves for it. On a phone the card comes right under the name and holds to the top as you scroll, and the Next row holds above the keys; in a short band both sit in the page.
 
 ## Workspace
+
+Home is a workspace too: the scratch fills the band, with the piano already open for a first touch and a link to the lesson road.
 
 A tool page wraps itself in `<Shell shell="workspace" title="…">`; as markdown it says `shell: workspace` in its frontmatter (then the bar shows its title as the last place in "you are in"). Its head takes no room: the name is in the bar, the `<h1>` stays for screen readers and the outline. Its tool is one element marked `data-slot="tool"`: it gets the band's whole width and all its height, sizes itself to that box and scrolls inside itself if it must. No second `<h1>`, no viewport units.
 

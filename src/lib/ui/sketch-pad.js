@@ -72,8 +72,8 @@ sketch-pad sketch-count[hidden] { display: none; }
 sketch-pad sketch-count[beat] { animation: sketch-beat 0.25s ease-out; }
 @keyframes sketch-beat { from { transform: scale(1.25); opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) { sketch-pad sketch-count[beat] { animation: none; } }
-sketch-pad sketch-tools button[aria-expanded="true"] { background: var(--color-bg-2, #0001); }
-sketch-pad sketch-list { flex: 0 1 auto; max-height: 45%; overflow: auto; overscroll-behavior: contain; }
+sketch-pad select[name="view"] { min-width: 44px; max-width: 8rem; height: 2.75rem; min-height: 44px; padding-inline: 0.3rem; font: inherit; font-size: 0.87em; color: inherit; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+sketch-pad sketch-list { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
 sketch-pad sketch-list[hidden] { display: none; }
 sketch-pad sketch-list ol { margin: 0; padding: 0; list-style: none; }
 sketch-pad sketch-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin: 0 0 0.4rem; }
@@ -163,17 +163,16 @@ export default class SketchPad extends HTMLElement {
 					<button type="button" name="delete" aria-label="${ui("sketch_delete")}" title="${ui("sketch_delete")}">${icon("trash")}</button>
 				</span>
 				<span>
-					<button type="button" name="view" aria-pressed="false" aria-label="${ui("sketch_view_fall")}" title="${ui("sketch_view_fall")}">${icon("fall")}</button>
 					<button type="button" name="undo" aria-label="${ui("sketch_undo")}" title="${ui("sketch_undo")}" aria-keyshortcuts="Control+Z Meta+Z">${icon("undo")}</button>
-					<button type="button" name="list" aria-expanded="false" aria-controls="${(this._id ||= "sketch-list-" + Math.random().toString(36).slice(2, 8))}">${icon("list")}</button>
+					<select name="view" aria-label="${ui("band_views")}"><option value="roll">${ui("sketch_view_roll")}</option><option value="fall">${ui("sketch_view_fall")}</option><option value="list">${ui("sketch_view_list")}</option></select>
 				</span>
 			</sketch-tools>
 			<sketch-stage>
 				<piano-roll edit rows="pitch"></piano-roll>
 				<note-fall direction="down" hidden></note-fall>
+				<sketch-list hidden><ol></ol><button type="button" name="add">${ui("sketch_add")}</button></sketch-list>
 				<sketch-count hidden aria-hidden="true"></sketch-count>
-			</sketch-stage>
-			<sketch-list id="${this._id}" hidden><ol></ol><button type="button" name="add">${ui("sketch_add")}</button></sketch-list>`;
+			</sketch-stage>`;
 		const $ = (s) => this.querySelector(s);
 		this.$record = $('[name="record"]');
 		this.$play = $('[name="play"]');
@@ -185,9 +184,8 @@ export default class SketchPad extends HTMLElement {
 		this.$roll = $("piano-roll");
 		this.$fall = $("note-fall");
 		this.$view = $('[name="view"]');
-		this.$view.addEventListener("click", () => this.setView(this.$fall.hidden ? "fall" : "roll"));
+		this.$view.addEventListener("change", () => this.setView(this.$view.value));
 		this.$count = $("sketch-count");
-		this.$listBtn = $('[name="list"]');
 		this.$listBox = $("sketch-list");
 		this.$list = $("ol");
 		this.$record.addEventListener("click", () => (this.recording || this.counting ? this.stopRecording() : this.record()));
@@ -198,11 +196,6 @@ export default class SketchPad extends HTMLElement {
 		$('[name="longer"]').addEventListener("click", () => this.editSelected({ len: 1 }));
 		$('[name="delete"]').addEventListener("click", () => this.editSelected(null));
 		$('[name="add"]').addEventListener("click", () => this.addNote());
-		this.$listBtn.addEventListener("click", () => {
-			const open = this.$listBox.hidden;
-			this.$listBox.hidden = !open;
-			this.$listBtn.setAttribute("aria-expanded", String(open));
-		});
 		const tempo = (by) => this.set({ ...this.clip, bpm: Math.max(40, Math.min(200, this.clip.bpm + by)) });
 		$('[name="slower"]').addEventListener("click", () => tempo(-5));
 		$('[name="faster"]').addEventListener("click", () => tempo(5));
@@ -355,9 +348,9 @@ export default class SketchPad extends HTMLElement {
 	setView(view) {
 		const fall = view === "fall";
 		this.$fall.hidden = !fall;
-		this.$roll.hidden = fall;
-		this.$view.setAttribute("aria-pressed", String(fall));
-		fall ? this.setAttribute("view", "fall") : this.removeAttribute("view");
+		this.$roll.hidden = view !== "roll";
+		this.$listBox.hidden = view !== "list";
+		this.setAttribute("view", view);
 		if (fall) this.selected = -1;
 		this.show();
 	}
@@ -366,12 +359,12 @@ export default class SketchPad extends HTMLElement {
 		if (this.$fall.hidden) return;
 		const f = this.$fall;
 		if (this.recording || this.counting) {
-			f.setAttribute("direction", "up");
+			if (f.getAttribute("direction") !== "up") f.setAttribute("direction", "up");
 			f.notes = [...(this.played || []), ...[...(this.held || [])].map(([midi, h]) => ({ midi, on: h.on, vel: h.vel }))];
 			f.time = ms;
 			return;
 		}
-		f.setAttribute("direction", "down");
+		if (f.getAttribute("direction") !== "down") f.setAttribute("direction", "down");
 		const c = this.clip;
 		const loop = this.timeOf(c.steps * c.bars) * 1000;
 		if (this._fallFor !== this.clip) {
@@ -418,8 +411,7 @@ export default class SketchPad extends HTMLElement {
 	}
 	showList() {
 		const notes = this.clip.notes;
-		this.$listBtn.setAttribute("aria-label", ui("sketch_list", { n: notes.length }));
-		this.$listBtn.title = this.$listBtn.getAttribute("aria-label");
+		this.$list.setAttribute("aria-label", ui("sketch_list", { n: notes.length }));
 		const b = (name, label, glyph) => `<button type="button" name="${name}" aria-label="${label}" title="${label}">${glyph}</button>`;
 		this.$list.innerHTML = notes
 			.map((n, i) => {
@@ -441,7 +433,7 @@ export default class SketchPad extends HTMLElement {
 	/* after a change from the list, focus stays on the same button of the same note */
 	focusList(name) {
 		const li = this.$list.querySelector(`li[n="${this.selected}"]`);
-		(li?.querySelector(`[name="${name}"]`) || li?.querySelector("button") || this.$listBtn).focus();
+		(li?.querySelector(`[name="${name}"]`) || li?.querySelector("button") || this.$view).focus();
 	}
 
 	/* sound: through the page's piano-audio when there is one (its volume, reverb and limiter) */

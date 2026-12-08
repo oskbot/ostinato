@@ -3,7 +3,7 @@ title: "<note-fall>"
 description: "Notes as bars over the keys, like falling-notes piano videos: what you just played rising, or a clip falling onto the keys."
 ---
 
-Bars in columns over the keys, a bar as long as the note. [Home](/) shows what you play rising from the keys; the [sketchpad](/tools/sketchpad) shows its clip falling onto them (the falling-notes button beside undo). It is a view only: it plays nothing and keeps nothing.
+Bars in columns over the keys, a bar as long as the note. [Home](/) shows what you play rising from the keys; the [sketchpad](/tools/sketchpad) shows its clip falling onto them (choose Falling notes beside Undo). It is a view only: it plays nothing and keeps nothing.
 
 ```html
 <note-fall direction="down" notes="1/90/4.4/2/p0/0-4-60/4-4-64/8-4-67/12-4-72/16-16-48.55.64"></note-fall>
@@ -29,4 +29,4 @@ Properties: `notes`, `time` (ms), `origin`. Reflects `empty`. Event: `note:selec
 
 ## Motion and screen readers
 
-One transform per frame moves every bar; bars are made when they come on screen and dropped when they leave. With reduced motion nothing drifts: time stands at the end of the last note, so the view is a still trace that changes only when a note does. It is `role="img"`, labelled with the last notes played by name, in your note names; it doesn't speak by itself (the dock's bar already says what sounds).
+One transform per frame moves every bar; bars are made when they come on screen and dropped when they leave. With reduced motion nothing drifts: live notes leave a still trace, and playback shows one still page of notes at a time. It is `role="img"`, labelled with the last notes played by name, in your note names; it doesn't speak by itself (the dock's bar already says what sounds).
