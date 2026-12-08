@@ -1,6 +1,6 @@
 ---
 title: "Your progress"
-description: "What you've done, and a save code to carry it to another device."
+description: "What you've done, kept on this device."
 ---
 
 <script>

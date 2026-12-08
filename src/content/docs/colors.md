@@ -1,9 +1,9 @@
 ---
 title: "Colors"
-description: "Light, dark or auto, and colour that never carries meaning on its own."
+description: "Light or dark as your device is set, and colour that never carries meaning on its own."
 ---
 
-Pick **Look** in the ☰ menu: light, dark, or Auto to follow your device.
+ostinato is light or dark the way your device is set.
 
 The interface is ink on paper, kept quiet so the music stands out. Text sits at 7:1 contrast or more, the strictest web standard (WCAG AAA), in the spirit of Protesilaos Stavrou's [Modus themes](https://protesilaos.com/emacs/modus-themes).
 

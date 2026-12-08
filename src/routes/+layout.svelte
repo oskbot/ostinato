@@ -95,29 +95,15 @@
 		return () => document.removeEventListener("site:open", go);
 	});
 	let { children } = $props();
-	// guided shows the lessons; open shows everything (data-full hides the rest)
 	const menu = [
 		["Lessons", "/ex"],
-		["Library", "/library", "full"],
+		["Library", "/library"],
 		["Your progress", "/progress"],
 		["Docs", "/docs"],
 		["About", "/info"],
 	];
-	let open = $state(false);
-	onMount(() => import("#lib/store/open.js").then(({ subscribe }) => subscribe((o) => (open = o))));
-	const setOpen = async (o) => (await import("#lib/store/open.js")).setOpen(o);
-	// the whole path done: everything opens, like the end of a game
-	onMount(async () => {
-		const [{ subscribe }, { pathSteps }, o] = await Promise.all([import("#lib/store/progress.js"), import("#lib/content.js"), import("#lib/store/open.js")]);
-		return subscribe((s) => {
-			if (!o.isOpen() && pathSteps().every((p) => s.steps[p.path]?.done)) o.setOpen(true);
-		});
-	});
 	const here = $derived(page.url.pathname);
-	// light, dark, or follow the device; the menu closes when you go somewhere
-	let look = $state("auto");
-	onMount(() => import("#lib/store/theme.js").then(({ theme }) => (look = theme())));
-	const pick = async (t) => ((look = t), (await import("#lib/store/theme.js")).setTheme(t));
+	// the menu closes when you go somewhere
 	afterNavigate(() => document.getElementById("site-menu")?.close?.());
 
 	// where you are: the places above this page, each a way back up
@@ -168,24 +154,11 @@
 	><input type="search" name="query" placeholder="Search" aria-label="Search" autocomplete="off" enterkeyhint="search" /></form
 >
 <nav aria-label="ostinato">
-	{#each menu as [label, href, full]}
-		<a href={resolve(href)} data-full={full ? "" : undefined} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
+	{#each menu as [label, href]}
+		<a href={resolve(href)} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
 	{/each}
 	<button type="button" name="ask" onclick={() => (closeMenu(), document.getElementById("ai-sheet").showPopover())}>Ask the AI</button>
 </nav>
-<footer>
-	<fieldset>
-		<legend>Look</legend>
-		{#each [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] as [t, label]}
-			<button type="button" aria-pressed={look === t} onclick={() => pick(t)}>{label}</button>
-		{/each}
-	</fieldset>
-	<fieldset>
-		<legend>Show</legend>
-		<button type="button" aria-pressed={!open} onclick={() => setOpen(false)}>Lessons</button>
-		<button type="button" aria-pressed={open} onclick={() => setOpen(true)}>Everything</button>
-	</fieldset>
-</footer>
 </dialog>
 <!-- the AI you bring, a sheet over the page that keeps talking as you move around -->
 <section id="ai-sheet" popover="manual" aria-label="Ask the AI"
@@ -296,33 +269,5 @@
 	}
 	#site-menu a[aria-current] {
 		background: var(--color-bg-2);
-	}
-	#site-menu fieldset {
-		display: flex;
-		gap: 0.3rem;
-		margin: 0;
-		padding: 0.2rem 0;
-		border: 0;
-	}
-	#site-menu legend {
-		float: left;
-		align-self: center;
-		margin-right: auto;
-		padding: 0;
-		color: var(--color-text-info);
-	}
-	#site-menu fieldset button {
-		min-width: 4.2rem;
-		min-height: 2.75rem;
-		border: 0;
-		border-radius: 99rem;
-		background: var(--color-bg-2);
-		color: inherit;
-		font: inherit;
-		font-weight: 600;
-	}
-	#site-menu fieldset button[aria-pressed="true"] {
-		background: var(--color-text);
-		color: var(--color-bg);
 	}
 </style>

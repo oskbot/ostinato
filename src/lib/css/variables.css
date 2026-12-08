@@ -1,7 +1,6 @@
 /* vars: ink and paper for the interface, its own black and ivory for the piano.
    Contrast in the spirit of the Modus themes (text at 7:1 or more), but ours,
-   and no palettes to pick: light, dark, or the device decides
-   (html[data-theme], set by src/lib/store/theme.js). Colour never carries
+   and nothing to pick: light or dark, as the device is set. Colour never carries
    meaning alone: done has a ✓, the current step a ▸, wrong says so. */
 :root,
 :host {
@@ -38,7 +37,7 @@
 	--color-key-down: #8a8170; /* a key you're holding */
 }
 @media (prefers-color-scheme: dark) {
-	:root:not([data-theme="light"]) {
+	:root {
 		color-scheme: dark;
 		--color-text: #ececea;
 		--color-text-info: #a3a39e;
@@ -54,20 +53,4 @@
 		--color-done: #4cc46e;
 		--color-wrong: #ff7a6e;
 	}
-}
-:root[data-theme="dark"] {
-	color-scheme: dark;
-	--color-text: #ececea;
-	--color-text-info: #a3a39e;
-	--color-bg: #101012;
-	--color-bg-2: #26262a;
-	--color-surface: #1a1a1d;
-	--color-border: #5e5e62;
-	--color-accent: #ececea;
-	--color-on-accent: #101012;
-	--color-link: #8fb0ff;
-	--color-link-visited: #d0a6f2;
-	--color-code: #26262a;
-	--color-done: #4cc46e;
-	--color-wrong: #ff7a6e;
 }
