@@ -7,6 +7,8 @@
 	import { scaleById } from "#lib/music/scales.js";
 	import { ui, pageLang } from "#lib/i18n/index.js";
 
+	// interface words in your language, inside a page whose text is English
+	const lang = pageLang();
 	let days = $state(null);
 	$effect(() => subscribe((s) => (days = history(s))));
 	const NAME = {
@@ -18,13 +20,13 @@
 	const dayName = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(pageLang(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 </script>
 
-<h2>{ui("found_title")}</h2>
+<h2 {lang}>{ui("found_title")}</h2>
 {#if days && !days.length}
-	<p>{ui("found_empty")}</p>
+	<p {lang}>{ui("found_empty")}</p>
 {:else if days}
 	{#each days as d (d.day)}
-		<h3><time datetime={d.day}>{dayName(d.day)}</time></h3>
-		<ul>
+		<h3 {lang}><time datetime={d.day}>{dayName(d.day)}</time></h3>
+		<ul {lang}>
 			{#each d.items.filter(nameOf) as x (x.kind + x.id)}
 				<li><a href={resolve(`/library/${x.kind}s/${x.id}`)}>{nameOf(x)}</a> <small>{ui(`kind_${x.kind}`)}</small></li>
 			{/each}

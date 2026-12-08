@@ -2,19 +2,21 @@
 	import { pathSteps } from "#lib/content.js";
 	import { subscribe, reset } from "#lib/store/progress.js";
 	import Found from "#lib/Found.svelte";
+	import { ui, pageLang } from "#lib/i18n/index.js";
+	const lang = pageLang();
 
 	let progress = $state(null);
 	$effect(() => subscribe((s) => (progress = s)));
 	const total = pathSteps().length;
 	const done = $derived(progress ? pathSteps().filter((p) => progress.steps[p.path]?.done).length : 0);
-	const forget = () => confirm("Forget every step on this device?") && reset();
+	const forget = () => confirm(ui("forget_steps")) && reset();
 </script>
 
-<p><meter min="0" max={total} value={done}></meter> {done} of {total} steps done, kept on this device.</p>
+<p {lang}><meter min="0" max={total} value={done}></meter> {ui("progress_done", { n: done, of: total })}</p>
 
 <Found />
 
-{#if done}<p class="over"><button type="button" onclick={forget}>Start over</button></p>{/if}
+{#if done}<p class="over" {lang}><button type="button" onclick={forget}>{ui("start_over")}</button></p>{/if}
 
 <style>
 	.over {

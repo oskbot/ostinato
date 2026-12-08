@@ -2,6 +2,8 @@
 	import { resolve } from "$app/paths";
 	import { pagesIn, tidyTitle, continueStep, STAGES } from "#lib/content.js";
 	import { subscribe } from "#lib/store/progress.js";
+	import { ui, pageLang } from "#lib/i18n/index.js";
+	const lang = pageLang();
 
 	/** folders to list, e.g. ["ex/practice"]; all stages by default, the ones to come too */
 	let { sections = null } = $props();
@@ -18,7 +20,7 @@
 	{@const count = list.filter((p) => progress.steps[p.path]?.done).length}
 	<section class="stage" data-soon={stage.folder ? undefined : ""} data-complete={list.length && count === list.length ? "" : undefined}>
 	<h2><small>{n + 1}</small> {stage.title}
-		{#if list.length}<span>{count} of {list.length}</span>{:else}<span>coming</span>{/if}
+		{#if list.length}<span {lang}>{ui("steps_count", { n: count, of: list.length })}</span>{:else}<span {lang}>{ui("coming")}</span>{/if}
 	</h2>
 	<p>{stage.about}</p>
 	{#if list.length}

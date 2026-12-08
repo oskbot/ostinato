@@ -10,6 +10,8 @@
 	import { icon } from "#lib/ui/icons.js";
 	import { ui, chordName, pageLang } from "#lib/i18n/index.js";
 
+	// interface words in your language, inside a page whose text is English
+	const lang = pageLang();
 	let items = $state(null);
 	$effect(() => subscribe((s) => (items = list(s).map(describe))));
 
@@ -53,9 +55,9 @@
 </script>
 
 {#if items && !items.length}
-	<p>{ui("fav_empty")}</p>
+	<p {lang}>{ui("fav_empty")}</p>
 {:else if items}
-	<ul>
+	<ul {lang}>
 		{#each items as f (f.id)}
 			<li>
 				<entry-card notes={f.notes.join(" ")} gap={f.gap} label={f.title}>

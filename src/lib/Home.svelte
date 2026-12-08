@@ -2,6 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { subscribe } from "#lib/store/progress.js";
 	import Path from "#lib/Path.svelte";
+	import { ui, pageLang } from "#lib/i18n/index.js";
 
 	// a first visit is one button; once you've begun, home is the road
 	let progress = $state(null);
@@ -12,7 +13,7 @@
 {#if begun}
 	<Path />
 {:else}
-	<a class="start first" href={resolve("/ex/intro/001-make-a-sound")}>Start learning</a>
+	<a class="start first" href={resolve("/ex/intro/001-make-a-sound")} lang={pageLang()}>{ui("start_learning")}</a>
 {/if}
 
 <style>
