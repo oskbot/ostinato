@@ -480,9 +480,12 @@ dialog:modal > footer p {
 	margin: 0;
 }
 
-/* the top bar: home and where you are on the left, the menu last on the right */
+/* the top bar: home and where you are on the left, the menu last on the right.
+   One height on every page, crumbs or not: a 2.75rem row and its padding */
 body > div > header {
 	flex: none;
+	box-sizing: border-box;
+	height: calc(3.35rem + 1px + env(safe-area-inset-top));
 	display: flex;
 	align-items: center;
 	gap: 0.3rem;
@@ -516,6 +519,7 @@ body > div > header ol {
 }
 body > div > header li {
 	display: flex;
+	margin: 0;
 	align-items: center;
 	min-width: 0;
 }
