@@ -77,7 +77,8 @@
 }
 
 /* the stage starts right under the head, whatever it is */
-[data-shell="entry"] > [data-slot="head"] + * {
+[data-shell="entry"] > [data-slot="head"] + *,
+[data-shell="entry"] > [data-slot="head"] + :not(:defined) {
 	margin-top: 0;
 }
 [data-slot="label"] {
@@ -257,6 +258,13 @@
 	[data-shell="entry"] > quest-list:only-of-type > ol {
 		min-height: max(var(--steps-h, 0px), 7rem);
 	}
+	/* the same room before the card is defined: its steps and dots together at least 7rem */
+	[data-shell="entry"] > quest-list:only-of-type:not(:defined) {
+		grid-template-rows: auto minmax(7rem, auto);
+	}
+	[data-shell="entry"] > quest-list:only-of-type:not(:defined):has(> quest-item ~ quest-item) {
+		grid-template-rows: auto minmax(5.3rem, auto) auto;
+	}
 }
 /* the rail fits in the margin left of the centred page: the page doesn't move for it
    (63rem of page and 2 × 17rem of margin) */
@@ -363,4 +371,30 @@
 /* an entry names its thing in its own head: a chord or scale view in it doesn't again */
 [data-shell="entry"] > :is(chord-view, scale-view) > header {
 	display: none;
+}
+
+/* before they are defined, a chord view and a scale view in an entry hold the room they will take there,
+   its name hidden (keys, notes, buttons: 334px; a four-note chord's notes wrap to a
+   second row on a phone: 355px). ui.css has the plain chord view's. */
+@media (scripting: enabled) {
+	[data-shell="entry"] > chord-view:not(:defined) {
+		display: block;
+		min-height: 334.3px;
+	}
+	/* a scale: its key buttons (two rows of six, one of twelve from 40rem as scale-view.js has it),
+	   keys, degrees, steps and play buttons */
+	[data-shell="entry"] > scale-view:not(:defined) {
+		display: block;
+		min-height: 469.2px;
+	}
+	@media (min-width: 40rem) {
+		[data-shell="entry"] > scale-view:not(:defined) {
+			min-height: 416.1px;
+		}
+	}
+	@container band (width < 25rem) {
+		[data-shell="entry"] > chord-view:not(:defined):is([name*="6"], [name*="7"], [name*="9"]) {
+			min-height: 354.6px;
+		}
+	}
 }

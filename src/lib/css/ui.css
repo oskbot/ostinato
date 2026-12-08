@@ -266,6 +266,9 @@ quest-list > ol li[current] small {
 	quest-list { padding: 0.7rem 0.9rem; margin: 1rem 0; }
 	quest-list > header { margin-bottom: 0.2rem; }
 	quest-list > ol li[current] { min-height: 0; }
+	/* and the same before it is defined (the card drawn from its steps, below) */
+	quest-list:not(:defined)::before { margin-bottom: 0.2rem; }
+	quest-list:not(:defined) { padding-bottom: calc(0.7rem + 0.4rem + 1px); }
 }
 /* where the lesson card and Next row sit: shells.css */
 
@@ -497,19 +500,21 @@ body > div > header > button[name="search"] {
    (measured at 320, 390 and 1280 wide). Without scripts at all, the plain
    content shows as it is. */
 @media (scripting: enabled) {
-	/* a quest card drawn from its own <quest-item>s: the title, the first step and its tip, the rest as dots */
+	/* a quest card drawn from its own <quest-item>s, as tall as it will be: the
+	   title row, every step stacked in one place (only the first shows, so the
+	   room is the tallest step's, as quest-list.js reserves it), the dots under them */
 	quest-list:not(:defined) {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		align-content: flex-start;
-		gap: 0.4rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
 	}
 	quest-list:not(:defined)::before {
 		content: attr(title);
-		flex: 1 0 100%;
-		min-height: 1.55rem;
-		margin-bottom: 0.1rem;
+		grid-row: 1;
+		display: flex;
+		align-items: center;
+		min-height: var(--quest-head-h, 2.09rem);
+		margin-bottom: 0.5rem;
 		font-size: 0.8rem;
 		font-weight: 600;
 		text-transform: uppercase;
@@ -521,29 +526,36 @@ body > div > header > button[name="search"] {
 	html[lang="de"] quest-list:not(:defined):not([title])::before { content: "Du bist dran"; }
 	html[lang="fr"] quest-list:not(:defined):not([title])::before { content: "À toi"; }
 	quest-list:not(:defined) > quest-item {
-		width: 0.7rem;
-		height: 0.7rem;
-		border-radius: 50%;
-		background: var(--color-bg-2);
-		font-size: 0;
-	}
-	quest-list:not(:defined) > quest-item:first-of-type {
+		grid-row: 2;
+		grid-column: 1;
 		display: flex;
 		flex-direction: column;
 		gap: 0.15rem;
-		flex: 1 0 100%;
-		width: auto;
-		height: auto;
-		border-radius: 0;
-		background: none;
+		visibility: hidden;
 		font-size: 1.1rem;
 		font-weight: 600;
 	}
-	quest-list:not(:defined) > quest-item:first-of-type[tip]::after {
+	quest-list:not(:defined) > quest-item:first-of-type {
+		visibility: visible;
+	}
+	quest-list:not(:defined) > quest-item[tip]::after {
 		content: attr(tip);
 		font-size: 0.95rem;
 		font-weight: normal;
 		color: var(--color-text-info);
+	}
+	/* the other steps as dots, under the stack (each dot keeps the margin every <li> has) */
+	quest-list:not(:defined):has(> quest-item ~ quest-item)::after {
+		content: "";
+		grid-row: 3;
+		width: 4.4rem;
+		height: 0.7rem;
+		margin: calc(0.4rem + 0.3rem) 0 0.3rem;
+		background: radial-gradient(circle closest-side, var(--color-bg-2) 98%, transparent) 0 0 / 1.1rem 0.7rem repeat-x;
+	}
+	/* and the room under them the list keeps (its ol's margin, the reader's status line) */
+	quest-list:not(:defined) {
+		padding-bottom: calc(1rem + 0.4rem + 1px);
 	}
 	/* keys: the row of keys, and the line of marks under it */
 	key-map:not(:defined):is(:not([view]), [view="keys"]) {
