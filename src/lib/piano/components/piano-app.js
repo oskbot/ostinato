@@ -200,6 +200,9 @@ export default class PianoApp extends HTMLElement {
 			// a paragraph you put inside (help links, say) is the footer; the rest are settings
 			this.$settings.append(...[this.$vst.$pianoAudio, this.$vst.$pianoMidi].filter(Boolean), ...this.$extra.filter((el) => el.localName !== "p"));
 			this.$dialog.querySelector("footer").append(...this.$extra.filter((el) => el.localName === "p"));
+			// the section titles of what just moved in (words() keeps them in step after)
+			this.$vst.$pianoAudio?.setAttribute("data-label", ui("sound"));
+			this.$vst.$pianoMidi?.setAttribute("data-label", ui("midi_keyboard"));
 			this.showOctave();
 		};
 		this.$vst.$pianoAudio ? settle() : customElements.whenDefined("piano-vst").then(() => requestAnimationFrame(settle));
@@ -285,7 +288,7 @@ export default class PianoApp extends HTMLElement {
 			if (text) $el.textContent = s;
 			for (const a of attrs.split(" ").filter(Boolean)) $el.setAttribute(a, s);
 		}
-		this.$fold.setAttribute("aria-label", ui(this.hasAttribute("folded") ? "keys_show" : "keys_hide"));
+		this.$fold?.setAttribute("aria-label", ui(this.hasAttribute("folded") ? "keys_show" : "keys_hide"));
 		this.$fold.title = this.$fold.getAttribute("aria-label");
 		this.showOctave();
 		if (this._sounding) this.showSounding();
@@ -506,7 +509,7 @@ export default class PianoApp extends HTMLElement {
 		$l.style.setProperty("--note-width", `${Math.floor(((width - margin) / n) * 100) / 100}px`);
 		this.setAttribute("keys", n);
 		this.$fold.innerHTML = icon(this.hasAttribute("folded") ? "up" : "down");
-		this.$fold.setAttribute("aria-label", ui(this.hasAttribute("folded") ? "keys_show" : "keys_hide"));
+		this.$fold?.setAttribute("aria-label", ui(this.hasAttribute("folded") ? "keys_show" : "keys_hide"));
 		this.$fold.title = this.$fold.getAttribute("aria-label");
 		if ($l.getAttribute("keyboard-octave") != this.rootOctave) $l.setAttribute("keyboard-octave", this.rootOctave);
 		let index;
