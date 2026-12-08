@@ -631,6 +631,8 @@ body > div > header > button[name="search"] {
 	}
 	key-map:not(:defined)[marks]:is(:not([view]), [view="keys"]) { height: 7.4rem; }
 	entry-card key-map:not(:defined) { height: 2.6rem; }
+	/* a library card: room for its ▶ and ⋯ along its foot */
+	entry-card:not(:defined)::after { content: ""; flex: none; height: 2.9rem; }
 	/* the instrument question: what to play on, two choices (the screen, a MIDI keyboard) */
 	instrument-pick:not(:defined) { min-height: 241px; }
 	/* on iPhone and iPad there is no MIDI; with a mouse and keyboard, computer keys too */
