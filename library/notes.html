@@ -10,14 +10,26 @@
 		<link rel="icon" href="../favicon.svg" />
 		<script>
 			// the language and note names before anything draws (store/lang.js keeps them after);
-			// the page is prerendered in English and hydrates in this language: words change, nothing waits
+			// the page is prerendered in English. In another language its interface words stay unpainted
+			// (visibility, so nothing moves) until the layout has put them in German or French: only
+			// lang="en" text (lessons, theory) and the logo show at once. At most 4 s, whatever happens.
 			try {
 				var ids = ["en", "de", "fr"], l = localStorage.getItem("ostinato:lang"), n = localStorage.getItem("ostinato:names"), h = document.documentElement;
 				if (ids.indexOf(l) < 0) l = (navigator.languages || [navigator.language]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).filter(function (x) { return ids.indexOf(x) >= 0; })[0] || "en";
 				h.lang = l;
 				h.dataset.names = ["letters", "german", "solfege"].indexOf(n) >= 0 ? n : { en: "letters", de: "german", fr: "solfege" }[l];
+				if (l !== "en") (h.dataset.wait = ""), setTimeout(function () { delete h.dataset.wait; }, 4000);
 			} catch (e) {}
 		</script>
+		<style>
+			html[data-wait] body { visibility: hidden; }
+			/* what has no words to change shows at once: the bar and its icons, the dock, lessons and theory (lang="en"), symbols (translate="no") */
+			html[data-wait] :is(body > div > header, piano-app, [lang="en"], [translate="no"]) { visibility: visible; }
+			html[data-wait] :is(body > div > header nav, [data-ui]) { visibility: hidden; }
+			html[data-wait] :is(body > div > header nav, [data-ui]) :is([lang="en"], [translate="no"]):not([data-ui]) { visibility: visible; }
+			/* buttons keep their place and colour; their words come with the rest */
+			html[data-wait] :is([data-ui="box"], [data-ui="box"] *) { visibility: visible; color: transparent !important; }
+		</style>
 		<!-- said what you play on: the dock will open its keys on pages that play (piano-app.css keeps their room) -->
 		<script>try { if (localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
 		<link href="../_app/immutable/entry/start.CIDdh5NY.js" rel="modulepreload">
@@ -28,27 +40,27 @@
 		<link href="../_app/immutable/chunks/RflfSlrP.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/CXJHAYA-.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../_app/immutable/entry/app.DtRyXqR9.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/0.Cu2wCru7.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.fED9um_h.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.C2BXS5vZ.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/IqY8a5vU.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/mGcSqhau.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BoMNnkpx.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/CKHZRM30.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/ccOZWjse.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/3ghnZ7Ip.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DdvY0Syz.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DcG6NQR5.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BHBrSkjU.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/8.CxRY2FcB.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/8.NzyNghyc.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DsmN-4pj.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/CbdhFrzH.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DzabIxz1.js" rel="modulepreload">
 		<!--1v6weou--><meta property="og:title" content="Notes"/> <meta name="description" content="The twelve keys, and every name they go by."/><!----><title>Notes · ostinato</title>
 		<link href="../_app/immutable/assets/ex.Bxhgju_G.css" rel="stylesheet">
 		<link href="../_app/immutable/assets/favourites.CjOWNjGf.css" rel="stylesheet">
 		<link href="../_app/immutable/assets/content.bcQwLo2j.css" rel="stylesheet">
 		<link href="../_app/immutable/assets/progress.DK2ZIIO-.css" rel="stylesheet">
 		<link href="../_app/immutable/assets/SearchResult.CJp1V2OT.css" rel="stylesheet">
-		<link href="../_app/immutable/assets/0.CKWBEcj4.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/0.C8UuWoeO.css" rel="stylesheet">
 		<link href="../_app/immutable/assets/8.Dspgz_W3.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
@@ -56,17 +68,17 @@
 			
 			<script>
 				{
-					__sveltekit_1db6rip = {
+					__sveltekit_s6ng34 = {
 						base: new URL("..", location).pathname.slice(0, -1),
-						version: "1796753055792",
+						version: "1796753915176",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../_app/immutable/entry/start.CIDdh5NY.js").then(async (kit) => {
-						kit.init(__sveltekit_1db6rip);
-						const app = await import("../_app/immutable/entry/app.DtRyXqR9.js");
+						kit.init(__sveltekit_s6ng34);
+						const app = await import("../_app/immutable/entry/app.fED9um_h.js");
 						kit.start(app, element, {
 							node_ids: [0, 8],
 							data: [null,null],
