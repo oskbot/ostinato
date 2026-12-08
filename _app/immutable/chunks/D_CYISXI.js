@@ -1,1 +1,0 @@
-import{t as e}from"./D9E_rZjK.js";var t=`ostinato:names`,n=[`auto`,...e],r={en:`letters`,de:`german`,fr:`solfege`};function i(){try{let e=localStorage.getItem(t);return n.includes(e)?e:`auto`}catch{return`auto`}}var a=(e=`en`,t=i())=>t===`auto`?r[e]||`letters`:t;export{a as systemFor};
