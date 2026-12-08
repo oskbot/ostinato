@@ -69,20 +69,32 @@ piano-app > menu output[name="notes"] {
 	flex: 1;
 	min-width: 0;
 	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
+	overflow-wrap: anywhere;
 	text-align: center;
 	font-size: 0.95rem;
 	font-variant-numeric: tabular-nums;
 	opacity: 0.85;
 }
 /* a chord you hold gets its name, big */
-piano-app > menu output[name="notes"] strong {
+piano-app > menu output[name="notes"] :is(strong, a) {
 	margin-right: 0.3rem;
 	font-size: 1.5rem;
+	font-weight: 700;
 	line-height: 1;
 	vertical-align: -0.15rem;
 	color: var(--color-hint);
+}
+piano-app > menu output[name="notes"] a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	min-height: 44px;
+}
+piano-app > menu output[name="notes"] a:focus-visible { outline-offset: -2px; }
+piano-app > menu output[name="notes"] small {
+	display: inline-block;
+	opacity: 0.8;
 }
 piano-app[folded] piano-vst {
 	display: none;

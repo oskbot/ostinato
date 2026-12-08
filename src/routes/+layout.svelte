@@ -60,6 +60,7 @@
 	}
 	onMount(() => {
 		const app = document.querySelector("piano-app");
+		app?.setAttribute("chord-library", resolve("/library/chords"));
 		const onClick = (e) => {
 			if (e.target.closest?.('[name="fold"]'))
 				requestAnimationFrame(async () => {

@@ -38,6 +38,7 @@
 import { icon } from "../../ui/icons.js";
 import { detectChord } from "../../music/notation.js";
 import { pretty } from "../../music/chords.js";
+import { chordBySlug } from "../../music/library.js";
 const MIN_OCTAVE = 1;
 const MAX_OCTAVE = 8;
 const LOW = MIN_OCTAVE * 12; // first key held by the keyboard
@@ -210,7 +211,7 @@ export default class PianoApp extends HTMLElement {
 		const onNote = (e) => {
 			if (e.target !== this.$layout || e.detail?.demo) return;
 			e.type === "noteon" ? this._sounding.set(e.detail.midi, e.detail.name) : this._sounding.delete(e.detail.midi);
-			this.showSounding();
+			this.showSounding(e.type === "noteoff");
 		};
 		this.$vst.addEventListener("noteon", onNote);
 		this.$vst.addEventListener("noteoff", onNote);
@@ -257,7 +258,7 @@ export default class PianoApp extends HTMLElement {
 		if (open && !this.$dialog.open && this.isConnected) this.$dialog.showModal();
 		if (!open && this.$dialog.open) this.$dialog.close();
 	}
-	showSounding() {
+	showSounding(releasing = false) {
 		const held = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]);
 		const names = held.map(([, n]) => n);
 		const pedal = this.$layout?.hasAttribute("sustain");
@@ -267,14 +268,23 @@ export default class PianoApp extends HTMLElement {
 		clearTimeout(this._chordTimer);
 		if (chord) {
 			this._chord = pretty(chord);
-			this.$notes.replaceChildren(Object.assign(document.createElement("strong"), { textContent: this._chord }), " " + text);
+			const entry = chordBySlug(chord.replace("#", "sharp"));
+			const name = document.createElement(entry ? "a" : "strong");
+			if (entry) name.href = `${this.getAttribute("chord-library") || "/library/chords"}/${entry.slug}`;
+			name.textContent = this._chord;
+			this.$notes.replaceChildren(name, " " + text);
 			this.setAttribute("chord", this._chord);
-		} else if (this._chord && !held.length) {
+		} else if (this._chord && (!held.length || (releasing && held.length < 3))) {
 			this._chordTimer = setTimeout(() => ((this._chord = null), this.removeAttribute("chord"), this.showSounding()), 1500);
 		} else {
 			this._chord = null;
 			this.removeAttribute("chord");
 			this.$notes.textContent = text;
+			if (held.length >= 3) {
+				const hint = document.createElement("small");
+				hint.textContent = "no name yet";
+				this.$notes.append(" ", hint);
+			}
 		}
 	}
 

@@ -23,7 +23,10 @@ Buttons you put inside join its bar; a paragraph becomes the footer of its setti
 | `folded` | only the bar shows |
 | `quiet` | set by it: Silent keys in its settings; what you play makes no sound, lessons and the band still do (`ostinato:quiet`) |
 | `chord` | set by it: the chord you hold, like `Am`, shown big in the bar; stays 1.5 s after you let go |
+| `chord-library` | path to the chord library, including the site's base path if needed; defaults to `/library/chords` |
 | `settings` | the settings are open |
+
+Tap a chord name to open its library page. Chords without a page show as plain text. If you hold three or more notes the dock doesn't recognize as a chord, it shows “no name yet” after the notes.
 
 It reflects `from` (MIDI number of the first key on screen) and `keys` (white keys on screen). It shows about one key per 48 px, and moves by itself to keys a lesson lights, never while you hold one.
 
