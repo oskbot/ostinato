@@ -90,6 +90,9 @@ export default class QuestList extends HTMLElement {
       requestAnimationFrame(() => { this._relighting = false; this.showHints(this.hasAttribute("no-hints") ? null : this.current); });
     });
     this._relight.observe(document.body, { childList: true, subtree: true });
+    // a new width can wrap the steps differently: measure again
+    this._resize = new ResizeObserver(() => this.$list && this.$list.clientWidth !== this._w && this.render());
+    this._resize.observe(this);
     this.render();
   }
 
@@ -103,6 +106,7 @@ export default class QuestList extends HTMLElement {
     document.removeEventListener("quests:complete", this._onOther);
     this.showHints(null);
     this._relight?.disconnect();
+    this._resize?.disconnect();
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -283,23 +287,46 @@ export default class QuestList extends HTMLElement {
     const done = this.quests.filter((q) => q.done).length;
     this.$head.querySelector("output").value = ui("of", { n: done, of: this.quests.length });
     this.toggleAttribute("waiting", this.waiting);
-    this.$list.replaceChildren(
-      ...this.quests.map((q) => {
-        const li = document.createElement("li");
-        li.textContent = q.label || q.id;
-        // the current step says how, in a line under it
-        if (q.tip && q === current && !q.done) li.append(Object.assign(document.createElement("small"), { textContent: q.tip }));
-        if (q.done) li.setAttribute("done", "");
-        if (q === current) li.setAttribute("current", "");
-        return li;
-      })
-    );
+    this.reserve();
+    this.$list.replaceChildren(...this.items(current));
     this.toggleAttribute("complete", this.complete);
     // nothing to light for "any key": no switch for it either
     this.$more.querySelector('[name="hints"]').closest("label").hidden = !this.quests.some((q) => q.type !== "pressAnyNote");
     this.$more.querySelector('[name="again"]').hidden = !done;
-    this.$head.querySelector('[name="back"]').hidden = !done;
+    // nothing to undo yet: there, but unseen, so the count beside it doesn't shift when it comes
+    this.$head.querySelector('[name="back"]').disabled = !done;
     this.showHints(this.hasAttribute("no-hints") ? null : current);
+  }
+
+  /* the steps as list items, with this one current */
+  items(current) {
+    return this.quests.map((q) => {
+      const li = document.createElement("li");
+      li.textContent = q.label || q.id;
+      // the current step says how, in a line under it
+      if (q.tip && q === current && !q.done) li.append(Object.assign(document.createElement("small"), { textContent: q.tip }));
+      if (q.done) li.setAttribute("done", "");
+      if (q === current) li.setAttribute("current", "");
+      return li;
+    });
+  }
+
+  /* room for the tallest step, so the card keeps its size (and Next its place) from step to step:
+     each step is laid out once as the current one and measured, again when the width changes */
+  reserve() {
+    const w = this.$list.clientWidth;
+    const key = this.quests.map((q) => q.id + q.label + q.tip).join();
+    if (!w || (w === this._w && key === this._reserved)) return;
+    this._w = w;
+    this._reserved = key;
+    this.setAttribute("measuring", "");
+    let h = 0;
+    for (const q of this.quests) {
+      this.$list.replaceChildren(...this.items(q));
+      h = Math.max(h, this.$list.getBoundingClientRect().height);
+    }
+    this.removeAttribute("measuring");
+    this.style.setProperty("--steps-h", h + "px");
   }
 
   /* light the keys of the current quest on every keyboard on the page */
