@@ -15,6 +15,7 @@ There is no account and no server keeping anything about you. What the app remem
 | your AI: OpenRouter key, model, read aloud (only here, sent only to OpenRouter) | `ostinato:ai` |
 | lighting the keys in exercises | `ostinato:hints` |
 | how fast ↻ loops (0.5 to 2) | `ostinato:speed` |
+| silent keys, for a keyboard with its own sound | `ostinato:quiet` |
 
 Clearing the site's data in the browser forgets all of it.
 

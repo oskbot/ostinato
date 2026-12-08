@@ -13,6 +13,8 @@ Any MIDI keyboard can play the keys at the bottom of the screen: velocity, susta
 
 The line under the button says what happened. With more than one keyboard, pick which one plays, or let them all.
 
+Hearing every note twice, from the keyboard and from the laptop? Tick **Silent keys** in the piano settings. What you play stays quiet here; lessons, demos and the band still sound.
+
 ## Which browsers
 
 | Browser | MIDI |

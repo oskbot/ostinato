@@ -21,6 +21,7 @@ Buttons you put inside join its bar; a paragraph becomes the footer of its setti
 | `transpose` | semitones every key plays above itself, -11 to 11 |
 | `octaves` | show exactly this many, instead of fitting the screen |
 | `folded` | only the bar shows |
+| `quiet` | set by it: Silent keys in its settings; what you play makes no sound, lessons and the band still do (`ostinato:quiet`) |
 | `chord` | set by it: the chord you hold, like `Am`, shown big in the bar; stays 1.5 s after you let go |
 | `settings` | the settings are open |
 

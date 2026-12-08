@@ -282,3 +282,15 @@ piano-app output[name="speed"] {
 	font-variant-numeric: tabular-nums;
 }
 
+
+/* silent keys: a checkbox row, its reason under it */
+piano-app form[name="settings"] > label[name="quiet"] {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 0 0.6rem;
+	min-height: 2.75rem;
+}
+piano-app label[name="quiet"] input { width: 1.4rem; height: 1.4rem; margin: 0; }
+piano-app label[name="quiet"] small { display: block; grid-column: 2; font-size: 0.8rem; line-height: 1.3; color: var(--color-text-info); }
+piano-app form[name="settings"] > label[name="quiet"] { height: auto; }

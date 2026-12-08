@@ -16,6 +16,7 @@
     with 2, the C key plays D, so the white keys play D major (default 0)
   - octaves: show exactly this many octaves instead of fitting the screen
   - folded: keys hidden, only the bar shows
+  - quiet (reflected): silent keys, set in its settings (ostinato:quiet)
   - chord (reflected): the name of the chord you hold, like "Am"; it shows big in the bar
   - names: how the keys are labelled: letters (default), german, solfege
   - settings: the sound and MIDI settings are open
@@ -113,6 +114,7 @@ export default class PianoApp extends HTMLElement {
 					<output name="octave"></output>
 					<button name="up" type="button" title="Higher octave" aria-label="Higher octave" accesskey=".">${icon("right")}</button>
 				</fieldset>
+				<label name="quiet"><input type="checkbox" name="quiet" /> Silent keys <small>for a keyboard with its own sound; lessons and the band still play</small></label>
 				<fieldset name="speed">
 					<legend>Loop speed</legend>
 					<button name="slower" type="button" title="Slower" aria-label="Slower">${icon("minus")}</button>
@@ -177,6 +179,16 @@ export default class PianoApp extends HTMLElement {
 		this.$loop = this.querySelector('[name="loop"]');
 		this.$loop.addEventListener("click", () => (this.hasAttribute("looping") ? this.stopLoop() : this.startLoop()));
 		this.$speed = this.querySelector('output[name="speed"]');
+		// silent keys: your own playing makes no sound here, kept on this device
+		const $quiet = this.querySelector('input[name="quiet"]');
+		const quiet = (on) => {
+			this.$vst.toggleAttribute("quiet", on);
+			this.toggleAttribute("quiet", on);
+			$quiet.checked = on;
+			try { on ? localStorage.setItem("ostinato:quiet", "on") : localStorage.removeItem("ostinato:quiet"); } catch (e) {}
+		};
+		$quiet.addEventListener("change", () => quiet($quiet.checked));
+		quiet((() => { try { return localStorage.getItem("ostinato:quiet") === "on"; } catch (e) { return false; } })());
 		this.querySelector('[name="slower"]').addEventListener("click", () => this.setSpeed(this.speed - 0.25));
 		this.querySelector('[name="faster"]').addEventListener("click", () => this.setSpeed(this.speed + 0.25));
 		this.setSpeed(Number(localStorage.getItem("ostinato:speed")) || 1);

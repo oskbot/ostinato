@@ -7,6 +7,9 @@
   midiMessage() when it has one (velocity, pedal, program, pitch bend all
   in one place), else as notes and sustain.
 
+  quiet: what you play yourself stays silent (a MIDI keyboard with its own
+  speaker); demos and the band still sound.
+
   The synth hears a note before anything else on the page does: it listens
   on window, in the capture phase, ahead of lessons listening on document.
 */
@@ -28,6 +31,7 @@ export default class PianoVst extends HTMLElement {
 		if (target !== this.$pianoLayout || !detail) return;
 		// a MIDI keyboard's notes already reached the synth as raw bytes
 		if (detail.source === "midi" && this.audioTakesMidi) return;
+		if (this.hasAttribute("quiet") && !detail.demo && type === "noteon") return;
 		const { name, octave, midi, velocity, channel } = detail;
 		const note = { name, octave, midi, velocity, channel };
 		const audio = this.$pianoAudio;
@@ -42,7 +46,7 @@ export default class PianoVst extends HTMLElement {
 		}
 	}
 	onMidi({ target, detail }) {
-		if (target !== this.$pianoLayout || !this.audioTakesMidi) return;
+		if (target !== this.$pianoLayout || !this.audioTakesMidi || this.hasAttribute("quiet")) return;
 		this.$pianoAudio.midiMessage(detail.data);
 	}
 	/* the pedal, for a synth that only takes notes: hold back note offs until it lifts */
