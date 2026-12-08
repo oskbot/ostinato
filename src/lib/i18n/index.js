@@ -3,7 +3,8 @@
   Interface words live in en.json, de.json, fr.json (same keys; a missing
   one falls back to English). Lesson text sits in the lesson itself as
   { "en": "…", "de": "…", "fr": "…" }, or a plain string for English only.
-  Urls: /ex/… is English, /de/ex/… German, /fr/ex/… French.
+  Which one is in use is <html lang>, set from your pick (store/lang.js,
+  the ☰ menu) or the device's language; there are no per-language urls.
 */
 import en from "./en.json" with { type: "json" };
 import de from "./de.json" with { type: "json" };
@@ -27,25 +28,8 @@ export const t = (lang, key, vars = {}) => {
 /** lesson text in a language: a string is English; an object picks, falling back to English */
 export const pick = (text, lang = DEFAULT) => (text == null ? "" : typeof text === "string" ? text : text[lang] ?? text[DEFAULT] ?? "");
 
-/** "de/ex/practice/x" -> "de"; anything else is English */
-export const langOf = (path = "") => {
-	const first = path.replace(/^\//, "").split("/")[0];
-	return ids.includes(first) && first !== DEFAULT ? first : DEFAULT;
-};
-/** "de/ex/practice/x" -> "ex/practice/x" */
-export const stripLang = (path = "") => {
-	const p = path.replace(/^\//, "");
-	const lang = langOf(p);
-	return lang === DEFAULT ? p : p.slice(lang.length).replace(/^\//, "");
-};
-/** "/ex/practice/x" in German is "/de/ex/practice/x" */
-export const localize = (path = "/", lang = DEFAULT) => {
-	const p = "/" + stripLang(path);
-	if (lang === DEFAULT) return p;
-	return p === "/" ? `/${lang}` : `/${lang}${p}`;
-};
 
-/** the language of the page the browser shows, for the web components */
+/** the language in use: <html lang>, kept by store/lang.js (on the server, English) */
 export const pageLang = () => (typeof document !== "undefined" && ids.includes(document.documentElement.lang) ? document.documentElement.lang : DEFAULT);
 /** t() in the page's language */
 export const ui = (key, vars) => t(pageLang(), key, vars);
@@ -68,6 +52,12 @@ export const chordName = (symbol, lang = DEFAULT, system = "letters") => {
 	if (lang === "de") return `${m[2] === "m" && system === "german" ? root.toLowerCase() : root}-${q}`;
 	return `${root} ${q}`;
 };
+/** the note names in use on the page: html[data-names] (letters on the server) */
+export const namesInUse = () => (typeof document !== "undefined" && document.documentElement.dataset.names) || "letters";
+/** a note or chord symbol as the page names notes: "Dbmaj7" -> "D♭maj7", "Desmaj7", "ré♭ maj7"; "Bb" -> "B♭", "B", "si♭".
+    For display only: matching and urls stay on letters */
+export const named = (symbol, system = namesInUse()) =>
+	/^[A-G](##|bb)/.test(symbol) ? String(symbol).replace(/^([A-G])##/, "$1𝄪").replace(/^([A-G])bb/, "$1𝄫") : chordSymbol(symbol, system);
 /** a chord symbol with its root renamed: "Am" -> "Am", "la m", "Am"; "Bb7" -> "B♭7", "si♭ 7", "B7" */
 export const chordSymbol = (symbol, system = "letters") => {
 	const m = String(symbol).match(/^([A-G][#b]?)(.*)$/);

@@ -2,7 +2,7 @@
 // src/content/ex/practice/005-four-chord-loop.md -> /ex/practice/005-four-chord-loop
 // A lesson is data instead: src/content/ex/practice/x.json, typed steps the
 // lesson templates draw (src/lib/lesson), in every language it has.
-import { pick, LANGS, DEFAULT } from "./i18n/index.js";
+import { pick, DEFAULT } from "./i18n/index.js";
 const modules = import.meta.glob("/src/content/**/*.md");
 const lessons = import.meta.glob("/src/content/**/*.json", { eager: true, import: "default" });
 // ?metadata loads only the frontmatter, so the list stays tiny
@@ -23,11 +23,6 @@ export const pages = [
 /** a page's title in a language (lessons have them in each) */
 export const titleIn = (page, lang = DEFAULT) => (page?.lesson ? pick(page.lesson.title, lang) : page?.title || "");
 
-/** every url to build: each page, and each lesson again in every other language */
-export const routes = () => [
-	...pages.map((p) => p.path),
-	...pages.filter((p) => p.lesson).flatMap((p) => LANGS.filter((l) => l.id !== DEFAULT).map((l) => `${l.id}/${p.path}`)),
-];
 
 /** a markdown page as { default, metadata }, or a lesson as { lesson } */
 export const loadPage = async (path) => {

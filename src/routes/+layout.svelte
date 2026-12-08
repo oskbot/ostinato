@@ -7,7 +7,9 @@
 	import { icon } from "#lib/ui/icons.js";
 	import { pages, STAGES, tidyTitle, searchDocs } from "#lib/content.js";
 	import { search } from "#lib/search.js";
-	import { t, langOf } from "#lib/i18n/index.js";
+	import { t, LANGS } from "#lib/i18n/index.js";
+	import { apply, setLang, chosen, deviceLang } from "#lib/store/lang.js";
+	import { systemFor } from "#lib/store/names.js";
 	import SearchResult from "#lib/SearchResult.svelte";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
@@ -18,13 +20,12 @@
 	onMount(() => {
 		let stop, timer;
 		import("#lib/store/collection.js").then(({ listen }) => (stop = listen()));
-		const LABEL = { chord: "chord", interval: "interval", scale: "scale" };
 		const onNew = async (e) => {
 			const { kind, id } = e.detail;
 			const { chordBySlug } = await import("#lib/music/library.js");
 			const { intervalById } = await import("#lib/music/intervals.js");
 			const name = kind === "chord" ? chordBySlug(id)?.label : kind === "interval" ? intervalById(id)?.name : id;
-			found = { kind: LABEL[kind] || kind, name, href: resolve(`/library/${kind}s/${id}`) };
+			found = { kind, name, href: resolve(`/library/${kind}s/${id}`) };
 			clearTimeout(timer);
 			timer = setTimeout(() => (found = null), 4000);
 		};
@@ -118,10 +119,24 @@
 		document.addEventListener("site:open", go);
 		return () => document.removeEventListener("site:open", go);
 	});
+	// the language: app.html put it on <html lang> before anything drew. The page is prerendered
+	// in English; in the browser this starts as <html lang>, so hydration draws it in yours at once.
+	// A change from the menu (lang:change) draws #content again ({#key lang} below).
+	let lang = $state(typeof document === "undefined" ? "en" : document.documentElement.lang || "en");
+	let pick = $state("auto");
+	onMount(() => {
+		const on = (e) => ((lang = e.detail.lang), (system = systemFor(lang)));
+		document.addEventListener("lang:change", on);
+		pick = chosen();
+		lang = apply();
+		system = systemFor(lang);
+		return () => document.removeEventListener("lang:change", on);
+	});
+	// lesson and page text is English for now: say so, so it's read out as English
+	const bodyLang = $derived(page.route.id === "/[...path]" && lang !== "en" ? "en" : undefined);
 	let { children } = $props();
 	const here = $derived(page.url.pathname);
 	const menu = $derived.by(() => {
-		const lang = langOf(here.slice(resolve("/").length));
 		return [
 			["nav_lessons", "/ex"],
 			["nav_library", "/library"],
@@ -135,7 +150,7 @@
 	afterNavigate(() => document.getElementById("site-menu")?.close?.());
 
 	// where you are: the places above this page, each a way back up
-	const NAMES = { search: "Search", ex: "Lessons", library: "Library", chords: "Chords", scales: "Scales", intervals: "Intervals", notes: "Notes", docs: "Docs", components: "Components", info: "About" };
+	const NAMES = { search: "search", ex: "nav_lessons", library: "nav_library", chords: "nav_chords", scales: "nav_scales", intervals: "nav_intervals", notes: "nav_notes", docs: "nav_docs", components: "nav_components", info: "nav_about", favourites: "nav_favourites", progress: "nav_progress" };
 	const PLACES = ["library", "library/chords", "library/scales", "library/intervals", "library/notes"];
 	const crumbs = $derived.by(() => {
 		const root = resolve("/").replace(/\/$/, "");
@@ -144,7 +159,9 @@
 			const p = parts.slice(0, i + 1).join("/");
 			const stage = STAGES.find((s) => s.folder === p);
 			const pg = pages.find((x) => x.path === p);
-			return { label: stage?.title || NAMES[part] || (pg ? tidyTitle(pg.title) : part), href: pg || PLACES.includes(p) ? resolve("/" + p) : null };
+			const own = NAMES[part] && !stage;
+			// stage and page titles are lesson text, English for now
+			return { label: stage?.title || (own ? t(lang, NAMES[part]) : pg ? tidyTitle(pg.title) : part), en: !own && lang !== "en" ? "en" : undefined, href: pg || PLACES.includes(p) ? resolve("/" + p) : null };
 		});
 	});
 	const openMenu = () => document.getElementById("site-menu").showModal();
@@ -166,10 +183,8 @@
 	});
 
 	// the menu's search: the first few results as you type, all of them on /search
-	const lang = $derived(langOf(here.slice(resolve("/").length)));
 	let query = $state("");
 	let system = $state("letters");
-	onMount(async () => (system = (await import("#lib/store/names.js")).systemFor(lang)));
 	const hits = $derived(search(query, { system, docs: searchDocs, limit: 200 }));
 	const said = $derived(query.trim().length < 2 ? "" : hits.length ? t(lang, "search_found", { n: hits.length }) : t(lang, "search_none"));
 	// results grow the menu down from where it sits, so the field stays under your finger
@@ -183,33 +198,33 @@
 </script>
 
 <header>
-	<a href={resolve("/")} aria-label="ostinato, home" aria-current={here === resolve("/") ? "page" : undefined}>{@html icon("piano")}<span>ostinato</span></a>
+	<a href={resolve("/")} aria-label={t(lang, "home")} aria-current={here === resolve("/") ? "page" : undefined}>{@html icon("piano")}<span>ostinato</span></a>
 	{#if crumbs.length}
-		<nav aria-label="You are in">
+		<nav aria-label={t(lang, "you_are_in")}>
 			<ol>
-				{#each crumbs as c}<li>{#if c.href}<a href={c.href}>{c.label}</a>{:else}<span>{c.label}</span>{/if}</li>{/each}
+				{#each crumbs as c}<li>{#if c.href}<a href={c.href} lang={c.en}>{c.label}</a>{:else}<span lang={c.en}>{c.label}</span>{/if}</li>{/each}
 			</ol>
 		</nav>
 	{/if}
 	<button name="search" type="button" onclick={openSearch} aria-haspopup="dialog" aria-label={t(lang, "search")} title={t(lang, "search")} accesskey="k" aria-keyshortcuts="Control+K Meta+K">{@html icon("search")}</button>
-	<button name="menu" type="button" onclick={openMenu} aria-haspopup="dialog" aria-label="Menu" title="Menu" accesskey="m">{@html icon("menu")}</button>
+	<button name="menu" type="button" onclick={openMenu} aria-haspopup="dialog" aria-label={t(lang, "menu")} title={t(lang, "menu")} accesskey="m">{@html icon("menu")}</button>
 </header>
 
 <main id="content" class="content">
-	<div class="page">{@render children()}</div>
+	{#key lang}<div class="page" lang={bodyLang}>{@render children()}</div>{/key}
 </main>
 
 <!-- the big piano stays mounted while you move between pages -->
 <piano-app folded
 	><fieldset name="keys">
-		<legend>Computer keys</legend>
-		<p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p>
+		<legend>{t(lang, "computer_keys")}</legend>
+		<p>{t(lang, "computer_keys_about")}</p>
 		<key-shortcuts list></key-shortcuts>
 	</fieldset>
-	<p><a href={resolve("/docs/midi")}>Help with MIDI keyboards</a> · <a href={resolve("/docs/keys")}>computer keys</a></p></piano-app
+	<p><a href={resolve("/docs/midi")}>{t(lang, "help_midi")}</a> · <a href={resolve("/docs/keys")}>{t(lang, "computer_keys_link")}</a></p></piano-app
 >
 <dialog id="site-menu" closedby="any" aria-labelledby="site-menu-title" onclose={(e) => unpin(e.currentTarget)} onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
-<header><h2 id="site-menu-title">Menu</h2><button name="close" type="button" onclick={closeMenu} aria-label="Close" title="Close">{@html icon("close")}</button></header>
+<header><h2 id="site-menu-title">{t(lang, "menu")}</h2><button name="close" type="button" onclick={closeMenu} aria-label={t(lang, "close")} title={t(lang, "close")}>{@html icon("close")}</button></header>
 <form role="search" action={resolve("/search")} method="get"
 	><input type="search" name="query" bind:value={query} oninput={(e) => pin(e.currentTarget.closest("dialog"))} placeholder={t(lang, "search")} aria-label={t(lang, "search")} autocomplete="off" enterkeyhint="search" />
 	<p role="status">{said}</p>
@@ -219,23 +234,32 @@
 		</ul>
 	{/if}</form
 >
-<nav aria-label="ostinato">
+<nav aria-label={t(lang, "menu")}>
 	{#each menu as [label, href]}
 		<a href={resolve(href)} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
 	{/each}
-	<button type="button" name="ask" onclick={() => (closeMenu(), document.getElementById("ai-sheet").showPopover())}>Ask the AI</button>
+	<button type="button" name="ask" onclick={() => (closeMenu(), document.getElementById("ai-sheet").showPopover())}>{t(lang, "ask_ai")}</button>
 </nav>
+<footer
+	><label
+		>{t(lang, "language")}
+	<select value={pick} onchange={(e) => (pick = e.currentTarget.value) && setLang(pick)}>
+		<option value="auto">{t(lang, "lang_device", { name: LANGS.find((l) => l.id === deviceLang())?.name })}</option>
+		{#each LANGS as l}<option value={l.id} lang={l.id}>{l.name}</option>{/each}
+	</select></label
+	></footer
+>
 </dialog>
 <!-- the AI you bring, a sheet over the page that keeps talking as you move around -->
-<section id="ai-sheet" popover="manual" aria-label="Ask the AI"
-	><button name="close" type="button" popovertarget="ai-sheet" popovertargetaction="hide" aria-label="Close" title="Close">{@html icon("down")}</button
+<section id="ai-sheet" popover="manual" aria-label={t(lang, "ask_ai")}
+	><button name="close" type="button" popovertarget="ai-sheet" popovertargetaction="hide" aria-label={t(lang, "close")} title={t(lang, "close")}>{@html icon("down")}</button
 	><ai-chat></ai-chat></section
 >
 <!-- previews for links in text, like Wikipedia's -->
 <link-preview></link-preview>
 {#if found}
 	<a class="found" href={found.href} onclick={() => (found = null)} aria-live="polite"
-		><small>New {found.kind} found</small>{found.name}</a
+		><small>{t(lang, "found_new", { kind: t(lang, "kind_" + found.kind) })}</small>{found.name}</a
 	>
 {/if}
 
@@ -303,6 +327,24 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;
+	}
+	/* the language, at the foot: a native select, one line */
+	#site-menu > footer label {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.8rem;
+	}
+	#site-menu > footer select {
+		flex: 1 1 10rem;
+		min-width: 0;
+		min-height: 2.75rem;
+		padding: 0 0.6rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
+		background: var(--color-surface);
+		color: inherit;
+		font: inherit;
 	}
 	#site-menu button[name="ask"] {
 		min-height: 3rem;

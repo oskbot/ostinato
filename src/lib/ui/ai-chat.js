@@ -1,5 +1,6 @@
 import { TOOLS, runTool } from "../ai/tools.js";
 import { aiSettings, setAi, forgetAi, DEFAULT_MODEL } from "../store/ai.js";
+import { ui, pageLang, LANGS } from "../i18n/index.js";
 
 /*
   <ai-chat> talk with an AI you bring. It can play and light keys, read the
@@ -19,21 +20,24 @@ export default class AiChat extends HTMLElement {
 		this.messages = [];
 		this.innerHTML = `
 			<form name="key">
-				<p>Bring your own AI: paste an <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter key</a>. Free models work. The key stays on this device and goes only to OpenRouter.</p>
-				<label>Key <input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…" required></label>
-				<button type="submit">Save</button>
+				<p></p>
+				<label><span></span> <input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…" required></label>
+				<button type="submit"></button>
 			</form>
 			<ol name="log" aria-live="polite"></ol>
 			<form name="ask">
-				<label><span>Ask</span><textarea name="q" rows="1" placeholder="Show me a C chord"></textarea></label>
-				<button type="submit">Send</button>
+				<label><span></span><textarea name="q" rows="1"></textarea></label>
+				<button type="submit"></button>
 			</form>
 			<details name="ai-settings">
-				<summary>AI settings</summary>
-				<label>Model <select name="model"><option value="${DEFAULT_MODEL}">${DEFAULT_MODEL}</option></select></label>
-				<label><input name="speak" type="checkbox"> Read answers aloud</label>
-				<button name="forget" type="button">Forget my key</button>
+				<summary></summary>
+				<label><span></span> <select name="model"><option value="${DEFAULT_MODEL}">${DEFAULT_MODEL}</option></select></label>
+				<label><input name="speak" type="checkbox"> <span></span></label>
+				<button name="forget" type="button"></button>
 			</details>`;
+		this.words();
+		// it lives outside the page, so it follows a change of language itself
+		document.addEventListener("lang:change", () => this.words());
 		this.$log = this.querySelector('[name="log"]');
 		this.$ask = this.querySelector('form[name="ask"]');
 		this.$q = this.querySelector('[name="q"]');
@@ -54,6 +58,21 @@ export default class AiChat extends HTMLElement {
 		this.$speak.addEventListener("change", () => setAi({ speak: this.$speak.checked }));
 		this.querySelector('[name="forget"]').addEventListener("click", () => (forgetAi(), (this.messages = []), (this.$log.innerHTML = ""), this.sync()));
 		this.sync();
+	}
+	/* the interface words, in the page's language */
+	words() {
+		const set = (sel, key) => (this.querySelector(sel).textContent = ui(key));
+		const link = `<a href="https://openrouter.ai/keys" target="_blank" rel="noopener">${ui("ai_key_link")}</a>`;
+		this.querySelector('form[name="key"] p').innerHTML = ui("ai_key_intro", { link });
+		set('form[name="key"] span', "ai_key");
+		set('form[name="key"] button', "save");
+		set('form[name="ask"] span', "ai_ask");
+		set('form[name="ask"] button', "send");
+		set("summary", "ai_settings");
+		set('details label:has([name="model"]) span', "ai_model");
+		set('details label:has([name="speak"]) span', "ai_speak");
+		set('[name="forget"]', "ai_forget");
+		this.querySelector('[name="q"]').placeholder = ui("ai_placeholder");
 	}
 	sync() {
 		const s = aiSettings();
@@ -125,24 +144,27 @@ export default class AiChat extends HTMLElement {
 			headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "ostinato" },
 			body: JSON.stringify({
 				model,
-				messages: [{ role: "system", content: SYSTEM }, ...this.messages],
+				messages: [{ role: "system", content: `${SYSTEM} The app is set to ${LANGS.find((l) => l.id === pageLang())?.name}.` }, ...this.messages],
 				tools: TOOLS.map(({ name, description, parameters }) => ({ type: "function", function: { name, description, parameters } })),
 			}),
 		});
 		const json = await res.json().catch(() => ({}));
 		if (!res.ok || json.error) {
 			const why = json.error?.message || res.statusText;
-			if (res.status === 401) throw new Error("OpenRouter doesn't accept this key. Check it in AI settings.");
-			if (res.status === 429) throw new Error("The free model is busy or you've used today's free turns. Wait a minute, or pick another model in AI settings.");
-			throw new Error(`The AI couldn't answer: ${why}`);
+			if (res.status === 401) throw new Error(ui("ai_bad_key"));
+			if (res.status === 429) throw new Error(ui("ai_busy"));
+			throw new Error(ui("ai_failed", { why }));
 		}
 		return json.choices?.[0]?.message || { role: "assistant", content: "" };
 	}
 	speak(text) {
 		if (!aiSettings().speak || !("speechSynthesis" in window)) return;
 		speechSynthesis.cancel();
+		// in the page's language, with a voice that speaks it when the device has one
 		const u = new SpeechSynthesisUtterance(text);
-		u.lang = document.documentElement.lang || "en";
+		u.lang = pageLang();
+		const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(u.lang));
+		if (voice) u.voice = voice;
 		speechSynthesis.speak(u);
 	}
 }

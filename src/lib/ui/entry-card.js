@@ -23,15 +23,15 @@ export default class EntryCard extends HTMLElement {
 		const bar = document.createElement("div");
 		bar.setAttribute("name", "actions");
 		bar.innerHTML = `
-			<button type="button" name="play" aria-label="Play ${label}" title="Play">${icon("play")}</button>
-			<button type="button" name="more" aria-label="More for ${label}" title="More" popovertarget="${id}">${icon("more")}</button>
+			<button type="button" name="play" aria-label="${ui("play_name", { name: label })}" title="${ui("play")}">${icon("play")}</button>
+			<button type="button" name="more" aria-label="${ui("more_for", { name: label })}" title="${ui("more")}" popovertarget="${id}">${icon("more")}</button>
 			<menu popover id="${id}" aria-label="${label}">
-				<li><button type="button" name="play">${icon("play")} Play</button></li>
-				<li><button type="button" name="arpeggio">${icon("arpeggio")} One by one</button></li>
-				<li><button type="button" name="loop">${icon("repeat")} Loop</button></li>
-				<li><button type="button" name="show">${icon("piano")} Show on the keys</button></li>
-				<li><button type="button" name="open">${icon("right")} Open</button></li>
-				<li><button type="button" name="copy">${icon("link")} Copy link</button></li>
+				<li><button type="button" name="play">${icon("play")} ${ui("play")}</button></li>
+				<li><button type="button" name="arpeggio">${icon("arpeggio")} ${ui("one_by_one")}</button></li>
+				<li><button type="button" name="loop">${icon("repeat")} ${ui("loop")}</button></li>
+				<li><button type="button" name="show">${icon("piano")} ${ui("show_on_keys")}</button></li>
+				<li><button type="button" name="open">${icon("right")} ${ui("open")}</button></li>
+				<li><button type="button" name="copy">${icon("link")} ${ui("copy_link")}</button></li>
 				${this.getAttribute("sketch") ? `<li><button type="button" name="sketch">${icon("edit")} ${ui("sketch_open")}</button></li>` : ""}
 			</menu>`;
 		this.append(bar);

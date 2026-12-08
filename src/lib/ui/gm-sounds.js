@@ -11,6 +11,7 @@
   Events out: sound:select { id }, then notes:play { midi, gap }.
 */
 import { GM_PROGRAMS, GM_FAMILIES, GM_DRUMS } from "../piano/synths/gm-names.js";
+import { ui } from "../i18n/index.js";
 
 const STYLE = `
 gm-sounds { display: block; }
@@ -82,15 +83,15 @@ export default class GmSounds extends HTMLElement {
 		const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 		const families = GM_FAMILIES.filter((f) => !only || f.id === only)
 			.map(
-				(f) => `<section family="${f.id}"><h3>${esc(f.name)}</h3><menu>${GM_PROGRAMS.filter((p) => p.family === f.id)
+				(f) => `<section family="${f.id}" lang="en"><h3>${esc(f.name)}</h3><menu>${GM_PROGRAMS.filter((p) => p.family === f.id)
 					.map((p) => `<li><button value="gm-${p.program}" family="${f.id}"><small>${p.program + 1}</small>${esc(p.name)}</button></li>`)
 					.join("")}</menu></section>`,
 			)
 			.join("");
 		const drums =
 			!only || only === "drums"
-				? `<section family="drums"><h3>Drums (channel 10)</h3><menu><li><button value="gm-drums"><small>kit</small>Play a groove</button></li>${GM_DRUMS.map(
-						(d) => `<li><button value="gm-drums" key="${d.key}"><small>${d.key}</small>${esc(d.name)}</button></li>`,
+				? `<section family="drums"><h3>${ui("gm_drums")}</h3><menu><li><button value="gm-drums"><small>${ui("gm_kit")}</small>${ui("gm_groove")}</button></li>${GM_DRUMS.map(
+						(d) => `<li><button value="gm-drums" key="${d.key}" lang="en"><small>${d.key}</small>${esc(d.name)}</button></li>`,
 					).join("")}</menu></section>`
 				: "";
 		this.innerHTML = families + drums;

@@ -38,6 +38,7 @@ import { registerGeneralMidi, gmSoundId, DRUMS_ID } from "../synths/gm.js";
 import { GM_FAMILIES, DRUM_CHOKE, DRUM_CHANNEL } from "../synths/gm-names.js";
 import { mtof } from "../synths/gm-voice.js";
 import { Synth } from "../../libs/audiosynth.js";
+import { ui } from "../../i18n/index.js";
 
 const DEFAULT_SOUND = "gm-0";
 const STORE_KEY = "org.internet4000.ostinato.sound";
@@ -105,9 +106,18 @@ export default class PianoAudio extends HTMLElement {
 		};
 		document.addEventListener("sound:select", this._onSelect);
 		if (!this.querySelector("select")) this.render();
+		// the picker's own words follow the page's language (the sound names are names, and stay)
+		this._onLang ??= () => {
+			const $s = this.querySelector('select[name="sound"]');
+			$s?.setAttribute("aria-label", ui("sound"));
+			const $g = $s?.querySelector("optgroup[data-own]");
+			if ($g) $g.label = ui("sounds");
+		};
+		document.addEventListener("lang:change", this._onLang);
 	}
 	disconnectedCallback() {
 		document.removeEventListener("sound:select", this._onSelect);
+		document.removeEventListener("lang:change", this._onLang);
 		this.allNotesOff();
 	}
 	attributeChangedCallback(name, old, value) {
@@ -474,7 +484,7 @@ export default class PianoAudio extends HTMLElement {
 	createSoundSelect() {
 		const $select = document.createElement("select");
 		$select.name = "sound";
-		$select.setAttribute("aria-label", "Sound");
+		$select.setAttribute("aria-label", ui("sound"));
 		const groups = new Map();
 		const group = (label) => {
 			if (!groups.has(label)) {
@@ -484,7 +494,8 @@ export default class PianoAudio extends HTMLElement {
 			}
 			return groups.get(label);
 		};
-		group("Sounds");
+		group("Sounds").dataset.own = "";
+		groups.get("Sounds").label = ui("sounds");
 		GM_FAMILIES.forEach((f) => group(f.name));
 		for (const p of soundRegistry.list()) {
 			const option = document.createElement("option");

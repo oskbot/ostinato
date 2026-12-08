@@ -205,6 +205,10 @@ body > div {
 	max-width: 42rem;
 	margin: 0 auto;
 }
+/* except home on a first visit, a single action: it sits in the middle of the screen */
+#content > .page:has(> .start.first) {
+	margin-block: auto;
+}
 
 /* icons (src/lib/ui/icons.js): line drawings in the text colour, centred in their button */
 svg[data-icon] { display: inline-block; vertical-align: middle; flex: none; }

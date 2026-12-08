@@ -10,6 +10,7 @@ There is no account and no server keeping anything about you. What the app remem
 | lessons done, where you are | `org.internet4000.ostinato.progress` |
 | chords, intervals and scales you found, and when (the timeline on [Your progress](/progress)) | `org.internet4000.ostinato.collection` |
 | your [favourites](/favourites): notes you kept as you played them, and library entries | `org.internet4000.ostinato.favourites` |
+| the language you picked in the ☰ menu (none: your device's) | `ostinato:lang` |
 | the sound you picked | `org.internet4000.ostinato.sound` |
 | the MIDI keyboard and output you picked | `org.internet4000.ostinato.midi` |
 | what you play on: screen, MIDI or computer keys | `ostinato:instrument` |

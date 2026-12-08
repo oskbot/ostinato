@@ -144,10 +144,10 @@ export default class PianoRoll extends HTMLElement {
 			this.removeAttribute("aria-label");
 		} else {
 			this.setAttribute("role", "img");
-			this.setAttribute("aria-label", `Notes: ${notes.map((n) => this.label(n.midi)).join(", ") || "none"}`);
+			this.setAttribute("aria-label", ui("notes_list", { notes: notes.map((n) => this.label(n.midi)).join(", ") || ui("notes_none") }));
 		}
 		if (!notes.length && !edit) {
-			this.innerHTML = `<roll-empty>no notes</roll-empty>`;
+			this.innerHTML = `<roll-empty>${ui("no_notes")}</roll-empty>`;
 			return;
 		}
 		const keyText = (m) => (edit && m % 12 === 0 ? `${this.label(m)}${Math.floor(m / 12)}` : this.label(m));

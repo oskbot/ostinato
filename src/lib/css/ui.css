@@ -32,6 +32,7 @@ quest-list > header output {
 /* ‹ back a step: quiet, next to the count, there once a step is done */
 quest-list > header button[name="back"] {
 	align-self: center;
+	flex: none; /* a longer title or count (Du bist dran · 0 von 2) never squeezes it under a thumb */
 	width: 2.75rem;
 	height: 2.75rem;
 	margin: -0.6rem -0.6rem -0.6rem 0;
@@ -323,13 +324,29 @@ quest-list > ol li[current] small {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+/* the lesson's title is its own element (lang="en"): it gets the ellipsis itself */
+#content > .page > nav.steps > a.next > span {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
 #content > .page > nav.steps > a.next.quiet {
+	display: flex;
+	gap: 0;
 	align-self: stretch;
 	align-items: center;
 	padding: 0.4rem 1rem;
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
 	background: var(--color-surface);
+}
+#content > .page > nav.steps > a.next.quiet::before,
+#content > .page > nav.steps > a.next.quiet::after {
+	flex: none;
+	white-space: pre;
+}
+#content > .page > nav.steps > a.next.quiet > span {
+	min-width: 0;
 }
 #content > .page > nav.steps > a.prev {
 	flex: none;
@@ -533,6 +550,8 @@ body > div > header li::before {
 }
 body > div > header li > * {
 	display: block;
+	min-width: 2.75rem; /* a short place name (Töne) is still a full tap */
+	text-align: center;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	line-height: 2.75rem;
@@ -570,4 +589,95 @@ body > div > header > button[name="search"] {
 #content > .page > nav.steps {
 	background: var(--color-bg);
 	box-shadow: 0 0 0 0.6rem var(--color-bg);
+}
+
+/* Before its script defines an element, it holds its final place: the same box,
+   as tall as the least it will be, so the page doesn't jump when it arrives
+   (measured at 320, 390 and 1280 wide). Without scripts at all, the plain
+   content shows as it is. */
+@media (scripting: enabled) {
+	/* a quest card drawn from its own <quest-item>s: the title, the first step and its tip, the rest as dots */
+	quest-list:not(:defined) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		align-content: flex-start;
+		gap: 0.4rem;
+	}
+	quest-list:not(:defined)::before {
+		content: attr(title);
+		flex: 1 0 100%;
+		min-height: 1.55rem;
+		margin-bottom: 0.1rem;
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--color-text-info);
+	}
+	/* i18n your_turn, here before any script runs (by html[lang], not :lang(): a lesson body is lang="en") */
+	quest-list:not(:defined):not([title])::before { content: "Your turn"; }
+	html[lang="de"] quest-list:not(:defined):not([title])::before { content: "Du bist dran"; }
+	html[lang="fr"] quest-list:not(:defined):not([title])::before { content: "À toi"; }
+	quest-list:not(:defined) > quest-item {
+		width: 0.7rem;
+		height: 0.7rem;
+		border-radius: 50%;
+		background: var(--color-bg-2);
+		font-size: 0;
+	}
+	quest-list:not(:defined) > quest-item:first-of-type {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		flex: 1 0 100%;
+		width: auto;
+		height: auto;
+		border-radius: 0;
+		background: none;
+		font-size: 1.1rem;
+		font-weight: 600;
+	}
+	quest-list:not(:defined) > quest-item:first-of-type[tip]::after {
+		content: attr(tip);
+		font-size: 0.95rem;
+		font-weight: normal;
+		color: var(--color-text-info);
+	}
+	/* keys: the row of keys, and the line of marks under it */
+	key-map:not(:defined):is(:not([view]), [view="keys"]) {
+		display: block;
+		max-width: 32rem;
+		height: 6rem;
+		margin: 1.2rem 0;
+	}
+	key-map:not(:defined)[marks]:is(:not([view]), [view="keys"]) { height: 7.4rem; }
+	entry-card key-map:not(:defined) { height: 2.6rem; }
+	/* a library card: room for its ▶ and ⋯ along its foot */
+	entry-card:not(:defined)::after { content: ""; flex: none; height: 2.9rem; }
+	/* the instrument question: what to play on, two choices (the screen, a MIDI keyboard) */
+	instrument-pick:not(:defined) { min-height: 241px; }
+	/* on iPhone and iPad there is no MIDI; with a mouse and keyboard, computer keys too */
+	@supports (-webkit-touch-callout: none) {
+		instrument-pick:not(:defined) { min-height: calc(241px - 91px); }
+	}
+	@media (any-pointer: fine) and (any-hover: hover) {
+		instrument-pick:not(:defined) { min-height: calc(241px + 91px); }
+	}
+	/* the band and the ear quiz: their card, empty, at the least they take */
+	jam-band:not(:defined),
+	ear-quiz:not(:defined) {
+		display: block;
+		margin: 1.5rem 0;
+		border-radius: var(--radius);
+		background: var(--color-surface);
+		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
+	}
+	jam-band:not(:defined) { min-height: 326px; }
+	ear-quiz:not(:defined) { min-height: 254px; }
+	@media (max-width: 359px) {
+		instrument-pick:not(:defined) { min-height: 291px; }
+		jam-band:not(:defined) { min-height: 366px; }
+		ear-quiz:not(:defined) { min-height: 331px; }
+	}
 }
