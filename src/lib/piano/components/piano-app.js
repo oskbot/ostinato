@@ -115,7 +115,7 @@ export default class PianoApp extends HTMLElement {
 					<output name="octave"></output>
 					<button name="up" type="button" title="Higher octave" aria-label="Higher octave" accesskey=".">${icon("right")}</button>
 				</fieldset>
-				<label name="quiet"><input type="checkbox" name="quiet" /> Silent keys <small>for a keyboard with its own sound; lessons and the band still play</small></label>
+				<fieldset name="quiet"><label><input type="checkbox" name="quiet" /> Silent keys</label><small>For a keyboard with its own sound. Lessons and the band still play.</small></fieldset>
 				<fieldset name="speed">
 					<legend>Loop speed</legend>
 					<button name="slower" type="button" title="Slower" aria-label="Slower">${icon("minus")}</button>
