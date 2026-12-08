@@ -159,7 +159,9 @@
 			const p = parts.slice(0, i + 1).join("/");
 			const stage = STAGES.find((s) => s.folder === p);
 			const pg = pages.find((x) => x.path === p);
-			return { label: stage?.title || (NAMES[part] && t(lang, NAMES[part])) || (pg ? tidyTitle(pg.title) : part), href: pg || PLACES.includes(p) ? resolve("/" + p) : null };
+			const own = NAMES[part] && !stage;
+			// stage and page titles are lesson text, English for now
+			return { label: stage?.title || (own ? t(lang, NAMES[part]) : pg ? tidyTitle(pg.title) : part), en: !own && lang !== "en" ? "en" : undefined, href: pg || PLACES.includes(p) ? resolve("/" + p) : null };
 		});
 	});
 	const openMenu = () => document.getElementById("site-menu").showModal();
@@ -186,7 +188,7 @@
 	{#if crumbs.length}
 		<nav aria-label={t(lang, "you_are_in")}>
 			<ol>
-				{#each crumbs as c}<li>{#if c.href}<a href={c.href}>{c.label}</a>{:else}<span>{c.label}</span>{/if}</li>{/each}
+				{#each crumbs as c}<li>{#if c.href}<a href={c.href} lang={c.en}>{c.label}</a>{:else}<span lang={c.en}>{c.label}</span>{/if}</li>{/each}
 			</ol>
 		</nav>
 	{/if}
