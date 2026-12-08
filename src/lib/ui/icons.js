@@ -3,6 +3,7 @@
    screen readers (the button around it carries the name). */
 const ICONS = {
 	menu: '<path d="M4 5h16"/> <path d="M4 12h16"/> <path d="M4 19h16"/>',
+	search: '<path d="m21 21-4.34-4.34"/> <circle cx="11" cy="11" r="8"/>',
 	settings: '<path d="M14 17H5"/> <path d="M19 7h-9"/> <circle cx="17" cy="17" r="3"/> <circle cx="7" cy="7" r="3"/>',
 	down: '<path d="m6 9 6 6 6-6"/>',
 	up: '<path d="m18 15-6-6-6 6"/>',
