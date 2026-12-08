@@ -3,6 +3,9 @@
 	import { pagesIn, tidyTitle, stageOf, PATH_SECTIONS } from "#lib/content.js";
 	import { chordsInLesson } from "#lib/music/library.js";
 	import { markDone, visit, subscribe } from "#lib/store/progress.js";
+	import { ui, pageLang } from "#lib/i18n/index.js";
+	// the page (layout) is English for its lesson text; the parts here are the interface, in yours
+	const lang = pageLang();
 	let { data } = $props();
 	const Page = $derived(data.component);
 
@@ -75,9 +78,9 @@
 </svelte:head>
 
 {#if steps}
-	<p class="step">
-		Step {steps.n} of {steps.of}
-		{#if done}<span class="done">✓ done</span>{/if}
+	<p class="step" {lang}>
+		{ui("step_n_of", { n: steps.n, of: steps.of })}
+		{#if done}<span class="done">{ui("done")}</span>{/if}
 	</p>
 {/if}
 {#if data.metadata.title && data.metadata.heading !== false}
@@ -86,25 +89,25 @@
 <Page />
 
 {#if chordsInLesson(data.path).length}
-	<nav class="chords" aria-label="Chords in this lesson">
-		<small>In the library</small>
+	<nav class="chords" aria-label={ui("chords_in_lesson")} {lang}>
+		<small>{ui("in_library")}</small>
 		{#each chordsInLesson(data.path) as c}<a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a>{/each}
 	</nav>
 {/if}
 
 {#if steps}
-	<nav class="steps" aria-label="Lesson steps">
+	<nav class="steps" aria-label={ui("lesson_steps")} {lang}>
 		{#if steps.next}
 			<a class="next" class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
-				><small>{steps.newStage ? (justDone ? "Nice. " : "") + "Next: " + stageOf(steps.next.path)?.title : justDone ? "Nice. On to the next one" : "Next"}</small>{tidyTitle(steps.next.title)}</a
+				><small>{#if steps.newStage}{justDone ? ui("nice") + " " : ""}{ui("next_stage", { stage: "" })}<span lang="en">{stageOf(steps.next.path)?.title}</span>{:else}{justDone ? ui("nice_next") : ui("next")}{/if}</small><span lang="en">{tidyTitle(steps.next.title)}</span></a
 			>
 		{:else}
 			<a class="next" class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
-				><small>{justDone ? "Nice. That's the last one here" : `End of ${steps.folder}`}</small>Back to all lessons</a
+				><small>{#if justDone}{ui("last_here")}{:else}{ui("end_of", { stage: "" })}<span lang="en">{steps.folder}</span>{/if}</small>{ui("back_to_lessons")}</a
 			>
 		{/if}
 		{#if steps.prev}
-			<a class="prev" href={resolve(`/${steps.prev.path}`)} aria-label={"Back: " + tidyTitle(steps.prev.title)}>‹ <span>{tidyTitle(steps.prev.title)}</span></a>
+			<a class="prev" href={resolve(`/${steps.prev.path}`)} aria-label={ui("back_to", { title: tidyTitle(steps.prev.title) })}>‹ <span lang="en">{tidyTitle(steps.prev.title)}</span></a>
 		{/if}
 	</nav>
 {/if}

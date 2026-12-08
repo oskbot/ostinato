@@ -12,6 +12,7 @@
 */
 import { buildScale, ROOTS } from "../music/scales.js";
 import { pretty } from "../music/chords.js";
+import { ui } from "../i18n/index.js";
 
 const STYLE = `
 scale-view { display: block; }
@@ -64,16 +65,16 @@ export default class ScaleView extends HTMLElement {
 		const picker =
 			this.getAttribute("keys") === "1"
 				? ""
-				: `<fieldset><legend>Key</legend>${ROOTS.map((r) => `<button name="root" value="${r}" aria-pressed="${r === s.root}">${pretty(r)}</button>`).join("")}</fieldset>`;
+				: `<fieldset><legend>${ui("key")}</legend>${ROOTS.map((r) => `<button name="root" value="${r}" aria-pressed="${r === s.root}">${pretty(r)}</button>`).join("")}</fieldset>`;
 		this.innerHTML = `
-			<header><strong>${pretty(s.root)} ${s.name.toLowerCase()}</strong><span>${s.mood}</span></header>
+			<header lang="en"><strong>${pretty(s.root)} ${s.name.toLowerCase()}</strong><span>${s.mood}</span></header>
 			${picker}
 			<key-map notes="${notes.join(" ")}" play="notes"></key-map>
 			<ol name="notes">${s.notes.map((n, i) => `<li><b>${pretty(n)}</b><small>${s.degrees[i]}</small></li>`).join("")}</ol>
 			<ol name="pattern">${s.pattern.map((p) => `<li>${p}</li>`).join("")}</ol>
 			<menu>
-				<button name="up" accesskey="p">▶ Up</button>
-				<button name="down">Up and down</button>
+				<button name="up" accesskey="p">${ui("scale_up")}</button>
+				<button name="down">${ui("scale_up_down")}</button>
 			</menu>`;
 		this.querySelector('[name="up"]').onclick = () => this.play(false);
 		this.querySelector('[name="down"]').onclick = () => this.play(true);

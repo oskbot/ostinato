@@ -12,6 +12,7 @@
     quiz:end { right, total, passed }       passed is 3 out of 4 or better
 */
 import { parseChord, pretty } from "../music/chords.js";
+import { ui, pageLang } from "../i18n/index.js";
 
 const KINDS = {
 	major: { suffix: "", label: "Major", hint: "bright, settled" },
@@ -59,10 +60,12 @@ export default class EarQuiz extends HTMLElement {
 		this.right = 0;
 		this.round = 0;
 		this.current = null;
+		// the quiz's words in the page's language; the hints are lesson words, English
+		this.lang = pageLang();
 		this.innerHTML = `
-			<header><strong>Listen</strong><output>${this.rounds} to go</output></header>
-			<button name="listen" accesskey="p">▶ Play a chord</button>
-			<menu>${this.kinds.map((k) => `<button name="answer" value="${k}">${KINDS[k].label}<small>${KINDS[k].hint}</small></button>`).join("")}</menu>
+			<header><strong>${ui("quiz_listen")}</strong><output>${ui("quiz_to_go", { n: this.rounds })}</output></header>
+			<button name="listen" accesskey="p">${ui("quiz_play")}</button>
+			<menu>${this.kinds.map((k) => `<button name="answer" value="${k}">${ui("quiz_" + k)}<small lang="en">${KINDS[k].hint}</small></button>`).join("")}</menu>
 			<p></p>`;
 		this.$listen = this.querySelector('[name="listen"]');
 		this.$out = this.querySelector("output");
@@ -77,8 +80,8 @@ export default class EarQuiz extends HTMLElement {
 		const root = ROOTS[Math.floor(Math.random() * ROOTS.length)];
 		this.current = { kind, chord: parseChord(root + KINDS[kind].suffix) };
 		this.querySelectorAll('[name="answer"]').forEach((b) => (b.disabled = false, b.removeAttribute("right"), b.removeAttribute("wrong")));
-		this.$say.textContent = "What did you hear?";
-		this.$listen.textContent = "↻ Hear it again";
+		this.$say.textContent = ui("quiz_what");
+		this.$listen.textContent = ui("quiz_again");
 		this.toggleAttribute("waiting", false);
 		this.play(this.current);
 	}
@@ -98,23 +101,23 @@ export default class EarQuiz extends HTMLElement {
 		if (!ok) $b.toggleAttribute("wrong", true);
 		const name = chord.label;
 		if (ok) {
-			this.$say.textContent = `Yes: ${name}, ${chord.quality}. ${chord.notes.map(pretty).join("–")}.`;
+			this.$say.textContent = ui("quiz_yes", { name, kind: ui("quiz_" + kind), notes: chord.notes.map(pretty).join("–") });
 			this.play(this.current, 120);
 		} else {
 			// play what you said, then what it was, so the difference sticks
 			const said = parseChord(chord.root + KINDS[$b.value].suffix);
-			this.$say.textContent = `It was ${name}, ${chord.quality}. Listen: yours, then that one.`;
+			this.$say.textContent = ui("quiz_was", { name, kind: ui("quiz_" + kind) });
 			this.play({ chord: said });
 			const was = this.current;
 			setTimeout(() => this.play(was), 1500);
 		}
 		this.current = null;
-		this.$out.textContent = `${this.right} of ${this.round} · ${this.rounds - this.round} to go`;
+		this.$out.textContent = ui("quiz_score", { right: this.right, round: this.round, left: this.rounds - this.round });
 		if (this.round >= this.rounds) {
 			const passed = this.right / this.rounds >= 0.75;
-			this.$say.textContent += passed ? ` That's ${this.right} of ${this.rounds}. Your ears are working.` : ` ${this.right} of ${this.rounds}. Go again; it comes faster than you think.`;
-			this.$listen.textContent = "Again";
+			this.$say.textContent += " " + ui(passed ? "quiz_passed" : "quiz_failed", { right: this.right, n: this.rounds });
+			this.$listen.textContent = ui("quiz_restart");
 			this.dispatchEvent(new CustomEvent("quiz:end", { bubbles: true, detail: { right: this.right, total: this.rounds, passed } }));
-		} else this.$listen.textContent = "▶ Next chord";
+		} else this.$listen.textContent = ui("quiz_next");
 	}
 }

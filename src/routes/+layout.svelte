@@ -20,13 +20,12 @@
 	onMount(() => {
 		let stop, timer;
 		import("#lib/store/collection.js").then(({ listen }) => (stop = listen()));
-		const LABEL = { chord: "chord", interval: "interval", scale: "scale" };
 		const onNew = async (e) => {
 			const { kind, id } = e.detail;
 			const { chordBySlug } = await import("#lib/music/library.js");
 			const { intervalById } = await import("#lib/music/intervals.js");
 			const name = kind === "chord" ? chordBySlug(id)?.label : kind === "interval" ? intervalById(id)?.name : id;
-			found = { kind: LABEL[kind] || kind, name, href: resolve(`/library/${kind}s/${id}`) };
+			found = { kind, name, href: resolve(`/library/${kind}s/${id}`) };
 			clearTimeout(timer);
 			timer = setTimeout(() => (found = null), 4000);
 		};
@@ -151,7 +150,7 @@
 	afterNavigate(() => document.getElementById("site-menu")?.close?.());
 
 	// where you are: the places above this page, each a way back up
-	const NAMES = { search: "Search", ex: "Lessons", library: "Library", chords: "Chords", scales: "Scales", intervals: "Intervals", notes: "Notes", docs: "Docs", components: "Components", info: "About" };
+	const NAMES = { search: "search", ex: "nav_lessons", library: "nav_library", chords: "nav_chords", scales: "nav_scales", intervals: "nav_intervals", notes: "nav_notes", docs: "nav_docs", components: "nav_components", info: "nav_about", favourites: "nav_favourites", progress: "nav_progress" };
 	const PLACES = ["library", "library/chords", "library/scales", "library/intervals", "library/notes"];
 	const crumbs = $derived.by(() => {
 		const root = resolve("/").replace(/\/$/, "");
@@ -160,7 +159,7 @@
 			const p = parts.slice(0, i + 1).join("/");
 			const stage = STAGES.find((s) => s.folder === p);
 			const pg = pages.find((x) => x.path === p);
-			return { label: stage?.title || NAMES[part] || (pg ? tidyTitle(pg.title) : part), href: pg || PLACES.includes(p) ? resolve("/" + p) : null };
+			return { label: stage?.title || (NAMES[part] && t(lang, NAMES[part])) || (pg ? tidyTitle(pg.title) : part), href: pg || PLACES.includes(p) ? resolve("/" + p) : null };
 		});
 	});
 	const openMenu = () => document.getElementById("site-menu").showModal();
@@ -183,16 +182,16 @@
 </script>
 
 <header>
-	<a href={resolve("/")} aria-label="ostinato, home" aria-current={here === resolve("/") ? "page" : undefined}>{@html icon("piano")}<span>ostinato</span></a>
+	<a href={resolve("/")} aria-label={t(lang, "home")} aria-current={here === resolve("/") ? "page" : undefined}>{@html icon("piano")}<span>ostinato</span></a>
 	{#if crumbs.length}
-		<nav aria-label="You are in">
+		<nav aria-label={t(lang, "you_are_in")}>
 			<ol>
 				{#each crumbs as c}<li>{#if c.href}<a href={c.href}>{c.label}</a>{:else}<span>{c.label}</span>{/if}</li>{/each}
 			</ol>
 		</nav>
 	{/if}
 	<button name="search" type="button" onclick={openSearch} aria-haspopup="dialog" aria-label={t(lang, "search")} title={t(lang, "search")} accesskey="k">{@html icon("search")}</button>
-	<button name="menu" type="button" onclick={openMenu} aria-haspopup="dialog" aria-label="Menu" title="Menu" accesskey="m">{@html icon("menu")}</button>
+	<button name="menu" type="button" onclick={openMenu} aria-haspopup="dialog" aria-label={t(lang, "menu")} title={t(lang, "menu")} accesskey="m">{@html icon("menu")}</button>
 </header>
 
 <main id="content" class="content">
@@ -202,14 +201,14 @@
 <!-- the big piano stays mounted while you move between pages -->
 <piano-app folded
 	><fieldset name="keys">
-		<legend>Computer keys</legend>
-		<p>Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p>
+		<legend>{t(lang, "computer_keys")}</legend>
+		<p>{t(lang, "computer_keys_about")}</p>
 		<key-shortcuts list></key-shortcuts>
 	</fieldset>
-	<p><a href={resolve("/docs/midi")}>Help with MIDI keyboards</a> · <a href={resolve("/docs/keys")}>computer keys</a></p></piano-app
+	<p><a href={resolve("/docs/midi")}>{t(lang, "help_midi")}</a> · <a href={resolve("/docs/keys")}>{t(lang, "computer_keys_link")}</a></p></piano-app
 >
 <dialog id="site-menu" closedby="any" aria-labelledby="site-menu-title" onclose={(e) => unpin(e.currentTarget)} onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
-<header><h2 id="site-menu-title">Menu</h2><button name="close" type="button" onclick={closeMenu} aria-label="Close" title="Close">{@html icon("close")}</button></header>
+<header><h2 id="site-menu-title">{t(lang, "menu")}</h2><button name="close" type="button" onclick={closeMenu} aria-label={t(lang, "close")} title={t(lang, "close")}>{@html icon("close")}</button></header>
 <form role="search" action={resolve("/search")} method="get"
 	><input type="search" name="query" bind:value={query} oninput={(e) => pin(e.currentTarget.closest("dialog"))} placeholder={t(lang, "search")} aria-label={t(lang, "search")} autocomplete="off" enterkeyhint="search" />
 	<p role="status">{said}</p>
@@ -219,11 +218,11 @@
 		</ul>
 	{/if}</form
 >
-<nav aria-label="ostinato">
+<nav aria-label={t(lang, "menu")}>
 	{#each menu as [label, href]}
 		<a href={resolve(href)} aria-current={here.startsWith(resolve(href)) ? "page" : undefined}>{label}</a>
 	{/each}
-	<button type="button" name="ask" onclick={() => (closeMenu(), document.getElementById("ai-sheet").showPopover())}>Ask the AI</button>
+	<button type="button" name="ask" onclick={() => (closeMenu(), document.getElementById("ai-sheet").showPopover())}>{t(lang, "ask_ai")}</button>
 </nav>
 <footer
 	><label
@@ -236,15 +235,15 @@
 >
 </dialog>
 <!-- the AI you bring, a sheet over the page that keeps talking as you move around -->
-<section id="ai-sheet" popover="manual" aria-label="Ask the AI"
-	><button name="close" type="button" popovertarget="ai-sheet" popovertargetaction="hide" aria-label="Close" title="Close">{@html icon("down")}</button
+<section id="ai-sheet" popover="manual" aria-label={t(lang, "ask_ai")}
+	><button name="close" type="button" popovertarget="ai-sheet" popovertargetaction="hide" aria-label={t(lang, "close")} title={t(lang, "close")}>{@html icon("down")}</button
 	><ai-chat></ai-chat></section
 >
 <!-- previews for links in text, like Wikipedia's -->
 <link-preview></link-preview>
 {#if found}
 	<a class="found" href={found.href} onclick={() => (found = null)} aria-live="polite"
-		><small>New {found.kind} found</small>{found.name}</a
+		><small>{t(lang, "found_new", { kind: t(lang, "kind_" + found.kind) })}</small>{found.name}</a
 	>
 {/if}
 
