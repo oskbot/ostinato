@@ -64,6 +64,12 @@ quest-list > ol li[current] {
 quest-list > ol li[done] {
 	animation: pop 360ms var(--ease-spring);
 }
+quest-list > ol li[current][done] {
+	animation: fade-in 200ms ease-out;
+}
+@keyframes fade-in {
+	from { opacity: 0.4; }
+}
 @keyframes pop {
 	0% { transform: scale(0.3); }
 	60% { transform: scale(1.35); }

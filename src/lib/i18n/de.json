@@ -35,6 +35,8 @@
 	"quest_yes_next": "Ja. Jetzt: {next}",
 	"quest_all_done": "Ja, geschafft. Alle {n} von {n}.",
 	"quest_from_start": "Von vorn: {next}",
+	"back_step": "Einen Schritt zurück",
+	"quest_back": "Zurück zu: {next}",
 	"of": "{n} von {of}",
 	"exercise_settings": "Einstellungen der Übung",
 	"light_keys": "Tasten leuchten",

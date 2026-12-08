@@ -35,6 +35,8 @@
 	"quest_yes_next": "Yes. Next: {next}",
 	"quest_all_done": "Yes, done. All {n} of {n}.",
 	"quest_from_start": "From the start: {next}",
+	"back_step": "Back a step",
+	"quest_back": "Back to: {next}",
 	"of": "{n} of {of}",
 	"exercise_settings": "Exercise settings",
 	"light_keys": "Light the keys",

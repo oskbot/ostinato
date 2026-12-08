@@ -1,7 +1,12 @@
 import { hintsOn } from "../store/hints.js";
 import { ui } from "../i18n/index.js";
 import { moreMenu } from "./more-menu.js";
-import { MIDI_NOTES, MIDI_NOTES_MAP } from "../piano/midi-gm.js";
+import { MIDI_NOTES } from "../piano/midi-gm.js";
+import { listen, hear, check } from "./quest-match.js";
+import { icon } from "./icons.js";
+
+// how long a finished step stays up before the next one shows
+const BEAT_MS = 900;
 
 /*
   <quest-list quests='[
@@ -58,6 +63,7 @@ export default class QuestList extends HTMLElement {
       this.render();
     };
     this._state = {};
+    this._hands = listen();
     this._onHints = (e) => {
       this.toggleAttribute("no-hints", !e.detail.on);
       this.showHints(e.detail.on ? this.current : null);
@@ -70,6 +76,7 @@ export default class QuestList extends HTMLElement {
     // only this page's: while pages swap, the old one is still in the document
     this.scope().querySelectorAll("quest-item").forEach((item) => this.owns(item) && this.addQuest({ ...QuestItem.read(item), from: item }));
     document.addEventListener("noteon", this._onNoteOn, true);
+    document.addEventListener("noteoff", this._onNoteOn, true);
     document.addEventListener("quest:add", this._onQuestAdd, true);
     document.addEventListener("quest:remove", this._onQuestRemove);
     document.addEventListener("hints:change", this._onHints);
@@ -88,6 +95,8 @@ export default class QuestList extends HTMLElement {
 
   disconnectedCallback() {
     document.removeEventListener("noteon", this._onNoteOn, true);
+    document.removeEventListener("noteoff", this._onNoteOn, true);
+    clearTimeout(this._beat);
     document.removeEventListener("quest:add", this._onQuestAdd, true);
     document.removeEventListener("quest:remove", this._onQuestRemove);
     document.removeEventListener("hints:change", this._onHints);
@@ -155,76 +164,39 @@ export default class QuestList extends HTMLElement {
     // ev.detail contains { name, octave, midi, ... }
     const note = ev.detail || {};
     if (note.demo) return; // the page playing it for you does not count
-    if (!note || typeof note.midi !== "number") return;
-    if (this.waiting) return;
-    // Resolve pending pressNote quests
-    let updated = false;
+    if (typeof note.midi !== "number") return;
+    const now = performance.now();
+    hear(this._hands, ev.type, note, now);
+    if (ev.type !== "noteon" || this.waiting || this._shown) return;
     const current = this.current;
-    this._quests = this._quests.map((q) => {
-      if (q !== current) return q;
-      if (!q.done && q.type === "pressNote") {
-        const midi = q.midi || (q.note ? parseNoteToMidi(q.note) : undefined);
-        if (midi === note.midi) {
-          updated = true;
-          return { ...q, done: true };
-        }
-      }
-      if (!q.done && q.type === "pressAnyNote") {
-        updated = true;
-        return { ...q, done: true };
-      }
-      if (!q.done && q.type === "pressNoteName") {
-        const want = (q.name || q.noteName || q.note || "").toUpperCase();
-        if (want && note.name && note.name.toUpperCase() === want) {
-          updated = true;
-          return { ...q, done: true };
-        }
-      }
-      if (!q.done && q.type === "sequence" && Array.isArray(q.tokens) && q.tokens.length) {
-        const st = this._state[q.id] || { index: 0 };
-        const target = q.tokens[st.index];
-        if (target && this.noteMatchesTarget(note, target)) {
-          st.index += 1;
-          this._state[q.id] = st;
-          if (st.index >= q.tokens.length) {
-            updated = true;
-            return { ...q, done: true };
-          }
-        }
-      }
-      if (!q.done && q.type === "chord" && Array.isArray(q.tokens) && q.tokens.length) {
-        const now = performance.now();
-        const st = this._state[q.id] || { matched: Array(q.tokens.length).fill(null) };
-        // Forget notes played too long ago, so a fumble or an earlier chord can't block this one
-        const windowMs = q.windowMs || 1000;
-        st.matched = st.matched.map((t) => (t && now - t <= windowMs ? t : null));
-        // Match this note to its target (a repeated note refreshes its time)
-        for (let i = 0; i < q.tokens.length; i++) {
-          if (this.noteMatchesTarget(note, q.tokens[i])) {
-            st.matched[i] = now;
-            break;
-          }
-        }
-        this._state[q.id] = st;
-        // Check completion within window
-        if (st.matched.every(Boolean)) {
-          const times = st.matched;
-          const span = Math.max.apply(null, times) - Math.min.apply(null, times);
-          if (span <= (q.windowMs || 1000)) {
-            updated = true;
-            return { ...q, done: true };
-          }
-        }
-      }
-      return q;
-    });
-    if (updated) {
-      this.dispatchEvent(new CustomEvent("quest:done", { bubbles: true, detail: { id: current.id } }));
-      this.render();
-      const next = this.current;
-      this.say(next ? ui("quest_yes_next", { next: next.label }) : ui("quest_all_done", { n: this.quests.length }));
-      if (this.complete) this.dispatchEvent(new CustomEvent("quests:complete", { bubbles: true }));
+    if (!current) return;
+    const { done, progress } = check(current, this._state[current.id], note, this._hands, now);
+    this._state[current.id] = progress;
+    if (!done) return;
+    this._quests = this._quests.map((q) => (q === current ? { ...q, done: true } : q));
+    this.dispatchEvent(new CustomEvent("quest:done", { bubbles: true, detail: { id: current.id } }));
+    const next = this.current;
+    this.say(next ? ui("quest_yes_next", { next: next.label }) : ui("quest_all_done", { n: this.quests.length }));
+    // the step you just did stays up, ticked, for a beat before the next one comes (and listens)
+    if (next) {
+      this._shown = current.id;
+      clearTimeout(this._beat);
+      this._beat = setTimeout(() => ((this._shown = null), this.render()), BEAT_MS);
     }
+    this.render();
+    if (this.complete) this.dispatchEvent(new CustomEvent("quests:complete", { bubbles: true }));
+  }
+
+  /* undo the last step done: it is the current one again */
+  back() {
+    const last = this._quests.findLast((q) => q.done);
+    if (!last) return;
+    clearTimeout(this._beat);
+    this._shown = null;
+    this._state = {};
+    this._quests = this._quests.map((q) => (q === last ? { ...q, done: false } : q));
+    this.render();
+    this.say(ui("quest_back", { next: last.label }));
   }
 
   /* tell a screen reader, politely, after whatever it's reading */
@@ -236,6 +208,8 @@ export default class QuestList extends HTMLElement {
 
   /* start the exercise over */
   again() {
+    clearTimeout(this._beat);
+    this._shown = null;
     this._state = {};
     this._quests = this._quests.map((q) => ({ ...q, done: false }));
     this.render();
@@ -247,13 +221,6 @@ export default class QuestList extends HTMLElement {
   }
   get complete() {
     return this._quests.length > 0 && this._quests.every((q) => q.done);
-  }
-
-  noteMatchesTarget(note, target) {
-    if (!target) return false;
-    if (target.kind === "midi") return note.midi === target.value;
-    if (target.kind === "name") return (note.name || "").toUpperCase() === target.value;
-    return false;
   }
 
   /* an item inside a list is that list's; one outside any list is the page's */
@@ -298,7 +265,9 @@ export default class QuestList extends HTMLElement {
     // render into our own parts, leaving any <quest-item> children in place
     if (!this.$list) {
       this.$head = document.createElement("header");
-      this.$head.innerHTML = `<strong>${this.getAttribute("title") || ui("your_turn")}</strong> <output></output>`;
+      this.$head.innerHTML = `<strong>${this.getAttribute("title") || ui("your_turn")}</strong> <output></output>
+        <button type="button" name="back" title="${ui("back_step")}" aria-label="${ui("back_step")}">${icon("undo")}</button>`;
+      this.$head.querySelector('[name="back"]').addEventListener("click", () => this.back());
       // the settings of this exercise, folded behind ⋯ in its corner
       this.$more = moreMenu({ again: () => this.again() });
       this.$head.append(this.$more);
@@ -309,7 +278,8 @@ export default class QuestList extends HTMLElement {
       this.$say.setAttribute("role", "status");
       this.append(this.$head, this.$list, this.$say);
     }
-    const current = this.current;
+    // for a beat after a step is done, it stays up instead of the next one
+    const current = this._shown ? this.quests.find((q) => q.id === this._shown) : this.current;
     const done = this.quests.filter((q) => q.done).length;
     this.$head.querySelector("output").value = ui("of", { n: done, of: this.quests.length });
     this.toggleAttribute("waiting", this.waiting);
@@ -318,7 +288,7 @@ export default class QuestList extends HTMLElement {
         const li = document.createElement("li");
         li.textContent = q.label || q.id;
         // the current step says how, in a line under it
-        if (q.tip && q === current) li.append(Object.assign(document.createElement("small"), { textContent: q.tip }));
+        if (q.tip && q === current && !q.done) li.append(Object.assign(document.createElement("small"), { textContent: q.tip }));
         if (q.done) li.setAttribute("done", "");
         if (q === current) li.setAttribute("current", "");
         return li;
@@ -328,6 +298,7 @@ export default class QuestList extends HTMLElement {
     // nothing to light for "any key": no switch for it either
     this.$more.querySelector('[name="hints"]').closest("label").hidden = !this.quests.some((q) => q.type !== "pressAnyNote");
     this.$more.querySelector('[name="again"]').hidden = !done;
+    this.$head.querySelector('[name="back"]').hidden = !done;
     this.showHints(this.hasAttribute("no-hints") ? null : current);
   }
 
@@ -336,7 +307,8 @@ export default class QuestList extends HTMLElement {
     // a list waiting its turn leaves the keys to the one before it
     if (this.waiting) return;
     document.querySelectorAll("piano-note[quest-hint]").forEach((n) => n.removeAttribute("quest-hint"));
-    if (!q) return;
+    // nothing lit while a finished step has its beat
+    if (!q || this._shown) return;
     const tokens = q.tokens || (q.midi ? [{ kind: "midi", value: q.midi }] : q.name ? [{ kind: "name", value: q.name }] : []);
     if (!tokens.length) return;
     document.querySelectorAll("piano-layout").forEach((layout) => {

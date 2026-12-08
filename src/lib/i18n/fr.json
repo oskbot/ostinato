@@ -35,6 +35,8 @@
 	"quest_yes_next": "Oui. Maintenant : {next}",
 	"quest_all_done": "Oui, fini. Les {n} sur {n}.",
 	"quest_from_start": "Depuis le début : {next}",
+	"back_step": "Une étape en arrière",
+	"quest_back": "Retour à : {next}",
 	"of": "{n} sur {of}",
 	"exercise_settings": "Réglages de l'exercice",
 	"light_keys": "Allumer les touches",

@@ -25,9 +25,29 @@ quest-list > header strong {
 	color: var(--color-text-info);
 }
 quest-list > header output {
+	white-space: nowrap;
 	color: var(--color-text-info);
 	font-size: 0.85rem;
 }
+/* ‹ back a step: quiet, next to the count, there once a step is done */
+quest-list > header button[name="back"] {
+	align-self: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	margin: -0.6rem -0.6rem -0.6rem 0;
+	border: 0;
+	border-radius: 99rem;
+	background: none;
+	color: var(--color-text-info);
+	font: inherit;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	cursor: pointer;
+}
+quest-list > header button[name="back"]:hover { background: var(--color-bg-2); color: var(--color-text); }
+quest-list > header button[name="back"][hidden] { display: none; }
+quest-list > header button[name="back"] + details[name="more"] { margin-left: 0; }
 /* one thing at a time: the current step, big; the rest a row of dots */
 quest-list > ol {
 	list-style: none;
@@ -73,6 +93,12 @@ quest-list > ol li[current] {
 quest-list > ol li[current]::before { content: none; }
 quest-list > ol li[done] {
 	color: var(--color-done);
+}
+/* a step just done holds the stage for a beat, ticked, before the next one */
+quest-list > ol li[current][done] {
+	border-radius: calc(var(--radius) * 0.7);
+	background: color-mix(in srgb, var(--color-done) 12%, transparent);
+	padding-left: 0.4rem;
 }
 quest-list > ol li[done]::before {
 	content: "✓";
@@ -213,6 +239,13 @@ quest-list > ol li[current] {
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 0.15rem;
+}
+
+/* the step just done, for its beat: ✓ and its name on one line */
+quest-list > ol li[current][done] {
+	flex-direction: row;
+	align-items: center;
+	gap: 0.5rem;
 }
 
 quest-list > ol li[current] small {

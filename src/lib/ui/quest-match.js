@@ -1,0 +1,65 @@
+/*
+  When does a note finish a quest? Pure rules, so they can be tested.
+  The point: someone playing on purpose passes; someone noodling doesn't.
+  - a single note counts only on its own: no other key held or just played
+  - a sequence starts on a key played on its own, and starts over on a wrong note
+    (striking the last right one again is fine)
+  - a chord counts only when what you hold (or, one key at a time, just played)
+    is that chord and nothing else
+
+  hands = listen(); hear(hands, "noteon" | "noteoff", note, now) for every note,
+  then check(quest, progress, note, hands, now) -> { done, progress } on a noteon.
+*/
+
+// a key alone: nothing else held, nothing else begun this long before it
+export const ALONE_MS = 400;
+
+export const listen = () => ({ held: new Map(), played: [] });
+
+export const hear = (hands, type, note, now) => {
+	if (type === "noteon") {
+		hands.held.set(note.midi, note);
+		hands.played = hands.played.filter((p) => now - p.at < 3000).concat({ ...note, at: now });
+	} else hands.held.delete(note.midi);
+};
+
+// what the hands are doing now: keys held, and keys begun in the last ms
+const around = (hands, now, ms) => {
+	const notes = new Map(hands.held);
+	for (const p of hands.played) if (now - p.at <= ms) notes.set(p.midi, p);
+	return [...notes.values()];
+};
+
+export const matches = (note, target) =>
+	!!target && (target.kind === "midi" ? note.midi === target.value : target.kind === "name" && (note.name || "").toUpperCase() === target.value);
+
+const targetOf = (q) =>
+	q.type === "pressNote" ? { kind: "midi", value: q.midi } : q.type === "pressNoteName" ? { kind: "name", value: (q.name || "").toUpperCase() } : null;
+
+export const check = (q, progress = {}, note, hands, now) => {
+	if (q.done) return { done: true, progress };
+	if (q.type === "pressAnyNote") return { done: true, progress };
+	if (q.type === "pressNote" || q.type === "pressNoteName") {
+		const t = targetOf(q);
+		const done = matches(note, t) && around(hands, now, ALONE_MS).every((n) => matches(n, t));
+		return { done, progress };
+	}
+	const tokens = q.tokens || [];
+	if (!tokens.length) return { done: false, progress };
+	if (q.type === "sequence") {
+		const start = () => (matches(note, tokens[0]) && around(hands, now, ALONE_MS).every((n) => matches(n, tokens[0])) ? 1 : 0);
+		let i = progress.index || 0;
+		if (i === 0) i = start();
+		else if (matches(note, tokens[i])) i++;
+		else if (!matches(note, tokens[i - 1])) i = start();
+		return { done: i >= tokens.length, progress: { index: i } };
+	}
+	if (q.type === "chord") {
+		// holding two or more: what you hold and anything just struck (a finger moved off a key is gone);
+		// one key at a time (a mouse): what you just played
+		const notes = around(hands, now, hands.held.size > 1 ? ALONE_MS : q.windowMs || 1000);
+		const done = notes.every((n) => tokens.some((t) => matches(n, t))) && tokens.every((t) => notes.some((n) => matches(n, t)));
+		return { done, progress };
+	}
+	return { done: false, progress };
+};

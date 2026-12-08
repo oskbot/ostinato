@@ -24,10 +24,16 @@ An exercise. It shows one task at a time, lights its keys on the dock, listens t
 | `type` | Done when you | Attributes |
 | --- | --- | --- |
 | `pressAnyNote` | play any key | |
-| `pressNoteName` | play that note, any octave | `name`: "G#" |
-| `pressNote` | play that exact key | `note`: "C4" |
-| `sequence` | play these in order | `notes`: "C D E" |
-| `chord` | hold these together | `notes`, `window-ms` (how close in time, 1000) |
+| `pressNoteName` | play that note, any octave, on its own | `name`: "G#" |
+| `pressNote` | play that exact key, on its own | `note`: "C4" |
+| `sequence` | play these in order, starting on its own | `notes`: "C D E" |
+| `chord` | play these together, and nothing else | `notes`, `window-ms` (how close in time, 1000) |
+
+It listens for someone doing the exercise, not someone playing around, so noodling on the keys doesn't tick steps by chance (the rules are in `ui/quest-match.js`, tested in `tests/quest-match.js`):
+
+- "On its own": no other key held, and none struck in the 0.4 s before it.
+- A sequence starts over on a wrong note; striking the last right one again is fine.
+- A chord counts when the keys held (plus any struck in the last 0.4 s) are its notes and no others, so you can keep two fingers down and move the third. One key at a time, as with a mouse, the keys played in the last `window-ms` count instead. A doubled note of the chord is fine.
 
 The text inside a `<quest-item>` is what it asks, short; `tip` is how, a line shown under it while it is the current step; `quest-id` keeps its id steady. Note names climb: in "G B D F" each is the next key up with that name. Notes the app plays itself (a demo) don't count.
 
@@ -39,7 +45,7 @@ The text inside a `<quest-item>` is what it asks, short; `tip` is how, a line sh
 | `no-hints` | don't light the keys; follows the app's "Light the keys" switch in ⋯ |
 | `complete` | reflected once every quest is done |
 
-Its ⋯ menu has "Light the keys" and "Start again". A hidden `role="status"` line tells screen readers how it's going: "Yes. Next: …".
+A step you finish stays up, ticked, for a beat (0.9 s) before the next one shows; nothing is lit and nothing counts in that beat. Once a step is done, a quiet undo button by the count takes you back one step. Its ⋯ menu has "Light the keys" and "Start again". A hidden `role="status"` line tells screen readers how it's going: "Yes. Next: …", or "Back to: …".
 
 ## On the page
 
@@ -47,4 +53,4 @@ The list is the lesson's quest tracker. On a phone it sits after the reading and
 
 ## Events
 
-`quest:done { id }` for each, then `quests:complete`. A lesson page turns its Next button on with it. `again()` starts it over.
+`quest:done { id }` for each, then `quests:complete`. A lesson page turns its Next button on with it. `again()` starts it over; `back()` undoes the last step.
