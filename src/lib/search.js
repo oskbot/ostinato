@@ -111,7 +111,7 @@ const fit = (w, entry) => {
 };
 
 /**
- * search(query, { type, system }) -> [{ type, title, sub, href, midi }]
+ * search(query, { type, system }) -> [{ type, title, sub, href, midi, kind }] (kind: true for a chord kind, not a chord)
  * docs: lessons and pages, { type, title, sub, href, text } (content.js has import.meta.glob, so it comes in from outside).
  * type: one of TYPES, or all. system: how to write note names (letters, german, solfege).
  */
@@ -163,5 +163,5 @@ export function search(query, { type = "", system = "letters", limit = 60, docs 
 	return out
 		.sort((a, b) => b.score - a.score || order[a.type] - order[b.type] || (a.n ?? 0) - (b.n ?? 0) || a.title.length - b.title.length || a.title.localeCompare(b.title))
 		.slice(0, limit)
-		.map(({ words, scale, pc, note, score, quality, kind, n, ...r }) => r);
+		.map(({ words, scale, pc, note, score, quality, n, ...r }) => r);
 }

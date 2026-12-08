@@ -105,5 +105,6 @@
 	"notes_intro": "Zwölf Tasten, dann wiederholt es sich: jedes C ist derselbe Ton, höher oder tiefer. Öffne einen, um ihn zu hören, zu finden und zu sehen, was auf ihm beginnt.",
 	"kind_note": "Ton",
 	"nav_chords": "Akkorde",
-	"note_octaves": "Tief, mittel, hoch"
+	"note_octaves": "Tief, mittel, hoch",
+	"search_chord_kind": "Akkordart"
 }

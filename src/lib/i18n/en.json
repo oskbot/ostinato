@@ -105,5 +105,6 @@
 	"notes_intro": "Twelve keys, then it repeats: every C is the same note, higher or lower. Open one to hear it, find it, and see what starts on it.",
 	"kind_note": "note",
 	"nav_chords": "Chords",
-	"note_octaves": "Low, middle, high"
+	"note_octaves": "Low, middle, high",
+	"search_chord_kind": "Chord kind"
 }

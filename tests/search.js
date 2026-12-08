@@ -52,3 +52,8 @@ test("a note finds its page first", (t) => {
 	t.is(r[0].href, "/library/notes/C");
 	t.is(search("cis", { docs })[0].href, "/library/notes/Db");
 });
+test("a kind says it's a kind", (t) => {
+	const r = search("maj7", { docs });
+	t.true(r[0].kind);
+	t.falsy(r[1].kind);
+});

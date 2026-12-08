@@ -105,5 +105,6 @@
 	"notes_intro": "Douze touches, puis ça recommence : chaque do est la même note, plus aiguë ou plus grave. Ouvre-en une pour l'entendre, la trouver et voir ce qui commence sur elle.",
 	"kind_note": "note",
 	"nav_chords": "Accords",
-	"note_octaves": "Grave, médium, aigu"
+	"note_octaves": "Grave, médium, aigu",
+	"search_chord_kind": "Sorte d'accord"
 }
