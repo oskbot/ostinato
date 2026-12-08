@@ -5,8 +5,10 @@
 	import { afterNavigate, onNavigate, goto } from "$app/navigation";
 	import { onMount } from "svelte";
 	import { icon } from "#lib/ui/icons.js";
-	import { pages, STAGES, tidyTitle } from "#lib/content.js";
+	import { pages, STAGES, tidyTitle, searchDocs } from "#lib/content.js";
+	import { search } from "#lib/search.js";
 	import { t, langOf } from "#lib/i18n/index.js";
+	import SearchResult from "#lib/SearchResult.svelte";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
 	onMount(() => import("#lib/register.js"));
@@ -147,6 +149,23 @@
 	});
 	const openMenu = () => document.getElementById("site-menu").showModal();
 	const closeMenu = () => document.getElementById("site-menu").close();
+	const openSearch = () => (openMenu(), document.querySelector("#site-menu input").focus());
+
+	// the menu's search: the first few results as you type, all of them on /search
+	const lang = $derived(langOf(here.slice(resolve("/").length)));
+	let query = $state("");
+	let system = $state("letters");
+	onMount(async () => (system = (await import("#lib/store/names.js")).systemFor(lang)));
+	const hits = $derived(search(query, { system, docs: searchDocs, limit: 200 }));
+	const said = $derived(query.trim().length < 2 ? "" : hits.length ? t(lang, "search_found", { n: hits.length }) : t(lang, "search_none"));
+	// results grow the menu down from where it sits, so the field stays under your finger
+	const pin = (dialog) => {
+		if (!query || dialog.style.marginTop) return;
+		const top = dialog.getBoundingClientRect().top;
+		dialog.style.marginTop = top + "px";
+		dialog.style.maxHeight = `calc(100dvh - ${top}px - 1rem)`;
+	};
+	const unpin = (dialog) => ((query = ""), dialog.style.removeProperty("margin-top"), dialog.style.removeProperty("max-height"));
 </script>
 
 <header>
@@ -158,6 +177,7 @@
 			</ol>
 		</nav>
 	{/if}
+	<button name="search" type="button" onclick={openSearch} aria-haspopup="dialog" aria-label={t(lang, "search")} title={t(lang, "search")} accesskey="k">{@html icon("search")}</button>
 	<button name="menu" type="button" onclick={openMenu} aria-haspopup="dialog" aria-label="Menu" title="Menu" accesskey="m">{@html icon("menu")}</button>
 </header>
 
@@ -174,10 +194,16 @@
 	</fieldset>
 	<p><a href={resolve("/docs/midi")}>Help with MIDI keyboards</a> · <a href={resolve("/docs/keys")}>computer keys</a></p></piano-app
 >
-<dialog id="site-menu" closedby="any" aria-labelledby="site-menu-title" onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
+<dialog id="site-menu" closedby="any" aria-labelledby="site-menu-title" onclose={(e) => unpin(e.currentTarget)} onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
 <header><h2 id="site-menu-title">Menu</h2><button name="close" type="button" onclick={closeMenu} aria-label="Close" title="Close">{@html icon("close")}</button></header>
 <form role="search" action={resolve("/search")} method="get"
-	><input type="search" name="query" placeholder="Search" aria-label="Search" autocomplete="off" enterkeyhint="search" /></form
+	><input type="search" name="query" bind:value={query} oninput={(e) => pin(e.currentTarget.closest("dialog"))} placeholder={t(lang, "search")} aria-label={t(lang, "search")} autocomplete="off" enterkeyhint="search" />
+	<p role="status">{said}</p>
+	{#if query.trim() && hits.length}
+		<ul aria-label={t(lang, "search_top")}>
+			{#each hits.slice(0, 5) as r (r.href + r.title)}<li><SearchResult {r} /></li>{/each}
+		</ul>
+	{/if}</form
 >
 <nav aria-label="ostinato">
 	{#each menu as [label, href]}
@@ -231,7 +257,21 @@
 		.found { animation: none; }
 	}
 	/* the menu: the shared dialog look (ui.css) */
-	#site-menu > form { flex: none; padding-bottom: 0.2rem; }
+	/* results scroll first; the menu keeps a row in sight, and scrolls too */
+	#site-menu > form { flex: 0 1 auto; padding-bottom: 0.2rem; }
+	#site-menu > form p { margin: 0; color: var(--color-text-info); }
+	#site-menu > form p:not(:empty) { padding-top: 0.4rem; }
+	#site-menu > form ul {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		margin: 0.4rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	/* the results a little tighter than on /search, so the menu still shows under them */
+	#site-menu > form ul :global(a) { padding: 0.4rem 0.8rem !important; gap: 0; }
+	#site-menu > form ul :global(strong) { font-size: 1.05rem; }
 	#site-menu > form input {
 		width: 100%;
 		min-height: 3rem;
@@ -244,6 +284,8 @@
 		font-size: 1.1rem;
 	}
 	#site-menu > nav {
+		flex: 0 10 auto;
+		min-height: 3.5rem;
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;

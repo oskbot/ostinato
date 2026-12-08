@@ -31,6 +31,7 @@
 
   Shortcuts: native accesskeys, so plain keys only ever play the piano:
   h shows or hides the keys, s opens the settings, , and . an octave down / up.
+  (The site uses k for search and m for its menu, so leave those free.)
   The settings are a modal <dialog>: Escape or a tap outside closes them.
 
   Events: noteon / noteoff bubble up from the keyboard, as everywhere;

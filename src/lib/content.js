@@ -68,3 +68,11 @@ export const continueStep = (progress) => {
 
 /** "Practice — the four chord loop" reads better as "The four chord loop" */
 export const tidyTitle = (t = "") => t.replace(/^Practice —\s*/, "").replace(/^./, (c) => c.toUpperCase());
+
+/** lessons and pages to search: English ones, each with where it sits in the path */
+export const searchDocs = pages
+	.filter((p) => p.path && !/^(de|fr)\//.test(p.path))
+	.map((p) => {
+		const stage = stageOf(p.path);
+		return { type: stage ? "lesson" : "page", title: tidyTitle(p.title), sub: stage?.title || p.description || "", href: "/" + p.path, text: [p.description, p.path.split("/").join(" ")].join(" ") };
+	});
