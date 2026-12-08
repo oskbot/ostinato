@@ -1,6 +1,7 @@
 import { keyboardTable } from "../config.js";
 import { MIDI_NOTES, MIDI_NOTES_MAP } from "../midi-gm.js";
 import { midiAccess } from "./midi-access.js";
+import { ui } from "../../i18n/index.js";
 
 /*
   <piano-layout> a playable keyboard.
@@ -91,6 +92,12 @@ export default class PianoLayout extends HTMLElement {
 		window.addEventListener("blur", this.onHide);
 		document.addEventListener("visibilitychange", this.onHide);
 		window.addEventListener("pagehide", this.onHide);
+		this._onLang ??= () => this._ownLabel && this.setAttribute("aria-label", this.ownLabel());
+		document.addEventListener("lang:change", this._onLang);
+	}
+	/* its name for screen readers, in the page's language, unless you gave it one */
+	ownLabel() {
+		return ui(this.inputKeyboard ? "piano_keys_about" : "piano");
 	}
 	disconnectedCallback() {
 		this.releaseAll();
@@ -98,6 +105,7 @@ export default class PianoLayout extends HTMLElement {
 		window.removeEventListener("blur", this.onHide);
 		document.removeEventListener("visibilitychange", this.onHide);
 		window.removeEventListener("pagehide", this.onHide);
+		document.removeEventListener("lang:change", this._onLang);
 	}
 	/* listen to what the attributes ask for, and nothing else */
 	setup() {
@@ -106,10 +114,12 @@ export default class PianoLayout extends HTMLElement {
 		// for screen readers: one instrument to play, not a row of unnamed boxes
 		if (this.userInputRequested && !this.hasAttribute("role")) {
 			this.setAttribute("role", "application");
-			this.setAttribute("aria-roledescription", "piano");
+			this.setAttribute("aria-roledescription", ui("piano"));
 		}
-		if (this.userInputRequested && !this.hasAttribute("aria-label"))
-			this.setAttribute("aria-label", this.inputKeyboard ? "Piano. Q is C, the letters to the right go up, the number row is the black keys. Arrows change the octave." : "Piano");
+		if (this.userInputRequested && (this._ownLabel || !this.hasAttribute("aria-label"))) {
+			this._ownLabel = true;
+			this.setAttribute("aria-label", this.ownLabel());
+		}
 		this.keyboardTable = this.inputKeyboard ? this.findKeyboardTable() : null;
 		if (this.inputKeyboard) {
 			this.addEventListener("focus", this.onFocusChange);

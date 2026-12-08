@@ -1,5 +1,6 @@
 import { hintsOn, setHints } from "../store/hints.js";
 import { icon } from "./icons.js";
+import { ui, pageLang } from "../i18n/index.js";
 
 /*
   The ⋯ in an exercise's corner: the few settings that matter while you play,
@@ -11,10 +12,12 @@ import { icon } from "./icons.js";
 export function moreMenu({ again } = {}) {
 	const $d = document.createElement("details");
 	$d.setAttribute("name", "more");
-	$d.innerHTML = `<summary aria-label="Exercise settings" title="Exercise settings">${icon("more")}</summary>
+	// interface words, in the page's language, even inside an English lesson
+	$d.lang = pageLang();
+	$d.innerHTML = `<summary aria-label="${ui("exercise_settings")}" title="${ui("exercise_settings")}">${icon("more")}</summary>
 		<menu>
-			<li><label><input type="checkbox" name="hints"${hintsOn() ? " checked" : ""}> Light the keys</label></li>
-			${again ? `<li><button type="button" name="again">Start again</button></li>` : ""}
+			<li><label><input type="checkbox" name="hints"${hintsOn() ? " checked" : ""}> ${ui("light_keys")}</label></li>
+			${again ? `<li><button type="button" name="again">${ui("start_again")}</button></li>` : ""}
 		</menu>`;
 	const $box = $d.querySelector('[name="hints"]');
 	$box.addEventListener("change", () => setHints($box.checked));

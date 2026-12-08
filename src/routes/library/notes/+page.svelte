@@ -14,7 +14,7 @@
 	<meta name="description" content={ui("notes_about")} />
 </svelte:head>
 
-<Shell shell="index" label="Library" title={ui("nav_notes")} line={ui("notes_intro")}>
+<Shell shell="index" label={ui("nav_library")} title={ui("nav_notes")} line={ui("notes_intro")}>
 
 <ul>
 	{#each NOTES as n}

@@ -4,6 +4,9 @@
 	import Shell from "#lib/Shell.svelte";
 	import { chordsInLesson } from "#lib/music/library.js";
 	import { markDone, visit, subscribe } from "#lib/store/progress.js";
+	import { ui, pageLang } from "#lib/i18n/index.js";
+	// the page (layout) is English for its lesson text; the parts here are the interface, in yours
+	const lang = pageLang();
 	let { data } = $props();
 	const Page = $derived(data.component);
 
@@ -52,8 +55,8 @@
 	const shell = $derived(
 		data.metadata.shell || (steps ? "entry" : data.path === "" ? null : INDEX.includes(data.path) ? "index" : /^tools\/./.test(data.path) ? "workspace" : "prose"),
 	);
-	const LABELS = { docs: "Docs", info: "About", tools: "Tools", ex: "Lessons" };
-	const label = $derived(LABELS[data.path.split("/")[0]] || "");
+	const LABELS = { docs: "nav_docs", info: "nav_about", ex: "nav_lessons" };
+	const label = $derived(LABELS[data.path.split("/")[0]] ? ui(LABELS[data.path.split("/")[0]]) : "");
 	// the other steps of this stage, for the rail
 	let progress = $state({});
 	$effect(() => subscribe((s) => (progress = s.steps || {})));
@@ -71,17 +74,17 @@
 </svelte:head>
 
 {#snippet stepLabel()}
-	Step {steps.n} of {steps.of}
-	{#if done}<span data-done>✓ done</span>{/if}
+	<span {lang}>{ui("step_n_of", { n: steps.n, of: steps.of })}</span>
+	{#if done}<span data-done {lang}>{ui("done")}</span>{/if}
 {/snippet}
 
 {#snippet stageRail()}
-	<h2>{steps.folder}</h2>
+	<h2 lang="en">{steps.folder}</h2>
 	<ol>
 		{#each stageSteps as p, i}
 			<li>
 				<a href={resolve(`/${p.path}`)} aria-current={p.path === data.path ? "page" : undefined}
-					><span data-mark aria-hidden="true">{progress[p.path]?.done ? "✓" : i + 1}</span>{tidyTitle(p.title)}{#if progress[p.path]?.done}<span data-sr> (done)</span>{/if}</a
+					><span data-mark aria-hidden="true">{progress[p.path]?.done ? "✓" : i + 1}</span><span lang="en">{tidyTitle(p.title)}</span>{#if progress[p.path]?.done}<span data-sr {lang}> {ui("done")}</span>{/if}</a
 				>
 			</li>
 		{/each}
@@ -89,7 +92,7 @@
 {/snippet}
 
 {#snippet tocRail()}
-	<h2>On this page</h2>
+	<h2 {lang}>{ui("on_this_page")}</h2>
 	<ol>
 		{#each data.toc as h}<li data-depth={h.depth}><a href="#{h.id}">{h.label}</a></li>{/each}
 	</ol>
@@ -97,23 +100,23 @@
 
 {#snippet lessonNext()}
 	{#if steps.next}
-		<a rel="next" class="next" class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
-			><small>{steps.newStage ? (justDone ? "Nice. " : "") + "Next: " + stageOf(steps.next.path)?.title : justDone ? "Nice. On to the next one" : "Next"}</small>{tidyTitle(steps.next.title)}</a
+		<a rel="next" class="next" {lang} data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
+			><small>{#if steps.newStage}{justDone ? ui("nice") + " " : ""}{ui("next_stage", { stage: "" })}<span lang="en">{stageOf(steps.next.path)?.title}</span>{:else}{justDone ? ui("nice_next") : ui("next")}{/if}</small><span lang="en">{tidyTitle(steps.next.title)}</span></a
 		>
 	{:else}
-		<a rel="next" class="next" class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
-			><small>{justDone ? "Nice. That's the last one here" : `End of ${steps.folder}`}</small>Back to all lessons</a
+		<a rel="next" class="next" {lang} data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
+			><small>{#if justDone}{ui("last_here")}{:else}{ui("end_of", { stage: "" })}<span lang="en">{steps.folder}</span>{/if}</small>{ui("back_to_lessons")}</a
 		>
 	{/if}
 	{#if steps.prev}
-		<a rel="prev" href={resolve(`/${steps.prev.path}`)} aria-label={"Back: " + tidyTitle(steps.prev.title)}>‹</a>
+		<a rel="prev" href={resolve(`/${steps.prev.path}`)} aria-label={ui("back_to", { title: tidyTitle(steps.prev.title) })}>‹</a>
 	{/if}
 {/snippet}
 
 {#snippet related()}
 	{#if chordsInLesson(data.path).length}
-		<nav class="chords" aria-label="Chords in this lesson">
-			<small>In the library</small>
+		<nav class="chords" aria-label={ui("chords_in_lesson")} {lang}>
+			<small>{ui("in_library")}</small>
 			{#each chordsInLesson(data.path) as c}<a href={resolve(`/library/chords/${c.slug}`)}>{c.label}</a>{/each}
 		</nav>
 	{/if}
@@ -123,12 +126,12 @@
 	{#if data.metadata.title && data.metadata.heading !== false}<h1 class="title">{data.metadata.title}</h1>{/if}
 	<Page />
 {:else if steps}
-	<Shell shell={shell} label={stepLabel} title={tidyTitle(data.metadata.title)} line={data.metadata.description} next={lessonNext} nextLabel="Lesson steps" rail={stageRail} railLabel={"Steps of " + steps.folder}>
+	<Shell shell={shell} label={stepLabel} title={tidyTitle(data.metadata.title)} line={data.metadata.description} next={lessonNext} nextLabel={ui("lesson_steps")} rail={stageRail} railLabel={ui("lesson_steps")}>
 		<Page />
 		{@render related()}
 	</Shell>
 {:else}
-	<Shell {shell} {label} title={data.metadata.heading === false ? "" : data.metadata.title} line={data.metadata.description} rail={shell === "prose" && data.toc.length > 1 ? tocRail : undefined} railLabel="On this page">
+	<Shell {shell} {label} title={data.metadata.heading === false ? "" : data.metadata.title} line={data.metadata.description} rail={shell === "prose" && data.toc.length > 1 ? tocRail : undefined} railLabel={ui("on_this_page")}>
 		<Page />
 		{@render related()}
 	</Shell>
@@ -188,8 +191,20 @@
 	}
 	.next small::after { content: " "; }
 	.next.quiet small { display: none; }
-	.next.quiet::before { content: "Next:\00a0"; }
+	.next.quiet {
+		display: flex;
+		align-items: center;
+	}
+	.next.quiet::before { content: attr(data-next); }
 	.next.quiet::after { content: " ›"; }
+	.next.quiet::before,
+	.next.quiet::after {
+		flex: none;
+		white-space: pre;
+	}
+	.next.quiet > span {
+		min-width: 0;
+	}
 	[data-sr] {
 		position: absolute;
 		width: 1px;

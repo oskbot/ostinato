@@ -1,0 +1,32 @@
+# For agents working on ostinato
+
+Read the README first (what the app is, where things are, code style). This is how to work here.
+
+## Your own checkout
+
+Never edit the main checkout (`/home/osk/piano/sctlib-piano`, branch `jamal-chords`). Make your own with `node /home/osk/piano/sctlib-piano/tools/worktree.mjs <topic>` (it makes `/home/osk/piano/ostinato-<topic>` on branch `<topic>`, `node_modules` linked) and stay in the files your brief names.
+
+## Checking your work
+
+- `npx ava` and `npx vite build` must pass.
+- `npm run preview` serves your `build/` fresh from disk on your branch's own port and prints the URL; `npm run preview -- stop` when you're done. Not `vite preview`: it serves a stale build.
+- `node tools/check.mjs <url> "<js body>" [shot.png]` (or a `.js` file as the body): run JS in headless Chrome, screenshot. Size, mobile, taps and real key presses are in the file's header.
+- `node tools/sweep.mjs <url> changed 320,390` while working: sideways scroll, overflow, small taps on the pages you touched. `-` instead of `changed` sweeps every page (about a minute); do that once before you report.
+- Screenshots go in `/home/osk/piano/shots/<topic>/`.
+
+## Landing (only when your lead says so)
+
+`node tools/deploy.mjs <topic>`: it waits its turn, merges your branch into `jamal-chords`, tests, builds, pushes, deploys and waits until the site serves it. If the merge conflicts it stops: merge `jamal-chords` into your branch, fix, run it again. Then check your change on https://oskbot.github.io/ostinato/.
+
+## Gotchas
+
+- Edit files with the edit tool, not sed or scripts. There's no python here.
+- Octave labels in quests run one higher than standard: MIDI 60 is `C5`.
+- Plain letter keys play the piano everywhere but text fields, so shortcuts need a modifier. Accesskeys don't fire over CDP: say so and ask a person to press them.
+- A long-running command: `setsid nohup … &` with a pid file; never kill by pattern (`pkill -f` matches your own shell).
+
+## House rules
+
+- Components are classless custom elements in plain JS, styled by tag, `name` and state attributes: attributes in, events out.
+- Interface words go through `src/lib/i18n` (en, de, fr). Screen readers first, 44px taps, nothing scrolls sideways at 320px.
+- Small changes; update the docs when a documented thing changes.

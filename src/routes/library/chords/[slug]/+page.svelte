@@ -2,12 +2,11 @@
 	import { resolve } from "$app/paths";
 	import { chordBySlug, chordsOfKind } from "#lib/music/library.js";
 	import { kindById } from "#lib/music/kinds.js";
-	import { ui } from "#lib/i18n/index.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	import ChordKind from "#lib/ChordKind.svelte";
 	import { pages, tidyTitle } from "#lib/content.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
 	import Shell from "#lib/Shell.svelte";
-	import { pretty } from "#lib/music/chords.js";
 	let { data } = $props();
 	const chord = $derived(data.slug && chordBySlug(data.slug));
 	const kind = $derived(kindById(data.kind || chord.kind));
@@ -19,8 +18,8 @@
 
 <svelte:head>
 	{#if chord}
-	<title>{chord.label} chord · ostinato</title>
-	<meta property="og:title" content="{chord.label} chord" />
+	<title>{ui("chord_title", { name: named(chord.symbol) })} · ostinato</title>
+	<meta property="og:title" content={ui("chord_title", { name: named(chord.symbol) })} />
 	<meta name="description" content={chord.about} />
 	<meta name="ostinato:notes" content={chord.notes.join(" ")} />
 	{/if}
@@ -31,37 +30,37 @@
 {:else}
 	{@const before = chords.at(i - 1)}
 	{@const after = chords[(i + 1) % 12]}
-	<Shell shell="entry" label="Chord" title={chord.label} line="{pretty(chord.root)} {chord.quality} · {chord.mood}" nextLabel={ui("other_chords", { kind: kind.name.toLowerCase() })} railLabel={ui("other_chords", { kind: kind.name.toLowerCase() })}>
+	<Shell shell="entry" label={ui("one_chord")} title={named(chord.symbol)} line="{named(chord.root)} {chord.quality} · {chord.mood}" lineLang="en" nextLabel={ui("other_chords", { kind: kind.name.toLowerCase() })} railLabel={ui("other_chords", { kind: kind.name.toLowerCase() })}>
 		<chord-view name={chord.symbol}></chord-view>
 
-		<KeepToggle id="chord:{chord.slug}" notes={chord.voicing} name={chord.label} />
+		<KeepToggle id="chord:{chord.slug}" notes={chord.voicing} name={named(chord.symbol)} />
 
 		{#key chord.symbol}
-			<quest-list title="Your turn">
+			<quest-list title={ui("your_turn")}>
 				<quest-item type="chord" quest-id="lib-{chord.slug}" notes={chord.sharps.join(" ")} window-ms="1200"
-					>Play {chord.notes.join(" ").replaceAll("#", "♯").replace(/([A-G])b/g, "$1♭")} together</quest-item
+					>{ui("quest_together", { notes: chord.notes.map((n) => named(n)).join(" ") })}</quest-item
 				>
 			</quest-list>
 		{/key}
 
-		<p>{chord.about}</p>
+		<p lang="en">{chord.about}</p>
 		<p><a name="kind" href={resolve(`/library/chords/${kind.id}`)}>{ui("chord_kind_link", { kind: kind.name })} ›</a></p>
 
 		{#if lessons.length}
 			<h2>{ui("where_you_meet")}</h2>
 			<ul>
-				{#each lessons as l}<li><a href={resolve(`/${l.path}`)}>{tidyTitle(l.title)}</a></li>{/each}
+				{#each lessons as l}<li lang="en"><a href={resolve(`/${l.path}`)}>{tidyTitle(l.title)}</a></li>{/each}
 			</ul>
 		{/if}
 
 		{#snippet next()}
-			<a rel="next" href={resolve(`/library/chords/${after.slug}`)}>{after.label} ›</a>
-			<a rel="prev" href={resolve(`/library/chords/${before.slug}`)} aria-label={before.label}>‹</a>
+			<a rel="next" href={resolve(`/library/chords/${after.slug}`)}>{named(after.symbol)} ›</a>
+			<a rel="prev" href={resolve(`/library/chords/${before.slug}`)} aria-label={named(before.symbol)}>‹</a>
 		{/snippet}
 		{#snippet rail()}
-			<h2>{kind.name}</h2>
+			<h2 lang="en">{kind.name}</h2>
 			<ul>
-				{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)} aria-current={c === chord ? "page" : undefined}>{c.label}</a></li>{/each}
+				{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)} aria-current={c === chord ? "page" : undefined}>{named(c.symbol)}</a></li>{/each}
 			</ul>
 		{/snippet}
 	</Shell>

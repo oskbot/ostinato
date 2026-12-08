@@ -6,7 +6,7 @@
 	import { SCALES } from "#lib/music/scales.js";
 	import { pretty } from "#lib/music/chords.js";
 	import { noteName, SYSTEMS } from "#lib/music/names.js";
-	import { ui } from "#lib/i18n/index.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	import Shell from "#lib/Shell.svelte";
 	let { data } = $props();
 	const note = $derived(noteById(data.note));
@@ -26,7 +26,7 @@
 	<meta name="ostinato:notes" content={note.name} />
 </svelte:head>
 
-<Shell shell="entry" label="Note" {title} line={SYSTEMS.map((s) => noteName(note.spellings[0], s)).join(" · ")} nextLabel={ui("nav_notes")} railLabel={ui("nav_notes")}>
+<Shell shell="entry" label={ui("one_note")} {title} line={SYSTEMS.map((s) => noteName(note.spellings[0], s)).join(" · ")} nextLabel={ui("nav_notes")} railLabel={ui("nav_notes")}>
 <key-map notes={note.midi} from="C" octaves="1" play="chord"></key-map>
 <menu data-plays>
 	<button type="button" onclick={() => play([note.midi], 0)}>▶ {ui("hear_it")}</button>
@@ -34,13 +34,13 @@
 </menu>
 
 {#key note.id}
-	<quest-list title="Your turn">
-		<quest-item type="pressNoteName" quest-id="note-{note.id}" name={note.name}>Play {pretty(note.name)}, any one</quest-item>
+	<quest-list title={ui("your_turn")}>
+		<quest-item type="pressNoteName" quest-id="note-{note.id}" name={note.name}>{ui("find_note", { note: named(note.name) })}</quest-item>
 	</quest-list>
 {/key}
 
 <h2>{ui("note_where")}</h2>
-<p>{note.where}</p>
+<p lang="en">{note.where}</p>
 
 <details>
 <summary>{ui("note_names")}</summary>
@@ -54,30 +54,30 @@
 </table>
 </details>
 
-<h2>{ui("note_chords", { note: pretty(note.name) })}</h2>
+<h2>{ui("note_chords", { note: named(note.name) })}</h2>
 <ul name="chips">
-	{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{c.label} <small>{kindById(c.kind).name.toLowerCase()}</small></a></li>{/each}
+	{#each chords as c}<li><a href={resolve(`/library/chords/${c.slug}`)}>{named(c.symbol)} <small lang="en">{kindById(c.kind).name.toLowerCase()}</small></a></li>{/each}
 </ul>
 
-<h2>{ui("note_scales", { note: pretty(note.name) })}</h2>
+<h2>{ui("note_scales", { note: named(note.name) })}</h2>
 <ul name="chips">
-	{#each everyday as s}<li><a href={scaleHref(s)}>{pretty(note.name)} {s.name.toLowerCase()}</a></li>{/each}
+	{#each everyday as s}<li lang="en"><a href={scaleHref(s)}>{named(note.name)} {s.name.toLowerCase()}</a></li>{/each}
 </ul>
 <details>
 	<summary>{ui("note_all_scales", { n: SCALES.length })}</summary>
 	<ul name="chips">
-		{#each rest as s}<li><a href={scaleHref(s)}>{pretty(note.name)} {s.name.toLowerCase()}</a></li>{/each}
+		{#each rest as s}<li lang="en"><a href={scaleHref(s)}>{named(note.name)} {s.name.toLowerCase()}</a></li>{/each}
 	</ul>
 </details>
 
 {#snippet next()}
-	<a rel="next" href={resolve(`/library/notes/${NOTES[(i + 1) % 12].id}`)}>{pretty(NOTES[(i + 1) % 12].name)} ›</a>
-	<a rel="prev" href={resolve(`/library/notes/${NOTES.at(i - 1).id}`)} aria-label={pretty(NOTES.at(i - 1).name)}>‹</a>
+	<a rel="next" href={resolve(`/library/notes/${NOTES[(i + 1) % 12].id}`)}>{named(NOTES[(i + 1) % 12].name)} ›</a>
+	<a rel="prev" href={resolve(`/library/notes/${NOTES.at(i - 1).id}`)} aria-label={named(NOTES.at(i - 1).name)}>‹</a>
 {/snippet}
 {#snippet rail()}
 	<h2>{ui("nav_notes")}</h2>
 	<ul>
-		{#each NOTES as x}<li><a href={resolve(`/library/notes/${x.id}`)} aria-current={x === note ? "page" : undefined}>{x.spellings.map(pretty).join(" / ")}</a></li>{/each}
+		{#each NOTES as x}<li><a href={resolve(`/library/notes/${x.id}`)} aria-current={x === note ? "page" : undefined}>{x.spellings.map((n) => named(n)).join(" / ")}</a></li>{/each}
 	</ul>
 {/snippet}
 </Shell>

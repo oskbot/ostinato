@@ -44,7 +44,7 @@ import { icon } from "../../ui/icons.js";
 import { detectChord } from "../../music/notation.js";
 import { pretty } from "../../music/chords.js";
 import { chordBySlug } from "../../music/library.js";
-import { ui } from "../../i18n/index.js";
+import { ui, named } from "../../i18n/index.js";
 const LINGER = 3000; // ms what you let go of stays in the bar
 const MIN_OCTAVE = 1;
 const MAX_OCTAVE = 8;
@@ -63,6 +63,29 @@ const whiteAt = (index) => {
 };
 const TOTAL_WHITE = (MAX_OCTAVE - MIN_OCTAVE + 1) * 7;
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+/* the interface words, by selector: [selector, key, text too]; words() puts them in again on lang:change */
+const WORDS = [
+	['menu [name="loop"]', "loop_last"],
+	['menu [name="key"]', "transposed_open", false, "title"],
+	['menu [name="sound"]', "piano_settings"],
+	["#piano-settings-title", "piano_settings", true, ""],
+	['dialog [name="close"]', "close"],
+	['fieldset[name="octave"] legend', "octave", true, ""],
+	['[name="down"]', "octave_down"],
+	['[name="up"]', "octave_up"],
+	['fieldset[name="quiet"] span', "silent_keys", true, ""],
+	['fieldset[name="quiet"] small', "silent_keys_about", true, ""],
+	['fieldset[name="speed"] legend', "loop_speed", true, ""],
+	['[name="slower"]', "slower"],
+	['[name="faster"]', "faster"],
+	['fieldset[name="transpose"] legend', "transpose", true, ""],
+	['[name="lower"]', "transpose_down"],
+	['[name="raise"]', "transpose_up"],
+	['[name="keep"]', "keep_notes"],
+	// the settings' section titles are drawn by CSS (piano-app.css), from data-label
+	['form[name="settings"] > piano-audio', "sound", false, "data-label"],
+	['form[name="settings"] > piano-midi', "midi_keyboard", false, "data-label"],
+];
 
 export default class PianoApp extends HTMLElement {
 	get rootOctave() {
@@ -83,6 +106,8 @@ export default class PianoApp extends HTMLElement {
 	connectedCallback() {
 		if (!this.$vst) this.build();
 		window.addEventListener("resize", this._onResize);
+		document.addEventListener("lang:change", this._onLang);
+		document.addEventListener("names:change", this._onLang);
 		document.addEventListener("notes:play", this._onPlay);
 		document.addEventListener("notes:show", this._onShow);
 		document.addEventListener("keydown", this._onKey);
@@ -93,6 +118,8 @@ export default class PianoApp extends HTMLElement {
 	}
 	disconnectedCallback() {
 		window.removeEventListener("resize", this._onResize);
+		document.removeEventListener("lang:change", this._onLang);
+		document.removeEventListener("names:change", this._onLang);
 		document.removeEventListener("notes:play", this._onPlay);
 		document.removeEventListener("notes:stop", this._onStop);
 		clearTimeout(this._loopTimer);
@@ -109,33 +136,33 @@ export default class PianoApp extends HTMLElement {
 			<menu>
 				<output name="notes" aria-live="off"></output>
 				<button name="keep" type="button" aria-pressed="false" hidden>${icon("star")}</button>
-				<button name="loop" type="button" aria-pressed="false" title="Loop the last sound" aria-label="Loop the last sound" hidden>${icon("repeat")}</button>
-				<button name="key" type="button" title="Transposed: open the settings" hidden></button>
-				<button name="fold" type="button" title="Hide the keys" aria-label="Hide the keys" accesskey="h"></button>
-				<button name="sound" type="button" title="Piano settings" aria-label="Piano settings" aria-expanded="false" accesskey="s">${icon("settings")}</button>
+				<button name="loop" type="button" aria-pressed="false" title="${ui("loop_last")}" aria-label="${ui("loop_last")}" hidden>${icon("repeat")}</button>
+				<button name="key" type="button" title="${ui("transposed_open")}" hidden></button>
+				<button name="fold" type="button" title="${ui("keys_hide")}" aria-label="${ui("keys_hide")}" accesskey="h"></button>
+				<button name="sound" type="button" title="${ui("piano_settings")}" aria-label="${ui("piano_settings")}" aria-expanded="false" accesskey="s">${icon("settings")}</button>
 			</menu>
 			<dialog name="settings" aria-labelledby="piano-settings-title" closedby="any">
-			<header><h2 id="piano-settings-title">Piano settings</h2><button name="close" type="button" aria-label="Close" title="Close">${icon("close")}</button></header>
+			<header><h2 id="piano-settings-title">${ui("piano_settings")}</h2><button name="close" type="button" aria-label="${ui("close")}" title="${ui("close")}">${icon("close")}</button></header>
 			<form name="settings" method="dialog">
 				<fieldset name="octave">
-					<legend>Octave</legend>
-					<button name="down" type="button" title="Lower octave" aria-label="Lower octave" accesskey=",">${icon("left")}</button>
+					<legend>${ui("octave")}</legend>
+					<button name="down" type="button" title="${ui("octave_down")}" aria-label="${ui("octave_down")}" accesskey=",">${icon("left")}</button>
 					<output name="octave"></output>
-					<button name="up" type="button" title="Higher octave" aria-label="Higher octave" accesskey=".">${icon("right")}</button>
+					<button name="up" type="button" title="${ui("octave_up")}" aria-label="${ui("octave_up")}" accesskey=".">${icon("right")}</button>
 				</fieldset>
-				<fieldset name="quiet"><label><input type="checkbox" name="quiet" /> Silent keys</label><small>For a keyboard with its own sound. Lessons and the band still play.</small></fieldset>
+				<fieldset name="quiet"><label><input type="checkbox" name="quiet" /> <span>${ui("silent_keys")}</span></label><small>${ui("silent_keys_about")}</small></fieldset>
 				<fieldset name="speed">
-					<legend>Loop speed</legend>
-					<button name="slower" type="button" title="Slower" aria-label="Slower">${icon("minus")}</button>
+					<legend>${ui("loop_speed")}</legend>
+					<button name="slower" type="button" title="${ui("slower")}" aria-label="${ui("slower")}">${icon("minus")}</button>
 					<output name="speed"></output>
-					<button name="faster" type="button" title="Faster" aria-label="Faster">${icon("plus")}</button>
+					<button name="faster" type="button" title="${ui("faster")}" aria-label="${ui("faster")}">${icon("plus")}</button>
 				</fieldset>
 				<fieldset name="transpose">
-					<legend>Transpose</legend>
-					<button name="lower" type="button" title="Transpose down" aria-label="Transpose down">${icon("minus")}</button>
+					<legend>${ui("transpose")}</legend>
+					<button name="lower" type="button" title="${ui("transpose_down")}" aria-label="${ui("transpose_down")}">${icon("minus")}</button>
 					<output name="transpose"></output>
-					<button name="raise" type="button" title="Transpose up" aria-label="Transpose up">${icon("plus")}</button>
-					<button name="reset" type="button" title="Back to C" aria-label="Back to C">C</button>
+					<button name="raise" type="button" title="${ui("transpose_up")}" aria-label="${ui("transpose_up")}">${icon("plus")}</button>
+					<button name="reset" type="button">C</button>
 				</fieldset>
 			</form>
 			<footer></footer>
@@ -173,6 +200,9 @@ export default class PianoApp extends HTMLElement {
 			// a paragraph you put inside (help links, say) is the footer; the rest are settings
 			this.$settings.append(...[this.$vst.$pianoAudio, this.$vst.$pianoMidi].filter(Boolean), ...this.$extra.filter((el) => el.localName !== "p"));
 			this.$dialog.querySelector("footer").append(...this.$extra.filter((el) => el.localName === "p"));
+			// the section titles of what just moved in (words() keeps them in step after)
+			this.$vst.$pianoAudio?.setAttribute("data-label", ui("sound"));
+			this.$vst.$pianoMidi?.setAttribute("data-label", ui("midi_keyboard"));
 			this.showOctave();
 		};
 		this.$vst.$pianoAudio ? settle() : customElements.whenDefined("piano-vst").then(() => requestAnimationFrame(settle));
@@ -218,6 +248,7 @@ export default class PianoApp extends HTMLElement {
 			if (this.hasAttribute("settings")) this.removeAttribute("folded");
 		});
 		this._onResize = () => this.fit();
+		this._onLang = () => this.words();
 		this._onPlay = (e) => this.playNotes(e.detail || {});
 		this._onShow = (e) => this.show(e.detail?.midi || []);
 		this._onKey = (e) => this.onKey(e);
@@ -248,6 +279,20 @@ export default class PianoApp extends HTMLElement {
 		$layout.addEventListener("pointerup", () => this._followPending && this.queueFollow());
 		$layout.addEventListener("pointercancel", () => this._followPending && this.queueFollow());
 	}
+	/* the interface words again, in the page's language */
+	words() {
+		for (const [sel, key, text, attrs = "aria-label title"] of WORDS) {
+			const $el = this.querySelector(sel);
+			if (!$el) continue;
+			const s = ui(key);
+			if (text) $el.textContent = s;
+			for (const a of attrs.split(" ").filter(Boolean)) $el.setAttribute(a, s);
+		}
+		this.$fold?.setAttribute("aria-label", ui(this.hasAttribute("folded") ? "keys_show" : "keys_hide"));
+		this.$fold.title = this.$fold.getAttribute("aria-label");
+		this.showOctave();
+		if (this._sounding) this.showSounding();
+	}
 	get transpose() {
 		return Math.max(-11, Math.min(11, Math.round(Number(this.getAttribute("transpose")) || 0)));
 	}
@@ -256,14 +301,20 @@ export default class PianoApp extends HTMLElement {
 		t ? this.setAttribute("transpose", t) : this.removeAttribute("transpose");
 	}
 	showOctave() {
-		if (this.$octave) this.$octave.value = "C" + this.rootOctave;
+		// note names as the page names them (C, do); the octave number stays
+		const c = named("C");
+		if (this.$octave) this.$octave.value = c + this.rootOctave;
 		if (!this.$transpose) return;
 		const t = this.transpose;
-		const name = NAMES[((t % 12) + 12) % 12];
+		const name = named(NAMES[((t % 12) + 12) % 12]);
+		const $reset = this.querySelector('[name="reset"]');
+		$reset.textContent = c;
+		$reset.title = ui("transpose_reset", { c });
+		$reset.setAttribute("aria-label", $reset.title);
 		// what the C key plays now
-		this.$transpose.value = t ? `C plays ${name} (${t > 0 ? "+" : "−"}${Math.abs(t)})` : "Off";
+		this.$transpose.value = t ? `${ui("c_plays", { c, note: name })} (${t > 0 ? "+" : "−"}${Math.abs(t)})` : ui("off");
 		this.$key.hidden = !t;
-		this.$key.textContent = t ? "in " + name : "";
+		this.$key.textContent = t ? ui("in_key", { note: name }) : "";
 		this.querySelector('[name="reset"]').hidden = !t;
 		this.$layout?.setAttribute("modal-shift", t);
 	}
@@ -285,9 +336,9 @@ export default class PianoApp extends HTMLElement {
 			return;
 		}
 		this._shown = held;
-		const names = held.map(([, n]) => n);
+		const names = held.map(([, n]) => named(n));
 		const pedal = this.$layout?.hasAttribute("sustain");
-		const text = names.join(" ") + (pedal ? (names.length ? " · " : "") + "pedal" : "");
+		const text = names.join(" ") + (pedal ? (names.length ? " · " : "") + ui("pedal") : "");
 		const midi = held.map(([m]) => Number(m));
 		// three notes or more that make a chord: its name, big
 		const chord = held.length >= 3 && detectChord(midi);
@@ -295,10 +346,11 @@ export default class PianoApp extends HTMLElement {
 		span.textContent = text;
 		if (chord) {
 			const label = pretty(chord);
+			const shown = named(chord);
 			const entry = chordBySlug(chord.replace("#", "sharp"));
 			const name = document.createElement(entry ? "a" : "strong");
 			if (entry) name.href = `${this.getAttribute("chord-library") || "/library/chords"}/${entry.slug}`;
-			name.textContent = label;
+			name.textContent = shown;
 			this.$notes.replaceChildren(name, span);
 			this.setAttribute("chord", label);
 		} else {
@@ -457,7 +509,7 @@ export default class PianoApp extends HTMLElement {
 		$l.style.setProperty("--note-width", `${Math.floor(((width - margin) / n) * 100) / 100}px`);
 		this.setAttribute("keys", n);
 		this.$fold.innerHTML = icon(this.hasAttribute("folded") ? "up" : "down");
-		this.$fold.setAttribute("aria-label", this.hasAttribute("folded") ? "Show the keys" : "Hide the keys");
+		this.$fold?.setAttribute("aria-label", ui(this.hasAttribute("folded") ? "keys_show" : "keys_hide"));
 		this.$fold.title = this.$fold.getAttribute("aria-label");
 		if ($l.getAttribute("keyboard-octave") != this.rootOctave) $l.setAttribute("keyboard-octave", this.rootOctave);
 		let index;

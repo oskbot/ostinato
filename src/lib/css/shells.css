@@ -39,6 +39,48 @@
 [data-shell] > [data-slot="head"] {
 	margin: 0 0 1.2rem;
 }
+/* a phone: the head as small as it can be while it still says where you are.
+   The name is sized so nearly every title fits one line at 390 without
+   getting small; an empty line takes no room; an index
+   page's intro keeps to three lines (screen readers still get all of it) */
+@container band (width < 50rem) {
+	[data-shell] > [data-slot="head"] {
+		margin-bottom: 0.9rem;
+	}
+	[data-shell] > [data-slot="head"] > [data-slot="label"] {
+		min-height: 0;
+	}
+	[data-shell] > [data-slot="head"] > h1 {
+		margin: 0.1rem 0 0;
+		font-size: clamp(1.5rem, 8cqw, 1.9rem);
+	}
+	[data-shell] > [data-slot="head"] > [data-slot="line"] {
+		min-height: 0;
+		margin-top: 0.15rem;
+	}
+	[data-shell] > [data-slot="head"] > [data-slot="line"]:empty {
+		display: none;
+	}
+	[data-shell="index"] > [data-slot="head"] > [data-slot="line"] {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		overflow: hidden;
+		font-size: 1rem;
+	}
+}
+/* a workspace is the tool: its name is in the bar's "you are in", so the head
+   takes no room; it stays for screen readers and the outline */
+[data-shell="workspace"] > [data-slot="head"] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 /* the stage starts right under the head, whatever it is */
 [data-shell="entry"] > [data-slot="head"] + * {
 	margin-top: 0;
@@ -88,6 +130,12 @@
 	color: var(--color-text-info);
 	text-decoration: none;
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* a title in it is its own element (lang="en"): it gets the ellipsis itself */
+[data-slot="next"] > a[rel="next"] > span {
+	display: block;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }

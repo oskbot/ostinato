@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "preview": "vite preview",
+    "preview": "node tools/preview.mjs",
     "test": "ava"
   },
   "devDependencies": {

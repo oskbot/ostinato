@@ -7,6 +7,7 @@
 	import { search, TYPES } from "#lib/search.js";
 	import { searchDocs as docs } from "#lib/content.js";
 	import SearchResult from "#lib/SearchResult.svelte";
+	import { ui, pageLang } from "#lib/i18n/index.js";
 
 	let query = $state("");
 	let type = $state("");
@@ -18,7 +19,7 @@
 		query = u.get("query") || "";
 		type = TYPES.some(([t]) => t === u.get("type")) ? u.get("type") : "";
 		const { systemFor } = await import("#lib/store/names.js");
-		system = systemFor("en");
+		system = systemFor(pageLang());
 		await tick();
 		if (!query) input?.focus();
 	});
@@ -34,27 +35,27 @@
 </script>
 
 <svelte:head>
-	<title>{query ? `${query} · ` : ""}Search · ostinato</title>
+	<title>{query ? `${query} · ` : ""}{ui("search")} · ostinato</title>
 	<meta property="og:title" content="Search" />
 	<meta name="description" content="Find a lesson, chord, scale, interval or note, in any note names." />
 </svelte:head>
 
-<Shell shell="index" label="" title="Search" line="">
+<Shell shell="index" label="" title={ui("search")} line="">
 <form role="search" onsubmit={(e) => (e.preventDefault(), keep())}>
-	<input bind:this={input} type="search" name="query" bind:value={query} oninput={keep} placeholder="C major, do, pentatonic…" aria-label="Search" autocomplete="off" enterkeyhint="search" />
+	<input bind:this={input} type="search" name="query" bind:value={query} oninput={keep} placeholder={ui("search_placeholder")} aria-label={ui("search")} autocomplete="off" enterkeyhint="search" />
 	<fieldset>
-		<legend>Show</legend>
-		<button type="button" aria-pressed={!type} onclick={() => ((type = ""), keep())}>All</button>
-		{#each TYPES as [t, name]}
+		<legend>{ui("show")}</legend>
+		<button type="button" aria-pressed={!type} onclick={() => ((type = ""), keep())}>{ui("search_all")}</button>
+		{#each TYPES as [t]}
 			{#if !query || count(t)}
-				<button type="button" aria-pressed={type === t} onclick={() => ((type = t), keep())}>{name}{#if query}&nbsp;<small>{count(t)}</small>{/if}</button>
+				<button type="button" aria-pressed={type === t} onclick={() => ((type = t), keep())}>{ui(`type_${t}`)}{#if query}&nbsp;<small>{count(t)}</small>{/if}</button>
 			{/if}
 		{/each}
 	</fieldset>
 </form>
 
 {#if query.trim()}
-	<p aria-live="polite">{shown.length ? `${type ? count(type) : all.length} found` : "Nothing found. Try a note name, a chord like Am, or part of a word."}</p>
+	<p aria-live="polite">{shown.length ? ui("search_found", { n: type ? count(type) : all.length }) : ui("search_none_hint")}</p>
 	<ul>
 		{#each shown as r (r.href + r.title)}
 			<li><SearchResult {r} /></li>

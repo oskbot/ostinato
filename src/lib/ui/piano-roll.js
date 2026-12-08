@@ -14,6 +14,7 @@
 */
 import { parseChord, pretty } from "../music/chords.js";
 import { spell, degree, parseTimed, formatTimed } from "../music/notation.js";
+import { ui } from "../i18n/index.js";
 
 const BLACK = [1, 3, 6, 8, 10];
 
@@ -67,9 +68,9 @@ export default class PianoRoll extends HTMLElement {
 		const row = (m) => pitches.indexOf(m) + 1;
 		this.style.setProperty("--steps", steps);
 		this.setAttribute("role", "img");
-		this.setAttribute("aria-label", `Notes: ${notes.map((n) => this.label(n.midi)).join(", ") || "none"}`);
+		this.setAttribute("aria-label", ui("notes_list", { notes: notes.map((n) => this.label(n.midi)).join(", ") || ui("notes_none") }));
 		if (!notes.length) {
-			this.innerHTML = `<roll-empty>no notes</roll-empty>`;
+			this.innerHTML = `<roll-empty>${ui("no_notes")}</roll-empty>`;
 			return;
 		}
 		this.innerHTML =

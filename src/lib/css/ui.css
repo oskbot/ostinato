@@ -32,6 +32,7 @@ quest-list > header output {
 /* ‹ back a step: quiet, next to the count, there once a step is done */
 quest-list > header button[name="back"] {
 	align-self: center;
+	flex: none; /* a longer title or count (Du bist dran · 0 von 2) never squeezes it under a thumb */
 	width: 2.75rem;
 	height: 2.75rem;
 	margin: -0.6rem -0.6rem -0.6rem 0;
@@ -455,6 +456,8 @@ body > div > header li::before {
 }
 body > div > header li > * {
 	display: block;
+	min-width: 2.75rem; /* a short place name (Töne) is still a full tap */
+	text-align: center;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	line-height: 2.75rem;
@@ -513,7 +516,10 @@ body > div > header > button[name="search"] {
 		letter-spacing: 0.06em;
 		color: var(--color-text-info);
 	}
+	/* i18n your_turn, here before any script runs (by html[lang], not :lang(): a lesson body is lang="en") */
 	quest-list:not(:defined):not([title])::before { content: "Your turn"; }
+	html[lang="de"] quest-list:not(:defined):not([title])::before { content: "Du bist dran"; }
+	html[lang="fr"] quest-list:not(:defined):not([title])::before { content: "À toi"; }
 	quest-list:not(:defined) > quest-item {
 		width: 0.7rem;
 		height: 0.7rem;
@@ -548,6 +554,8 @@ body > div > header > button[name="search"] {
 	}
 	key-map:not(:defined)[marks]:is(:not([view]), [view="keys"]) { height: 7.4rem; }
 	entry-card key-map:not(:defined) { height: 2.6rem; }
+	/* a library card: room for its ▶ and ⋯ along its foot */
+	entry-card:not(:defined)::after { content: ""; flex: none; height: 2.9rem; }
 	/* the instrument question: what to play on, two choices (the screen, a MIDI keyboard) */
 	instrument-pick:not(:defined) { min-height: 241px; }
 	/* on iPhone and iPad there is no MIDI; with a mouse and keyboard, computer keys too */

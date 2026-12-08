@@ -3,8 +3,9 @@
 	import { resolve } from "$app/paths";
 	import { onMount } from "svelte";
 	import { SCALES, FAMILIES, scalesWith, buildScale } from "#lib/music/scales.js";
-	import { NAMES, pretty } from "#lib/music/chords.js";
+	import { NAMES } from "#lib/music/chords.js";
 	import { subscribe } from "#lib/store/collection.js";
+	import { ui, named } from "#lib/i18n/index.js";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));
 
@@ -23,27 +24,28 @@
 	const sample = (s) => buildScale(s.id, "C");
 </script>
 
-<svelte:head><title>Scales · ostinato</title></svelte:head>
+<svelte:head><title>{ui("nav_scales")} · ostinato</title></svelte:head>
 
-<Shell shell="index" label="Library" title="Scales" line="A scale is a set of notes a piece of music lives in. Here they all start on C so you can compare them; open one to hear it and move it to any key.">
+<Shell shell="index" label={ui("nav_library")} title={ui("nav_scales")} line={ui("scales_intro")}>
 
 <section class="finder" data-plays>
-	<h2>Find a scale</h2>
+	<h2>{ui("scale_find")}</h2>
 	{#if heard.length}
-		<p><strong>{heard.map(pretty).join(" ")}</strong> is in {found.length} scale{found.length === 1 ? "" : "s"}. <button onclick={() => (heard = [])}>Clear</button></p>
+		{@const [before, after] = ui(found.length === 1 ? "scale_found_in_one" : "scale_found_in", { notes: "\u0000", n: found.length }).split("\u0000")}
+		<p>{before}<strong>{heard.map((n) => named(n)).join(" ")}</strong>{after} <button onclick={() => (heard = [])}>{ui("clear")}</button></p>
 		<ul class="chips">
 			{#each found.slice(0, 24) as f}
-				<li><a href={resolve(`/library/scales/${f.scale.id}`) + `?key=${encodeURIComponent(f.root)}`}>{pretty(f.root)} {f.scale.name.toLowerCase()}</a></li>
+				<li lang="en"><a href={resolve(`/library/scales/${f.scale.id}`) + `?key=${encodeURIComponent(f.root)}`}>{named(f.root)} {f.scale.name.toLowerCase()}</a></li>
 			{/each}
 		</ul>
 	{:else}
-		<p>Play a few notes on the keyboard below, a riff you know or a melody, and see which scales hold them all.</p>
+		<p>{ui("scale_find_about")}</p>
 	{/if}
 </section>
 
 {#each FAMILIES as family}
-	<h2>{family}</h2>
-	<ul class="scales">
+	<h2 lang="en">{family}</h2>
+	<ul class="scales" lang="en">
 		{#each SCALES.filter((s) => s.family === family) as s}
 			{@const b = sample(s)}
 			<li>

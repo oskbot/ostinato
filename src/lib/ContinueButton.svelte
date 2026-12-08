@@ -2,16 +2,17 @@
 	import { resolve } from "$app/paths";
 	import { continueStep, tidyTitle } from "#lib/content.js";
 	import { subscribe } from "#lib/store/progress.js";
+	import { ui, pageLang } from "#lib/i18n/index.js";
 
 	/** where a newcomer starts */
-	let { start = "/ex/intro/001-make-a-sound", label = "Start: make a sound" } = $props();
+	let { start = "/ex/intro/001-make-a-sound", label = ui("start_sound") } = $props();
 	let progress = $state(null);
 	$effect(() => subscribe((s) => (progress = s)));
 	const next = $derived(progress && continueStep(progress));
 </script>
 
 {#if next}
-	<a class="start" href={resolve(`/${next.path}`)}><small>Pick up where you left off</small>{tidyTitle(next.title)}</a>
+	<a class="start" href={resolve(`/${next.path}`)} lang={pageLang()}><small>{ui("pick_up")}</small><span lang="en">{tidyTitle(next.title)}</span></a>
 {:else}
-	<a class="start" href={resolve(start)}>{label}</a>
+	<a class="start" href={resolve(start)} lang={pageLang()}>{label}</a>
 {/if}

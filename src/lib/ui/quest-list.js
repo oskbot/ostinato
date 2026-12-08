@@ -1,5 +1,5 @@
 import { hintsOn } from "../store/hints.js";
-import { ui } from "../i18n/index.js";
+import { ui, pageLang } from "../i18n/index.js";
 import { moreMenu } from "./more-menu.js";
 import { MIDI_NOTES } from "../piano/midi-gm.js";
 import { listen, hear, check } from "./quest-match.js";
@@ -269,6 +269,8 @@ export default class QuestList extends HTMLElement {
     // render into our own parts, leaving any <quest-item> children in place
     if (!this.$list) {
       this.$head = document.createElement("header");
+      // the interface in the page's language; the steps themselves are lesson text, English
+      this.$head.lang = pageLang();
       this.$head.innerHTML = `<strong>${this.getAttribute("title") || ui("your_turn")}</strong> <output></output>
         <button type="button" name="back" title="${ui("back_step")}" aria-label="${ui("back_step")}">${icon("undo")}</button>`;
       this.$head.querySelector('[name="back"]').addEventListener("click", () => this.back());
@@ -280,6 +282,7 @@ export default class QuestList extends HTMLElement {
       this.$say = document.createElement("p");
       this.$say.setAttribute("name", "say");
       this.$say.setAttribute("role", "status");
+      this.$say.lang = pageLang();
       this.append(this.$head, this.$list, this.$say);
     }
     // for a beat after a step is done, it stays up instead of the next one

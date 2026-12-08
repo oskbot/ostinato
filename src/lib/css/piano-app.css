@@ -25,6 +25,14 @@ piano-app:not(:defined)::before {
 	content: "";
 	height: calc(2.75rem + 0.4rem);
 }
+/* someone who has said what they play on (html[data-instrument], set before the first
+   paint in app.html), on a page that plays: the keys will open, so their room is there */
+@media not ((orientation: landscape) and (max-height: 500px)) {
+	html[data-instrument] body:has(#content :is(quest-list, jam-band, ear-quiz, scale-view, chord-view, gm-sounds, step-grid, piano-layout, [data-plays])) piano-app:not(:defined)::after {
+		content: "";
+		height: calc(clamp(8rem, 30dvh, 18rem) + 0.25rem);
+	}
+}
 /* the bar keeps one height whatever it shows: 44px taps, one line of notes */
 piano-app > menu {
 	display: flex;
@@ -229,7 +237,7 @@ piano-midi[state="unsupported"] output[name="last"] {
 	display: none;
 }
 piano-midi[pedal] output[name="last"]::after {
-	content: " · pedal";
+	content: " · " attr(data-pedal);
 }
 piano-app select {
 	font: inherit;
@@ -280,8 +288,8 @@ piano-app form[name="settings"] > piano-midi::before {
 	min-width: 7.5rem;
 	opacity: 0.7;
 }
-piano-app form[name="settings"] > piano-audio::before { content: "Sound"; }
-piano-app form[name="settings"] > piano-midi::before { content: "MIDI keyboard"; }
+piano-app form[name="settings"] > piano-audio::before,
+piano-app form[name="settings"] > piano-midi::before { content: attr(data-label); }
 piano-app form[name="settings"] > piano-midi p[name="status"] { flex: 1 1 12rem; }
 /* transposed: the bar says so, a tap opens the settings to change it back */
 piano-app > menu button[name="key"] {

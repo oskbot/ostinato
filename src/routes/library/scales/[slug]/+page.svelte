@@ -4,8 +4,8 @@
 	import { onMount } from "svelte";
 	import { SCALES, ROOTS, scaleById, buildScale, relatives, twins, chordsOf } from "#lib/music/scales.js";
 	import { chordBySlug } from "#lib/music/library.js";
-	import { pretty } from "#lib/music/chords.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
+	import { ui, named } from "#lib/i18n/index.js";
 	import Shell from "#lib/Shell.svelte";
 	let { data } = $props();
 
@@ -27,7 +27,7 @@
 		const c = symbol && chordBySlug(symbol.replace("#", "sharp"));
 		return c && resolve(`/library/chords/${c.slug}`);
 	};
-	const label = (sym) => pretty(sym).replace("b5", "♭5").replace("#5", "♯5");
+	const label = (sym) => named(sym).replace("#5", "♯5");
 	const others = $derived(SCALES.filter((x) => x.family === scale.family));
 	const families = [...new Set(SCALES.map((x) => x.family))];
 	// next and back go round the scales of its family, in this key
@@ -36,43 +36,43 @@
 </script>
 
 <svelte:head>
-	<title>{scale.name} scale · ostinato</title>
-	<meta property="og:title" content="{scale.name} scale" />
+	<title>{ui("scale_title", { name: scale.name })} · ostinato</title>
+	<meta property="og:title" content={ui("scale_title", { name: scale.name })} />
 	<meta name="description" content="{scale.mood}. {scale.about}" />
 	<meta name="ostinato:notes" content={[...buildScale(scale.id, "C").notes, "C"].join(" ")} />
 </svelte:head>
 
-<Shell shell="entry" label="Scale" title="{pretty(root)} {scale.name.toLowerCase()}" line={scale.mood} nextLabel="Other {scale.family.toLowerCase()} scales" railLabel="Scales">
+<Shell shell="entry" label={ui("one_scale")} title="{named(root)} {scale.name.toLowerCase()}" titleLang="en" line={scale.mood} lineLang="en" nextLabel={ui("other_scales")} railLabel={ui("nav_scales")}>
 <scale-view scale={scale.id} {root}></scale-view>
 
-<KeepToggle id="scale:{scale.id}" notes={s.midi} name="{pretty(root)} {scale.name.toLowerCase()}" extra={{ root }} />
+<KeepToggle id="scale:{scale.id}" notes={s.midi} name="{named(root)} {scale.name.toLowerCase()}" extra={{ root }} />
 
 {#key s.sharps.join()}
-	<quest-list title="Your turn">
+	<quest-list title={ui("your_turn")}>
 		<quest-item type="sequence" quest-id="scale-{scale.id}" notes={[...s.sharps, s.sharps[0]].join(" ")}
-			>Play {pretty(root)} {scale.name.toLowerCase()} up: {[...s.notes, s.notes[0]].map(pretty).join(" ")}</quest-item
+			>{ui("quest_scale_up", { scale: `${named(root)} ${scale.name.toLowerCase()}`, notes: [...s.notes, s.notes[0]].map((n) => named(n)).join(" ") })}</quest-item
 		>
 	</quest-list>
 {/key}
 
-<p>{scale.about}</p>
-{#if scale.aka}<p class="aka">Also called {scale.aka.join(", ")}.</p>{/if}
+<p lang="en">{scale.about}</p>
+{#if scale.aka}{@const [before, after] = ui("also_called", { names: "\u0000" }).split("\u0000")}<p class="aka">{before}<span lang="en">{scale.aka.join(", ")}</span>{after}</p>{/if}
 
 
 
 {#if rel.length || same.length}
-	<h2>Same keys, another home</h2>
-	<ul class="chips">
-		{#each same as t}<li><a href={resolve(`/library/scales/${t.id}`) + `?key=${encodeURIComponent(root)}`}>{pretty(root)} {t.name.toLowerCase()}</a></li>{/each}
-		{#each rel as r}<li><a href={resolve(`/library/scales/${r.scale.id}`) + `?key=${encodeURIComponent(r.root)}`}>{pretty(r.root)} {r.scale.name.toLowerCase()}</a></li>{/each}
+	<h2>{ui("same_keys")}</h2>
+	<ul class="chips" lang="en">
+		{#each same as t}<li><a href={resolve(`/library/scales/${t.id}`) + `?key=${encodeURIComponent(root)}`}>{named(root)} {t.name.toLowerCase()}</a></li>{/each}
+		{#each rel as r}<li><a href={resolve(`/library/scales/${r.scale.id}`) + `?key=${encodeURIComponent(r.root)}`}>{named(r.root)} {r.scale.name.toLowerCase()}</a></li>{/each}
 	</ul>
-	<p class="aka">These use exactly the keys of {pretty(root)} {scale.name.toLowerCase()}, starting somewhere else. Hear how the home note changes the mood.</p>
+	<p class="aka">{ui("same_keys_about", { scale: `${named(root)} ${scale.name.toLowerCase()}` })}</p>
 {/if}
 
 {#if triads.length}
 	<details>
-	<summary>Its chords</summary>
-	<p class="aka">Stack every other note of the scale, starting on each note in turn.</p>
+	<summary>{ui("its_chords")}</summary>
+	<p class="aka">{ui("its_chords_about")}</p>
 	<ol class="chords">
 		{#each triads as c, i}
 			<li>
@@ -88,17 +88,17 @@
 
 
 {#snippet next()}
-	{@const after = others[(at + 1) % others.length]}
-	{@const before = others.at(at - 1)}
+	{@const nextScale = others[(at + 1) % others.length]}
+	{@const prevScale = others.at(at - 1)}
 	{#if others.length > 1}
-		<a rel="next" href={keyed(after)}>{after.name} ›</a>
-		<a rel="prev" href={keyed(before)} aria-label={before.name}>‹</a>
+		<a rel="next" href={keyed(nextScale)}><span lang="en">{nextScale.name} ›</span></a>
+		<a rel="prev" href={keyed(prevScale)} aria-label={prevScale.name}>‹</a>
 	{/if}
 {/snippet}
 {#snippet rail()}
 	{#each families as f}
-		<h2>{f}</h2>
-		<ul>
+		<h2 lang="en">{f}</h2>
+		<ul lang="en">
 			{#each SCALES.filter((x) => x.family === f) as x}<li><a href={keyed(x)} aria-current={x === scale ? "page" : undefined}>{x.name}</a></li>{/each}
 		</ul>
 	{/each}

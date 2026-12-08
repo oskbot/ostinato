@@ -13,9 +13,9 @@
 	    {#snippet next()}…{/snippet}   the Next row: next step, or the neighbours of this entry
 	  </Shell>
 
-	  label and title can be snippets too. Places are attributes: data-shell, data-slot.
+	  label and title can be snippets too; titleLang and lineLang mark text that stays in English. Places are attributes: data-shell, data-slot.
 	*/
-	let { shell = "entry", label = "", title = "", line = "", railLabel = "", rail, next, nextLabel = "", children } = $props();
+	let { shell = "entry", label = "", title = "", line = "", titleLang, lineLang, railLabel = "", rail, next, nextLabel = "", children } = $props();
 	let el = $state();
 
 	// the side card and the Next row hold together: each needs to know how tall the other is
@@ -45,9 +45,9 @@
 <article data-shell={shell} bind:this={el}>
 	<header data-slot="head">
 		<p data-slot="label">{#if typeof label === "function"}{@render label()}{:else}{label}{/if}</p>
-		<h1>{#if typeof title === "function"}{@render title()}{:else}{title}{/if}</h1>
+		<h1 lang={titleLang}>{#if typeof title === "function"}{@render title()}{:else}{title}{/if}</h1>
 		<!-- always there, so what follows starts at one height -->
-		<p data-slot="line">{line}</p>
+		<p data-slot="line" lang={lineLang}>{line}</p>
 	</header>
 	{#if shell === "entry"}
 		<!-- an entry's parts are the shell's own grid items, so a quest card among them can go to the side -->

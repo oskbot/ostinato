@@ -12,7 +12,10 @@
   Events out: step:toggle { key, step, on, rows } (rows: the whole new pattern)
   Rows go cymbals on top, kick at the bottom, like on the machines.
 */
-import { LEVELS, drumName, toggleStep, DRUM_NAMES, parseRows, formatRows } from "../music/patterns.js";
+import { LEVELS, drumName as ownName, toggleStep, DRUM_NAMES, parseRows, formatRows } from "../music/patterns.js";
+import { ui } from "../i18n/index.js";
+/* a drummer's name for it in the page's language; the full General MIDI name stays English */
+const drumName = (key) => (ui(`drum_${key}`) === `drum_${key}` ? ownName(key) : ui(`drum_${key}`));
 
 const STYLE = `
 step-grid { display: block; container-type: inline-size; }
@@ -67,7 +70,7 @@ export default class StepGrid extends HTMLElement {
 		const midi = this.getAttribute("labels") === "midi";
 		const keys = Object.keys(rows).map(Number).sort((a, b) => b - a);
 		this.setAttribute("role", "group");
-		this.setAttribute("aria-label", "Drum steps");
+		this.setAttribute("aria-label", ui("drum_steps"));
 		this.innerHTML = keys
 			.map((key) => {
 				const line = rows[key];
@@ -75,7 +78,7 @@ export default class StepGrid extends HTMLElement {
 				const cells = [...line]
 					.map((c, i) => {
 						const on = LEVELS[c] > 0;
-						return `<button name="step" value="${i}" aria-pressed="${on}" ${on ? `level="${c}"` : ""} ${Math.floor(i / 4) % 2 ? "beat-odd" : ""} aria-label="${name}, step ${i + 1}"></button>`;
+						return `<button name="step" value="${i}" aria-pressed="${on}" ${on ? `level="${c}"` : ""} ${Math.floor(i / 4) % 2 ? "beat-odd" : ""} aria-label="${ui("drum_step", { name, n: i + 1 })}"></button>`;
 					})
 					.join("");
 				return `<step-row key="${key}"><b title="${DRUM_NAMES[key] || name} (${key})">${midi ? key : name}</b><step-cells>${cells}</step-cells></step-row>`;

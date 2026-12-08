@@ -8,6 +8,18 @@
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
+		<script>
+			// the language and note names before anything draws (store/lang.js keeps them after);
+			// the page is prerendered in English and hydrates in this language: words change, nothing waits
+			try {
+				var ids = ["en", "de", "fr"], l = localStorage.getItem("ostinato:lang"), n = localStorage.getItem("ostinato:names"), h = document.documentElement;
+				if (ids.indexOf(l) < 0) l = (navigator.languages || [navigator.language]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).filter(function (x) { return ids.indexOf(x) >= 0; })[0] || "en";
+				h.lang = l;
+				h.dataset.names = ["letters", "german", "solfege"].indexOf(n) >= 0 ? n : { en: "letters", de: "german", fr: "solfege" }[l];
+			} catch (e) {}
+		</script>
+		<!-- said what you play on: the dock will open its keys on pages that play (piano-app.css keeps their room) -->
+		<script>try { if (localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
