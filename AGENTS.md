@@ -21,11 +21,8 @@ ln -s ../sctlib-piano/node_modules /home/osk/piano/ostinato-<topic>/node_modules
 
 ## Landing (only when your lead says so)
 
-1. Main checkout clean (`git status`, no `.git/MERGE_HEAD`), then `git merge <topic>` into `jamal-chords`; keep both sides of a conflict.
-2. `npx ava`, then push: `git -c credential.helper= -c credential.helper='!gh auth git-credential' push -q oskbot HEAD:main HEAD:sveltekit`
-3. Build for Pages: `rm -rf build && BASE_PATH=/ostinato npx vite build >/dev/null 2>&1 && ls build/ex.html`
-4. In `/tmp/ghp` (the `gh-pages` branch; check it matches the remote first): `find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +`, `cp -r /home/osk/piano/sctlib-piano/build/. .`, `touch .nojekyll`, `git add -A`, commit as Jamal (`-c user.name=Jamal -c user.email=jamal@radio4000.local`) "Site build of <sha>", push `HEAD:gh-pages` to `https://github.com/oskbot/ostinato.git` with the same credential flags.
-5. Wait ~80 s and check the change live on https://oskbot.github.io/ostinato/ (links must stay inside `/ostinato/`).
+1. In the main checkout, clean and not mid-merge: `git merge <topic>` into `jamal-chords`; keep both sides of a conflict.
+2. `node tools/deploy.mjs "<your thread or name>"`: one deploy at a time (it waits for the lock and says who holds it), runs ava, pushes oskbot `main` and `sveltekit`, builds in its own worktree, pushes `gh-pages` and waits until the live site serves the new sha (`/ostinato/version.txt`). Then look at your change live.
 
 Nothing goes to `origin` (internet4000) or anywhere else.
 
