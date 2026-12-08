@@ -115,7 +115,10 @@ export default class QuestList extends HTMLElement {
   }
 
   set quests(qs) {
-    this._quests = Array.isArray(qs) ? qs : [];
+    clearTimeout(this._beat);
+    this._shown = null;
+    this._state = {};
+    this._quests = Array.isArray(qs) ? qs.map((q) => (q.tokens ? q : this.normalizeQuest(q))) : [];
     this.render();
   }
 
@@ -282,6 +285,8 @@ export default class QuestList extends HTMLElement {
       this.$say.setAttribute("role", "status");
       this.$say.lang = pageLang();
       this.append(this.$head, this.$list, this.$say);
+      const p = this.querySelector("quest-practice");
+      if (p) this.$list.after(p);
     }
     // for a beat after a step is done, it stays up instead of the next one
     const current = this._shown ? this.quests.find((q) => q.id === this._shown) : this.current;

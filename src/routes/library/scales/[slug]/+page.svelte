@@ -39,11 +39,12 @@
 
 <KeepToggle id="scale:{scale.id}" notes={s.midi} name="{named(root)} {scale.name.toLowerCase()}" extra={{ root }} />
 
-{#key s.sharps.join()}
+{#key scale.id}
 	<quest-list title={ui("your_turn")}>
 		<quest-item type="sequence" quest-id="scale-{scale.id}" notes={[...s.sharps, s.sharps[0]].join(" ")}
 			>{ui("quest_scale_up", { scale: `${named(root)} ${scale.name.toLowerCase()}`, notes: [...s.notes, s.notes[0]].map((n) => named(n)).join(" ") })}</quest-item
 		>
+		<quest-practice kind="scale" id={scale.id} {root}></quest-practice>
 	</quest-list>
 {/key}
 

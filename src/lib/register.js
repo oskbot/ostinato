@@ -2,6 +2,7 @@
 // before the page hydrates. quest-list before quest-item, so it hears them.
 import "./piano/index.js";
 import QuestList, { QuestItem } from "./ui/quest-list.js";
+import QuestPractice from "./ui/quest-practice.js";
 import JamBand from "./ui/jam-band.js";
 import ChordView from "./ui/chord-view.js";
 import KeyMap from "./ui/key-map.js";
@@ -25,6 +26,7 @@ import NoteFall from "./ui/note-fall.js";
 const elements = {
 	"quest-list": QuestList,
 	"quest-item": QuestItem,
+	"quest-practice": QuestPractice,
 	"jam-band": JamBand,
 	"checkbox-count": CheckboxCount,
 	"chord-view": ChordView,

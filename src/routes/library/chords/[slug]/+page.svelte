@@ -40,6 +40,7 @@
 				<quest-item type="chord" quest-id="lib-{chord.slug}" notes={chord.sharps.join(" ")} window-ms="1200"
 					>{ui("quest_together", { notes: chord.notes.map((n) => named(n)).join(" ") })}</quest-item
 				>
+				<quest-practice kind="chord" id={kind.id} root={chord.root}></quest-practice>
 			</quest-list>
 		{/key}
 

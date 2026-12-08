@@ -13,9 +13,29 @@
 	let { kind } = $props();
 
 	let root = $state("C");
+	const setKeyUrl = (r) => {
+		const u = new URL(location.href);
+		r === "C" ? u.searchParams.delete("key") : u.searchParams.set("key", r);
+		history.replaceState(history.state, "", u);
+	};
+	const pickRoot = (r) => {
+		root = r;
+		setKeyUrl(r);
+		document.dispatchEvent(new CustomEvent("root:change", { detail: { root: r } }));
+	};
 	onMount(() => {
 		const k = page.url.searchParams.get("key");
 		if (k) root = rootFor(kind, k);
+		const on = (e) => {
+			if (!e.detail?.root) return;
+			const next = rootFor(kind, e.detail.root);
+			if (next !== root) {
+				root = next;
+				setKeyUrl(next);
+			}
+		};
+		document.addEventListener("root:change", on);
+		return () => document.removeEventListener("root:change", on);
 	});
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));
@@ -43,7 +63,7 @@
 	<fieldset>
 		<legend>{ui("key")}</legend>
 		{#each rootsOf(kind) as r}
-			<button type="button" data-ui="box" aria-pressed={r === root} onclick={() => (root = r)}>{named(r)}</button>
+			<button type="button" data-ui="box" aria-pressed={r === root} onclick={() => pickRoot(r)}>{named(r)}</button>
 		{/each}
 	</fieldset>
 
@@ -52,11 +72,12 @@
 		{ui("kind_written", { symbol: kind.symbol ? named(chord.symbol) : `${named(chord.symbol)}, ${ui("kind_letter")}` })}{#if kind.aka.length}, {ui("kind_also", { symbols: kind.aka.map((a) => named(root + a)).join(", ") })}{/if}.
 	</p>
 
-	{#key chord.symbol}
+	{#key kind.id}
 		<quest-list title={ui("your_turn")}>
 			<quest-item type="chord" quest-id="kind-{chord.slug}" notes={chord.sharps.join(" ")} window-ms="1200"
 				>{ui("quest_together", { notes: chord.notes.map((n) => named(n)).join(" ") })}</quest-item
 			>
+			<quest-practice kind="chord" id={kind.id} {root}></quest-practice>
 		</quest-list>
 	{/key}
 

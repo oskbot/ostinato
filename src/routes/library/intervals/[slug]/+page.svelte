@@ -1,19 +1,48 @@
 <script>
 	import { resolve } from "$app/paths";
+	import { page } from "$app/state";
+	import { onMount } from "svelte";
 	import { INTERVALS, intervalById, intervalNotes } from "#lib/music/intervals.js";
+	import { ROOTS } from "#lib/music/scales.js";
+	import { nextFourth } from "#lib/music/practice.js";
 	import { chordBySlug } from "#lib/music/library.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
 	import { ui, named } from "#lib/i18n/index.js";
 	import Shell from "#lib/Shell.svelte";
 	let { data } = $props();
+	let root = $state("C");
+	const setKeyUrl = (r) => {
+		const u = new URL(location.href);
+		r === "C" ? u.searchParams.delete("key") : u.searchParams.set("key", r);
+		history.replaceState(history.state, "", u);
+	};
+	const pickRoot = (r) => {
+		root = r;
+		setKeyUrl(r);
+		document.dispatchEvent(new CustomEvent("root:change", { detail: { root: r } }));
+	};
+	onMount(() => {
+		const k = page.url.searchParams.get("key");
+		if (ROOTS.includes(k)) root = k;
+		const on = (e) => {
+			if (ROOTS.includes(e.detail?.root) && e.detail.root !== root) {
+				root = e.detail.root;
+				setKeyUrl(e.detail.root);
+			}
+		};
+		document.addEventListener("root:change", on);
+		return () => document.removeEventListener("root:change", on);
+	});
 	const iv = $derived(intervalById(data.slug));
-	const n = $derived(intervalNotes(iv));
+	const n = $derived(intervalNotes(iv, root));
 	const i = $derived(INTERVALS.indexOf(iv));
-	// the same distance from another root, so the ear learns the size, not the keys
-	const other = $derived(intervalNotes(iv, "F"));
+	// the same distance from another root (a fourth up), so the ear learns the size, not the keys
+	const otherRoot = $derived(nextFourth(root));
+	const other = $derived(intervalNotes(iv, otherRoot));
 	const chords = $derived((iv.inChords || []).map((s) => chordBySlug(s)).filter(Boolean));
 	const play = (midi, gap) => document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1400 } }));
 	const names = (x) => x.names.map((n) => named(n)).join(" ");
+	const keyed = (x) => resolve(`/library/intervals/${x.id}`) + (root === "C" ? "" : `?key=${encodeURIComponent(root)}`);
 </script>
 
 <svelte:head>
@@ -24,18 +53,25 @@
 </svelte:head>
 
 <Shell shell="entry" label={ui("one_interval")} title={iv.name} titleLang="en" line={iv.mood} lineLang="en" nextLabel={ui("other_intervals")} railLabel={ui("nav_intervals")}>
-	<key-map notes={n.names.join(" ")} marks="from {iv.short}" play="notes"></key-map>
+	<fieldset>
+		<legend>{ui("key")}</legend>
+		{#each ROOTS as r}
+			<button type="button" data-ui="box" aria-pressed={r === root} onclick={() => pickRoot(r)}>{named(r)}</button>
+		{/each}
+	</fieldset>
+	<key-map notes={n.names.join(" ")} marks="from {iv.short}" octaves="2" play="notes"></key-map>
 	<menu class="hear" data-plays>
 		<button type="button" onclick={() => play(n.midi, 450)}>{ui("apart")}</button>
 		<button type="button" onclick={() => play(n.midi, 0)}>{ui("together")}</button>
 	</menu>
 
-	<KeepToggle id="interval:{iv.id}" notes={n.midi} name={iv.name} />
+	<KeepToggle id="interval:{iv.id}" notes={n.midi} name="{named(root)} {iv.name.toLowerCase()}" extra={{ root }} />
 
 	{#key iv.id}
 		<quest-list title={ui("your_turn")}>
-			<quest-item type="sequence" quest-id="iv-{iv.id}-c" notes={n.sharps.join(" ")}>{ui("quest_from_c", { c: named("C"), notes: names(n) })}</quest-item>
-			<quest-item type="sequence" quest-id="iv-{iv.id}-f" notes={other.sharps.join(" ")}>{ui("quest_same_from_f", { f: named("F"), notes: names(other) })}</quest-item>
+			<quest-item type="sequence" quest-id="iv-{iv.id}-root" notes={n.sharps.join(" ")}>{ui("quest_from_c", { c: named(root), notes: names(n) })}</quest-item>
+			<quest-item type="sequence" quest-id="iv-{iv.id}-other" notes={other.sharps.join(" ")}>{ui("quest_same_from_f", { f: named(otherRoot), notes: names(other) })}</quest-item>
+			<quest-practice kind="interval" id={iv.id} {root}></quest-practice>
 		</quest-list>
 	{/key}
 
@@ -49,18 +85,53 @@
 	{/if}
 
 	{#snippet next()}
-		{#if INTERVALS[i + 1]}<a rel="next" href={resolve(`/library/intervals/${INTERVALS[i + 1].id}`)}><span lang="en">{INTERVALS[i + 1].name} ›</span></a>{/if}
-		{#if INTERVALS[i - 1]}<a rel="prev" href={resolve(`/library/intervals/${INTERVALS[i - 1].id}`)} aria-label={INTERVALS[i - 1].name}>‹</a>{/if}
+		{#if INTERVALS[i + 1]}<a rel="next" href={keyed(INTERVALS[i + 1])}><span lang="en">{INTERVALS[i + 1].name} ›</span></a>{/if}
+		{#if INTERVALS[i - 1]}<a rel="prev" href={keyed(INTERVALS[i - 1])} aria-label={INTERVALS[i - 1].name}>‹</a>{/if}
 	{/snippet}
 	{#snippet rail()}
 		<h2>{ui("nav_intervals")}</h2>
 		<ul lang="en">
-			{#each INTERVALS as x}<li><a href={resolve(`/library/intervals/${x.id}`)} aria-current={x === iv ? "page" : undefined}>{x.name}</a></li>{/each}
+			{#each INTERVALS as x}<li><a href={keyed(x)} aria-current={x === iv ? "page" : undefined}>{x.name}</a></li>{/each}
 		</ul>
 	{/snippet}
 </Shell>
 
 <style>
+	fieldset {
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		min-inline-size: 0;
+		gap: 0.35rem;
+		padding: 0;
+		margin: 0.4rem 0 0.8rem;
+		border: 0;
+	}
+	@media (min-width: 40rem) {
+		fieldset {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+		}
+	}
+	legend {
+		padding: 0;
+		margin-bottom: 0.3rem;
+		font-size: 0.8rem;
+		color: var(--color-text-info);
+	}
+	fieldset button {
+		min-width: 0;
+		min-height: 2.75rem;
+		border: 0;
+		border-radius: 99rem;
+		background: var(--color-bg-2);
+		font: inherit;
+		font-weight: 600;
+		color: inherit;
+		cursor: pointer;
+	}
+	fieldset button[aria-pressed="true"] {
+		background: var(--color-text);
+		color: var(--color-bg);
+	}
 	.hear {
 		display: flex;
 		gap: 0.5rem;

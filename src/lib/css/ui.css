@@ -664,7 +664,8 @@ keep-list > section > p[name="empty"] { margin: 0.4rem; }
 keep-list > section > p[name="empty"]:empty { display: none; }
 /* heard, not seen */
 keep-list > p[name="say"],
-scale-chords > p[name="say"] {
+scale-chords > p[name="say"],
+quest-practice > p[name="say"] {
 	position: fixed;
 	width: 1px;
 	height: 1px;
@@ -672,6 +673,97 @@ scale-chords > p[name="say"] {
 	clip-path: inset(50%);
 	white-space: nowrap;
 	margin: 0;
+}
+
+/* <quest-practice>: post-completion bar inside <quest-list>.
+   Always reserves its bar height so completing never shifts the card or Next row */
+quest-practice {
+	display: block;
+	margin-top: 0.5rem;
+	min-height: 2.75rem;
+}
+quest-practice > footer[name="bar"] {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.35rem;
+	min-height: 2.75rem;
+	visibility: hidden;
+	pointer-events: none;
+}
+quest-practice[ready] > footer[name="bar"] {
+	visibility: visible;
+	pointer-events: auto;
+}
+quest-practice > footer[name="bar"] button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	min-height: 2.75rem;
+	padding: 0 0.4rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-bg-2);
+	color: inherit;
+	font: inherit;
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+quest-practice > footer[name="bar"] button[name="loop"][aria-pressed="true"] {
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+quest-practice > [name="ring"] {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	margin-bottom: 0.5rem;
+}
+quest-practice > [name="ring"][hidden] {
+	display: none;
+}
+quest-practice [name="ring-text"] {
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--color-text-info);
+}
+quest-practice ol[name="dots"] {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+quest-practice ol[name="dots"] li {
+	width: 0.85rem;
+	height: 0.85rem;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	flex: none;
+	font-size: 0.6rem;
+	line-height: 1;
+}
+quest-practice ol[name="dots"] li[data-state="todo"] {
+	border: 1.5px dashed var(--color-text-info);
+}
+quest-practice ol[name="dots"] li[data-state="now"] {
+	border: 2px solid var(--color-text);
+	background: var(--color-hint);
+	transform: scale(1.2);
+}
+quest-practice ol[name="dots"] li[data-state="done"] {
+	background: var(--color-done);
+	color: white;
+}
+quest-practice ol[name="dots"] li[data-state="done"]::before {
+	content: "✓";
+	font-weight: 700;
 }
 
 /* <scale-chords>: chords built on each degree of a scale.

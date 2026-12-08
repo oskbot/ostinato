@@ -2,6 +2,7 @@
    white, counted from one to the next). Every chord and scale is made of them.
    Pure data; the pages, cards and previews are built from it. */
 import { NAMES } from "./chords.js";
+import { pcOf } from "./scales.js";
 
 export const INTERVALS = [
 	{ id: "minor-2nd", semis: 1, name: "Minor 2nd", short: "♭2", mood: "tense, rubbing", about: "The very next key. Played together the two notes rub; one after the other they creep, like the shark music in Jaws.", song: "Jaws theme" },
@@ -23,9 +24,9 @@ export const intervalBySemis = (n) => INTERVALS.find((i) => i.semis === n);
 /* the two notes, from a root: names and midi (root at middle C by default) */
 const FLATS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 export const intervalNotes = (iv, root = "C", from = 60) => {
-	const r = NAMES.indexOf(root);
+	const r = pcOf(root);
 	const pc = (r + iv.semis) % 12;
 	// flat names read the way the interval is called (minor 3rd from C is E♭); sharps for the quests
 	const top = iv.semis === 6 ? NAMES[pc] : FLATS[pc];
-	return { names: [root, top], sharps: [root, NAMES[pc]], midi: [from + r, from + r + iv.semis] };
+	return { names: [root, top], sharps: [NAMES[r], NAMES[pc]], midi: [from + r, from + r + iv.semis] };
 };
