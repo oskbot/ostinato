@@ -9,7 +9,7 @@ Never edit the main checkout (`/home/osk/piano/sctlib-piano`, branch `jamal-chor
 ## Checking your work
 
 - `npx ava` and `npx vite build` must pass.
-- `npm run preview` serves your `build/` fresh from disk on your branch's own port and prints the URL; `npm run preview -- stop` when you're done. Not `vite preview`: it serves a stale build.
+- `node /home/osk/piano/sctlib-piano/tools/preview.mjs` serves the `build/` of the checkout you're in, fresh from disk, on your branch's own port, and prints its `127.0.0.1` URL; add `stop` when you're done. It works from any branch (on an older one `npm run preview` is still a stale `vite preview`). Never write your own restart.
 - `node tools/check.mjs <url> "<js body>" [shot.png]` (or a `.js` file as the body): run JS in headless Chrome, screenshot. Size, mobile, taps and real key presses are in the file's header.
 - `node tools/sweep.mjs <url> changed 320,390` while working: sideways scroll, overflow, small taps on the pages you touched. `-` instead of `changed` sweeps every page (about a minute); do that once before you report.
 - Screenshots go in `/home/osk/piano/shots/<topic>/`.

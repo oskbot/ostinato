@@ -4,7 +4,7 @@
    meaning alone: done has a ✓, the current step a ▸, wrong says so. */
 :root,
 :host {
-	--font-size: 18px;
+	--font-size: 18px; /* the root size: 1rem is 18px here, so a 30rem breakpoint is 540px */
 	--font-size-info: 0.7rem;
 	--size: 1.5em;
 	--radius: 0.6rem;

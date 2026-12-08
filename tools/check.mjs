@@ -4,8 +4,8 @@
 // Env, all optional, applied in this order after the page loads (2.5 s):
 //   SIZE=390x844   viewport (default 1000x1400; MOBILE=1 alone gives 390x844 and mobile emulation)
 //   VIEWPORT=1     screenshot only the viewport, not the full page
-//   TOUCH='[[x,y]]' tap with touch points
-//   PRE='js'       run this first (say, focus a field or open a dialog)
+//   PRE='js'       setup, run first (say, open a dialog), so a tap or key can follow it
+//   TOUCH='[[x,y]]' or '["css selector"]' one tap: touch points, or the middle of an element
 //   KEYS='["q","Control+k","Meta+k","Alt+s","Escape"]' real key presses through Chrome's input
 //                  pipeline: a plain letter types into a focused field or plays the piano;
 //                  modifiers Control (or Ctrl), Meta (or Cmd), Alt, Shift.
@@ -14,7 +14,8 @@
 import fs from "node:fs";
 import { chrome } from "./chrome.mjs";
 
-const [url, body, shot] = process.argv.slice(2);
+const [given, body, shot] = process.argv.slice(2);
+const url = given.replace("//localhost", "//127.0.0.1"); // as the preview prints it: localhost may be IPv6
 const expr = /\.m?js$/.test(body) && fs.existsSync(body) ? fs.readFileSync(body, "utf8") : body;
 const MOBILE = !!process.env.MOBILE;
 const [W, H] = process.env.SIZE ? process.env.SIZE.split("x").map(Number) : MOBILE ? [390, 844] : [1000, 1400];
@@ -32,16 +33,21 @@ try {
 	await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: MOBILE });
 	await send("Page.navigate", { url });
 	await sleep(2500);
+	if (process.env.PRE) await send("Runtime.evaluate", { expression: `(async () => { ${process.env.PRE} })()`, awaitPromise: true });
 	if (process.env.TOUCH) {
 		await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-		const points = JSON.parse(process.env.TOUCH).map(([x, y], i) => ({ x, y, id: i }));
+		const at = async (p) => {
+			if (typeof p !== "string") return p;
+			const e = `(() => { const r = document.querySelector(${JSON.stringify(p)})?.getBoundingClientRect(); return r && [r.x + r.width / 2, r.y + r.height / 2]; })()`;
+			return (await send("Runtime.evaluate", { expression: e, returnByValue: true })).result?.result?.value || [0, 0];
+		};
+		const points = (await Promise.all(JSON.parse(process.env.TOUCH).map(at))).map(([x, y], i) => ({ x, y, id: i }));
 		await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points });
 		await sleep(150);
 		await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 		await sleep(200);
 	}
 	// KEYS='["q","Alt+s","Escape"]': real key presses, before the script runs
-	if (process.env.PRE) await send("Runtime.evaluate", { expression: `(async () => { ${process.env.PRE} })()`, awaitPromise: true });
 	for (const combo of JSON.parse(process.env.KEYS || "[]")) {
 		const parts = combo.split("+");
 		const key = parts.pop();

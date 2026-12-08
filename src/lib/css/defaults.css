@@ -191,6 +191,7 @@ body > div {
 	overscroll-behavior: contain;
 	max-width: none;
 	margin: 0;
+	/* #content is the scroller: a sticky child's top/bottom count from inside this padding */
 	padding: 1rem var(--band-pad-x) var(--band-pad-bottom);
 }
 

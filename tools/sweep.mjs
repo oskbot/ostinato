@@ -10,8 +10,11 @@
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { chrome } from "./chrome.mjs";
-const [base, which = "-", widths = "320,360,390,430"] = process.argv.slice(2);
-const repo = new URL("..", import.meta.url).pathname;
+const [given, which = "-", widths = "320,360,390,430"] = process.argv.slice(2);
+// the same address the preview prints: localhost may resolve to IPv6, where nothing listens
+const base = given.replace("//localhost", "//127.0.0.1");
+// the checkout you're in, even when its own tools/ are older
+const repo = (() => { try { return execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim() + "/"; } catch { return new URL("..", import.meta.url).pathname; } })();
 const all = () => fs.globSync("**/*.html", { cwd: repo + "build" }).map((f) => f.replace(/\.html$/, "").replace(/(^|\/)index$/, "")).sort();
 const changed = () => {
 	const git = (...a) => execFileSync("git", a, { cwd: repo, encoding: "utf8" }).trim();
