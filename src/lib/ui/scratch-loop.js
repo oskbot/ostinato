@@ -30,16 +30,18 @@ const OWNER = "scratch-loop";
 const FLOW_QUIET = 1200; // ?flow=1: the quiet after a phrase before it answers
 const FLOW_MIN = 3; // notes in a phrase
 const FLOW_LETGO = 2; // passes you don't play in before it lets go
+const FLOW_LONG = 12000; // a phrase longer than this isn't answered
 const FLOW_LETGO_MS = 5000; // and at least this long, so a short loop doesn't drop you mid-thought
 const FLOW_STYLE = `
-flow-strip { display: flex; align-items: center; gap: 0.5rem; height: 44px; flex: none; visibility: hidden; opacity: 0; transition: opacity 0.2s; }
+flow-strip { position: absolute; z-index: 2; top: 0; left: 0; right: 52px; display: flex; align-items: center; gap: 0.5rem; height: 44px; flex: none; visibility: hidden; opacity: 0; transition: opacity 0.2s; }
 flow-strip[playing] { visibility: visible; opacity: 1; }
 flow-strip [name="span"] { position: relative; flex: 1; height: 38px; border-radius: 6px; background: color-mix(in srgb, var(--color-hint-deep, #e9a90f) 14%, transparent); overflow: hidden; }
 flow-strip [name="span"] b { position: absolute; height: 4px; border-radius: 2px; background: var(--color-text, #222); }
 flow-strip [name="span"] b[layer] { background: var(--color-hint-deep, #e9a90f); }
 flow-strip [name="head"] { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-accent, teal); }
-flow-strip [name="what"] { font-size: 0.85rem; white-space: nowrap; color: var(--color-text-info, gray); }
-flow-strip button { height: 44px; display: inline-flex; align-items: center; gap: 0.25rem; }
+flow-strip [name="what"] { position: absolute; left: 0.3rem; top: 100%; font-size: 0.8rem; white-space: nowrap; color: var(--color-text-info, gray); }
+flow-strip button { height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; }
+@media (max-width: 24rem) { flow-strip button { padding: 0; } flow-strip button > span { display: none; } }
 @media (prefers-reduced-motion: reduce) { flow-strip { transition: none; } }
 `;
 const LOOP_SHOWN = 120000; // its notes land in the scratch for 2 minutes from each start, as the dock's loop does (store/recordings.js)
@@ -52,6 +54,7 @@ export default class ScratchLoop extends HTMLElement {
 		const id = `scratch-loop-${++n}`;
 		this.innerHTML = `<button type="button" name="loop" aria-pressed="false" aria-expanded="false" popovertarget="${id}">${icon("repeat")}</button>
 			<section id="${id}" popover="manual">
+				<button type="button" name="stop">${icon("stop")} ${ui("loop_stop")}</button>
 				${["from", "to"].map((end) => {
 					const what = ui(end === "from" ? "loop_start" : "loop_end");
 					return `<div role="group" name="${end}" aria-label="${what}"><span aria-hidden="true">${what}</span><button type="button" name="${end}-" aria-label="${ui("loop_earlier", { what })}">${icon("left")}</button><output aria-live="polite"></output><button type="button" name="${end}+" aria-label="${ui("loop_later", { what })}">${icon("right")}</button></div>`;
@@ -67,14 +70,16 @@ export default class ScratchLoop extends HTMLElement {
 		this.$pop = this.querySelector("section");
 		this.$said = this.querySelector('[name="said"]');
 		// the button starts the loop; only while it loops does it open the popover
+		// with ?flow=1 it answers by itself, and the button is only its hush
 		this.$b.addEventListener("click", (e) => {
-			if (this.playing) return; // popovertarget toggles it
+			if (this.playing && !this.flow) return; // popovertarget toggles it
 			e.preventDefault();
+			if (this.flow) return this.stop();
 			this.start();
 		});
 		this.$pop.addEventListener("beforetoggle", (e) => {
 			const open = e.newState === "open";
-			if (open && !this.playing) return e.preventDefault?.();
+			if (open && (!this.playing || this.flow)) return e.preventDefault?.();
 			this.$b.setAttribute("aria-expanded", String(open));
 			if (!open) return;
 			const r = this.$b.getBoundingClientRect();
@@ -98,6 +103,7 @@ export default class ScratchLoop extends HTMLElement {
 				m.hidden = !m.hidden;
 				return b.setAttribute("aria-expanded", String(!m.hidden));
 			}
+			if (b.name === "stop") return this.stop();
 			if (b.name === "share") return this.share();
 			if (b.name === "midi") return this.saveMidi();
 			if (b.name === "audio") return this.saveAudio();
@@ -143,6 +149,16 @@ export default class ScratchLoop extends HTMLElement {
 		if (!this.$b) return;
 		const loop = loopOf(current());
 		this.toggleAttribute("playing", !!this.playing);
+		// there once there's a phrase to loop; with ?flow=1 only while it answers (as its stop)
+		this.toggleAttribute("ready", !!this.playing || (!this.flow && this.own.length >= FLOW_MIN));
+		if (this.flow) {
+			this.$b.innerHTML = icon(this.playing ? "stop" : "repeat");
+			this.$b.removeAttribute("aria-pressed");
+			this.$b.removeAttribute("aria-expanded");
+			this.$b.setAttribute("aria-label", ui("loop_stop"));
+			this.$b.title = ui("loop_stop");
+			return;
+		}
 		this.$b.setAttribute("aria-pressed", String(!!this.playing));
 		const s = this.playing ? ui("loop_edit", { name: this.label(this.loop) }) : loop ? ui("loop_name", { name: this.label(loop) }) : ui("loop_last_phrase");
 		this.$b.setAttribute("aria-label", s);
@@ -395,13 +411,14 @@ export default class ScratchLoop extends HTMLElement {
 		if (!document.getElementById("flow-strip-style"))
 			document.head.append(Object.assign(document.createElement("style"), { id: "flow-strip-style", textContent: FLOW_STYLE }));
 		this.$strip = document.createElement("flow-strip");
-		this.$strip.innerHTML = `<div name="span" aria-hidden="true"><i name="head"></i></div><span name="what" role="status"></span><button type="button" name="undo" hidden>${icon("undo")}<span>${ui("sketch_undo")}</span></button>`;
-		this.closest("note-scratch")?.querySelector('[name="head"]')?.after(this.$strip);
+		this.$strip.innerHTML = `<div name="span" aria-hidden="true"><i name="head"></i></div><span name="what" role="status"></span><button type="button" name="undo" aria-label="${ui("flow_undo")}" title="${ui("flow_undo")}" hidden>${icon("undo")}<span>${ui("sketch_undo")}</span></button>`;
+		document.querySelector("note-scratch:not([saved])")?.querySelector('[name="head"]')?.after(this.$strip);
 		this.$strip.querySelector('[name="undo"]').addEventListener("click", () => {
 			const last = layersOf(current(), this.loop?.id).at(-1);
 			if (last && removeLayer(last.id)) (this.schedule(), this.flowDraw());
 		});
 		this._unF = subscribe(() => this.flowListen());
+		this.show();
 	}
 	/* after your last note lets go, wait a beat of quiet, then answer */
 	flowListen() {
@@ -414,12 +431,18 @@ export default class ScratchLoop extends HTMLElement {
 	flowAnswer() {
 		const doc = current();
 		if (this.playing || !doc) return;
-		const p = phraseOf(this.own, performance.now() - doc.origin).filter((n) => n.on > this._flowFrom);
+		// the phrase: since the last quiet as long as the one that brought us here
+		const p = phraseOf(this.own.filter((n) => n.on > this._flowFrom), performance.now() - doc.origin, FLOW_QUIET);
 		// a few notes over a second or more: a phrase (a stray key or two stays silence)
 		if (p.length < FLOW_MIN || p.at(-1).on - p[0].on < 600) return;
+		// too long to be a loop; uneven is fine: a free loop keeps your timing, rubato and all
+		if (p.at(-1).on - p[0].on > FLOW_LONG) return;
+		// the band (or a lesson) keeps the clock: no answer over it
+		if (transport.running && transport.owner != null && transport.owner !== OWNER) return;
 		this._passAt = null;
 		this._silent = 0;
 		this._quietFrom = null;
+		this._solo = null;
 		this.play(this.make(p[0].on, p.at(-1).on));
 		this.flowDraw();
 	}
@@ -438,6 +461,7 @@ export default class ScratchLoop extends HTMLElement {
 		const period = to - from;
 		const own = this.own.filter((n) => n.on >= f && n.on < f + period).map((n) => ({ ...n, off: n.off ?? performance.now() - doc.origin }));
 		if (!own.length) {
+			this._solo = null; // a pass sat out: the next one you play in is a new layer
 			this._quietFrom ??= from;
 			if (++this._silent >= FLOW_LETGO && to - this._quietFrom >= FLOW_LETGO_MS) this.stop();
 			return;
@@ -445,8 +469,12 @@ export default class ScratchLoop extends HTMLElement {
 		this._silent = 0;
 		this._quietFrom = null;
 		const clip = { id: Date.now().toString(36), kind: "layer", of: this.loop.id, ...layerClip(own, { from: f, period, pass0: f, loop: this.loop }) };
-		const n = layersOf(doc, this.loop.id).length + 1;
-		addLayer({ id: "layer-" + clip.id, name: ui("layer_name", { n }), program: this.program, clip });
+		// back-to-back passes are one solo: its latest pass replaces the layer it started
+		const was = this._solo && removeLayer(this._solo.id);
+		const id = was ? this._solo.id : "layer-" + clip.id;
+		const name = was ? this._solo.name : ui("layer_name", { n: layersOf(doc, this.loop.id).length + 1 });
+		addLayer({ id, name, program: this.program, clip });
+		this._solo = { id, name };
 		this.schedule();
 		this.flowDraw();
 	}
@@ -470,7 +498,8 @@ export default class ScratchLoop extends HTMLElement {
 		if (!on) return void (what.textContent = "");
 		const beats = Math.round(this.total / transport.stepsPerBeat);
 		const bars = beats / (transport.beats || 4);
-		what.textContent = `${Number.isInteger(bars) ? `${bars} ${bars === 1 ? "bar" : "bars"}` : `${beats} beats`}${layers.length ? ` · ${layers.length} ${layers.length === 1 ? "layer" : "layers"}` : ""}`;
+		const len = Number.isInteger(bars) ? ui(bars === 1 ? "flow_bar" : "flow_bars", { n: bars }) : ui(beats === 1 ? "flow_beat" : "flow_beats", { n: beats });
+		what.textContent = layers.length ? `${len} · ${ui(layers.length === 1 ? "flow_layer" : "flow_layers", { n: layers.length })}` : len;
 		const rows = [effective(this.loop), ...layers.map((t) => effective(t.clips[0]))].slice(0, 6);
 		const L = this.loop.free?.len || 1;
 		rows.forEach((c, r) => {

@@ -3,7 +3,11 @@ title: "<scratch-loop>"
 description: "Home's ↻: loop a phrase of the scratch at once, keep it, share it."
 ---
 
-On [home](/docs/components/note-scratch), beside the view button, once the scratch has a note of yours. A tap loops the last phrase you played (your own notes; a 4 s silence ends a phrase) at once on the shared transport, and keeps it in the recording, track 1's `clips` (see [your data](/docs/data)).
+In the site's top bar, in its loop slot, while [home](/docs/components/note-scratch) (or a studio step with it) is on the page, once the scratch has a phrase of yours (3 notes). While it loops, its popover starts with Stop loop (the piano bar has no stop of its own on this site; the top bar's loop slot is the stop for any loop).
+
+With `?flow=1` on home (a prototype) it answers by itself: play a phrase and stop, and after 1.2 s of quiet it loops that phrase (3 notes or more, over 0.6 s to 12 s; not while the band or a lesson keeps the clock). A pass you play in becomes a layer; back-to-back passes are one solo, the latest pass replacing the layer it started, and after a pass you sat out the next one adds a layer. Two passes you sit out (5 s or more) and it lets go. A strip over the canvas shows the loop's span, its playhead and its layers stacked, its length ("2 bars · 1 layer") and Undo for the last layer; the button is then only the stop, and a phrase it stopped on isn't answered again.
+
+Otherwise a tap loops the last phrase you played (your own notes; a 4 s silence ends a phrase) at once on the shared transport, and keeps it in the recording, track 1's `clips` (see [your data](/docs/data)).
 
 - **Off the click** (as most playing at home is), the loop is the phrase as you played it: free timing, from its first onset to the end of its last note. The tempo is set so the loop is whole beats, and every note sounds at its own time. The grid version is kept beside it.
 - **On the click**, the notes snap to the click's own grid, sixteenths from its downbeat, and that is what loops.
