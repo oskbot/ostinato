@@ -42,6 +42,7 @@ Every part of ostinato is a custom HTML element: attributes in, DOM events out, 
 - [`<link-preview>`](/docs/components/link-preview): cards for links in text
 - [`<key-shortcuts>`](/docs/components/key-shortcuts): the page's accesskey shortcuts
 - [`<note-scratch>`](/docs/components/note-scratch): Home's workspace, play and keep the last phrase
+- [`<recording-list>`](/docs/components/recording-list): Projects and scratches, everything you played
 - [`<favourites-list>`](/docs/components/favourites-list): everything you kept, newest first
 - [`<progress-view>`](/docs/components/progress-view): steps done and what you've found
 - [`<lesson-list>`](/docs/components/lesson-list): the path, by stage

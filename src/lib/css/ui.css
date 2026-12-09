@@ -939,13 +939,13 @@ scale-chords menu button[name="practise"][aria-pressed="true"] {
 	color: #000;
 }
 
-/* <note-scratch>: Home's workspace. One quiet line, then the notes down to
-   the keys; + Sketch floats over the notes' top edge, so nothing moves as
-   you play. [data-slot="tool"] already fills the whole page for it (shells.css),
-   so the only room worth reserving before it's defined is the line itself. */
+/* <note-scratch>: Home is a scratch. Two fixed lines (which scratch and how
+   much, with the way to all of them; how to show the notes, and Edit in
+   Sketchpad), then the notes down to the keys. Every line keeps its height
+   from the first paint, so nothing moves as you play. */
 note-scratch:not(:defined) {
 	display: block;
-	height: 2.75rem;
+	height: 5.5rem;
 }
 note-scratch {
 	position: relative;
@@ -953,7 +953,7 @@ note-scratch {
 	flex-direction: column;
 	min-height: 0;
 }
-note-scratch > [name="line"] {
+note-scratch > :is([name="line"], [name="tools"]) {
 	display: flex;
 	gap: 0.5rem 1rem;
 	align-items: center;
@@ -962,76 +962,95 @@ note-scratch > [name="line"] {
 	flex: none;
 	min-width: 0;
 }
-note-scratch nav {
+note-scratch [name="what"] {
 	display: flex;
-	gap: 1rem;
 	min-width: 0;
-}
-note-scratch nav a {
-	display: inline-flex;
-	align-items: center;
-	min-height: 2.75rem;
-	min-width: 0;
+	overflow: hidden;
 	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--color-text-info);
+	font-variant-numeric: tabular-nums;
+	font-size: 0.9rem;
+}
+note-scratch [name="what"] span:first-child {
+	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-note-scratch nav a[name="continue"] {
+note-scratch [name="what"] span:last-child {
+	flex: none;
+	white-space: pre;
+}
+note-scratch a[name="all"] {
+	flex: none;
+	font-size: 0.9rem;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
 	font-weight: 600;
 }
-note-scratch nav,
-note-scratch nav a:last-child {
-	flex: none;
+note-scratch [name="views"] {
+	display: flex;
+	min-width: 0;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	overflow: hidden;
 }
-note-scratch > [name="line"] button {
+note-scratch [name="views"] button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.75rem;
+	min-height: 2.6rem;
+	padding: 0 0.6rem;
+	border: 0;
+	border-inline-start: 1px solid var(--color-border);
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: 0.9rem;
+	white-space: nowrap;
+}
+note-scratch [name="views"] button:first-child {
+	border-inline-start: 0;
+}
+note-scratch [name="views"] button[aria-pressed="true"] {
+	background: var(--color-accent);
+	color: var(--color-on-accent, white);
+}
+note-scratch [name="tools"] > button {
+	flex: none;
+	min-height: 2.75rem;
+	padding: 0 1rem;
 	background: var(--color-surface);
 	color: inherit;
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
+	font: inherit;
 }
-note-scratch > [name="line"] button:disabled {
+note-scratch [name="tools"] > button:disabled {
 	visibility: hidden;
 }
-note-scratch > [name="line"] > a {
-	display: inline-flex;
-	align-items: center;
-}
-note-scratch > [name="line"] :is(button, a[name="open"]) {
-	flex: none;
-	min-height: 2.75rem;
-	padding: 0 1rem;
-}
+/* a phone: the views take the line; Edit in Sketchpad floats over the notes' top edge */
 @media (max-width: 35rem) {
-	note-scratch > [name="line"] {
-		gap: 0;
+	note-scratch [name="views"] {
+		flex: 1 1 auto;
 	}
-	note-scratch nav {
-		width: 100%;
-		gap: 0.6rem;
-		justify-content: space-between;
+	note-scratch [name="views"] button {
+		flex: 1 1 auto;
+		padding: 0 0.3rem;
 	}
-	note-scratch nav a {
-		font-size: 0.9rem;
-	}
-	note-scratch > [name="line"] :is(button, a[name="open"]) {
+	note-scratch [name="tools"] > button {
 		position: absolute;
-		top: 3rem;
+		top: 6rem;
 		right: 0;
 		z-index: 1;
-	}
-	note-scratch > [name="line"] a[name="open"] {
-		padding: 0;
-		font-size: 0.9rem;
-	}
-	note-scratch output {
-		max-width: 46%;
-		white-space: normal;
 	}
 }
 note-scratch output {
 	position: absolute;
 	z-index: 1;
-	top: 2.9rem;
+	top: 5.7rem;
 	left: 0;
 	right: 0;
 	overflow: hidden;
@@ -1040,10 +1059,147 @@ note-scratch output {
 	font-size: 0.85rem;
 	color: var(--color-text-info);
 }
+/* said once to screen readers ("recording"), not shown: the notes rising show it */
+note-scratch p[name="said"] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
 note-scratch note-fall {
 	flex: 1 1 0;
 	margin-inline: calc(-1 * var(--band-pad-x, 1rem));
 	margin-bottom: -0.75rem;
+}
+note-scratch note-fall[hidden] {
+	display: block;
+	visibility: hidden;
+	flex: 0 0 0;
+}
+/* the last phrase written down: a bar of it, under the floating Edit button */
+note-scratch note-view {
+	flex: 1 1 0;
+	min-height: 0;
+	padding-top: 3.5rem;
+	font-size: 1.6rem;
+	overflow: hidden;
+}
+note-scratch note-view[hidden] {
+	display: none;
+}
+note-scratch note-view svg {
+	max-width: 36rem;
+	margin-inline: auto;
+}
+
+/* <recording-list>: Projects and scratches. Before its JS runs, the intro it
+   starts with, so the list fills in below it and nothing above moves */
+recording-list:not(:defined)::before {
+	content: "Everything you play is saved here, on this device: a new scratch each time you open the app. Name one to make it a project. Nothing is deleted unless you delete it.";
+	display: block;
+	margin: 0 0 1em;
+}
+html[lang="de"] recording-list:not(:defined)::before {
+	content: "Alles, was du spielst, wird hier gespeichert, auf diesem Gerät: ein neuer Entwurf, jedes Mal wenn du die App öffnest. Gib einem einen Namen, dann ist er ein Projekt. Gelöscht wird nur, was du löschst.";
+}
+html[lang="fr"] recording-list:not(:defined)::before {
+	content: "Tout ce que tu joues est gardé ici, sur cet appareil : un nouveau brouillon chaque fois que tu ouvres l'appli. Donne-lui un nom pour en faire un projet. Rien n'est supprimé sauf si tu le supprimes.";
+}
+recording-list {
+	display: flow-root;
+}
+recording-list p[name="intro"] {
+	margin: 0 0 1em;
+}
+recording-list ul {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0;
+	list-style: none;
+}
+recording-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0 0.5rem;
+	padding: 0.4rem 0;
+	border-bottom: 1px solid var(--color-border);
+}
+recording-list li > :is(a[name="open"], form) {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 3.25rem;
+}
+recording-list a[name="open"] {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	color: inherit;
+	text-decoration: none;
+}
+recording-list a[name="open"] strong {
+	overflow-wrap: anywhere;
+}
+recording-list small {
+	color: var(--color-text-info);
+	font-variant-numeric: tabular-nums;
+}
+recording-list form {
+	display: flex;
+	gap: 0.4rem;
+	align-items: center;
+}
+recording-list input {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 2.75rem;
+	font: inherit;
+}
+recording-list span[name="sketches"] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.8rem;
+	order: 3;
+	flex-basis: 100%;
+}
+recording-list span[name="sketches"] a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+}
+recording-list span[name="tools"] {
+	display: flex;
+	flex: none;
+}
+recording-list :is(span[name="tools"], form, p[name="said"]) button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+recording-list :is(form, p[name="said"]) button {
+	border: 1px solid var(--color-border);
+	padding: 0 0.8rem;
+}
+recording-list span[name="tools"] button:is(:hover, :focus-visible) {
+	background: var(--color-bg-2);
+}
+recording-list p[name="said"] {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 0;
 }
 
 /* before its JS runs: the same two lines a fresh visitor sees once it has (the

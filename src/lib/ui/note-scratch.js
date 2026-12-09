@@ -1,71 +1,132 @@
 import { resolve } from "$app/paths";
-import { subscribe as progressOf } from "../store/progress.js";
-import { subscribe as recordingOf, phrase } from "../store/recordings.js";
-import { continueStep, tidyTitle } from "../content.js";
-import { quantise } from "../music/clip.js";
+import { goto } from "$app/navigation";
+import { subscribe as recordingOf, phrase, phraseOf, addClip, get, summary } from "../store/recordings.js";
+import { notation, setNotation, VIEWS } from "../store/notation.js";
+import { quantise, encode, tidy, MAX_BARS } from "../music/clip.js";
 import { appendToSketch } from "../favourite.js";
+import { icon } from "./icons.js";
 import { ui, pageLang } from "../i18n/index.js";
+import { recordingName, duration } from "./recording-list.js";
+import "./note-view.js";
 
 /*
   <note-scratch data-slot="tool"></note-scratch>
-  Home's workspace: the piano open, what you play rising above the keys
-  (this session's recording) as falling... rising notes, one quiet line into
-  learning (pick up your lesson, or start one), and + Sketch to keep the
-  last phrase you played. No attributes; it reads the progress and
-  recording stores itself.
+  Home is a scratch: everything you play here is this opening's recording,
+  saved on this device as you play (store/recordings.js). One line says
+  which scratch and how much, and leads to all of them (Projects and
+  scratches). Under it, how to show the notes: falling (rising from the
+  keys) or the app-wide notation (names, chords, staff, MIDI: the last
+  phrase, a bar of it). Edit in Sketchpad takes the last phrase there, on
+  the grid; it never says no (a full sketch is kept with this recording and
+  the phrase starts a new one).
+  With ?r=<id> in the address it shows that saved recording instead, with
+  Play (it replays on the keys, in the time you played it).
+  No attributes. Screen readers hear "recording" once, when the first note
+  starts it, never per note.
 */
+const FALL = "fall";
+let homeView = FALL; // this tab's choice; a notation choice is the app's
+
 export default class NoteScratch extends HTMLElement {
 	connectedCallback() {
 		if (this.$fall) return;
 		const lang = pageLang();
+		const views = [{ id: FALL }, ...VIEWS];
 		this.innerHTML = `
-			<div name="line" lang="${lang}">
-				<nav aria-label="${ui("nav_lessons")}" data-ui>
-					<a name="continue"></a>
-					<a name="all" href="${resolve("/ex")}">${ui("all_steps")}</a>
-				</nav>
-				<button type="button" name="keep" data-ui="box" disabled>+ ${ui("keep_sketch_short")}</button>
+			<div name="line" lang="${lang}" data-ui>
+				<span name="what">${ui("scratch_waiting")}</span>
+				<a name="all" href="${resolve("/recordings")}">${ui("scratch_all")} ›</a>
+			</div>
+			<div name="tools" lang="${lang}" data-ui>
+				<span role="group" name="views" aria-label="${ui("notes_show_as")}">${views
+					.map((v) => `<button type="button" name="view" value="${v.id}" ${v.id === FALL ? `aria-label="${ui("sketch_view_fall")}" title="${ui("sketch_view_fall")}">${icon("fall")}` : `>${ui("view_" + v.id)}`}</button>`)
+					.join("")}</span>
+				<button type="button" name="edit" disabled>${ui("scratch_edit")}</button>
 			</div>
 			<output aria-live="polite" lang="${lang}"></output>
-			<note-fall live direction="up"></note-fall>`;
-		this.$continue = this.querySelector('[name="continue"]');
-		this.$keep = this.querySelector('[name="keep"]');
+			<p name="said" role="status" lang="${lang}"></p>
+			<note-fall live direction="up"></note-fall>
+			<note-view hidden></note-view>`;
+		this.$what = this.querySelector('[name="what"]');
+		this.$edit = this.querySelector('[name="edit"]');
 		this.$output = this.querySelector("output");
+		this.$said = this.querySelector('[name="said"]');
 		this.$fall = this.querySelector("note-fall");
-		this.$keep.addEventListener("click", () => this.keep());
+		this.$view = this.querySelector("note-view");
+		this.querySelector('[name="views"]').addEventListener("click", (e) => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			homeView = b.value === FALL ? FALL : b.value;
+			if (b.value !== FALL) setNotation(b.value);
+			this.showView();
+		});
+		this._onNotation = () => homeView !== FALL && ((homeView = notation()), this.showView());
+		document.addEventListener("notation:change", this._onNotation);
+		this.showView();
 
+		const id = new URLSearchParams(location.search).get("r");
+		if (id) return this.openSaved(id);
+		this.$edit.addEventListener("click", () => this.edit());
 		this._unsubs = [
-			progressOf((s) => {
-				const next = continueStep(s);
-				if (next) {
-					this.$continue.href = resolve(`/${next.path}`);
-					this.$continue.title = tidyTitle(next.title);
-					this.$continue.textContent = `${ui("pick_up")} ›`;
-				} else {
-					this.$continue.href = resolve("/ex/intro/001-make-a-sound");
-					this.$continue.removeAttribute("title");
-					this.$continue.textContent = `${ui("start_learning")} ›`;
-				}
-			}),
 			recordingOf((rec) => {
-				if (!rec) return;
-				this.$fall.origin = rec.origin;
-				this.$fall.notes = rec.tracks[0].notes;
-				if (rec.tracks[0].notes.at(-1)?.off == null) {
-					this.kept = false;
-					this.$output.textContent = "";
+				if (!rec) {
+					this.$what.textContent = ui("scratch_waiting");
+					this.$edit.disabled = true;
+					return (this._for = null);
 				}
-				this.$keep.disabled = false;
+				if (this._for !== rec.id) {
+					// a new recording (or this tab's, picked up after a reload): said once
+					if (this._for !== undefined || rec.tracks[0].notes.length === 1) this.$said.textContent = ui("scratch_recording");
+					this._for = rec.id;
+				}
+				const notes = rec.tracks[0].notes;
+				this.what(rec);
+				this.$fall.origin = rec.origin;
+				this.$fall.notes = notes;
+				this.$edit.disabled = !notes.length;
+				this.showNotes(notes, performance.now() - rec.origin);
+				if (notes.at(-1)?.off == null) this.$output.textContent = "";
 			}),
 		];
 	}
 	disconnectedCallback() {
 		this._unsubs?.forEach((u) => u());
 		this._unsubs = null;
+		document.removeEventListener("notation:change", this._onNotation);
+		this.stop();
 	}
-	// + Sketch: the last phrase, on the sketch's grid (90 bpm sixteenths), after what's in the sketch
-	keep() {
-		if (this.kept) return void (location.href = resolve("/tools/sketchpad"));
+	/* "Scratch, 07:35 · 23 notes · 0:42" */
+	what(doc) {
+		const { ms, n } = summary(doc);
+		// on a phone the name gives way; how much stays
+		this.$what.innerHTML = `<span></span><span></span>`;
+		this.$what.firstChild.textContent = recordingName(doc, true);
+		this.$what.lastChild.textContent = ` · ${ui("recording_notes", { n })} · ${duration(ms)}`;
+	}
+	/* falling notes, or the last phrase written down the app's way */
+	showView() {
+		const fall = homeView === FALL;
+		this.$fall.hidden = !fall;
+		this.$view.hidden = fall;
+		if (!fall) this.$view.setAttribute("view", homeView);
+		this.querySelectorAll('button[name="view"]').forEach((b) => b.setAttribute("aria-pressed", String(b.value === homeView)));
+		this.showNotes(this._notes || [], this._now || 0);
+	}
+	showNotes(notes, now) {
+		this._notes = notes;
+		this._now = now;
+		if (this.$view.hidden) return;
+		const last = phraseOf(notes, now);
+		if (!last.length) return void this.$view.setAttribute("notes", "");
+		const t0 = last[0].on;
+		const grid = quantise(last.map((n) => ({ ...n, on: n.on - t0, off: n.off - t0 })), { bpm: 90, steps: 16, beats: 4 });
+		// its last bar
+		const from = Math.floor(Math.max(...grid.map((n) => n.step)) / 16) * 16;
+		const bar = grid.filter((n) => n.step >= from).map((n) => ({ midi: n.midi, step: n.step - from, len: Math.min(n.len, 16 - (n.step - from)) }));
+		this.$view.setAttribute("notes", JSON.stringify(bar));
+	}
+	/* Edit in Sketchpad: the last phrase, on the sketch's grid (90 bpm sixteenths), after what's in the sketch */
+	edit() {
 		const notes = phrase();
 		if (!notes.length) return void (this.$output.textContent = ui("scratch_nothing"));
 		const t0 = notes[0].on;
@@ -73,25 +134,68 @@ export default class NoteScratch extends HTMLElement {
 			notes.map((n) => ({ ...n, on: n.on - t0, off: n.off - t0 })),
 			{ bpm: 90, steps: 16, beats: 4 },
 		);
-		// a long phrase: its last 8 bars
+		// a long phrase: its last 8 bars (all of it stays in the recording)
 		const last = Math.max(...grid.map((n) => n.step));
-		const cut = Math.max(0, Math.floor(last / 16) - 7) * 16;
+		const cut = Math.max(0, Math.floor(last / 16) - (MAX_BARS - 1)) * 16;
 		const moved = grid.filter((n) => n.step >= cut).map((n) => ({ ...n, step: n.step - cut }));
-		let text = null;
+		const own = encode(tidy({ bars: Math.ceil((Math.max(...moved.map((n) => n.step + n.len)) || 1) / 16), notes: moved }));
+		addClip(own);
+		let before = null;
 		try {
-			text = appendToSketch(localStorage.getItem("ostinato:sketch"), moved);
-			if (text) localStorage.setItem("ostinato:sketch", text);
-		} catch {
-			text = null;
-		}
-		this.kept = !!text;
-		if (this.kept) {
-			this.$keep.remove();
-			const open = Object.assign(document.createElement("a"), { textContent: ui("keep_added_short") });
-			open.setAttribute("name", "open");
-			open.href = resolve("/tools/sketchpad");
-			this.querySelector('[name="line"]').append(open);
-		}
-		this.$output.textContent = text ? ui("scratch_kept", { n: moved.length }) : ui("sketch_full", { max: 8 });
+			before = localStorage.getItem("ostinato:sketch");
+		} catch (e) {}
+		let text = before && appendToSketch(before, moved);
+		// the sketch is full: the phrase starts a new one; the full one is kept with this recording
+		if (before && !text) addClip(before);
+		if (!text) text = own;
+		try {
+			localStorage.setItem("ostinato:sketch", text);
+		} catch (e) {}
+		goto(resolve("/tools/sketchpad"));
+	}
+
+	/* ?r=<id>: a saved recording, still, with Play */
+	async openSaved(id) {
+		this.$edit.textContent = ui("play");
+		this.$edit.setAttribute("name", "play");
+		this.$edit.setAttribute("aria-pressed", "false");
+		this.$fall.removeAttribute("live");
+		const doc = await get(id);
+		if (!doc) return void (this.$what.textContent = ui("recording_gone"));
+		const notes = doc.tracks.flatMap((t) => t.notes).map((n) => ({ ...n, off: n.off ?? n.on + 200 })).sort((a, b) => a.on - b.on);
+		this.saved = { notes, end: Math.max(0, ...notes.map((x) => x.off)) };
+		this.$fall.notes = notes;
+		this.$fall.time = this.saved.end;
+		this.what(doc);
+		this.showNotes(notes, this.saved.end);
+		this.$edit.disabled = !notes.length;
+		this.$edit.addEventListener("click", () => (this._raf ? this.stop() : this.play()));
+	}
+	/* replay in the time it was played, on the keys (as demo notes: not recorded again) */
+	play() {
+		const { notes, end } = this.saved;
+		const t0 = performance.now() - (notes[0]?.on ?? 0) + 300;
+		let i = 0;
+		this.$edit.textContent = ui("sketch_stop");
+		this.$edit.setAttribute("aria-pressed", "true");
+		const frame = () => {
+			const at = performance.now() - t0;
+			while (i < notes.length && notes[i].on <= at) {
+				const x = notes[i++];
+				document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [x.midi], duration: Math.max(80, x.off - x.on) } }));
+			}
+			this.$fall.time = at;
+			if (at > end + 500) return this.stop();
+			this._raf = requestAnimationFrame(frame);
+		};
+		this._raf = requestAnimationFrame(frame);
+	}
+	stop() {
+		if (!this._raf) return;
+		cancelAnimationFrame(this._raf);
+		this._raf = 0;
+		this.$fall.time = this.saved.end;
+		this.$edit.textContent = ui("play");
+		this.$edit.setAttribute("aria-pressed", "false");
 	}
 }

@@ -1,23 +1,123 @@
 /*
-  This session's recording: everything played on the dock, on any page (the
-  keys on screen, computer keys, a MIDI keyboard), in free time, as played.
-  Not the band, not notes a page plays itself (demo). Shaped as the
-  `recording` document (notes/data-models.md §3), kept in memory only for
-  now; storing it comes next, behind these same functions.
+  Recordings: everything played on the dock, on any page (the keys on screen,
+  computer keys, a MIDI keyboard), in free time, as played. Not the band, not
+  notes a page plays itself (demo), not a replay. Each opening of the app is
+  one recording, a scratch; a reload carries on with the same one (its id in
+  sessionStorage), a new tab starts another. Nothing is saved before the
+  first note. Saved on this device in IndexedDB (db "ostinato", store
+  "recordings"), never overwritten by another and never deleted but by you.
+  A title makes a scratch a project, the same document.
 
-  start()          listen (once, from the layout)
-  current()        { startedAt, origin, tracks: [{ name, ch, notes: [{ on, off?, midi, vel }] }] },
-                   on / off in ms from the first note (origin, in performance.now() time); null before one
-  subscribe(fn)    fn(current()) now and on every note; returns unsubscribe
-  phrase(gap)      the notes since the last silence longer than gap ms (4 s), held ones ended now
+  The document (notes/data-models.md §3):
+    { $type, v: 1, id, source: "played", title: null, startedAt, endedAt,
+      ppq: null, tempo: [], meter: [],          tempo [[ms, bpm]], meter [[ms, beats, unit]], when known
+      tracks: [{ name, ch, role, prog: [[ms, program]], ctl: [], notes: [{ on, off, midi, vel }] }],
+      clips: ["1/90/…"] }                        phrases cut from it for the Sketchpad, as link text
+  on / off are ms from startedAt.
+
+  Writes are batched: when the browser is idle (at most 5 s after a change,
+  so also during continuous playing), and on hide and pagehide. Never per note.
+
+  start()           listen (once, from the layout) and pick up this tab's recording after a reload
+  current()         this tab's recording, with origin (its startedAt in performance.now() time); null before a note
+  subscribe(fn)     fn(current()) now and on every change; returns unsubscribe
+  phrase(gap)       the notes since the last silence longer than gap ms (4 s), held ones ended now
+  addClip(text)     keep a clip cut from this recording
+  list()            every saved recording (a promise)
+  get(id), rename(id, title), remove(id) -> the removed doc (for undo), restore(doc)
+  summary(doc)      { ms, n }: how long, how many notes
+  order(docs)       projects first (by name), then scratches newest first
 */
 const GAP = 4000;
+const DB = "ostinato";
+const STORE = "recordings";
+const SESSION = "ostinato:recording";
+const $type = "org.internet4000.ostinato.recording";
+
 let rec = null;
 const held = new Map(); // midi -> note still sounding
 const subs = new Set();
 let listening = false;
+let dirty = false;
+let idle = 0;
+let asked = false;
 
 const tell = () => subs.forEach((fn) => fn(rec));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const round = (ms) => Math.round(ms * 10) / 10;
+
+/* the db, opened once; null where there is none (no IndexedDB, private mode that refuses) */
+let dbp = null;
+function db() {
+	if (dbp) return dbp;
+	dbp = new Promise((ok) => {
+		try {
+			const req = indexedDB.open(DB, 1);
+			req.onupgradeneeded = () => {
+				const s = req.result.createObjectStore(STORE, { keyPath: "id" });
+				s.createIndex("startedAt", "startedAt");
+			};
+			req.onsuccess = () => ok(req.result);
+			req.onerror = req.onblocked = () => ok(null);
+		} catch (e) {
+			ok(null);
+		}
+	});
+	return dbp;
+}
+async function tx(mode, fn) {
+	const d = await db();
+	if (!d) return undefined;
+	return new Promise((ok) => {
+		try {
+			const t = d.transaction(STORE, mode);
+			const req = fn(t.objectStore(STORE));
+			t.oncomplete = () => ok(req?.result);
+			t.onerror = t.onabort = () => ok(undefined);
+		} catch (e) {
+			ok(undefined);
+		}
+	});
+}
+
+/* what goes to disk: the document without the clock it runs on */
+const stored = (r) => {
+	const { origin, ...doc } = r;
+	return doc;
+};
+function save() {
+	if (!rec || !dirty) return;
+	dirty = false;
+	const notes = rec.tracks[0].notes;
+	const end = Math.max(0, ...notes.map((n) => n.off ?? n.on));
+	rec.endedAt = new Date(Date.parse(rec.startedAt) + end).toISOString();
+	tx("readwrite", (s) => s.put(stored(rec)));
+	if (!asked) {
+		asked = true;
+		navigator.storage?.persist?.().catch(() => {});
+	}
+}
+function later() {
+	dirty = true;
+	if (idle) return;
+	const run = () => ((idle = 0), save());
+	idle = typeof requestIdleCallback === "function" ? requestIdleCallback(run, { timeout: 5000 }) : setTimeout(run, 2000);
+}
+
+function fresh(now) {
+	const id = newId();
+	try {
+		sessionStorage.setItem(SESSION, id);
+	} catch (e) {}
+	return {
+		$type, v: 1, id, source: "played", title: null,
+		startedAt: new Date().toISOString(), endedAt: null,
+		ppq: null, tempo: [], meter: [],
+		tracks: [{ name: "Piano", ch: 0, role: null, prog: [[0, 0]], ctl: [], notes: [] }],
+		clips: [],
+		origin: now,
+	};
+}
 
 function onNote(e) {
 	const d = e.detail;
@@ -26,9 +126,9 @@ function onNote(e) {
 	const now = performance.now();
 	if (!rec) {
 		if (e.type !== "noteon") return;
-		rec = { startedAt: new Date().toISOString(), origin: now, tracks: [{ name: "Piano", ch: 0, notes: [] }] };
+		rec = fresh(now);
 	}
-	const at = now - rec.origin;
+	const at = round(now - rec.origin);
 	const was = held.get(midi);
 	if (was) {
 		was.off = Math.max(at, was.on + 1);
@@ -39,6 +139,23 @@ function onNote(e) {
 		rec.tracks[0].notes.push(note);
 		held.set(midi, note);
 	}
+	later();
+	tell();
+}
+
+/* after a reload: carry on with this tab's recording, its clock where it was */
+async function pickUp() {
+	let id = null;
+	try {
+		id = sessionStorage.getItem(SESSION);
+	} catch (e) {}
+	if (!id) return;
+	const doc = await get(id);
+	if (!doc || rec) return; // gone, or you've already played into a new one
+	const notes = doc.tracks?.[0]?.notes || [];
+	const end = Math.max(0, ...notes.map((n) => n.off ?? n.on));
+	notes.forEach((n) => n.off == null && (n.off = end)); // held when the page went: ended there
+	rec = { ...doc, origin: performance.now() - (Date.now() - Date.parse(doc.startedAt)) };
 	tell();
 }
 
@@ -47,6 +164,10 @@ export function start() {
 	listening = true;
 	document.addEventListener("noteon", onNote, true);
 	document.addEventListener("noteoff", onNote, true);
+	const flush = () => save();
+	document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
+	addEventListener("pagehide", flush);
+	pickUp();
 }
 
 export const current = () => rec;
@@ -58,6 +179,58 @@ export function subscribe(fn) {
 }
 
 export const phrase = (gap = GAP) => (rec ? phraseOf(rec.tracks[0].notes, performance.now() - rec.origin, gap) : []);
+
+export function addClip(text) {
+	if (!rec || !text) return;
+	rec.clips = [...(rec.clips || []), text];
+	later();
+	tell();
+}
+
+export async function list() {
+	const all = (await tx("readonly", (s) => s.getAll())) || [];
+	// this tab's newest notes may not be on disk yet
+	return rec ? [...all.filter((d) => d.id !== rec.id), stored(rec)] : all;
+}
+export const get = (id) => (rec?.id === id ? Promise.resolve(stored(rec)) : tx("readonly", (s) => s.get(id)));
+
+export async function rename(id, title) {
+	const t = String(title || "").trim() || null;
+	if (rec?.id === id) {
+		rec.title = t;
+		later();
+		save();
+		return tell();
+	}
+	const doc = await get(id);
+	if (doc) await tx("readwrite", (s) => s.put({ ...doc, title: t }));
+}
+export async function remove(id) {
+	const doc = await get(id);
+	if (rec?.id === id) {
+		// this tab's: what you play next starts a new one
+		rec = null;
+		held.clear();
+		dirty = false;
+		try {
+			sessionStorage.removeItem(SESSION);
+		} catch (e) {}
+		tell();
+	}
+	await tx("readwrite", (s) => s.delete(id));
+	return doc;
+}
+export const restore = (doc) => doc && tx("readwrite", (s) => s.put(doc));
+
+export function summary(doc) {
+	const notes = doc?.tracks?.flatMap((t) => t.notes) || [];
+	const ms = notes.length ? Math.max(...notes.map((n) => n.off ?? n.on)) - Math.min(...notes.map((n) => n.on)) : 0;
+	return { ms, n: notes.length };
+}
+export const order = (docs) => [
+	...docs.filter((d) => d.title).sort((a, b) => a.title.localeCompare(b.title)),
+	...docs.filter((d) => !d.title).sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1)),
+];
 
 /* the last phrase of notes in time, held ones ended at now */
 export function phraseOf(notes, now, gap = GAP) {

@@ -22,3 +22,12 @@ test("a phrase starts after the last silence over 4 s; held notes end now", (t) 
 	// a long held note bridges the gap
 	t.is(phraseOf([{ midi: 48, on: 0, off: 4800 }, { midi: 60, on: 5000, off: 5100 }], 6000).length, 2);
 });
+
+test("saved recordings: projects first by name, then scratches newest first; summary is length and notes", async (t) => {
+	const { order, summary } = await import("../src/lib/store/recordings.js");
+	const d = (id, startedAt, title = null) => ({ id, startedAt, title });
+	const ids = order([d("a", "2026-12-01T10:00:00Z"), d("b", "2026-12-03T10:00:00Z"), d("c", "2026-11-01T10:00:00Z", "Waltz"), d("e", "2026-12-02T10:00:00Z", "Blues")]).map((x) => x.id);
+	t.deepEqual(ids, ["e", "c", "b", "a"]);
+	t.deepEqual(summary({ tracks: [{ notes: [{ on: 1000, off: 1500 }, { on: 2000 }, { on: 1200, off: 4000 }] }] }), { ms: 3000, n: 3 });
+	t.deepEqual(summary({ tracks: [{ notes: [] }] }), { ms: 0, n: 0 });
+});
