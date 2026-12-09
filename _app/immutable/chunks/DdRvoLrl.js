@@ -1,4 +1,4 @@
-import{J as e,K as t,L as n,ft as r,y as i,z as a}from"./h2fl8v99.js";import"./CGYDI3FE.js";var o={title:`Jam — ii–V–I with a swing band`},s=a(`<band-intro>Now the band swings: a ride cymbal, and a bass that walks from chord to chord. A bar of Dm7, a bar of G7, two bars of Cmaj7, round and round. Find your place and lean in.</band-intro> <jam-band></jam-band> <p>Play the whole chord on beat one and let it ring; the band counts a
+import{J as e,K as t,L as n,ft as r,y as i,z as a}from"./h2fl8v99.js";import"./CGYDI3FE.js";var o={title:`Swing with the band`},s=a(`<band-intro>Now the band swings: a ride cymbal, and a bass that walks from chord to chord. A bar of Dm7, a bar of G7, two bars of Cmaj7, round and round. Find your place and lean in.</band-intro> <jam-band></jam-band> <p>Play the whole chord on beat one and let it ring; the band counts a
 round as done when you found every note. Then go round again playing
 just the <strong>third and seventh</strong> from the last lesson, and let the bass
 do the rest. Hear how two notes are enough? Less is more here.</p> <p>Notice the lit keys hardly move from chord to chord? The band shows

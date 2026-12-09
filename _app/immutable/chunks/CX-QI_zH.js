@@ -1,0 +1,2 @@
+import{J as e,K as t,L as n,ft as r,y as i,z as a}from"./h2fl8v99.js";import"./CGYDI3FE.js";var o={title:`Jam with the band`},s=a(`<band-intro>Enough drills. Press play, the band counts you in. Yellow keys are the chord, blue is the bass.</band-intro> <jam-band></jam-band> <p>Start with just the bass note, then the chord on beat one. Miss one?
+The band doesn&#39;t stop, so neither do you.</p>`,1);function c(a){var o=s(),c=t(o),l=e(c,2);i(l,`chords`,`["Am","F","C","G"]`),i(l,`bpm`,`70`),r(2),n(a,o)}export{c as default,o as metadata};
