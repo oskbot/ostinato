@@ -20,7 +20,7 @@ import "./view-pick.js";
   scratches). Beside it, how to show the notes, one <view-pick>: falling
   (rising from the keys) or the app-wide notation (names, chords, staff,
   MIDI: the last phrase, a bar of it). Before the first note it shows only
-  "New scratch" (reflects fresh; the rest keeps its place, unseen). Edit in Sketchpad takes the last phrase there, on
+  "Play any key" (reflects fresh; the rest keeps its place, unseen). Edit in Sketchpad takes the last phrase there, on
   the grid; it never says no (a full sketch is kept with this recording and
   the phrase starts a new one).
   With ?r=<id> in the address it shows that saved recording instead, with
@@ -86,7 +86,7 @@ export default class NoteScratch extends HTMLElement {
 		this.$edit.addEventListener("click", () => current() && goto(resolve("/tools/sketchpad") + "?r=" + encodeURIComponent(current().id)));
 		this._unsubs = [
 			recordingOf((rec) => {
-				// before your first own note: only "New scratch"; the rest keeps its place, unseen
+				// before your first own note: only "Play any key"; the rest keeps its place, unseen
 				const own = !!rec?.tracks[0].notes.some(isOwn);
 				// said once, when your first note starts this scratch (not after a reload, not for the app's sounds)
 				if (own && this.hasAttribute("fresh") && this._seen === false) this.$said.textContent = ui("scratch_recording");
