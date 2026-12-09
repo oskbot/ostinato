@@ -1082,7 +1082,9 @@ note-scratch [name="head"] > [name="tools"] {
 	flex: none;
 	min-width: 0;
 }
-note-scratch [name="tools"] button {
+note-scratch [name="tools"] > button,
+note-scratch [name="tools"] view-pick > button,
+note-scratch [name="tools"] scratch-loop > button {
 	flex: none;
 	box-sizing: border-box;
 	min-width: 44px;
@@ -1816,4 +1818,10 @@ scratch-loop [name="share-menu"]:not([hidden]) {
 }
 scratch-loop [name="share-menu"] button {
 	justify-content: flex-start;
+}
+scratch-loop > section menu button {
+	white-space: normal;
+	text-align: center;
+	line-height: 1.2;
+	padding: 0 0.4rem;
 }
