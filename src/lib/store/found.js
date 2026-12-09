@@ -22,6 +22,13 @@ const fromOld = () => ({ items: Object.fromEntries(Object.entries(oldJSON("org.i
 const doc = () => load(KEY, "found", fromOld);
 
 export const read = () => Object.fromEntries(Object.entries(doc().items || {}).map(([k, x]) => [k, x.foundAt]));
+/** the raw items (kind, ref, foundAt), for Start over's Undo; restore() writes them back */
+export const snapshot = () => doc().items || {};
+export const restore = (items) => {
+	save(KEY, { ...doc(), items });
+	window.dispatchEvent(new CustomEvent("ostinato:found", { detail: read() }));
+};
+export const reset = () => restore({});
 export const has = (kind, id, state = read()) => !!state[`${kind}:${id}`];
 export const add = (kind, id) => {
 	const state = read();

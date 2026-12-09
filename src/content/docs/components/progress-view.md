@@ -3,7 +3,7 @@ title: "<progress-view>"
 description: "Steps done, a Start over, and what you've found, by day."
 ---
 
-[Your progress](/progress): a meter and "N of M steps done", a Start over once you've done any, and [what you've found](/docs/data) (every chord, interval and scale you've played), by day, newest first.
+[Your progress](/progress): a meter and "N of M steps done", a Start over at the bottom (a native dialog says what it clears, lesson progress, your last step and what you've found, and what stays, scratches, projects, favourites and settings; after it, an Undo toast lasts the visit), its two sections each with their own small clear too (lessons, found), and [what you've found](/docs/data) (every chord, interval and scale you've played), by day, newest first.
 
 ```html
 <progress-view data-total="14"></progress-view>

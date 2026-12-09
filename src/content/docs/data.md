@@ -19,7 +19,7 @@ There is no account and no server keeping anything about you. What the app remem
 
 Before these documents (December 2026) the app kept the same things in other keys. The first visit after the update copies them over once and leaves them where they were: `org.internet4000.ostinato.progress`, `org.internet4000.ostinato.collection`, `org.internet4000.ostinato.favourites`, `org.internet4000.ostinato.sound`, `org.internet4000.ostinato.midi`, `ostinato:lang`, `ostinato:names`, `ostinato:hints`, `ostinato:speed`, `ostinato:instrument`, `ostinato:quiet`.
 
-Clearing the site's data in the browser forgets all of it.
+[Start over](/progress) clears only the first two rows (lessons done and what you found); scratches, projects, favourites and settings stay. Clearing the site's data in the browser forgets all of it.
 
 ## On another device
 
