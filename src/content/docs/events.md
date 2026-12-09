@@ -25,7 +25,8 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 - `loop:on` `{ label }` on document, a loop someone else runs: from `ui/scratch-loop`; to `piano/components/piano-app`, `routes/+layout`.
 - `loop:off` on document: from `ui/scratch-loop`; to `piano/components/piano-app`, `routes/+layout`.
 - `sound:select` `{ id }` or `{ program }` on document: from `ui/gm-sounds`; to `piano/components/piano-audio`.
-- `sound:change` `{ id, program, name, family }` bubbles: from `piano/components/piano-audio`; to `ui/gm-sounds`.
+- `sound:change` `{ id, program, name, family }` bubbles: from `piano/components/piano-audio`; to `ui/gm-sounds`, `ui/sketch-pad` (the track you edit takes the dock's new sound).
+- `sound:lend` `{ label }` on document, while a page lends the dock's sound to something (the Sketchpad's edited track; label its name, empty when given back): from `piano/components/piano-audio`; to `piano/components/piano-app` (the Instrument says whose it is).
 - `device:param` `{ device, param, value, source }` on document: from `store/devices`; to `piano/components/piano-audio`, `ui/device-panel`.
 
 ## Studio and Sketchpad
@@ -55,7 +56,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 - `names:change` `{ names }` on document: from `store/lang`, `store/names`; to `piano/components/piano-app`, `ui/keep-list`, `ui/key-map`, `ui/quest-practice`, `ui/scale-chords`, `ui/tone-shift`.
 - `notation:change` `{ notation }` on document: from `store/notation`; to `ui/jam-band`, `ui/note-scratch`, `ui/note-view`, `ui/piano-roll`, `routes/+layout`.
 - `hints:change` `{ on }` on document: from `store/hints`; to `ui/jam-band`, `ui/more-menu`, `ui/quest-list`.
-- `input:change` `{ input }` on document: from `store/input`; to `routes/+layout`.
+- `input:change` `{ input }` on document: from `store/input`; to `routes/+layout`, `ui/jam-band`.
 - `found:new` `{ kind, id, key }` on document: from `store/found`; to `routes/+layout`.
 - `ostinato:found` (the whole store) on window, heard through the store's `subscribe`: from `store/found`; to `store/found`.
 - `ostinato:progress` (the whole store) on window, the same: from `store/progress`; to `store/progress`.

@@ -8,7 +8,8 @@ line: false
 
 <jam-band riff="gypsy-woman" bars="1 3" bpm="90" mute="bass piano"></jam-band>
 
-Both hands now, with what you know: three bass notes and four shapes.
+Bass and organ, with what you know: three bass notes and four shapes.
+On a phone you play one and the band the other; with room for both, play both.
 Press play, listen once, then join in. The organ comes **just after** each bass note, never with it. Don't
 count it; let your right hand answer your left.
 

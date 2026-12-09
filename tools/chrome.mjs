@@ -30,11 +30,16 @@ export async function chrome(args = []) {
 	}
 	if (!port) throw new Error("Chrome did not start");
 	const http = `http://127.0.0.1:${port}`;
-	// the first tab is the blank page Chrome opened; more come from /json/new
+	// the first tab is the blank page Chrome opened; more come from /json/new.
+	// Several callers can call tab() at once (sweep.mjs's workers): read-then-set "first"
+	// synchronously, before any await, or two of them would both see it true and share
+	// Chrome's one starting tab, each blind to the other's navigations (what made full
+	// sweeps flaky under load: one route's page quietly probed under another's name).
 	let first = true;
 	const tab = async () => {
-		const t = first ? (await (await fetch(`${http}/json`)).json()).find((x) => x.type === "page") : await (await fetch(`${http}/json/new?about:blank`, { method: "PUT" })).json();
+		const useFirst = first;
 		first = false;
+		const t = useFirst ? (await (await fetch(`${http}/json`)).json()).find((x) => x.type === "page") : await (await fetch(`${http}/json/new?about:blank`, { method: "PUT" })).json();
 		const ws = new WebSocket(t.webSocketDebuggerUrl);
 		await new Promise((r) => (ws.onopen = r));
 		let id = 0;

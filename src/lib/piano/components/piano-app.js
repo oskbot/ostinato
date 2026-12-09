@@ -115,6 +115,11 @@ export default class PianoApp extends HTMLElement {
 		window.addEventListener("resize", this._onResize);
 		document.addEventListener("lang:change", this._onLang);
 		document.addEventListener("names:change", this._onLang);
+		this._onLent ??= (e) => {
+			this._lent = e.detail?.label || "";
+			this._lent ? this.showLent() : this.words();
+		};
+		document.addEventListener("sound:lend", this._onLent);
 		document.addEventListener("notes:play", this._onPlay);
 		document.addEventListener("notes:show", this._onShow);
 		document.addEventListener("notes:hint", this._onHint);
@@ -130,6 +135,7 @@ export default class PianoApp extends HTMLElement {
 		window.removeEventListener("resize", this._onResize);
 		document.removeEventListener("lang:change", this._onLang);
 		document.removeEventListener("names:change", this._onLang);
+		document.removeEventListener("sound:lend", this._onLent);
 		document.removeEventListener("notes:play", this._onPlay);
 		document.removeEventListener("notes:stop", this._onStop);
 		document.removeEventListener("loop:on", this._onLoopOn);
@@ -392,7 +398,13 @@ export default class PianoApp extends HTMLElement {
 		this.showLoop();
 		this.showOctave();
 		this.showTempo();
+		this.showLent();
 		if (this._sounding) this.showSounding();
+	}
+	/* a page lends the dock's sound to something (a Sketchpad track): the Instrument says whose it is */
+	showLent() {
+		const $h = this.querySelector('section[name="instrument"] > h3');
+		if ($h && this._lent) $h.textContent = `${ui("chain_instrument")}: ${this._lent}`;
 	}
 	static get observedAttributes() {
 		return ["folded", "root-octave", "octaves", "settings", "transpose", "names", "keep", "kept", "favourites"];

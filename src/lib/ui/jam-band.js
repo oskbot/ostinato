@@ -44,6 +44,8 @@ import { riff, pickBars, barOf } from "../music/riffs.js";
 import { MAX_BARS } from "../music/clip.js";
 import { appendToSketch } from "../favourite.js";
 import { NAMES } from "../music/chords.js";
+import { whiteSpan } from "./quest-match.js";
+import { input } from "../store/input.js";
 import { mixin } from "../mixin.js";
 import { label, changesOf, parseChord, voiceLead } from "./jam-band-chords.js";
 import { STYLE } from "./jam-band-style.js";
@@ -175,6 +177,10 @@ export default class JamBand extends HTMLElement {
 		document.addEventListener("notation:change", this._onNotation);
 		this.parts = this.readParts();
 		this.readMute();
+		// one hand or two follows the screen and what you play on
+		this._onFit = () => !this.playing && this.readMute();
+		window.addEventListener("resize", this._onFit);
+		document.addEventListener("input:change", this._onFit);
 		this._onNoteOn = this.onNoteOn.bind(this);
 		document.addEventListener("noteon", this._onNoteOn, true);
 		this._onNoteOff = this.onNoteOff.bind(this);
@@ -186,6 +192,8 @@ export default class JamBand extends HTMLElement {
 		document.removeEventListener("noteoff", this._onNoteOff, true);
 		document.removeEventListener("hints:change", this._onHints);
 		document.removeEventListener("notation:change", this._onNotation);
+		window.removeEventListener("resize", this._onFit);
+		document.removeEventListener("input:change", this._onFit);
 		this._unTempo?.();
 		this._unTempo = null;
 		this.stop();
@@ -201,8 +209,30 @@ export default class JamBand extends HTMLElement {
 			piano: find(PIANO, this.getAttribute("piano") || feel.piano),
 		};
 	}
+	/*
+		both hands asked for (mute="bass piano") but they don't fit the keys on screen (a phone held
+		upright, no MIDI keyboard): you play one hand, the band the other. The organ is yours unless you
+		take the bass (name="hand", one tap). Only your part is listened for.
+	*/
+	oneHand(asked) {
+		if (!this.riff || !asked.has("bass") || !asked.has("piano") || input() === "midi") return false;
+		// the dock's white keys on screen (about 48px each), before it has measured itself too
+		const keys = Number(document.querySelector("piano-app")?.keys) || Math.max(7, Math.round(innerWidth / 48));
+		return this.riffBars(this.riff).some((c) => whiteSpan([...c.bassNotes, ...c.pianoNotes].map((n) => n.midi)) > keys);
+	}
 	readMute() {
-		this.muted = new Set((this.getAttribute("mute") ?? "piano").split(/\s+/).filter(Boolean));
+		const asked = new Set((this.getAttribute("mute") ?? "piano").split(/\s+/).filter(Boolean));
+		this._oneHand = this.oneHand(asked);
+		if (this._oneHand) asked.delete(this._hand === "bass" ? "piano" : "bass");
+		// one hand: hand="piano|bass", the part that's yours (band-intro says so)
+		this._oneHand ? this.setAttribute("hand", this._hand === "bass" ? "bass" : "piano") : this.removeAttribute("hand");
+		this.muted = asked;
+		const $hand = this.querySelector('[name="hand"]');
+		if ($hand) {
+			$hand.hidden = !this._oneHand;
+			const part = this.partName(this._hand === "bass" ? "piano" : "bass");
+			$hand.textContent = ui("band_take", { part: pageLang() === "de" ? part : part.toLowerCase() });
+		}
 		this.querySelectorAll("jam-part").forEach((p) => {
 			const id = p.getAttribute("name");
 			p.toggleAttribute("muted", this.muted.has(id));
@@ -215,6 +245,12 @@ export default class JamBand extends HTMLElement {
 		if ($shapes) $shapes.shapes = this.shapeList();
 		// the Sketchpad link mutes what you play here too
 		this.querySelector("jam-riff a")?.setAttribute("href", this.sketchpadHref());
+	}
+	takeHand(part) {
+		this._hand = part;
+		this.readMute();
+		// playing: listen for your new hand from now on
+		this._chords?.forEach((c) => (c.names = this.expected(c)));
 	}
 	/* the chord a riff bar is spelled by: one with flats when it has one (B♭, not A♯, in D minor) */
 	speller(c) {
@@ -300,6 +336,7 @@ export default class JamBand extends HTMLElement {
 			<jam-chords><jam-chord now>${this.resting(chords)}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
 			<menu>
 				<button name="play" shortcut="play">${ui("band_play")}</button>
+				<button name="hand" type="button" hidden></button>
 			</menu>
 			<jam-feedback></jam-feedback>
 			<jam-bars role="group" aria-label="${ui("band_bars")}">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="${ui("band_bar", { n: (c.riffBar ?? i) + 1, chord: label(c) })}">${label(c)}</button>`).join("")}</jam-bars>
@@ -344,10 +381,13 @@ export default class JamBand extends HTMLElement {
 		);
 		this.querySelectorAll('jam-part button[name="mute"]').forEach((b) =>
 			b.addEventListener("click", () => {
+				// one hand: a hand part's button takes that hand
+				if (this._oneHand && b.value !== "drums") return this.takeHand(b.value);
 				this.muted.has(b.value) ? this.muted.delete(b.value) : this.muted.add(b.value);
 				this.setAttribute("mute", [...this.muted].join(" "));
 			}),
 		);
+		this.querySelector('[name="hand"]').addEventListener("click", () => this.takeHand(this._hand === "bass" ? "piano" : "bass"));
 		this.querySelector('jam-riff button[name="sketch"]')?.addEventListener("click", () => this.addToSketch());
 		this.$grid.addEventListener("step:toggle", (e) => {
 			this.parts.drums.rows = e.detail.rows;
