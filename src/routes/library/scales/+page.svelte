@@ -6,6 +6,7 @@
 	import { NAMES } from "#lib/music/chords.js";
 	import { subscribe } from "#lib/store/found.js";
 	import { ui, named } from "#lib/i18n/index.js";
+	import KeyPicker from "#lib/KeyPicker.svelte";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));
 
@@ -21,12 +22,16 @@
 		document.addEventListener("noteon", on);
 		return () => document.removeEventListener("noteon", on);
 	});
-	const sample = (s) => buildScale(s.id, "C");
+	// every scale in the picked key
+	let root = $state("C");
+	const keyed = (s) => resolve(`/library/scales/${s.id}`) + (root === "C" ? "" : `?key=${encodeURIComponent(root)}`);
 </script>
 
 <svelte:head><title>{ui("nav_scales")} · ostinato</title></svelte:head>
 
 <Shell shell="index" label={ui("nav_library")} title={ui("nav_scales")} line={ui("scales_intro")}>
+
+<KeyPicker bind:root />
 
 <section class="finder" data-plays>
 	<h2>{ui("scale_find")}</h2>
@@ -43,21 +48,25 @@
 	{/if}
 </section>
 
+<!-- keyed, so each card's buttons say the new key too -->
+{#key root}
 {#each FAMILIES as family}
 	<h2 lang="en">{family}</h2>
 	<ul class="scales" lang="en">
 		{#each SCALES.filter((s) => s.family === family) as s}
-			{@const b = sample(s)}
+			{@const b = buildScale(s.id, root)}
+			{@const name = `${named(root)} ${s.name.toLowerCase()}`}
 			<li>
-				<entry-card notes={b.midi.join(" ")} gap="220" label={s.name}><a href={resolve(`/library/scales/${s.id}`)} data-found={mine[`scale:${s.id}`] ? "" : undefined}>
-					<strong>{s.name}</strong>
+				<entry-card notes={b.midi.join(" ")} gap="220" label={name}><a href={keyed(s)} data-found={mine[`scale:${s.id}`] ? "" : undefined}>
+					<strong>{name}</strong>
 					<small>{s.mood}</small>
-					<key-map notes={[...b.notes, "C"].join(" ")} labels="none" play="none"></key-map>
+					<key-map notes={[...b.notes, b.notes[0]].join(" ")} labels="none" play="none"></key-map>
 				</a></entry-card>
 			</li>
 		{/each}
 	</ul>
 {/each}
+{/key}
 
 </Shell>
 

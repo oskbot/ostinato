@@ -55,9 +55,10 @@ const fm = Object.entries(metadata)
 fs.writeFileSync(file, `---\n${fm}\n---\n\n<lesson-list>\n${sections}\n</lesson-list>\n`);
 console.log(`wrote ${file}`);
 
-// progress.md shows the same total (steps done is personal, the total isn't)
-const total = STAGES.filter((s) => s.folder).reduce((n, s) => n + pagesIn(s.folder).length, 0);
+// /progress shows the same <lesson-list>, so Start over's "Clear lessons" can
+// sit right under it instead of a bare count; only the <lesson-list>…</lesson-list>
+// block is rewritten, the rest of the page (found, the clears) is its own.
 const pfile = path.join(CONTENT, "progress.md");
 const psrc = fs.readFileSync(pfile, "utf8");
-fs.writeFileSync(pfile, psrc.replace(/data-total="\d+"/, `data-total="${total}"`));
-console.log(`wrote ${pfile} (total ${total})`);
+fs.writeFileSync(pfile, psrc.replace(/<lesson-list>[\s\S]*<\/lesson-list>/, `<lesson-list>\n${sections}\n</lesson-list>`));
+console.log(`wrote ${pfile}`);

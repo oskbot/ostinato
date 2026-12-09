@@ -1318,16 +1318,19 @@ html[lang="fr"] favourites-list:not(:defined)::after {
 	content: "Rien de gardé pour l'instant.";
 }
 /* <favourites-list>: a grid of kept sounds, ▶ and ⋯ from <entry-card>, ✕ to drop it */
-favourites-list ul {
+favourites-list ul,
+progress-view [name="found"] ul {
 	display: grid;
 	gap: 0.8rem;
 	padding: 0;
 	list-style: none;
 }
-favourites-list > ul > li {
+favourites-list > ul > li,
+progress-view [name="found"] > ul > li {
 	position: relative;
 }
-favourites-list li :is(a, div) {
+favourites-list li :is(a, div),
+progress-view [name="found"] li :is(a, div) {
 	display: flex;
 	flex-direction: column;
 	gap: 0.15rem;
@@ -1335,14 +1338,17 @@ favourites-list li :is(a, div) {
 	color: inherit;
 	text-decoration: none;
 }
-favourites-list strong {
+favourites-list strong,
+progress-view [name="found"] strong {
 	font-size: 1.5rem;
 }
-favourites-list li :is(a, div) > small {
+favourites-list li :is(a, div) > small,
+progress-view [name="found"] li :is(a, div) > small {
 	color: var(--color-text-info);
 }
-favourites-list key-map {
-	margin: 0.6rem -2.4rem 0 0;
+favourites-list key-map,
+progress-view [name="found"] entry-card {
+	margin: 0.6rem 0 0;
 }
 favourites-list button[name="remove"] {
 	position: absolute;
@@ -1365,129 +1371,72 @@ favourites-list button[name="remove"]:focus-visible {
 	color: var(--color-text);
 }
 
-/* before its JS runs: a fresh visitor's text (0 done; nothing found yet),
-   per html[lang]; the real <meter> and heading land with no shift once it does */
+/* before its JS runs: a fresh visitor's text (nothing found yet), per
+   html[lang]; the heading lands with no shift once the real list does.
+   The lessons above it are <lesson-list>, already real markup: no flash there. */
 progress-view:not(:defined) {
 	display: block;
-	min-height: 6.4rem;
-}
-progress-view:not(:defined)::before {
-	content: "0 of " attr(data-total) " steps done.";
-	display: block;
-	margin-bottom: 1.4rem;
+	min-height: 3.4rem;
 }
 progress-view:not(:defined)::after {
 	content: "What you found\A Nothing yet. Hold a chord or two notes on the keys, anywhere in the app, and it shows up here.";
 	white-space: pre-line;
 	display: block;
 }
-html[lang="de"] progress-view:not(:defined)::before {
-	content: "0 von " attr(data-total) " Schritten geschafft.";
-}
 html[lang="de"] progress-view:not(:defined)::after {
 	content: "Was du gefunden hast\A Noch nichts. Halte einen Akkord oder zwei Töne auf den Tasten, irgendwo in der App, und er erscheint hier.";
-}
-html[lang="fr"] progress-view:not(:defined)::before {
-	content: "0 étapes sur " attr(data-total) " faites.";
 }
 html[lang="fr"] progress-view:not(:defined)::after {
 	content: "Ce que tu as trouvé\A Rien encore. Tiens un accord ou deux notes sur les touches, n'importe où dans l'app, et il apparaît ici.";
 }
-/* <progress-view>: the meter, "start over", and what you've found by day */
-progress-view meter {
-	width: 100%;
-	display: block;
-	margin-bottom: 0.3rem;
-}
-progress-view [name="over"] {
-	margin-top: 3rem;
-}
-progress-view [name="over"] button {
-	min-height: 2.75rem;
-	padding: 0 1rem;
-	border: 0;
-	border-radius: var(--radius);
-	background: var(--color-bg-2);
-	color: inherit;
-	font: inherit;
-	font-weight: 600;
-}
+/* <progress-view>, right after /progress's <lesson-list>: what you've found
+   (an <entry-card> row each, the favourites-list look: see below) and the
+   clears — a small trash icon under what it clears, shown only once
+   there's something to, Start over at the bottom for both. Immediate, with
+   an inline "Cleared · Undo" (the scratches' trash wording and timing). */
 progress-view h3 {
 	margin: 1.4rem 0 0.3rem;
 	font-size: 1rem;
 	color: var(--color-text-info);
 }
-progress-view ul {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-progress-view li {
-	display: flex;
-	align-items: baseline;
-	gap: 0.5rem;
-}
-progress-view a {
-	display: inline-flex;
-	align-items: center;
-	min-height: 2.75rem;
-	font-weight: 600;
-}
-progress-view small {
-	color: var(--color-text-info);
-}
 progress-view [name="clear-lessons-wrap"],
 progress-view [name="clear-found-wrap"] {
-	margin: 0 0 0.6rem;
+	margin: 0.6rem 0;
+}
+progress-view [name="over"] {
+	margin-top: 2rem;
 }
 progress-view [name="clear-lessons"],
-progress-view [name="clear-found"] {
-	min-height: 2.75rem;
-	padding: 0 0.6rem 0 0;
-	border: 0;
-	background: none;
-	color: var(--color-text-info);
-	font: inherit;
-	font-size: 0.9rem;
-	text-decoration: underline;
-}
-progress-view dialog[name="confirm"] footer {
-	display: flex;
-	justify-content: flex-end;
-	gap: 0.6rem;
-}
-progress-view dialog[name="confirm"] footer button {
-	min-height: 2.75rem;
-	padding: 0 1rem;
-	border: 0;
-	border-radius: var(--radius);
-	background: var(--color-bg-2);
-	color: inherit;
-	font: inherit;
-	font-weight: 600;
-}
-progress-view dialog[name="confirm"] footer [name="go"] {
-	background: var(--color-accent, var(--color-bg-2));
-	color: var(--color-on-accent, white);
-}
-progress-view [name="toast"] {
-	position: sticky;
-	bottom: 0.6rem;
-	z-index: 1;
-	display: flex;
+progress-view [name="clear-found"],
+progress-view [name="start-over"] {
+	display: inline-flex;
 	align-items: center;
-	gap: 0.6rem;
-	margin-top: 1rem;
-	padding: 0.6rem 1rem;
-	border-radius: var(--radius);
-	background: var(--color-bg-2);
-}
-progress-view [name="toast"] button {
+	gap: 0.4rem;
 	min-height: 2.75rem;
 	padding: 0 0.8rem;
 	border: 0;
 	border-radius: var(--radius);
-	background: var(--color-surface);
+	background: none;
+	color: var(--color-text-info);
+	font: inherit;
+}
+progress-view [name="start-over"] {
+	background: var(--color-bg-2);
+	color: inherit;
+	font-weight: 600;
+}
+progress-view [name="said"]:not(:empty) {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-top: 0.6rem;
+}
+progress-view [name="said"] button {
+	min-height: 2.75rem;
+	padding: 0 0.8rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-bg-2);
 	color: inherit;
 	font: inherit;
 	font-weight: 600;
