@@ -125,3 +125,13 @@ test("quantising: a key played again cuts the one before it", (t) => {
 	const q = quantise([{ midi: 60, on: 0, off: 600 }, { midi: 60, on: 250, off: 500 }], { bpm: 120 });
 	t.deepEqual(q, [{ midi: 60, step: 0, len: 2 }, { midi: 60, step: 2, len: 2 }]);
 });
+
+test("a muted clip keeps its m in the link, and an old reader just keeps it", async (t) => {
+	const { encode, decode } = await import("../src/lib/music/clip.js");
+	const text = encode([{ notes: [{ midi: 60, step: 0, len: 4 }] }, { program: 33, muted: true, notes: [{ midi: 36, step: 0, len: 8 }] }]);
+	t.regex(text, /\/p33\/m\//);
+	const back = decode(text);
+	t.is(back[1].muted, true);
+	t.falsy(back[0].muted);
+	t.is(encode(back), text);
+});

@@ -26,6 +26,7 @@
     header options: s<swing, in hundredths of a beat>      (s67)
     clip options:   b<bars> when it differs from the header (b1)
                     n<sound> one of our synths by id          (nfm-epiano)
+                    m        muted: kept, shown, not heard          (m)
 
   Am F C G on the piano, a bar each:
     #1/90/4.4/4/p0/0-16-57.60.64/16-16-53.57.60/32-16-48.52.55/48-16-55.59.62
@@ -52,7 +53,7 @@ const int = (s) => (/^\d+$/.test(s ?? "") ? Number(s) : NaN);
 const round2 = (x) => Math.round(x * 100) / 100;
 
 /** a clip in order: by step, then low to high; each in range, each pitch once per step */
-export const tidy = ({ bpm = 90, beats = 4, steps, bars, swing = 0.5, program = 0, drums = false, sound = null, notes = [], extra = [] } = {}) => {
+export const tidy = ({ bpm = 90, beats = 4, steps, bars, swing = 0.5, program = 0, drums = false, sound = null, muted = false, notes = [], extra = [] } = {}) => {
 	beats = clamp(Math.round(beats) || 4, 1, 16);
 	steps = beats * clamp(Math.round((steps || beats * 4) / beats) || 1, 1, 12); // whole steps in a beat
 	const ends = notes.map((n) => n.step + n.len);
@@ -71,6 +72,7 @@ export const tidy = ({ bpm = 90, beats = 4, steps, bars, swing = 0.5, program = 
 		.sort((a, b) => a.step - b.step || a.midi - b.midi || b.len - a.len)
 		.filter((n) => !seen.has(`${n.step}:${n.midi}`) && seen.add(`${n.step}:${n.midi}`));
 	const clip = { bpm: clamp(Math.round(bpm) || 90, 20, 300), beats, steps, bars, swing: clamp(round2(swing) || 0.5, 0.5, 0.75), program: clamp(Math.round(program) || 0, 0, 127), drums: !!drums, sound: sound || null, notes: out };
+	if (muted) clip.muted = true;
 	if (extra.length) clip.extra = [...extra];
 	return clip;
 };
@@ -99,7 +101,7 @@ export const encode = (clips, { extra = clips?.extra || [], bars: headBars = cli
 	head.push(...extra);
 	const body = all.flatMap((c) => {
 		const own = tidy({ ...c, bpm, beats, steps, swing, bars: c.bars || bars });
-		return [c.drums ? "d" : `p${c.program}`, ...(own.bars !== bars ? [`b${own.bars}`] : []), ...(own.sound ? [`n${own.sound}`] : []), ...(c.extra || []), ...groupsOf(own.notes)];
+		return [c.drums ? "d" : `p${c.program}`, ...(own.bars !== bars ? [`b${own.bars}`] : []), ...(own.sound ? [`n${own.sound}`] : []), ...(own.muted ? ["m"] : []), ...(c.extra || []), ...groupsOf(own.notes)];
 	});
 	return [...head, ...body].join("/");
 };
@@ -130,6 +132,7 @@ export const decode = (hash) => {
 			if (!c && /^s\d+$/.test(w)) base.swing = Number(w.slice(1)) / 100;
 			else if (c && /^b\d+$/.test(w)) c.bars = Number(w.slice(1));
 			else if (c && /^n[a-z0-9-]+$/.test(w)) c.sound = w.slice(1);
+			else if (c && w === "m") c.muted = true;
 			else (c ? c.extra : extra).push(w);
 			continue;
 		}

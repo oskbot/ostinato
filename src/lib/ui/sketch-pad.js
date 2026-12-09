@@ -31,6 +31,7 @@ import { icon } from "./icons.js";
 import { transport } from "../audio/transport.js";
 import { ui } from "../i18n/index.js";
 import "./piano-roll.js";
+import { GM_FAMILIES, GM_PROGRAMS } from "../piano/synths/gm-names.js";
 import { saveMidi, fromGrid } from "./save-midi.js";
 
 const DRAFT = "ostinato:sketch";
@@ -83,6 +84,23 @@ sketch-pad sketch-list li[selected] span { font-weight: 600; }
 sketch-pad section[name="share-menu"] { position: fixed; inset: var(--menu-top, 6rem) auto auto var(--menu-left, 0.4rem); margin: 0; padding: 0.4rem; border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-surface, white); color: inherit; box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25); }
 sketch-pad section[name="share-menu"]:popover-open { display: grid; gap: 0.25rem; }
 sketch-pad section[name="share-menu"] button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.8rem; border: 0; border-radius: var(--radius, 0.5rem); background: var(--color-bg-2, #eee); color: inherit; font: inherit; font-weight: 600; text-align: left; }
+sketch-pad sketch-bar button[name="track"] { font: inherit; font-size: 0.68rem; font-weight: 700; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+sketch-pad section[name="tracks"] { position: fixed; inset: var(--menu-top, 6rem) auto auto var(--menu-left, 0.4rem); width: min(18rem, calc(100vw - 0.8rem)); box-sizing: border-box; margin: 0; padding: 0.6rem; border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-surface, white); color: inherit; box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25); }
+sketch-pad section[name="tracks"]:popover-open { display: grid; gap: 0.5rem; }
+sketch-pad section[name="tracks"] fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 0.25rem; }
+sketch-pad section[name="tracks"] legend { padding-bottom: 0.3rem; font-size: 0.85rem; color: var(--color-text-info, gray); }
+sketch-pad section[name="tracks"] [name="list"] { display: grid; gap: 0.25rem; }
+sketch-pad section[name="tracks"] [name="list"] [name="row"] { display: flex; align-items: center; gap: 0.25rem; }
+sketch-pad section[name="tracks"] [name="list"] [name="row"] > label { flex: 1 1 auto; min-width: 0; }
+sketch-pad section[name="tracks"] button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 44px; min-height: 44px; padding: 0 0.6rem; border: 0; border-radius: var(--radius, 0.5rem); background: var(--color-bg-2, #eee); color: inherit; font: inherit; font-weight: 600; }
+sketch-pad section[name="tracks"] button[name="mute"][aria-pressed="true"] { background: var(--color-text, #222); color: var(--color-bg, #fff); }
+sketch-pad section[name="tracks"] [name="list"] label { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.6rem; border-radius: var(--radius, 0.5rem); cursor: pointer; }
+sketch-pad section[name="tracks"] [name="list"] label:has(input:checked) { background: var(--color-text, #222); color: var(--color-bg, #fff); }
+sketch-pad section[name="tracks"] [name="list"] label:has(input:focus-visible) { outline: 2px solid var(--color-accent, teal); outline-offset: 2px; }
+sketch-pad section[name="tracks"] [name="list"] input { position: absolute; opacity: 0; pointer-events: none; }
+sketch-pad section[name="tracks"] [name="list"] small { font-weight: 400; opacity: 0.8; }
+sketch-pad section[name="tracks"] label[name="sound"] { display: grid; gap: 0.25rem; font-size: 0.85rem; color: var(--color-text-info, gray); }
+sketch-pad section[name="tracks"] select { min-height: 44px; font: inherit; color: var(--color-text, inherit); }
 `;
 
 /* the dock's view, as a pitch range: from its first key on screen across its white keys */
@@ -104,16 +122,101 @@ export default class SketchPad extends HTMLElement {
 		this.selected = -1;
 		this.clip = tidy({ bars: 2 });
 		this.rest = { others: [], extra: [] };
+		this.active = 0;
 	}
-	/* the whole link: this clip, then the ones it came with, as they came */
+	/* every clip, in the link's order: the one edited (this.clip) at its place among the others */
+	all() {
+		const o = this.rest.others;
+		return [...o.slice(0, this.active), this.clip, ...o.slice(this.active)];
+	}
+	/* the whole link: every clip (a track each), as they came */
 	get text() {
-		const { others, extra, bars } = this.rest;
-		return encode([this.clip, ...others], { extra, bars: others.length ? bars : undefined });
+		const { extra, bars } = this.rest;
+		const list = this.all();
+		return encode(list, { extra, bars: list.length > 1 ? bars : undefined });
 	}
-	/* a link came in: this pad edits its first clip and keeps the rest */
-	adopt(clips) {
-		this.clip = clips[0];
-		this.rest = { others: clips.slice(1), extra: clips.extra || [], bars: clips.bars };
+	/* a link came in: this pad edits its first clip and keeps the rest, playing along */
+	adopt(clips, active = 0) {
+		this.active = Math.min(active, clips.length - 1);
+		this.clip = clips[this.active];
+		this.rest = { others: clips.filter((_, i) => i !== this.active), extra: clips.extra || [], bars: clips.bars };
+	}
+	/* the track to edit: it takes the roll; the one before goes on playing, hollow */
+	pick(i) {
+		const list = this.all();
+		if (i === this.active || !list[i]) return;
+		this.adopt(Object.assign(list, { extra: this.rest.extra, bars: this.rest.bars }), i);
+		this.selected = -1;
+		this.show(true);
+		this.showTracks();
+		this.say("sketch_track_now", { name: this.trackName(i) });
+	}
+	/* a change to the tracks (add, remove, mute) as one step back for undo */
+	snapshot() {
+		this.undos.push({ text: this.text, active: this.active });
+		if (this.undos.length > 100) this.undos.shift();
+	}
+	retrack(list, active, say) {
+		this.adopt(Object.assign(list, { extra: this.rest.extra, bars: this.rest.bars }), active);
+		this.selected = -1;
+		this.save();
+		this.show(true);
+		this.showTracks();
+		if (say) this.say(...say);
+		if (this.playing) this.play();
+	}
+	/* + Track: an empty one on the same grid, to record or draw into; it becomes the one edited */
+	addTrack() {
+		if (this.recording || this.counting) return;
+		this.snapshot();
+		const c = this.clip;
+		const list = [...this.all(), tidy({ bpm: c.bpm, beats: c.beats, steps: c.steps, swing: c.swing, bars: c.bars, program: 0 })];
+		this.retrack(list, list.length - 1, ["sketch_track_added", { name: this.trackName(list.length - 1) }]);
+	}
+	removeTrack(i) {
+		const list = this.all();
+		if (list.length < 2 || this.recording || this.counting) return;
+		this.snapshot();
+		const name = this.trackName(i);
+		list.splice(i, 1);
+		this.retrack(list, Math.min(this.active > i ? this.active - 1 : this.active, list.length - 1), ["sketch_track_removed", { name }]);
+	}
+	/* muted: kept and shown, not heard (the link's m on its clip) */
+	muteTrack(i) {
+		const list = this.all();
+		if (!list[i]) return;
+		this.snapshot();
+		list[i] = tidy({ ...list[i], muted: !list[i].muted });
+		this.retrack(list, this.active);
+	}
+	trackName(i) {
+		return i ? ui("sketch_layer", { n: i }) : ui("sketch_track");
+	}
+	/* "Acoustic Grand Piano", "Drums"; short: the family, "Piano", "Bass" (what you'll hear, on the Track button) */
+	soundName(c, short = false) {
+		if (c.drums) return ui("tf_drums");
+		const p = GM_PROGRAMS[c.program ?? 0];
+		return short ? ui("tf_" + p.family) : p.name;
+	}
+	showTracks() {
+		if (!this.$track) return;
+		const c = this.clip;
+		const label = ui("sketch_track_label", { name: this.trackName(this.active), sound: this.soundName(c) });
+		this.$track.setAttribute("aria-label", label);
+		this.$track.title = label;
+		this.$track.textContent = this.soundName(c, true);
+		const esc = (s) => String(s).replace(/[&<>"]/g, (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[x]);
+		const list = this.all();
+		this.$tracks.querySelector('[name="list"]').innerHTML = list
+			.map((x, i) => {
+				const name = esc(this.trackName(i));
+				const mute = esc(ui(x.muted ? "sketch_unmute" : "sketch_mute", { name: this.trackName(i) }));
+				const drop = esc(ui("sketch_remove_track", { name: this.trackName(i) }));
+				return `<div name="row"><label><input type="radio" name="sketch-track" value="${i}" ${i === this.active ? "checked" : ""}><span><b>${name}</b> <small>${esc(this.soundName(x))}</small></span></label><button type="button" name="mute" value="${i}" aria-pressed="${!!x.muted}" aria-label="${mute}" title="${mute}">${icon(x.muted ? "mute" : "volume")}</button>${list.length > 1 ? `<button type="button" name="remove" value="${i}" aria-label="${drop}" title="${drop}">${icon("close")}</button>` : ""}</div>`;
+			})
+			.join("");
+		this.$sound.value = c.drums ? "drums" : String(c.program ?? 0);
+		this.$soundLabel.textContent = ui("sketch_track_sound", { name: this.trackName(this.active) });
 	}
 	/* a new sketch's tempo: the attribute, else the bar's */
 	get bpm() {
@@ -167,7 +270,7 @@ export default class SketchPad extends HTMLElement {
 				<button type="button" name="play" aria-pressed="false"></button>
 				<button type="button" name="record" aria-pressed="false"></button>
 				<button type="button" name="share" aria-label="${ui("sketch_share")}" title="${ui("sketch_share")}" popovertarget="sketch-share" aria-expanded="false">${icon("share")}</button>
-				<section id="sketch-share" name="share-menu" popover><button type="button" name="share-link">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="save-midi">${icon("down")} ${ui("save_midi")}</button></section>
+				<button type="button" name="track" popovertarget="sketch-tracks" aria-expanded="false" translate="no"></button>
 				<span name="note" hidden>
 					<button type="button" name="shorter" aria-label="${ui("sketch_shorter")}" title="${ui("sketch_shorter")}">${icon("shorter")}</button>
 					<button type="button" name="longer" aria-label="${ui("sketch_longer")}" title="${ui("sketch_longer")}">${icon("longer")}</button>
@@ -178,6 +281,12 @@ export default class SketchPad extends HTMLElement {
 					<label title="${ui("sketch_view")}">${icon("roll")}<select name="view" aria-label="${ui("sketch_view")}"><option value="roll">${ui("sketch_view_roll")}</option><option value="fall">${ui("sketch_view_fall")}</option><option value="list">${ui("sketch_view_list")}</option></select></label>
 				</span>
 			</sketch-bar>
+				<section id="sketch-tracks" name="tracks" popover>
+					<fieldset><legend>${ui("sketch_tracks")}</legend><span name="list"></span></fieldset>
+					<button type="button" name="add-track">${icon("plus")} ${ui("sketch_add_track")}</button>
+					<label name="sound"><span></span><select name="sound">${GM_FAMILIES.map((f, fi) => `<optgroup label="${f.name}">${GM_PROGRAMS.filter((p) => p.family === f.id).map((p) => `<option value="${p.program}">${p.name}</option>`).join("")}</optgroup>`).join("")}<option value="drums">${ui("tf_drums")}</option></select></label>
+				</section>
+				<section id="sketch-share" name="share-menu" popover><button type="button" name="share-link">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="save-midi">${icon("down")} ${ui("save_midi")}</button></section>
 			<sketch-stage>
 				<output role="status" aria-live="polite"></output>
 				<piano-roll edit rows="pitch"></piano-roll>
@@ -189,6 +298,33 @@ export default class SketchPad extends HTMLElement {
 		this.$record = $('[name="record"]');
 		this.$play = $('[name="play"]');
 		this.$share = $('[name="share"]');
+		this.$track = $('button[name="track"]');
+		this.$tracks = $('section[name="tracks"]');
+		this.$sound = $('select[name="sound"]');
+		this.$soundLabel = $('label[name="sound"] > span');
+		this.$tracks.addEventListener("beforetoggle", (e) => {
+			this.$track.setAttribute("aria-expanded", String(e.newState === "open"));
+			if (e.newState !== "open") return;
+			const r = this.$track.getBoundingClientRect();
+			this.$tracks.style.setProperty("--menu-top", `${Math.round(r.bottom + 6)}px`);
+			this.$tracks.style.setProperty("--menu-left", `${Math.max(4, Math.min(Math.round(r.left), innerWidth - 300))}px`);
+			this.showTracks();
+		});
+		this.$tracks.addEventListener("click", (e) => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			if (b.name === "add-track") return this.addTrack();
+			if (b.name === "mute") return this.muteTrack(Number(b.value));
+			if (b.name === "remove") return this.removeTrack(Number(b.value));
+		});
+		this.$tracks.addEventListener("change", (e) => {
+			if (e.target.name === "sketch-track") return this.pick(Number(e.target.value));
+			if (e.target === this.$sound) {
+				const v = this.$sound.value;
+				this.set(v === "drums" ? { ...this.clip, drums: true } : { ...this.clip, drums: false, program: Number(v) });
+				this.showTracks();
+			}
+		});
 		this.$noteTools = $('span[name="note"]');
 		this.$status = $("sketch-stage > output");
 		this.press(this.$play, false, "play", "sketch_play");
@@ -290,9 +426,9 @@ export default class SketchPad extends HTMLElement {
 
 	/* a change: remember the last one for undo, show it, keep it */
 	set(clip, note) {
-		const before = encode(this.clip);
+		const before = { text: this.text, active: this.active };
 		const next = tidy(clip);
-		if (encode(next) === before) return this.show();
+		if (encode(next) === encode(this.clip)) return this.show();
 		if (this.hasAttribute("fresh")) {
 			this.removeAttribute("fresh");
 			this.say("sketch_recorded", { n: next.notes.length, bars: next.bars });
@@ -318,7 +454,11 @@ export default class SketchPad extends HTMLElement {
 	}
 	undo() {
 		if (this.recording || this.counting || !this.undos.length) return;
-		this.clip = decode(this.undos.pop())[0];
+		// a step back across every track: the whole link as it was, and which one was being edited
+		const u = this.undos.pop();
+		const clips = decode(u.text);
+		this.adopt(Object.assign(clips, { extra: this.rest.extra, bars: this.rest.bars }), u.active);
+		this.showTracks();
 		this.selected = -1;
 		this.save();
 		this.show();
@@ -426,6 +566,7 @@ export default class SketchPad extends HTMLElement {
 		ghosts.length ? this.$roll.setAttribute("ghosts", JSON.stringify(ghosts)) : this.$roll.removeAttribute("ghosts");
 		this.pushTempo();
 		this.toggleAttribute("empty", !c.notes.length);
+		this.showTracks();
 		this.showTools();
 		this.showList();
 		if (!this.playing) this.showFall(this.recording || this.counting ? 0 : null);
@@ -436,7 +577,7 @@ export default class SketchPad extends HTMLElement {
 		const none = this.selected < 0 || busy;
 		this.querySelector('[name="undo"]').disabled = busy || !this.undos.length;
 		// a selected note's tools take the place of Record and Share; focus goes along if it was there
-		const swap = [this.$record, this.$share];
+		const swap = [this.$record, this.$share, this.$track];
 		const had = swap.includes(document.activeElement) || this.$noteTools.contains(document.activeElement);
 		this.$noteTools.hidden = none;
 		swap.forEach((b) => (b.hidden = !none));
@@ -546,7 +687,7 @@ export default class SketchPad extends HTMLElement {
 		this.audio();
 		const c = this.clip;
 		// every clip in the link sounds together, each looping on its own length (only the first is edited here)
-		const parts = [c, ...(this.rest?.others || [])].map((x) => ({ x, total: x.steps * x.bars, byStep: Map.groupBy(x.notes, (n) => n.step) }));
+		const parts = this.all().filter((x) => !x.muted).map((x) => ({ x, total: x.steps * x.bars, byStep: Map.groupBy(x.notes, (n) => n.step) }));
 		this._pushing = true;
 		transport.setBpm(c.bpm);
 		transport.setBeats(c.beats);
@@ -557,7 +698,13 @@ export default class SketchPad extends HTMLElement {
 		this.toggleAttribute("playing", true);
 		this.press(this.$play, true, "stop", "sketch_stop");
 		this.showTools();
-		this._unStep = transport.onStep((n, t, _dur, info) => {
+		this._unStep = this.along(parts, c);
+		transport.start({ owner: "sketch", lead: 0.08 });
+		this.startFrame();
+	}
+	/* the tracks that sound, each looping on its own length, on the transport's steps */
+	along(parts, c) {
+		return transport.onStep((n, t, _dur, info) => {
 			if (n < 0) return;
 			const sec = (60 / info.bpm) * (c.beats / c.steps);
 			for (const { x, total, byStep } of parts)
@@ -568,8 +715,6 @@ export default class SketchPad extends HTMLElement {
 					else this.sound.note(x.program, note.midi, t, note.len * sec * 0.95, level);
 				}
 		});
-		transport.start({ owner: "sketch", lead: 0.08 });
-		this.startFrame();
 	}
 	stopPlaying() {
 		this.stopAll();
@@ -587,7 +732,10 @@ export default class SketchPad extends HTMLElement {
 		const id = pa?.selectedSoundId || "";
 		const gm = id.match(/^gm-(\d+)$/);
 		const { beats, steps, swing } = this.clip;
-		this.clip = tidy({ bpm, beats, steps, swing, bars: 1, program: gm ? Number(gm[1]) : 0, drums: id === "gm-drums", sound: !gm && id && id !== "gm-drums" ? id : null });
+		// recording into a track among others keeps that track's instrument; a lone sketch takes the dock's
+		const others = this.rest.others;
+		const own = others.length ? { program: this._before.program, drums: this._before.drums, sound: this._before.sound } : { program: gm ? Number(gm[1]) : 0, drums: id === "gm-drums", sound: !gm && id && id !== "gm-drums" ? id : null };
+		this.clip = tidy({ bpm, beats, steps, swing, bars: 1, ...own });
 		this.selected = -1;
 		this._pushing = true;
 		transport.setBpm(bpm);
@@ -604,6 +752,9 @@ export default class SketchPad extends HTMLElement {
 		this.press(this.$record, true, "stop", "sketch_stop");
 		this.say("sketch_count");
 		this.show(true);
+		// the other tracks play along while you record into this one (muted ones don't)
+		const along = others.filter((x) => !x.muted).map((x) => ({ x, total: x.steps * x.bars, byStep: Map.groupBy(x.notes, (n) => n.step) }));
+		if (along.length) this._unStep = this.along(along, this.clip);
 		transport.start({ owner: "sketch", countIn: beats, lead: 0.12 });
 		this.downPerf = transport.perfOf(transport.t0);
 		this.startFrame();
@@ -707,8 +858,8 @@ export default class SketchPad extends HTMLElement {
 	/* Save as MIDI: every clip in the link a track of its own (the sketch, then the layers), on the sketch's tempo and metre */
 	saveMidi() {
 		if (!this.clip.notes.length) return;
-		const clips = [this.clip, ...(this.rest?.others || [])];
-		const names = clips.map((_, i) => (i ? ui("sketch_layer", { n: i }) : ui("sketch_track")));
+		const clips = this.all();
+		const names = clips.map((_, i) => this.trackName(i));
 		saveMidi(ui("sketch_track"), { bpm: this.clip.bpm, beats: this.clip.beats, tracks: fromGrid(clips, names) });
 		this.say("midi_saved");
 	}
