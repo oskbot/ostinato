@@ -409,3 +409,15 @@
 		}
 	}
 }
+
+/* a lesson on a workspace (the studio lessons): its card is one row over the tool,
+   a sound to hear first beside the step now; the tool keeps the rest of the height */
+[data-shell="workspace"] > [data-slot="body"] > [data-slot="card"] {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex: none;
+	min-width: 0;
+	min-height: 44px;
+	margin-bottom: 0.4rem;
+}

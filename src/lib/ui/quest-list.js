@@ -77,6 +77,8 @@ export default class QuestList extends HTMLElement {
     document.addEventListener("noteon", this._onNoteOn, true);
     document.addEventListener("noteoff", this._onNoteOn, true);
     document.addEventListener("quest:add", this._onQuestAdd, true);
+    this._onStudio ??= (e) => this.onStudio(e);
+    document.addEventListener("studio:do", this._onStudio);
     document.addEventListener("quest:remove", this._onQuestRemove);
     document.addEventListener("hints:change", this._onHints);
     // the exercise before this one finished: it's our turn
@@ -100,6 +102,7 @@ export default class QuestList extends HTMLElement {
     document.removeEventListener("noteoff", this._onNoteOn, true);
     clearTimeout(this._beat);
     document.removeEventListener("quest:add", this._onQuestAdd, true);
+    document.removeEventListener("studio:do", this._onStudio);
     document.removeEventListener("quest:remove", this._onQuestRemove);
     document.removeEventListener("hints:change", this._onHints);
     document.removeEventListener("quests:complete", this._onOther);
@@ -145,6 +148,11 @@ export default class QuestList extends HTMLElement {
       quest.midi = midi;
       quest.note = q.note;
     }
+    if (quest.type === "studio") {
+      quest.do = String(q.do || "").split(/\s+/).filter(Boolean);
+      quest.drums = !!q.drums;
+      quest.tracks = Number(q.tracks) || 0;
+    }
     if (quest.type === "pressNoteName") {
       quest.name = (q.name || q.noteName || q.note || "").toUpperCase();
     }
@@ -180,6 +188,21 @@ export default class QuestList extends HTMLElement {
     const { done, progress } = check(current, this._state[current.id], note, this._hands, now);
     this._state[current.id] = progress;
     if (!done) return;
+    this.finish(current);
+  }
+
+  /* a studio quest: done when the thing it asks for happens (studio:do from the tools, src/lib/studio.js), never by reading */
+  onStudio(ev) {
+    const d = ev.detail || {};
+    if (this.waiting || this._shown) return;
+    const q = this.current;
+    if (!q || q.type !== "studio" || !q.do.includes(d.action)) return;
+    if (q.drums && !d.drums) return;
+    if (q.tracks && !(d.tracks >= q.tracks)) return;
+    this.finish(q);
+  }
+
+  finish(current) {
     this._quests = this._quests.map((q) => (q === current ? { ...q, done: true } : q));
     this.dispatchEvent(new CustomEvent("quest:done", { bubbles: true, detail: { id: current.id } }));
     const next = this.current;
@@ -281,6 +304,8 @@ export default class QuestList extends HTMLElement {
       this.$more = moreMenu({ again: () => this.again() });
       this.$head.append(this.$more);
       this.$list = document.createElement("ol");
+      // compact (a one-line card over a tool): the step's tip unfolds on a tap
+      this.$list.addEventListener("click", (e) => this.hasAttribute("compact") && e.target.closest("li[current]") && this.toggleAttribute("open"));
       // what a screen reader says as you go: unseen, spoken through the person's own reader
       this.$say = document.createElement("p");
       this.$say.setAttribute("name", "say");
@@ -313,6 +338,7 @@ export default class QuestList extends HTMLElement {
       li.textContent = q.label || q.id;
       // the current step says how, in a line under it
       if (q.tip && q === current && !q.done) li.append(Object.assign(document.createElement("small"), { textContent: q.tip }));
+      if (q.tip) li.setAttribute("tip", "");
       if (q.done) li.setAttribute("done", "");
       if (q === current) li.setAttribute("current", "");
       return li;
@@ -372,7 +398,9 @@ export default class QuestList extends HTMLElement {
   <quest-item type="chord" notes="A C E" window-ms="1200">Play A minor</quest-item>
   Declares a quest in plain HTML; the page's <quest-list> shows and checks it.
   type: pressNote (note="C4"), pressNoteName (name="C"), sequence or chord
-  (notes="A C E"), pressAnyNote, text. The label is the element's text.
+  (notes="A C E"), pressAnyNote, text, or studio: do="loop" (or layer, track, play,
+  share, save-midi, save-audio; several, any of them) done when that happens in the
+  studio (studio:do, src/lib/studio.js); drums: a kit track; tracks="3": at least that many. The label is the element's text.
   param="reverb.amount" with min and/or max (the device's own range): the
   notes count only while that knob is turned that far.
 */
@@ -390,6 +418,9 @@ export class QuestItem extends HTMLElement {
     if (a("param")) quest.param = a("param");
     if (a("min")) quest.min = Number(a("min"));
     if (a("max")) quest.max = Number(a("max"));
+    if (a("do")) quest.do = a("do");
+    if (el.hasAttribute("drums")) quest.drums = true;
+    if (a("tracks")) quest.tracks = Number(a("tracks"));
     return quest;
   }
   get quest() {

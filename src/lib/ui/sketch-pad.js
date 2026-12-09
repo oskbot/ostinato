@@ -15,6 +15,8 @@
     link     read the clip from the page's address (#1/…) and keep the address
              up to date as you change it, so the address is always the link
     bpm      tempo for a new recording (default 90)
+    scratch  open this tab's scratch (its loop and layers as tracks, edits saved back), as ?r= does:
+             a lesson builds on what you played a step before
   Reflects: counting (the count-in), recording, playing, fresh (opened from a link, not played yet),
            view="fall" (the notes falling onto the keys instead of the roll; the switch is in its tools)
 
@@ -32,12 +34,13 @@ import { transport } from "../audio/transport.js";
 import { ui } from "../i18n/index.js";
 import "./piano-roll.js";
 import { GM_FAMILIES, GM_PROGRAMS } from "../piano/synths/gm-names.js";
-import { get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt, createRecording } from "../store/recordings.js";
+import { current as currentScratch, get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt, createRecording } from "../store/recordings.js";
 import { songProject, jamProject } from "../music/projects.js";
 import { loopClip } from "../music/loop.js";
 import { when } from "./recording-list.js";
 import { saveMidi, saveAudio, fromGrid } from "./save-midi.js";
 import { PPQ } from "../music/midi-file.js";
+import { studio } from "../studio.js";
 
 const DRAFT = "ostinato:sketch";
 const STAYS = ["sketch_hint", "sketch_opened", "sketch_opened_own", "sketch_opened_more", "sketch_count", "sketch_recording"]; // the rest is news, and goes
@@ -390,8 +393,14 @@ export default class SketchPad extends HTMLElement {
 	load() {
 		// ?r=<id>: a scratch from Projects and scratches (or home's pencil): its loop and layers, as tracks, saved back into it
 		const q = new URLSearchParams(location.search);
-		const r = this.hasAttribute("link") && q.get("r");
+		// scratch: this tab's own scratch (a lesson builds on what you played a step before)
+		const r = (this.hasAttribute("link") && q.get("r")) || (this.hasAttribute("scratch") && currentScratch()?.id);
 		if (r) return void this.fromRecording(r);
+		if (this.hasAttribute("scratch")) {
+			this.clip = tidy({ bpm: this.bpm, bars: 2 });
+			this.show(true);
+			return this.say("sketch_no_scratch");
+		}
 		// ?song=<riff>&bars=1+3 or ?jam=Am.F.C.G&feel=rock: the band's music as tracks, built in until you change it
 		if (this.hasAttribute("link") && (q.get("song") || q.get("jam"))) return void this.fromBuiltIn(q);
 		if (this.hasAttribute("link") && this.fromAddress()) return;
@@ -588,6 +597,8 @@ export default class SketchPad extends HTMLElement {
 		this.selected = note ? next.notes.findIndex((n) => n.midi === note.midi && n.step === note.step) : -1;
 		this.save();
 		this.show();
+		// a track with notes in it (a kit's too): what a lesson's "add a track" waits for
+		if (next.notes.length) studio("track", { drums: next.drums, notes: next.notes.length, tracks: this.all().length });
 	}
 	save() {
 		const text = this.text;
@@ -855,6 +866,7 @@ export default class SketchPad extends HTMLElement {
 		this.showTools();
 		this._unStep = this.along(parts, c);
 		transport.start({ owner: "sketch", lead: 0.08 });
+		studio("play", { tracks: parts.length });
 		this.startFrame();
 	}
 	/* the tracks that sound, each looping on its own length, on the transport's steps */
@@ -1016,6 +1028,7 @@ export default class SketchPad extends HTMLElement {
 		const s = this.spec();
 		saveMidi(s.name, s);
 		this.say("midi_saved");
+		studio("save-midi");
 	}
 	/* Save as audio: the same tracks rendered offline (the muted ones left out), through the same sounds and reverb */
 	async saveAudio() {
@@ -1026,6 +1039,7 @@ export default class SketchPad extends HTMLElement {
 		try {
 			await saveAudio(s.name, s);
 			this.say("audio_saved");
+			studio("save-audio");
 		} catch (e) {
 			this.say("audio_failed");
 		}
@@ -1046,6 +1060,7 @@ export default class SketchPad extends HTMLElement {
 		if (text.length + 1 > MAX_LINK) return this.say("sketch_too_long");
 		const base = this.hasAttribute("link") ? location.href.split("#")[0] : new URL(this.getAttribute("share-to") || "/tools/sketchpad", location.href).href;
 		const url = `${base}#${text}`;
+		studio("share");
 		try {
 			if (navigator.share && matchMedia("(pointer: coarse)").matches) {
 				await navigator.share({ title: ui("sketch_share_title"), url });

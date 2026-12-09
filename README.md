@@ -47,7 +47,7 @@ A note, interval, chord, chord kind, scale, rhythm or new concept is done when a
 7. You can play it again, then play it moved: again, loop, next key, every root. No counters or scores; you stop when you want.
 8. It is tangible: tap a root, widen an interval or move one chord tone. You hear and see it change at once, with nothing to read or submit first.
 
-The same goes for the studio: a device, effect or tool is done only when a lesson step teaches it by having you use it, sound first (`tests/content.js` checks that every registered device is named by a lesson, with a short list of known debts).
+The same goes for the studio: a device, effect or tool is done only when a lesson step teaches it by having you use it, sound first (`tests/content.js` checks that every registered device is named by a lesson, and that every studio feature, a loop, a layer, a track, playing it all back and sharing or saving, is done by a lesson step, each with a short list of known debts).
 
 ## Writing a page
 
@@ -59,7 +59,7 @@ Plain markdown, with the components dropped in as HTML. No CSS in pages: no `<st
 <jam-band chords='["Am","F","C","G"]' bpm="70"></jam-band>
 ```
 
-Quest types: `pressNote` (`note="C4"`), `pressNoteName` (`name="C"`), `sequence` and `chord` (`notes="A C E"`, any octave, or with one like `C4`; chords take `window-ms`), `pressAnyNote`, `text`. Any quest can wait on a knob: `param="reverb.amount" min="100"` (or `max`) counts its notes only while the device's parameter is turned that far; put the `<device-panel>` it names on the page. Gotcha: the octave labels here run one higher than standard (MIDI 60 is `C5`).
+Quest types: `pressNote` (`note="C4"`), `pressNoteName` (`name="C"`), `sequence` and `chord` (`notes="A C E"`, any octave, or with one like `C4`; chords take `window-ms`), `pressAnyNote`, `text`, and `studio` (`do="loop"`, or `layer`, `track` (with `drums` for a kit), `play` (`tracks="3"`: at least that many), `share`, `save-midi`, `save-audio`; several means any of them): done when it happens in the studio, the tools saying so with `studio:do` (`src/lib/studio.js`), never by reading. On a workspace page (the studio lessons) the card is one line over the tool: `<div data-slot="card">` with a sound to hear and `<quest-list compact>`, the tool `data-slot="tool"` under it. Any quest can wait on a knob: `param="reverb.amount" min="100"` (or `max`) counts its notes only while the device's parameter is turned that far; put the `<device-panel>` it names on the page. Gotcha: the octave labels here run one higher than standard (MIDI 60 is `C5`).
 
 ## Code style: web components
 

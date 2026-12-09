@@ -489,6 +489,7 @@
 	"sketch_longer_note": "{note}: longer",
 	"sketch_lower": "{note}: lower",
 	"sketch_mute": "Mute {name}",
+	"sketch_no_scratch": "Nothing played in this tab yet: the steps before this one make the groove.",
 	"sketch_nothing": "Nothing played, nothing changed.",
 	"sketch_open": "Open in the sketchpad",
 	"sketch_opened": "Sent to you: {bars}.",

@@ -36,6 +36,7 @@ export const STAGES = [
 	{ folder: "ex/songs", title: "Songs", about: "Start from a song and work back. Gypsy Woman's organ riff, over a house beat." },
 	{ folder: "ex/intro", title: "Find your way", about: "Make a sound, read the black keys like a map, name every white key." },
 	{ folder: "ex/practice", title: "First chords", about: "One hand shape, four chords, and a band to play them with." },
+	{ folder: "ex/studio", title: "Build a groove", about: "Loop a bass line you play, layer chords on it, add drums, keep it: your first track, start to end." },
 	{ folder: "ex/ear", title: "Hear it", about: "Tell major from minor with your eyes shut. Intervals, the bricks chords are made of." },
 	{ folder: "ex/sevenths", title: "Into jazz", about: "Seventh chords, the ii–V–I, and your first swing." },
 	{ title: "Standards", about: "Lead sheets, Autumn Leaves, the blues, left hand shells under a melody." },

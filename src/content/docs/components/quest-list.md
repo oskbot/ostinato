@@ -27,6 +27,7 @@ An exercise. It shows one task at a time, lights its keys on the dock, listens t
 | `pressNoteName` | play that note, any octave, on its own | `name`: "G#" |
 | `pressNote` | play that exact key, on its own | `note`: "C4" |
 | `sequence` | play these in order, starting on its own | `notes`: "C D E" |
+| `studio` | do that in the studio: loop a phrase (`loop`), record a layer (`layer`), give a track notes (`track`), play every track back (`play`), share it (`share`) or save it (`save-midi`, `save-audio`). The tools say so with `studio:do` (`src/lib/studio.js`); reading never does | `do`: one or more, any of them; `drums`: a kit track; `tracks`: at least that many playing |
 | `chord` | play these together, and nothing else | `notes`, `window-ms` (how close in time, 1000) |
 
 It listens for someone doing the exercise, not someone playing around, so noodling on the keys doesn't tick steps by chance (the rules are in `ui/quest-match.js`, tested in `tests/quest-match.js`):
@@ -57,3 +58,7 @@ It holds still. It lays out each of its steps once, as the current one, and keep
 ## Events
 
 `quest:done { id }` for each, then `quests:complete`. A lesson page turns its Next button on with it. `again()` starts it over; `back()` undoes the last step.
+
+## Compact
+
+`<quest-list compact>` is the one-line card of a lesson on a workspace page (the studio lessons): the step now and the count, its tip folded under it, unfolded with a tap; all done, the last step stays, ticked. Put it in `<div data-slot="card">` with a sound to hear first (a `<loop-toggle>`), the tool under it as `data-slot="tool"`, so the card never takes the tool's room: 46 px at 320.

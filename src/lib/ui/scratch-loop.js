@@ -7,6 +7,7 @@ import { engine } from "../band/sounds.js";
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
 import { when, recordingName } from "./recording-list.js";
+import { studio } from "../studio.js";
 import { saveMidi, saveAudio, fromLoop } from "./save-midi.js";
 import { ticks, PPQ } from "../music/midi-file.js";
 
@@ -234,6 +235,7 @@ export default class ScratchLoop extends HTMLElement {
 				else this.sound.note(n.program ?? this.program, n.midi, t + n.frac * sec, Math.max(0.05, n.steps * sec * 0.97), (n.vel ?? 100) / 127);
 		});
 		transport.start({ owner: OWNER, lead: 0.08 });
+		studio("loop", { layers: layersOf(current(), loop.id).length });
 		this._pass = transport.t0;
 		document.dispatchEvent(new CustomEvent("loop:on", { detail: { label: this.label(loop) } }));
 		this.show();
@@ -302,6 +304,7 @@ export default class ScratchLoop extends HTMLElement {
 		const count = (doc.tracks || []).filter((t) => t.role === "layer").length + 1;
 		const name = ui("layer_name", { n: count });
 		addLayer({ id: "layer-" + clip.id, name, program: this.program, clip });
+		studio("layer");
 		this.schedule();
 		this.$said.textContent = ui("layer_added", { name });
 		this.show();
@@ -349,6 +352,7 @@ export default class ScratchLoop extends HTMLElement {
 		if (!s) return;
 		saveMidi(s.name, s);
 		this.$said.textContent = ui("midi_saved");
+		studio("save-midi");
 	}
 	/* Save as audio: the same tracks as the MIDI, rendered offline through the same sounds and reverb */
 	async saveAudio() {
@@ -358,6 +362,7 @@ export default class ScratchLoop extends HTMLElement {
 		try {
 			await saveAudio(s.name, s);
 			this.$said.textContent = ui("audio_saved");
+			studio("save-audio");
 		} catch (e) {
 			this.$said.textContent = ui("audio_failed");
 		}
@@ -394,6 +399,7 @@ export default class ScratchLoop extends HTMLElement {
 		const clips = [of(g.notes, pa?.channels?.[0]?.program ?? 0), ...layersOf(current(), l.id).map((t) => { const c = effective(t.clips[0]); return of(c.grid.notes, c !== t.clips[0] ? c.program : t.prog?.[0]?.[1] ?? 0); })];
 		if (!fits(clips)) return void (this.$said.textContent = ui("loop_too_long"));
 		const url = new URL(resolve("/tools/sketchpad") + "#" + encode(clips), location.origin).href;
+		studio("share");
 		try {
 			if (navigator.share) await navigator.share({ url, title: this.label(l) });
 			else {

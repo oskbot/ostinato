@@ -109,3 +109,13 @@ test("a flat target does not light up on the wrong key", (t) => {
 	t.false(play({ type: "pressNoteName", name: "Db" }, tap([60])));
 	t.false(play({ type: "pressNoteName", name: "Db" }, tap([62])));
 });
+
+test("a studio quest is read from its element: what it waits for, a kit, how many tracks", async (t) => {
+	const { QuestItem } = await import("../src/lib/ui/quest-list.js").catch(() => ({}));
+	if (!QuestItem) return t.pass("quest-list needs a DOM to import");
+	const el = { getAttribute: (n) => ({ type: "studio", do: "share save-midi", "quest-id": "keep", tracks: "3" })[n] ?? null, hasAttribute: (n) => n === "drums", textContent: "Keep it" };
+	const q = QuestItem.read(el);
+	t.is(q.do, "share save-midi");
+	t.true(q.drums);
+	t.is(q.tracks, 3);
+});

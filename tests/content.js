@@ -43,6 +43,17 @@ test("every device is taught by a lesson", async (t) => {
 	t.deepEqual(LESSON_DEBTS.filter((id) => !ids.includes(id) || taught(id)), [], "a debt that's paid or gone: take it off LESSON_DEBTS");
 });
 
+// the studio's own features count too: a loop, a layer, a track, sharing or saving are each done
+// by some lesson step (<quest-item type="studio" do="…">), not only described. Debts as for devices.
+const STUDIO = ["loop", "layer", "track", "play", "share"];
+const STUDIO_DEBTS = [];
+test("every studio feature is done in a lesson step", (t) => {
+	const lessons = walk("src/content/ex").map((f) => fs.readFileSync(f, "utf8")).join("\n");
+	const done = new Set([...lessons.matchAll(/<quest-item[^>]*\stype="studio"[^>]*\sdo="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
+	t.deepEqual(STUDIO.filter((f) => !done.has(f) && !STUDIO_DEBTS.includes(f)), [], "a studio feature no lesson step does: write the step, or list it in STUDIO_DEBTS");
+	t.deepEqual(STUDIO_DEBTS.filter((f) => done.has(f)), [], "a debt that's paid: take it off STUDIO_DEBTS");
+});
+
 // home is played before anything is asked: without this the layout folds its keys on every note drawn
 test("home's keys are always open", (t) => {
 	t.regex(fs.readFileSync("src/content/index.md", "utf8"), /data-plays="always"/);

@@ -489,6 +489,7 @@
 	"sketch_longer_note": "{note} : plus longue",
 	"sketch_lower": "{note} : plus bas",
 	"sketch_mute": "Couper {name}",
+	"sketch_no_scratch": "Rien de joué dans cet onglet : les étapes d'avant font le groove.",
 	"sketch_nothing": "Rien joué, rien changé.",
 	"sketch_open": "Ouvrir dans le carnet",
 	"sketch_opened": "Pour toi : {bars}.",

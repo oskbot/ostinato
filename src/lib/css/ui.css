@@ -1824,3 +1824,106 @@ scratch-loop > section menu button {
 	line-height: 1.2;
 	padding: 0 0.4rem;
 }
+
+/* quest-list[compact]: a lesson's card on a workspace page (the studio lessons), one line over
+   the tool: the step now, the count; its tip folded under it, a tap away (quest-list.js) */
+quest-list[compact] {
+	position: static;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 44px;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0.2rem 0.6rem;
+	box-shadow: none;
+}
+quest-list[compact] > header {
+	order: 2;
+	flex: none;
+	margin: 0;
+}
+quest-list[compact] > header strong {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+quest-list[compact] > header :is(button[name="back"], details[name="more"]) {
+	display: none;
+}
+quest-list[compact] > ol {
+	order: 1;
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+	flex-wrap: nowrap;
+}
+quest-list[compact] > ol li:not([current]) {
+	display: none;
+}
+quest-list[compact] > ol li[current] {
+	display: block;
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 0;
+	font-size: 0.95rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+}
+quest-list[compact] > ol li[current][tip]::after {
+	content: " ▾";
+	font-weight: 400;
+	color: var(--color-text-info);
+}
+quest-list[compact][open] > ol li[current][tip]::after {
+	content: " ▴";
+}
+quest-list[compact] > ol li[current] small {
+	display: none;
+}
+quest-list[compact][open] > ol li[current] {
+	white-space: normal;
+}
+quest-list[compact][open] > ol li[current] small {
+	display: block;
+	margin-top: 0.15rem;
+	font-size: 0.85rem;
+}
+@media (scripting: enabled) {
+	quest-list[compact]:not(:defined) {
+		display: block;
+		min-height: 44px;
+		flex: 1 1 auto;
+	}
+	quest-list[compact]:not(:defined)::before,
+	quest-list[compact]:not(:defined) > quest-item {
+		display: none;
+	}
+}
+/* all done: the last step stays in the line, ticked */
+quest-list[compact][complete] > ol li:last-child {
+	display: block;
+	flex: 1 1 auto;
+	min-width: 0;
+	width: auto;
+	height: auto;
+	font-size: 0.95rem;
+	font-weight: 600;
+	background: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+quest-list[compact][complete] > ol li:last-child::before {
+	content: "✓ ";
+}
+quest-list[compact][complete] > ol li:last-child small {
+	display: none;
+}

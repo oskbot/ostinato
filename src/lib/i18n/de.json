@@ -489,6 +489,7 @@
 	"sketch_longer_note": "{note}: länger",
 	"sketch_lower": "{note}: tiefer",
 	"sketch_mute": "{name} stumm",
+	"sketch_no_scratch": "In diesem Tab noch nichts gespielt: die Schritte davor bauen den Groove.",
 	"sketch_nothing": "Nichts gespielt, nichts geändert.",
 	"sketch_open": "Im Skizzenblock öffnen",
 	"sketch_opened": "Für dich: {bars}.",
