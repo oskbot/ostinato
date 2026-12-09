@@ -1,23 +1,25 @@
 import { resolve } from "$app/paths";
 import { goto } from "$app/navigation";
-import { subscribe as recordingOf, current, tempoAt, phrase, phraseOf, addClip, get, summary } from "../store/recordings.js";
+import { subscribe as recordingOf, current, tempoAt, phrase, phraseOf, addClip, get, summary, isOwn, pause } from "../store/recordings.js";
 import { transport } from "../audio/transport.js";
-import { notation, setNotation, VIEWS } from "../store/notation.js";
+import { notation, setNotation } from "../store/notation.js";
 import { quantise, encode, tidy, MAX_BARS } from "../music/clip.js";
 import { appendToSketch } from "../favourite.js";
 import { icon } from "./icons.js";
 import { ui, pageLang } from "../i18n/index.js";
 import { recordingName } from "./recording-list.js";
 import "./note-view.js";
+import "./view-pick.js";
 
 /*
   <note-scratch data-slot="tool"></note-scratch>
   Home is a scratch: everything you play here is this opening's recording,
   saved on this device as you play (store/recordings.js). One line says
   which scratch and how much, and leads to all of them (Projects and
-  scratches). Under it, how to show the notes: falling (rising from the
-  keys) or the app-wide notation (names, chords, staff, MIDI: the last
-  phrase, a bar of it). Edit in Sketchpad takes the last phrase there, on
+  scratches). Beside it, how to show the notes, one <view-pick>: falling
+  (rising from the keys) or the app-wide notation (names, chords, staff,
+  MIDI: the last phrase, a bar of it). Before the first note it shows only
+  "New scratch" (reflects fresh; the rest keeps its place, unseen). Edit in Sketchpad takes the last phrase there, on
   the grid; it never says no (a full sketch is kept with this recording and
   the phrase starts a new one).
   With ?r=<id> in the address it shows that saved recording instead, with
@@ -26,30 +28,20 @@ import "./note-view.js";
   starts it, never per note.
 */
 const FALL = "fall";
-/* each view's face on its 44px button: a picture of what it shows; its name is the button's label */
-const STAFF = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="10" cy="16" rx="3" ry="2.2" fill="currentColor" transform="rotate(-20 10 16)"/><path d="M12.7 15.2V4" stroke-width="1.8"/></svg>`;
-const FACE = { names: "C E", chord: "C7", midi: "60" };
 let homeView = FALL; // this tab's choice; a notation choice is the app's
 
 export default class NoteScratch extends HTMLElement {
 	connectedCallback() {
 		if (this.$fall) return;
 		const lang = pageLang();
-		const views = [{ id: FALL }, ...VIEWS];
 		this.innerHTML = `
 			<div name="head"><div name="line" lang="${lang}" data-ui>
 				<span name="what">${ui("scratch_waiting")}</span>
 				<a name="all" href="${resolve("/recordings")}" aria-label="${ui("scratch_all")}"><span name="long">${ui("scratch_all")}</span><span name="short">${ui("scratch_all_short")}</span>&nbsp;›</a>
 			</div>
 			<div name="tools" lang="${lang}" data-ui>
-				<span role="group" name="views" aria-label="${ui("notes_show_as")}">${views
-					.map((v) => {
-						const name = ui(v.id === FALL ? "sketch_view_fall" : "view_" + v.id);
-						const face = v.id === FALL ? icon("fall") : v.id === "staff" ? STAFF : `<span aria-hidden="true" translate="no">${FACE[v.id]}</span>`;
-						return `<button type="button" name="view" value="${v.id}" aria-label="${name}" title="${name}">${face}</button>`;
-					})
-					.join("")}</span>
-				<button type="button" name="edit" disabled title="${ui("scratch_edit")}">${icon("edit")}<span>${ui("scratch_edit")}</span></button>
+				<view-pick views="fall names chord staff midi"></view-pick>
+				<button type="button" name="edit" disabled title="${ui("scratch_edit")}" aria-label="${ui("scratch_edit")}">${icon("edit")}</button>
 			</div></div>
 			<output aria-live="polite" lang="${lang}"></output>
 			<p name="said" role="status" lang="${lang}"></p>
@@ -61,11 +53,11 @@ export default class NoteScratch extends HTMLElement {
 		this.$said = this.querySelector('[name="said"]');
 		this.$fall = this.querySelector("note-fall");
 		this.$view = this.querySelector("note-view");
-		this.querySelector('[name="views"]').addEventListener("click", (e) => {
-			const b = e.target.closest("button");
-			if (!b) return;
-			homeView = b.value === FALL ? FALL : b.value;
-			if (b.value !== FALL) setNotation(b.value);
+		this.$pick = this.querySelector("view-pick");
+		this.$pick.addEventListener("view:change", (e) => {
+			const v = e.detail.view;
+			homeView = v;
+			if (v !== FALL) setNotation(v);
 			this.showView();
 		});
 		this._onNotation = () => homeView !== FALL && ((homeView = notation()), this.showView());
@@ -77,21 +69,23 @@ export default class NoteScratch extends HTMLElement {
 		this.$edit.addEventListener("click", () => this.edit());
 		this._unsubs = [
 			recordingOf((rec) => {
+				// before your first own note: only "New scratch"; the rest keeps its place, unseen
+				const own = !!rec?.tracks[0].notes.some(isOwn);
+				// said once, when your first note starts this scratch (not after a reload, not for the app's sounds)
+				if (own && this.hasAttribute("fresh") && this._seen === false) this.$said.textContent = ui("scratch_recording");
+				this._seen = own;
+				this.toggleAttribute("fresh", !own);
 				if (!rec) {
 					this.$what.textContent = ui("scratch_waiting");
 					this.$edit.disabled = true;
-					return (this._for = null);
-				}
-				if (this._for !== rec.id) {
-					// a new recording (or this tab's, picked up after a reload): said once
-					if (this._for !== undefined || rec.tracks[0].notes.length === 1) this.$said.textContent = ui("scratch_recording");
-					this._for = rec.id;
+					return;
 				}
 				const notes = rec.tracks[0].notes;
-				this.what(rec);
+				if (own) this.what(rec);
+				else this.$what.textContent = ui("scratch_waiting");
 				this.$fall.origin = rec.origin;
 				this.$fall.notes = notes;
-				this.$edit.disabled = !notes.length;
+				this.$edit.disabled = !own;
 				this.showNotes(notes, performance.now() - rec.origin);
 				if (notes.at(-1)?.off == null) this.$output.textContent = "";
 			}),
@@ -117,14 +111,15 @@ export default class NoteScratch extends HTMLElement {
 		this.$fall.hidden = !fall;
 		this.$view.hidden = fall;
 		if (!fall) this.$view.setAttribute("view", homeView);
-		this.querySelectorAll('button[name="view"]').forEach((b) => b.setAttribute("aria-pressed", String(b.value === homeView)));
+		this.$pick.setAttribute("value", homeView);
 		this.showNotes(this._notes || [], this._now || 0);
 	}
 	showNotes(notes, now) {
 		this._notes = notes;
 		this._now = now;
 		if (this.$view.hidden) return;
-		const last = phraseOf(notes, now);
+		// the notation views write your own notes; the app's sounds show in the falling view
+		const last = phraseOf(notes.filter(isOwn), now);
 		if (!last.length) return void this.$view.setAttribute("notes", "");
 		const t0 = last[0].on;
 		const { bpm, beats } = tempoAt(this._doc || current(), t0, transport);
@@ -168,7 +163,8 @@ export default class NoteScratch extends HTMLElement {
 
 	/* the row's last button: its icon, and its words where there's room */
 	face(name, key) {
-		this.$edit.innerHTML = `${icon(name)}<span>${ui(key)}</span>`;
+		this.$edit.innerHTML = icon(name);
+		this.$edit.setAttribute("aria-label", ui(key));
 		this.$edit.title = ui(key);
 	}
 	/* ?r=<id>: a saved recording, still, with Play */
@@ -192,6 +188,7 @@ export default class NoteScratch extends HTMLElement {
 	/* replay in the time it was played, on the keys (as demo notes: not recorded again; again: a loop going on keeps its own sound) */
 	play() {
 		const { notes, end } = this.saved;
+		pause(true); // a replay is not played again into this tab's scratch
 		const t0 = performance.now() - (notes[0]?.on ?? 0) + 300;
 		let i = 0;
 		this.face("stop", "sketch_stop");
@@ -212,6 +209,7 @@ export default class NoteScratch extends HTMLElement {
 		if (!this._raf) return;
 		cancelAnimationFrame(this._raf);
 		this._raf = 0;
+		setTimeout(() => pause(false), 2000); // its last notes still sounding
 		this.$fall.time = this.saved.end;
 		this.face("play", "play");
 		this.$edit.setAttribute("aria-pressed", "false");

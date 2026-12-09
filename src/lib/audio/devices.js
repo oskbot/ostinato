@@ -15,6 +15,7 @@ export function registerDevice(def) {
 	return frozen;
 }
 
+export const unregisterDevice = (id) => DEVICES.delete(id);
 export const getDevice = (id) => DEVICES.get(id) || null;
 export const listDevices = (role = null) => [...DEVICES.values()].filter((d) => !role || d.role === role);
 
@@ -81,22 +82,3 @@ export function midiFromValue(param, value) {
 	if (lo === 0 && hi === 127) return Math.round(v);
 	return Math.max(0, Math.min(127, Math.round(((v - lo) / (hi - lo)) * 127)));
 }
-
-/* ---- built-in devices ---- */
-
-export const REVERB = registerDevice({
-	id: "reverb",
-	role: "audio-fx",
-	label: "fx_reverb",
-	params: [
-		{
-			id: "amount",
-			label: "fx_reverb",
-			kind: "number",
-			range: [0, 127],
-			default: 24,
-			unit: "%",
-			midi: { cc: 91 },
-		},
-	],
-});

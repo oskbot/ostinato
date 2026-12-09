@@ -1,3 +1,10 @@
+/* <device-params>: generated parameter tables scroll inside themselves on narrow phones */
+device-params {
+	display: block;
+	overflow-x: auto;
+	max-width: 100%;
+}
+
 /* <quest-list>: the "your turn" card. Only the current quest listens;
    its keys light up on the keyboard */
 quest-list {
@@ -1002,6 +1009,7 @@ note-scratch [name="what"] span:last-child {
 }
 note-scratch a[name="all"] {
 	flex: none;
+	margin-inline-start: auto; /* at the line's end: the words before it change, it doesn't move */
 	display: inline-flex;
 	align-items: center;
 	min-height: 44px;
@@ -1029,10 +1037,6 @@ note-scratch [name="head"] > [name="tools"] {
 	flex: none;
 	min-width: 0;
 }
-note-scratch [name="views"] {
-	display: flex;
-	gap: 0.25rem;
-}
 note-scratch [name="tools"] button {
 	flex: none;
 	box-sizing: border-box;
@@ -1052,44 +1056,14 @@ note-scratch [name="tools"] button {
 	font-weight: 600;
 	white-space: nowrap;
 }
-note-scratch [name="views"] button[aria-pressed="true"] {
-	background: var(--color-accent);
-	color: var(--color-on-accent, white);
-	border-color: transparent;
+/* before the first note only "New scratch" shows; the rest keeps its place */
+note-scratch[fresh] :is(a[name="all"], view-pick, [name="tools"] > button) {
+	visibility: hidden;
 }
-/* Edit in Sketchpad (Play on a saved one): a gap after the views; its words where there's room */
+/* Edit in Sketchpad (Play on a saved one): the pencil alone, the view button's size and look */
 note-scratch [name="tools"] > button {
-	margin-inline-start: 0.5rem;
-	padding: 0 0.7rem;
-}
-note-scratch [name="tools"] > button:disabled {
-	opacity: 0.35;
-}
-@media (max-width: 35rem) {
-	note-scratch [name="tools"] > button {
-		padding: 0;
-	}
-	note-scratch [name="tools"] > button span {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-}
-/* the smallest phones: six 44px buttons take the page's right margin too, still on the right, over the keys' own buttons */
-@media (max-width: 22rem) {
-	note-scratch [name="head"] > [name="tools"] {
-		gap: 2px;
-		margin-inline-end: calc(2px - var(--band-pad-x, 1rem));
-	}
-	note-scratch [name="views"] {
-		gap: 2px;
-	}
-	note-scratch [name="tools"] > button {
-		margin-inline-start: 6px;
-	}
+	width: 44px;
+	padding: 0;
 }
 @media (min-width: 48rem) {
 	note-scratch > output {
@@ -1545,4 +1519,91 @@ loop-toggle[on] button {
 }
 key-map > loop-toggle button {
 	background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+}
+
+/* <view-pick>: one button, the current view's picture; a popover under it, the views as radios */
+view-pick {
+	display: inline-flex;
+	flex: none;
+}
+view-pick > button {
+	min-width: 44px;
+	height: 44px;
+}
+view-pick [name="face"] {
+	font-weight: 600;
+	font-size: 0.85rem;
+	white-space: nowrap;
+}
+view-pick > section[popover] {
+	position: fixed;
+	inset: var(--pick-top, 6rem) var(--pick-right, 0.4rem) auto auto;
+	margin: 0;
+	padding: 0.65rem;
+	width: max-content;
+	max-width: calc(100vw - 0.8rem);
+	box-sizing: border-box;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	color: var(--color-text);
+	box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25);
+}
+view-pick fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+view-pick legend {
+	padding: 0 0 0.4rem;
+	font-size: 0.85rem;
+	color: var(--color-text-info);
+}
+view-pick [name="choices"] {
+	display: grid;
+	gap: 0.25rem;
+}
+view-pick label {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 44px;
+	padding: 0 0.8rem 0 0.4rem;
+	border-radius: var(--radius);
+	cursor: pointer;
+	font-weight: 600;
+}
+view-pick label:hover {
+	background: var(--color-bg-2);
+}
+view-pick label:has(input:checked) {
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+view-pick label:has(input:focus-visible) {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+view-pick input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+view-pick [name="pic"] {
+	display: inline-grid;
+	place-items: center;
+	width: 2rem;
+}
+view-pick > button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 0 0.4rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	background: var(--color-bg);
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
 }

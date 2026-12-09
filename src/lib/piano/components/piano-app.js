@@ -628,7 +628,7 @@ export default class PianoApp extends HTMLElement {
 		this._phrase ??= createPhrasePlayer(transport);
 		// hidden: for ear training, sound only, no keys lit
 		if (hidden) {
-			const send = (type, m) => $l.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { ...$l.getMidiNoteInfo(m), velocity: 100, channel: 0, source: "api", demo: true } }));
+			const send = (type, m) => $l.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { ...$l.getMidiNoteInfo(m), velocity: 100, channel: 0, source: "api", demo: true, hidden: true } }));
 			this._phrase.play(
 				{ midi, gap, duration, loop: !!loop },
 				{

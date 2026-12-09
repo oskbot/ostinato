@@ -1,5 +1,7 @@
 // Defines every custom element. Imported from hooks.client.js, so they exist
-// before the page hydrates. quest-list before quest-item, so it hears them.
+// before the page hydrates. Plugins load first so devices are registered before
+// the dock mounts; quest-list before quest-item, so it hears them.
+import "./plugins/index.js";
 import "./piano/index.js";
 import QuestList, { QuestItem } from "./ui/quest-list.js";
 import QuestPractice from "./ui/quest-practice.js";
@@ -27,6 +29,7 @@ import NoteScratch from "./ui/note-scratch.js";
 import FavouritesList from "./ui/favourites-list.js";
 import RecordingList from "./ui/recording-list.js";
 import LoopToggle from "./ui/loop-toggle.js";
+import ViewPick from "./ui/view-pick.js";
 import ProgressView from "./ui/progress-view.js";
 import LessonList from "./ui/lesson-list.js";
 import DevicePanel from "./ui/device-panel.js";
@@ -60,6 +63,7 @@ const elements = {
 	"favourites-list": FavouritesList,
 	"recording-list": RecordingList,
 	"loop-toggle": LoopToggle,
+	"view-pick": ViewPick,
 	"progress-view": ProgressView,
 	"lesson-list": LessonList,
 	"device-panel": DevicePanel,

@@ -31,3 +31,10 @@ test("saved recordings: projects first by name, then scratches newest first; sum
 	t.deepEqual(summary({ tracks: [{ notes: [{ on: 1000, off: 1500 }, { on: 2000 }, { on: 1200, off: 4000 }] }] }), { ms: 3000, n: 3 });
 	t.deepEqual(summary({ tracks: [{ notes: [] }] }), { ms: 0, n: 0 });
 });
+
+test("the app's sounds are kept apart: counts and length are your own notes; no source reads as yours", async (t) => {
+	const { summary, isOwn } = await import("../src/lib/store/recordings.js");
+	const notes = [{ on: 0, off: 500, midi: 60, source: "app", label: "C major" }, { on: 1000, off: 1500, midi: 64 }, { on: 2000, off: 2600, midi: 67, source: "own" }, { on: 9000, off: 9900, midi: 72, source: "app" }];
+	t.deepEqual(summary({ tracks: [{ notes }] }), { ms: 1600, n: 2 });
+	t.deepEqual(notes.map(isOwn), [false, true, true, false]);
+});
