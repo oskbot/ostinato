@@ -5,6 +5,28 @@
   -> { result: { bars, full, passed }, lines: [[i18n key, vars], …] }
   Praise only what most bars earned: one full bar of seven is a start, not "most chords landed".
 */
+/*
+  How you kept time, from your taps against a pulse. Pure, so it can be tested.
+  taps: [{ beat, off }] in order: the beat each tap was aimed at (counted from the first
+  downbeat) and how far from it the tap was heard, in ms (+ late, - early).
+  A constant offset is the delay of your speakers and keys, which we can't know, so it
+  is never judged: only how the offset moves (rushing: earlier and earlier; dragging:
+  later and later) and how much it wanders around that line.
+  -> { verdict: "few" | "steady" | "rushing" | "dragging" | "loose", drift, spread } (ms)
+*/
+export const tempoJudge = (taps, beatMs = 750) => {
+	if (taps.length < 4) return { verdict: "few", drift: 0, spread: 0 };
+	const n = taps.length;
+	const mx = taps.reduce((a, t) => a + t.beat, 0) / n;
+	const my = taps.reduce((a, t) => a + t.off, 0) / n;
+	const sxx = taps.reduce((a, t) => a + (t.beat - mx) ** 2, 0);
+	const slope = sxx ? taps.reduce((a, t) => a + (t.beat - mx) * (t.off - my), 0) / sxx : 0;
+	const drift = slope * (taps[n - 1].beat - taps[0].beat);
+	const spread = Math.sqrt(taps.reduce((a, t) => a + (t.off - my - slope * (t.beat - mx)) ** 2, 0) / n);
+	const verdict = drift < -beatMs * 0.12 ? "rushing" : drift > beatMs * 0.12 ? "dragging" : spread > beatMs * 0.1 ? "loose" : "steady";
+	return { verdict, drift: Math.round(drift), spread: Math.round(spread) };
+};
+
 export const judge = (slots, { loop = 1, beatMs = 500, riff = false } = {}) => {
 	const bars = slots.length;
 	const played = slots.filter((s) => s.heard);

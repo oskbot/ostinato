@@ -12,6 +12,7 @@ import ToneShift from "./ui/tone-shift.js";
 import KeyMap from "./ui/key-map.js";
 import ChordShapes from "./ui/chord-shapes.js";
 import StepGrid from "./ui/step-grid.js";
+import BeatTap from "./ui/beat-tap.js";
 import PianoRoll from "./ui/piano-roll.js";
 import NoteView from "./ui/note-view.js";
 import ScaleView from "./ui/scale-view.js";
@@ -54,6 +55,7 @@ const elements = {
 	"link-preview": LinkPreview,
 	"gm-sounds": GmSounds,
 	"step-grid": StepGrid,
+	"beat-tap": BeatTap,
 	"piano-roll": PianoRoll,
 	"note-view": NoteView,
 	"key-shortcuts": KeyShortcuts,

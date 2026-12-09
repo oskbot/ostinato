@@ -7,7 +7,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 
 ## Playing
 
-- `noteon` `{ name, octave, midi, velocity, channel, source, demo }` bubbles: from `piano/components/piano-layout`, `piano/components/piano-app-play`; to `piano/components/piano-app`, `piano/components/piano-vst`, `store/found`, `store/recordings`, `ui/jam-band`, `ui/keep-list`, `ui/quest-list`, `ui/quest-match`, `ui/scale-chords`, `ui/sketch-pad`, `ui/sketch-pad-play`, `ui/tone-shift`, `routes/+layout`, `routes/library/scales/+page`.
+- `noteon` `{ name, octave, midi, velocity, channel, source, demo }` bubbles: from `piano/components/piano-layout`, `piano/components/piano-app-play`; to `piano/components/piano-app`, `piano/components/piano-vst`, `store/found`, `store/recordings`, `ui/beat-tap`, `ui/jam-band`, `ui/keep-list`, `ui/quest-list`, `ui/quest-match`, `ui/scale-chords`, `ui/sketch-pad`, `ui/sketch-pad-play`, `ui/tone-shift`, `routes/+layout`, `routes/library/scales/+page`.
 - `noteoff` (same detail) bubbles: from `piano/components/piano-layout`, `piano/components/piano-app-play`; to `piano/components/piano-app`, `piano/components/piano-vst`, `store/found`, `store/recordings`, `ui/jam-band`, `ui/keep-list`, `ui/quest-list`, `ui/scale-chords`, `ui/sketch-pad`.
 - `sustainon` `{ channel, input, data, value }` bubbles: from `piano/components/piano-layout`; to `piano/components/piano-app`, `piano/components/piano-vst`.
 - `sustainoff` (same detail) bubbles: from `piano/components/piano-layout`; to `piano/components/piano-app`, `piano/components/piano-vst`.
@@ -43,7 +43,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 - `quest:remove` `{ from }` on document: from `ui/quest-list`; to `ui/quest-list`.
 - `quest:done` `{ id }` bubbles: from `ui/quest-list`; to `store/found`.
 - `quests:complete` bubbles: from `ui/quest-list`; to `ui/quest-list`, `ui/quest-practice`, `routes/[...path]/+page`.
-- `jam:end` `{ bars, full, passed }` bubbles: from `ui/jam-band-play`; to `routes/[...path]/+page`.
+- `jam:end` `{ bars, full, passed }` bubbles: from `ui/beat-tap`, `ui/jam-band-play`; to `routes/[...path]/+page`.
 - `quiz:end` `{ right, total, passed }` bubbles: from `ui/ear-quiz`; to `routes/[...path]/+page`.
 - `root:change` `{ root }` on document, the one root control: from `ChordKind`, `ui/quest-practice`, `routes/library/intervals/[slug]/+page`; to `ChordKind`, `ui/quest-practice`, `ui/tone-shift`, `routes/library/intervals/[slug]/+page`.
 - `scale:root` `{ root }` on document or bubbling: from `ui/quest-practice`, `ui/scale-view`; to `ui/quest-practice`, `ui/scale-chords`, `routes/library/scales/[slug]/+page`.

@@ -15,7 +15,17 @@ author: "sctlib"
 </ol>
 </section>
 <section>
-<h2><small>2</small> First chords <span data-ui data-count>0 of 8</span></h2>
+<h2><small>2</small> Keep time <span data-ui data-count>0 of 4</span></h2>
+<p>Tap along to a click, count a bar, play a backbeat, keep time with the drums.</p>
+<ol>
+	<li><a href="/ex/time/001-tap-along">Tap along</a></li>
+	<li><a href="/ex/time/002-count-to-four">Count to four</a></li>
+	<li><a href="/ex/time/003-backbeat">Backbeat</a></li>
+	<li><a href="/ex/time/004-with-the-band">Keep time with the band</a></li>
+</ol>
+</section>
+<section>
+<h2><small>3</small> First chords <span data-ui data-count>0 of 8</span></h2>
 <p>One hand shape, four chords, and a band to play them with.</p>
 <ol>
 	<li><a href="/ex/practice/001-triad-c-major">C major triad</a></li>
@@ -29,7 +39,7 @@ author: "sctlib"
 </ol>
 </section>
 <section>
-<h2><small>3</small> Build a groove <span data-ui data-count>0 of 4</span></h2>
+<h2><small>4</small> Build a groove <span data-ui data-count>0 of 4</span></h2>
 <p>Loop a bass line you play, layer chords on it, add drums, keep it: your first track, start to end.</p>
 <ol>
 	<li><a href="/ex/studio/001-loop-a-bass-line">Build a groove: a bass line</a></li>
@@ -39,7 +49,7 @@ author: "sctlib"
 </ol>
 </section>
 <section>
-<h2><small>4</small> Hear it <span data-ui data-count>0 of 2</span></h2>
+<h2><small>5</small> Hear it <span data-ui data-count>0 of 2</span></h2>
 <p>Tell major from minor with your eyes shut. Intervals, the bricks chords are made of.</p>
 <ol>
 	<li><a href="/ex/ear/001-major-or-minor">Major or minor?</a></li>
@@ -47,7 +57,7 @@ author: "sctlib"
 </ol>
 </section>
 <section>
-<h2><small>5</small> Into jazz <span data-ui data-count>0 of 3</span></h2>
+<h2><small>6</small> Into jazz <span data-ui data-count>0 of 3</span></h2>
 <p>Seventh chords, the ii–V–I, and your first swing.</p>
 <ol>
 	<li><a href="/ex/sevenths/001-seventh-chords">Add a fourth note</a></li>
@@ -56,7 +66,7 @@ author: "sctlib"
 </ol>
 </section>
 <section>
-<h2><small>6</small> Songs <span data-ui data-count>0 of 4</span></h2>
+<h2><small>7</small> Songs <span data-ui data-count>0 of 4</span></h2>
 <p>Gypsy Woman's bass and organ riff, over a house beat, with both hands.</p>
 <ol>
 	<li><a href="/ex/songs/001-gypsy-woman-bass">Gypsy Woman: bass</a></li>
@@ -66,15 +76,15 @@ author: "sctlib"
 </ol>
 </section>
 <section data-soon>
-<h2><small>7</small> Standards <span data-ui>coming</span></h2>
+<h2><small>8</small> Standards <span data-ui>coming</span></h2>
 <p>Lead sheets, Autumn Leaves, the blues, left hand shells under a melody.</p>
 </section>
 <section data-soon>
-<h2><small>8</small> Voicings <span data-ui>coming</span></h2>
+<h2><small>9</small> Voicings <span data-ui>coming</span></h2>
 <p>Rootless voicings, voice leading, playing with a bass player.</p>
 </section>
 <section data-soon>
-<h2><small>9</small> Bill Evans <span data-ui>coming</span></h2>
+<h2><small>10</small> Bill Evans <span data-ui>coming</span></h2>
 <p>Waltz for Debby, Peace Piece: touch, space and reharmonisation.</p>
 </section>
 </lesson-list>

@@ -32,7 +32,7 @@
 		const path = data.path;
 		if (!steps) return;
 		justDone = false;
-		hasTask = !!document.querySelector("#content quest-list, #content jam-band, #content ear-quiz");
+		hasTask = !!document.querySelector("#content quest-list, #content jam-band, #content beat-tap, #content ear-quiz");
 		visit(path);
 		const unsub = subscribe((s) => (done = !!s.steps[path]?.done));
 		const finish = () => {
@@ -62,7 +62,7 @@
 	$effect(() => subscribe((s) => (progress = s.steps || {})));
 	const stageSteps = $derived(steps ? pagesIn(data.path.split("/").slice(0, -1).join("/")) : []);
 	const onNext = () => {
-		const hasTask = document.querySelector("#content quest-list, #content jam-band, #content ear-quiz");
+		const hasTask = document.querySelector("#content quest-list, #content jam-band, #content beat-tap, #content ear-quiz");
 		if (!hasTask) markDone(data.path);
 	};
 </script>

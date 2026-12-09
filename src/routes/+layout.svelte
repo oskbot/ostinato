@@ -78,7 +78,7 @@
 	// the keys take a third of a phone: open them where you play, fold them
 	// where you read. Folding or opening them yourself sticks until you change page:
 	// the page changing under you (a note drawn, a quest ticked) never undoes it.
-	const PLAYS = "quest-list, jam-band, ear-quiz, scale-view, scale-chords, chord-view, tone-shift, gm-sounds, step-grid, piano-layout, sketch-pad, [data-plays]";
+	const PLAYS = "quest-list, jam-band, beat-tap, ear-quiz, scale-view, scale-chords, chord-view, tone-shift, gm-sounds, step-grid, piano-layout, sketch-pad, [data-plays]";
 	let folded = null; // what you chose with the dock's own button on this page, or null
 	function dock() {
 		const app = document.querySelector("piano-app");
