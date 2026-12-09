@@ -73,9 +73,14 @@ quest-list > header {
 	align-items: baseline;
 	margin-bottom: 0.5rem;
 }
-/* a small label, like a form legend: what kind of thing this is */
+/* a small label, like a form legend: what kind of thing this is. The count and both
+   icon buttons never shrink (nothing to tap shrinks under a thumb), so at 320, with
+   back shown too, this is what gives: an ellipsis, not a push past the card or screen */
 quest-list > header strong {
 	margin-right: auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	white-space: nowrap; /* "Your turn" on one line, at 320 too; titles stay short */
 	font-size: 0.8rem;
 	font-weight: 600;
@@ -106,11 +111,9 @@ quest-list > header button[name="back"] {
 	cursor: pointer;
 }
 quest-list > header button[name="back"]:hover { background: var(--color-bg-2); color: var(--color-text); }
-/* nothing to undo yet, so it isn't there: keeping its 44px+ room reserved alongside a
-   title, a count and ⋯ left nothing to fit the title in at 320px (it, ‹ and ⋯ all bleed
-   into the card's padding the same way, and the two bleeds together ran past the card,
-   then the screen); the title can take its place once there's something to go back to */
-quest-list > header button[name="back"]:disabled { display: none; }
+/* nothing to undo yet: it keeps its room, unseen — the title already gives way at 320
+   (above) so the row stays the same width and nothing shifts once this is shown */
+quest-list > header button[name="back"]:disabled { visibility: hidden; }
 /* a step in, back is shown too: it and ⋯ are two icon buttons the same size, close
    enough that their own bleeds already keep them tap-safe apart — the row's usual
    gap between items was one icon's worth more than a title, a count and both buttons
