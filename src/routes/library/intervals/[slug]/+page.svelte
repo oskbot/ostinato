@@ -1,9 +1,7 @@
 <script>
 	import { resolve } from "$app/paths";
-	import { page } from "$app/state";
-	import { onMount } from "svelte";
 	import { INTERVALS, intervalById, intervalNotes } from "#lib/music/intervals.js";
-	import { ROOTS } from "#lib/music/scales.js";
+	import KeyPicker from "#lib/KeyPicker.svelte";
 	import { nextFourth } from "#lib/music/practice.js";
 	import { chordBySlug } from "#lib/music/library.js";
 	import KeepToggle from "#lib/KeepToggle.svelte";
@@ -11,28 +9,6 @@
 	import Shell from "#lib/Shell.svelte";
 	let { data } = $props();
 	let root = $state("C");
-	const setKeyUrl = (r) => {
-		const u = new URL(location.href);
-		r === "C" ? u.searchParams.delete("key") : u.searchParams.set("key", r);
-		history.replaceState(history.state, "", u);
-	};
-	const pickRoot = (r) => {
-		root = r;
-		setKeyUrl(r);
-		document.dispatchEvent(new CustomEvent("root:change", { detail: { root: r } }));
-	};
-	onMount(() => {
-		const k = page.url.searchParams.get("key");
-		if (ROOTS.includes(k)) root = k;
-		const on = (e) => {
-			if (ROOTS.includes(e.detail?.root) && e.detail.root !== root) {
-				root = e.detail.root;
-				setKeyUrl(e.detail.root);
-			}
-		};
-		document.addEventListener("root:change", on);
-		return () => document.removeEventListener("root:change", on);
-	});
 	const iv = $derived(intervalById(data.slug));
 	const n = $derived(intervalNotes(iv, root));
 	const i = $derived(INTERVALS.indexOf(iv));
@@ -53,12 +29,7 @@
 </svelte:head>
 
 <Shell shell="entry" label={ui("one_interval")} title={iv.name} titleLang="en" line={iv.mood} lineLang="en" nextLabel={ui("other_intervals")} railLabel={ui("nav_intervals")}>
-	<fieldset>
-		<legend>{ui("key")}</legend>
-		{#each ROOTS as r}
-			<button type="button" data-ui="box" aria-pressed={r === root} onclick={() => pickRoot(r)}>{named(r)}</button>
-		{/each}
-	</fieldset>
+	<KeyPicker bind:root />
 	<key-map notes={n.names.join(" ")} marks="from {iv.short}" octaves="2" play="notes" loop="off"></key-map>
 	<menu class="hear" data-plays>
 		<button type="button" onclick={() => play(n.midi, 450)}>{ui("apart")}</button>
@@ -98,41 +69,6 @@
 </Shell>
 
 <style>
-	fieldset {
-		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
-		min-inline-size: 0;
-		gap: 0.35rem;
-		padding: 0;
-		margin: 0.4rem 0 0.8rem;
-		border: 0;
-	}
-	@media (min-width: 40rem) {
-		fieldset {
-			grid-template-columns: repeat(12, minmax(0, 1fr));
-		}
-	}
-	legend {
-		padding: 0;
-		margin-bottom: 0.3rem;
-		font-size: 0.8rem;
-		color: var(--color-text-info);
-	}
-	fieldset button {
-		min-width: 0;
-		min-height: 2.75rem;
-		border: 0;
-		border-radius: 99rem;
-		background: var(--color-bg-2);
-		font: inherit;
-		font-weight: 600;
-		color: inherit;
-		cursor: pointer;
-	}
-	fieldset button[aria-pressed="true"] {
-		background: var(--color-text);
-		color: var(--color-bg);
-	}
 	.hear {
 		display: flex;
 		gap: 0.5rem;

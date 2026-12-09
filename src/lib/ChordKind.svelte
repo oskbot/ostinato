@@ -1,8 +1,6 @@
 <script>
 	// a kind of chord (major seventh, minor…): sound first, then the recipe, its neighbours, all twelve
 	import { resolve } from "$app/paths";
-	import { page } from "$app/state";
-	import { onMount } from "svelte";
 	import { KINDS, rootsOf, rootFor, symbolOf, neighbours } from "#lib/music/kinds.js";
 	import { chordBySlug, chordsOfKind, lessonsOfKind } from "#lib/music/library.js";
 	import { pretty } from "#lib/music/chords.js";
@@ -10,33 +8,10 @@
 	import { subscribe } from "#lib/store/found.js";
 	import { ui, named } from "#lib/i18n/index.js";
 	import Shell from "#lib/Shell.svelte";
+	import KeyPicker from "#lib/KeyPicker.svelte";
 	let { kind } = $props();
 
 	let root = $state("C");
-	const setKeyUrl = (r) => {
-		const u = new URL(location.href);
-		r === "C" ? u.searchParams.delete("key") : u.searchParams.set("key", r);
-		history.replaceState(history.state, "", u);
-	};
-	const pickRoot = (r) => {
-		root = r;
-		setKeyUrl(r);
-		document.dispatchEvent(new CustomEvent("root:change", { detail: { root: r } }));
-	};
-	onMount(() => {
-		const k = page.url.searchParams.get("key");
-		if (k) root = rootFor(kind, k);
-		const on = (e) => {
-			if (!e.detail?.root) return;
-			const next = rootFor(kind, e.detail.root);
-			if (next !== root) {
-				root = next;
-				setKeyUrl(next);
-			}
-		};
-		document.addEventListener("root:change", on);
-		return () => document.removeEventListener("root:change", on);
-	});
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));
 
@@ -60,12 +35,7 @@
 {#snippet name()}<span lang="en">{kind.name}</span> <b translate={kind.symbol ? "no" : undefined}>{kind.symbol ? sign(kind.symbol) : named(root)}</b>{/snippet}
 <Shell shell="entry" label={ui("search_chord_kind")} title={name} line={kind.mood} lineLang="en" nextLabel={ui("other_kinds")} railLabel={ui("other_kinds")}>
 
-	<fieldset>
-		<legend>{ui("key")}</legend>
-		{#each rootsOf(kind) as r}
-			<button type="button" data-ui="box" aria-pressed={r === root} onclick={() => pickRoot(r)}>{named(r)}</button>
-		{/each}
-	</fieldset>
+	<KeyPicker bind:root roots={rootsOf(kind)} fit={(r) => rootFor(kind, r)} />
 
 	<chord-view name={chord.symbol}></chord-view>
 	<p name="written">
@@ -144,40 +114,6 @@
 	[name="note"] {
 		color: var(--color-text-info);
 		font-size: 0.9rem;
-	}
-	fieldset {
-		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
-		min-inline-size: 0;
-		gap: 0.35rem;
-		padding: 0;
-		margin: 0.4rem 0 0.8rem;
-		border: 0;
-	}
-	@media (min-width: 40rem) {
-		fieldset {
-			grid-template-columns: repeat(12, minmax(0, 1fr));
-		}
-	}
-	legend {
-		padding: 0;
-		margin-bottom: 0.3rem;
-		font-size: 0.8rem;
-		color: var(--color-text-info);
-	}
-	fieldset button {
-		min-width: 0;
-		min-height: 2.75rem;
-		border: 0;
-		border-radius: 99rem;
-		background: var(--color-bg-2);
-		font: inherit;
-		font-weight: 600;
-		color: inherit;
-	}
-	fieldset button[aria-pressed="true"] {
-		background: var(--color-text);
-		color: var(--color-bg);
 	}
 	[name="recipe"] {
 		display: flex;
