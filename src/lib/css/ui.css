@@ -1053,26 +1053,10 @@ note-scratch [name="tools"] button {
 note-scratch[fresh] :is(a[name="all"], view-pick, [name="tools"] > button) {
 	visibility: hidden;
 }
-/* Edit in Sketchpad (Play on a saved one): a gap after the view; its words where there's room */
+/* Edit in Sketchpad (Play on a saved one): the pencil alone, the view button's size and look */
 note-scratch [name="tools"] > button {
-	margin-inline-start: 0.5rem;
-	padding: 0 0.7rem;
-}
-note-scratch [name="tools"] > button:disabled {
-	opacity: 0.35;
-}
-@media (max-width: 35rem) {
-	note-scratch [name="tools"] > button {
-		padding: 0;
-	}
-	note-scratch [name="tools"] > button span {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
+	width: 44px;
+	padding: 0;
 }
 @media (min-width: 48rem) {
 	note-scratch > output {

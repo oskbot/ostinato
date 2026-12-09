@@ -41,7 +41,7 @@ export default class NoteScratch extends HTMLElement {
 			</div>
 			<div name="tools" lang="${lang}" data-ui>
 				<view-pick views="fall names chord staff midi"></view-pick>
-				<button type="button" name="edit" disabled title="${ui("scratch_edit")}">${icon("edit")}<span>${ui("scratch_edit")}</span></button>
+				<button type="button" name="edit" disabled title="${ui("scratch_edit")}" aria-label="${ui("scratch_edit")}">${icon("edit")}</button>
 			</div></div>
 			<output aria-live="polite" lang="${lang}"></output>
 			<p name="said" role="status" lang="${lang}"></p>
@@ -162,7 +162,8 @@ export default class NoteScratch extends HTMLElement {
 
 	/* the row's last button: its icon, and its words where there's room */
 	face(name, key) {
-		this.$edit.innerHTML = `${icon(name)}<span>${ui(key)}</span>`;
+		this.$edit.innerHTML = icon(name);
+		this.$edit.setAttribute("aria-label", ui(key));
 		this.$edit.title = ui(key);
 	}
 	/* ?r=<id>: a saved recording, still, with Play */
