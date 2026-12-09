@@ -331,6 +331,8 @@ export default class QuestList extends HTMLElement {
     const current = this._shown ? this.quests.find((q) => q.id === this._shown) : this.current;
     const done = this.quests.filter((q) => q.done).length;
     this.$head.querySelector("output").value = ui("of", { n: done, of: this.quests.length });
+    // one step: nothing to count
+    this.$head.querySelector("output").hidden = this.quests.length < 2;
     this.toggleAttribute("waiting", this.waiting);
     this.reserve();
     this.$list.replaceChildren(...this.items(current));
@@ -338,6 +340,8 @@ export default class QuestList extends HTMLElement {
     // nothing to light for "any key": no switch for it either
     this.$more.querySelector('[name="hints"]').closest("label").hidden = !this.quests.some((q) => q.type !== "pressAnyNote");
     this.$more.querySelector('[name="again"]').hidden = !done;
+    // nothing in the menu: no ⋯ to open it
+    this.$more.hidden = !done && this.$more.querySelector('[name="hints"]').closest("label").hidden;
     // nothing to undo yet: there, but unseen, so the count beside it doesn't shift when it comes
     this.$head.querySelector('[name="back"]').disabled = !done;
     this.showHints(this.hasAttribute("no-hints") ? null : current);
