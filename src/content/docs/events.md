@@ -7,8 +7,8 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 
 ## Playing
 
-- `noteon` `{ name, octave, midi, velocity, channel, source, demo }` bubbles: from `piano/components/piano-layout`, `piano/components/piano-app`; to `piano/components/piano-app`, `piano/components/piano-vst`, `store/found`, `store/recordings`, `ui/jam-band`, `ui/keep-list`, `ui/quest-list`, `ui/quest-match`, `ui/scale-chords`, `ui/sketch-pad`, `ui/tone-shift`, `routes/+layout`, `routes/library/scales/+page`.
-- `noteoff` (same detail) bubbles: from `piano/components/piano-layout`, `piano/components/piano-app`; to `piano/components/piano-app`, `piano/components/piano-vst`, `store/found`, `store/recordings`, `ui/jam-band`, `ui/keep-list`, `ui/quest-list`, `ui/scale-chords`, `ui/sketch-pad`.
+- `noteon` `{ name, octave, midi, velocity, channel, source, demo }` bubbles: from `piano/components/piano-layout`, `piano/components/piano-app-play`; to `piano/components/piano-app`, `piano/components/piano-vst`, `store/found`, `store/recordings`, `ui/jam-band`, `ui/keep-list`, `ui/quest-list`, `ui/quest-match`, `ui/scale-chords`, `ui/sketch-pad`, `ui/sketch-pad-play`, `ui/tone-shift`, `routes/+layout`, `routes/library/scales/+page`.
+- `noteoff` (same detail) bubbles: from `piano/components/piano-layout`, `piano/components/piano-app-play`; to `piano/components/piano-app`, `piano/components/piano-vst`, `store/found`, `store/recordings`, `ui/jam-band`, `ui/keep-list`, `ui/quest-list`, `ui/scale-chords`, `ui/sketch-pad`.
 - `sustainon` `{ channel, input, data, value }` bubbles: from `piano/components/piano-layout`; to `piano/components/piano-app`, `piano/components/piano-vst`.
 - `sustainoff` (same detail) bubbles: from `piano/components/piano-layout`; to `piano/components/piano-app`, `piano/components/piano-vst`.
 - `midimessage` `{ data, input, synthetic }` bubbles, the raw bytes before anything else: from `piano/components/piano-layout`; to `piano/components/midi-access`, `piano/components/piano-vst`.
@@ -16,12 +16,12 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 ## The dock
 
 - `notes:play` `{ midi, gap, duration, hidden, loop, label }` or `{ midi, hold }` on document: from `ai/tools`, `ui/chord-view`, `ui/ear-quiz`, `ui/entry-card`, `ui/gm-sounds`, `ui/keep-list`, `ui/key-map`, `ui/loop-toggle`, `ui/note-scratch`, `ui/piano-roll`, `ui/quest-list`, `ui/scale-chords`, `ui/scale-view`, `ui/tone-shift`, `routes/library/intervals/[slug]/+page`, `routes/library/notes/[note]/+page`; to `piano/components/piano-app`, `store/recordings`.
-- `notes:show` `{ midi, unfold }` on document: from `ai/tools`, `ui/chord-shapes`, `ui/entry-card`, `ui/jam-band`, `ui/keep-list`, `ui/quest-practice`, `ui/scale-chords`, `ui/tone-shift`, `routes/+layout`; to `piano/components/piano-app`, `routes/+layout`.
+- `notes:show` `{ midi, unfold }` on document: from `ai/tools`, `ui/chord-shapes`, `ui/entry-card`, `ui/jam-band-play`, `ui/keep-list`, `ui/quest-practice`, `ui/scale-chords`, `ui/tone-shift`, `routes/+layout`; to `piano/components/piano-app`, `routes/+layout`.
 - `notes:hint` `{ kind, midi, state, label }` on document: from `ui/keep-list`, `ui/scale-chords`; to `piano/components/piano-app`.
 - `notes:stop` on document, ends a loop: from `piano/components/piano-app`, `ui/loop-toggle`; to `piano/components/piano-app`, `ui/scratch-loop`.
 - `notes:keep` `{ midi, keep }` bubbles from the dock's ☆: from `piano/components/piano-app`; to `routes/+layout`.
-- `loop:start` `{ midi, gap, duration, label, program }` bubbles: from `piano/components/piano-app`; to `ui/loop-toggle`.
-- `loop:stop` bubbles: from `piano/components/piano-app`; to `ui/loop-toggle`.
+- `loop:start` `{ midi, gap, duration, label, program }` bubbles: from `piano/components/piano-app-bar`; to `ui/loop-toggle`.
+- `loop:stop` bubbles: from `piano/components/piano-app-bar`; to `ui/loop-toggle`.
 - `loop:on` `{ label }` on document, a loop someone else runs: from `ui/scratch-loop`; to `piano/components/piano-app`.
 - `loop:off` on document: from `ui/scratch-loop`; to `piano/components/piano-app`.
 - `sound:select` `{ id }` or `{ program }` on document: from `ui/gm-sounds`; to `piano/components/piano-audio`.
@@ -43,7 +43,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 - `quest:remove` `{ from }` on document: from `ui/quest-list`; to `ui/quest-list`.
 - `quest:done` `{ id }` bubbles: from `ui/quest-list`; to `store/found`.
 - `quests:complete` bubbles: from `ui/quest-list`; to `ui/quest-list`, `ui/quest-practice`, `routes/[...path]/+page`.
-- `jam:end` `{ bars, full, passed }` bubbles: from `ui/jam-band`; to `routes/[...path]/+page`.
+- `jam:end` `{ bars, full, passed }` bubbles: from `ui/jam-band-play`; to `routes/[...path]/+page`.
 - `quiz:end` `{ right, total, passed }` bubbles: from `ui/ear-quiz`; to `routes/[...path]/+page`.
 - `root:change` `{ root }` on document, the one root control: from `ChordKind`, `ui/quest-practice`, `routes/library/intervals/[slug]/+page`; to `ChordKind`, `ui/quest-practice`, `ui/tone-shift`, `routes/library/intervals/[slug]/+page`.
 - `scale:root` `{ root }` on document or bubbling: from `ui/quest-practice`, `ui/scale-view`; to `ui/quest-practice`, `ui/scale-chords`, `routes/library/scales/[slug]/+page`.
