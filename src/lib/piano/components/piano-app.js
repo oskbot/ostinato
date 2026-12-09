@@ -680,7 +680,8 @@ export default class PianoApp extends HTMLElement {
 	}
 	/* move the view so these notes are on screen, the fewest keys away */
 	view(midi, smooth) {
-		const n = this.keys;
+		// as many as fit() last laid out: this.keys reads the width, a forced layout on every computer-key note
+		const n = this._keys || this.keys;
 		const lo = whiteIndex(Math.min(...midi));
 		const hi = whiteIndex(Math.max(...midi));
 		const from = this.fromIndex;
@@ -743,7 +744,7 @@ export default class PianoApp extends HTMLElement {
 	scrollToIndex(index, smooth = false) {
 		const $l = this.$layout;
 		if (!$l) return;
-		index = Math.max(0, Math.min(TOTAL_WHITE - this.keys, Math.round(index)));
+		index = Math.max(0, Math.min(TOTAL_WHITE - (this._keys || this.keys), Math.round(index)));
 		this._fromIndex = index;
 		const from = whiteAt(index);
 		this.setAttribute("from", from);

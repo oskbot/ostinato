@@ -20,7 +20,7 @@ import "./view-pick.js";
   scratches). Beside it, how to show the notes, one <view-pick>: falling
   (rising from the keys) or the app-wide notation (names, chords, staff,
   MIDI: the last phrase, a bar of it). Before the first note it shows only
-  "New scratch" (reflects fresh; the rest keeps its place, unseen). Edit in Sketchpad takes the last phrase there, on
+  "Play any key" (reflects fresh; the rest keeps its place, unseen). Edit in Sketchpad takes the last phrase there, on
   the grid; it never says no (a full sketch is kept with this recording and
   the phrase starts a new one).
   With ?r=<id> in the address it shows that saved recording instead, with
@@ -86,7 +86,7 @@ export default class NoteScratch extends HTMLElement {
 		this.$edit.addEventListener("click", () => current() && goto(resolve("/tools/sketchpad") + "?r=" + encodeURIComponent(current().id)));
 		this._unsubs = [
 			recordingOf((rec) => {
-				// before your first own note: only "New scratch"; the rest keeps its place, unseen
+				// before your first own note: only "Play any key"; the rest keeps its place, unseen
 				const own = !!rec?.tracks[0].notes.some(isOwn);
 				// said once, when your first note starts this scratch (not after a reload, not for the app's sounds)
 				if (own && this.hasAttribute("fresh") && this._seen === false) this.$said.textContent = ui("scratch_recording");
@@ -115,6 +115,14 @@ export default class NoteScratch extends HTMLElement {
 	/* "Scratch, 07:35 · 23 notes" */
 	what(doc) {
 		const { n } = summary(doc);
+		// called on every note on and off: write the line only when it says something new
+		const count = ` · ${ui(n === 1 ? "recording_note" : "recording_notes", { n })}`;
+		const said = [doc.id, doc.title, pageLang()].join("|");
+		if (said === this._said && this.$what.childElementCount) {
+			if (this.$what.lastChild.textContent !== count) this.$what.lastChild.textContent = count;
+			return;
+		}
+		this._said = said;
 		// on a phone the name gives way; how much stays
 		this.$what.innerHTML = `<span></span><span></span>`;
 		const name = recordingName(doc, true);
@@ -125,7 +133,7 @@ export default class NoteScratch extends HTMLElement {
 			this.$what.firstChild.firstChild.textContent = name.slice(0, -date.length);
 			this.$what.firstChild.lastChild.textContent = date;
 		} else this.$what.firstChild.textContent = name;
-		this.$what.lastChild.textContent = ` · ${ui(n === 1 ? "recording_note" : "recording_notes", { n })}`;
+		this.$what.lastChild.textContent = count;
 	}
 	/* falling notes (names or numbers over their keys), or the trail: the chord now, or a staff */
 	showView() {

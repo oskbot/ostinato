@@ -325,24 +325,17 @@ export default class PianoLayout extends HTMLElement {
 		const source = `midi:${inputId}:${channel}:${rawData[1]}`;
 		if (type === 0x90 && d2 > 0) return this.press(source, MIDI_NOTES_MAP[d1], { velocity: d2, channel, shift: false, kind: "midi" });
 		if (type === 0x80 || type === 0x90) return this.release(source);
-		const info = { channel, input, data };
-		if (type === 0xb0) {
-			if (d1 === 64) {
-				this.toggleAttribute("sustain", d2 >= 64);
-				return this.emit(d2 >= 64 ? "sustainon" : "sustainoff", { ...info, value: d2 });
-			}
-			if (d1 === 120 || d1 === 123) {
-				const prefix = `${inputId}:${channel}:`;
-				for (const k of this._midiShift.keys()) if (k.startsWith(prefix)) this._midiShift.delete(k);
-				this.releaseAll((s) => s.startsWith(`midi:${inputId}:${channel}:`));
-			}
-			if (d1 === 1) this.emit("modulation", { ...info, value: d2 });
-			return this.emit("controlchange", { ...info, controller: d1, value: d2 });
+		// everything else (bend, program, other controllers) reaches the synth as raw bytes above
+		if (type !== 0xb0) return;
+		if (d1 === 64) {
+			this.toggleAttribute("sustain", d2 >= 64);
+			return this.emit(d2 >= 64 ? "sustainon" : "sustainoff", { channel, input, data, value: d2 });
 		}
-		if (type === 0xc0) return this.emit("programchange", { ...info, program: d1 });
-		if (type === 0xe0) return this.emit("pitchbend", { ...info, value: ((d2 << 7) | d1) - 8192 });
-		if (type === 0xd0) return this.emit("aftertouch", { ...info, value: d1 });
-		if (type === 0xa0) return this.emit("polyaftertouch", { ...info, midi: d1, value: d2 });
+		if (d1 === 120 || d1 === 123) {
+			const prefix = `${inputId}:${channel}:`;
+			for (const k of this._midiShift.keys()) if (k.startsWith(prefix)) this._midiShift.delete(k);
+			this.releaseAll((s) => s.startsWith(`midi:${inputId}:${channel}:`));
+		}
 	}
 	emit(type, detail) {
 		this.dispatchEvent(new CustomEvent(type, { bubbles: true, detail }));
