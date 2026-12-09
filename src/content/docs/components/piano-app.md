@@ -60,7 +60,7 @@ document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 65, 
 document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [], hold: this } })); // let go, on disconnect too
 ```
 
-A page that holds notes is its own keyboard, so holding never opens a folded dock or moves its keys (send `notes:show` with `unfold: false` if you want them there). Held notes are demos: they light the keys, and lessons don't count them. You can still play the same keys: a lesson hears your note, and the key rings until both you and the hold let go. The window losing focus lets go of your keys, not of a hold; folding the keys lets go of every hold. Holds don't loop and aren't what ↻ repeats.
+A page that holds notes is its own keyboard, so holding never opens a folded dock or moves its keys (send `notes:show` with `unfold: false` if you want them there). Held notes are demos: they light the keys, and lessons don't count them. You can still play the same keys: a lesson hears your note, and the key rings until both you and the hold let go. The window losing focus lets go of your keys, not of a hold; folding the keys lets go of every hold. Holds don't loop and never loop.
 
 ## Keep
 
@@ -72,6 +72,6 @@ With `keep`, ☆ shows in the bar while it shows two notes or more, held or just
 
 ## Loop
 
-After a page plays something through `notes:play`, ↻ shows in the bar: press it and that sound repeats at the bar's tempo until you press it again, fold the keys, or a page sends `notes:stop`. Send `loop: true` to start looping straight away. A new sound while it loops takes over the loop. It fires `loop:start` and `loop:stop`.
+The bar never starts a loop: that is on the thing that loops (a card's ⋯ Loop, a practice bar's Loop). Send `notes:play` with `loop: true`, and `label` naming what it is: the sound repeats at the bar's tempo, and a lit ■ shows in the bar, only while it runs, as its stop ("Stop loop: C major", or "Stop loop" with no label). It stops there, on folding the keys, or when a page sends `notes:stop`. A new sound while it loops takes over the loop (unless sent with `again: true`, as a replay does). It fires `loop:start` and `loop:stop`.
 
 Notes it plays this way carry `demo: true`, so exercises don't count them as yours. Shortcuts are on [computer keys](/docs/keys).
