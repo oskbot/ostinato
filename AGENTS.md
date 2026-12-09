@@ -25,6 +25,7 @@ Never edit the main checkout (`/home/osk/piano/sctlib-piano`, branch `jamal-chor
 - Edit files with the edit tool, not sed or scripts. There's no python here.
 - A file over 40KB: edit it with exact replacements only, never read-and-rewrite (the read tool truncates past 50KB, and a rewrite from a truncated read silently cuts the file; `tests/parse.js` catches that, but don't rely on it).
 - `tools/flow.mjs` (with `FLOW=1 node tools/check.mjs`): tap/playNotes/captureSchedule/compare/readRecording for a check.mjs body that plays real notes and checks when they actually sounded.
+- `node tools/flow-suite.mjs https://oskbot.github.io/ostinato <your preview url>`: playing, the loop, a layer, the Sketchpad and the band, live against yours, note onsets compared; for a change that must not change how anything plays.
 - Octave labels in quests run one higher than standard: MIDI 60 is `C5`.
 - Plain letter keys play the piano everywhere but text fields, so shortcuts need a modifier. Accesskeys don't fire over CDP: say so and ask a person to press them.
 - A long-running command: `setsid nohup … &` with a pid file; never kill by pattern (`pkill -f` matches your own shell).

@@ -3,8 +3,7 @@
 
   Attributes:
   - sound: the sound id for the keys (a GM program is "gm-0" … "gm-127",
-    "gm-drums" is the channel 10 kit; older ones: "piano-synth", "fm-epiano", "pad", "bell"…;
-    the retired audiosynth ids piano, organ, organ2, acoustic, edm play their nearest GM program)
+    "gm-drums" is the channel 10 kit; older ones: "piano-synth", "fm-epiano", "pad", "bell"…; an unknown id gets the default, gm-0)
   - program: 0..127, the same as sound="gm-<program>"
 
   Methods:
@@ -40,8 +39,6 @@ import { ui } from "../../i18n/index.js";
 import { settings, setSettings } from "../../store/settings.js";
 
 const DEFAULT_SOUND = "gm-0";
-// the audiosynth sounds, retired: a saved setting, a sound="…" or sound:select naming one plays its nearest GM program
-const RETIRED = { piano: "gm-0", organ: "gm-20", organ2: "gm-16", acoustic: "gm-24", edm: "gm-81" };
 const MAX_VOICES = 32; // sounding at once, releases included; the oldest go first
 const NOTE_OFF = 0x80, NOTE_ON = 0x90, CC = 0xb0, PROGRAM = 0xc0, BEND = 0xe0;
 
@@ -91,7 +88,6 @@ export default class PianoAudio extends HTMLElement {
 		if (!initial) {
 			initial = settings().sound;
 		}
-		initial = RETIRED[initial] || initial;
 		this.setSound(soundRegistry.has(initial) ? initial : DEFAULT_SOUND, { quiet: true });
 		this._onSelect = (e) => {
 			const d = e.detail || {};
@@ -184,7 +180,6 @@ export default class PianoAudio extends HTMLElement {
 
 	/* ---- the sound the keys play ---- */
 	setSound(id, { quiet = false, save = false } = {}) {
-		id = RETIRED[id] || id;
 		if (!soundRegistry.has(id) || id === this._sound) return;
 		this._sound = id;
 		const p = soundRegistry.get(id);
