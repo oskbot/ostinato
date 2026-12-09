@@ -104,7 +104,8 @@ export default class NoteTrail extends HTMLElement {
 		return this.still && this._time >= end ? end : this._time;
 	}
 	wake() {
-		if (!this.isConnected || this._raf) return;
+		// hidden (home's other view): nothing to draw on every note; showing it resizes it, and that wakes it
+		if (!this.isConnected || this._raf || this.hidden) return;
 		this._raf = requestAnimationFrame(() => {
 			this._raf = 0;
 			if (this.draw() && this.hasAttribute("live") && !this.still) this.wake();
