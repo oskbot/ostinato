@@ -24,7 +24,14 @@
 	const first = pathSteps()[0];
 	let next = $state(null);
 	let started = $state(false);
-	onMount(() => progressOf((s) => ((started = !!(s?.last || Object.keys(s?.steps || {}).length)), (next = continueStep(s)))));
+	onMount(() =>
+		progressOf((s) => {
+			started = !!(s?.last || Object.keys(s?.steps || {}).length);
+			next = continueStep(s);
+			// app.html guessed this before the first paint (html[data-started] hides the prerendered Start here); keep it true
+			document.documentElement.toggleAttribute("data-started", started);
+		}),
+	);
 
 	// what you play by yourself lands in your collection; a new find says hello
 	let found = $state(null);
@@ -239,7 +246,7 @@
 	<a href={resolve("/")} aria-label={t(lang, "home")} aria-current={here === resolve("/") ? "page" : undefined}>{@html icon("piano")}<span>ostinato</span></a>
 	{#if here === resolve("/")}
 		<nav aria-label={t(lang, "nav_lessons")}>
-			<ol><li>{#if next}<a href={resolve(`/${next.path}`)} title={tidyTitle(next.title)}>{t(lang, "lesson_continue")} ›</a>{:else if !started && first}<a href={resolve(`/${first.path}`)} title={tidyTitle(first.title)}>{t(lang, "lesson_start")} ›</a>{:else}<a href={resolve("/ex")}>{t(lang, "nav_lessons")} ›</a>{/if}</li></ol>
+			<ol><li>{#if next}<a href={resolve(`/${next.path}`)} title={tidyTitle(next.title)}>{t(lang, "lesson_continue")} ›</a>{:else if !started && first}<a href={resolve(`/${first.path}`)} title={tidyTitle(first.title)} data-start>{t(lang, "lesson_start")} ›</a>{:else}<a href={resolve("/ex")}>{t(lang, "nav_lessons")} ›</a>{/if}</li></ol>
 		</nav>
 	{:else if crumbs.length}
 		<nav aria-label={t(lang, "you_are_in")}>

@@ -35,6 +35,9 @@
 		</style>
 		<!-- said what you play on: the dock will open its keys on pages that play (piano-app.css keeps their room) -->
 		<script>try { var d = JSON.parse(localStorage.getItem("ostinato:device")) || {}; if (d.$type ? d.input : localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
+		<!-- started a lesson: home's "Start here ›" (prerendered) keeps its place unseen until the layout puts "Continue lesson ›" there -->
+		<script>try { var p = JSON.parse(localStorage.getItem("ostinato:progress") || localStorage.getItem("org.internet4000.ostinato.progress")) || {}; if (p.last || Object.keys(p.steps || {}).length) document.documentElement.setAttribute("data-started", ""); } catch (e) {}</script>
+		<style>html[data-started] header a[data-start] { visibility: hidden; }</style>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
