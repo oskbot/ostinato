@@ -1,0 +1,5 @@
+import{J as e,K as t,L as n,ft as r,y as i,z as a}from"./h2fl8v99.js";import"./CGYDI3FE.js";var o={title:`Gypsy Woman: the whole riff`,description:`Eight bars of Crystal Waters' organ riff with both hands.`,line:!1},s=a(`<band-intro>Four bars now. New: bar 2's two shapes and bass notes, and bar 4's bass walking down into bar 1.</band-intro> <jam-band></jam-band> <p>Bar 2 is G B♭ D F over G, then G B♭ D E over C: move one finger. Bar 4 is bar 3 again,
+with the bass stepping down D, B, B♭ so it lands on the A.</p> <p>Then the second half. It starts like the first, and bar 6 slides: E7,
+E♭7, then back home to Dm7, with the bass sliding E, D♯, D under it.</p> <jam-band></jam-band> <p>When it sits, play the bass in <strong>octaves</strong>: the same note with your
+thumb and little finger, eight white keys apart. That&#39;s how the record
+plays it. Then bring the tempo up toward 120.</p>`,1);function c(a){var o=s(),c=t(o),l=e(c,2);i(l,`riff`,`gypsy-woman`),i(l,`bars`,`1-4`),i(l,`bpm`,`96`),i(l,`mute`,`bass piano`);var u=e(l,6);i(u,`riff`,`gypsy-woman`),i(u,`bars`,`5-8`),i(u,`bpm`,`96`),i(u,`mute`,`bass piano`),r(2),n(a,o)}export{c as default,o as metadata};
