@@ -450,7 +450,7 @@
 	"sketch_nothing": "Nichts gespielt, nichts geändert.",
 	"sketch_open": "Im Skizzenblock öffnen",
 	"sketch_opened": "Für dich: {bars} Takte. Tippe Abspielen.",
-	"sketch_opened_more": "Für dich: {bars} Takte, und {more} spielen mit (hier vorerst nur zum Anschauen). Tippe Abspielen.",
+	"sketch_opened_more": "{bars} Takte, + {more} spielt mit (nur ansehen). Tippe Abspielen.",
 	"sketch_play": "Abspielen",
 	"sketch_record": "Aufnehmen",
 	"sketch_recorded": "{n} Noten. Tippe eine an, um sie zu ändern.",

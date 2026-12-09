@@ -450,7 +450,7 @@
 	"sketch_nothing": "Rien joué, rien changé.",
 	"sketch_open": "Ouvrir dans le carnet",
 	"sketch_opened": "Pour toi : {bars} mesures. Touche Écouter.",
-	"sketch_opened_more": "Pour toi : {bars} mesures, et {more} de plus qui jouent avec (à voir seulement ici pour l'instant). Touche Écouter.",
+	"sketch_opened_more": "{bars} mesures, + {more} joue avec (à voir seulement). Touche Écouter.",
 	"sketch_play": "Écouter",
 	"sketch_record": "Enregistrer",
 	"sketch_recorded": "{n} notes. Touches-en une pour la changer.",
