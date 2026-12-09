@@ -1,5 +1,5 @@
 import { resolve } from "$app/paths";
-import { current, subscribe, addLoop, loopOf, clickAt, tempoAt, isOwn, phraseOf, layersOf, addLayer, removeLayer, effective, useVersion } from "../store/recordings.js";
+import { current, subscribe, addLoop, appNote, loopOf, clickAt, tempoAt, isOwn, phraseOf, layersOf, addLayer, removeLayer, effective, useVersion } from "../store/recordings.js";
 import { loopClip, onsets, layerClip } from "../music/loop.js";
 import { encode, tidy, fits } from "../music/clip.js";
 import { transport } from "../audio/transport.js";
@@ -27,6 +27,7 @@ import { ticks, PPQ } from "../music/midi-file.js";
   on the first tap. Reflects: playing.
 */
 const OWNER = "scratch-loop";
+const LOOP_SHOWN = 120000; // its notes land in the scratch for 2 minutes from each start, as the dock's loop does (store/recordings.js)
 const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}.${Math.floor((ms % 1000) / 100)}`;
 let n = 0;
 
@@ -226,13 +227,26 @@ export default class ScratchLoop extends HTMLElement {
 		this.loop = loop;
 		this.schedule();
 		this.playing = true;
+		this._since = performance.now();
+		this._shows ||= new Set();
+		const label = this.label(loop);
 		this._unStep = transport.onStep((k, t, _dur, info) => {
 			if (k < 0) return;
 			if (k % this.total === 0) this._pass = t; // when a pass begins (for a layer's fold)
 			const sec = 60 / (info?.bpm || transport.bpm) / transport.stepsPerBeat;
-			for (const n of this.at.get(k % this.total) || [])
-				if (n.drums ?? this.drums) this.sound.drum(n.midi, t + n.frac * sec, (n.vel ?? 100) / 127);
-				else this.sound.note(n.program ?? this.program, n.midi, t + n.frac * sec, Math.max(0.05, n.steps * sec * 0.97), (n.vel ?? 100) / 127);
+			const shown = performance.now() - this._since < LOOP_SHOWN;
+			for (const n of this.at.get(k % this.total) || []) {
+				const at = t + n.frac * sec;
+				const dur = Math.max(0.05, n.steps * sec * 0.97);
+				if (n.drums ?? this.drums) this.sound.drum(n.midi, at, (n.vel ?? 100) / 127);
+				else this.sound.note(n.program ?? this.program, n.midi, at, dur, (n.vel ?? 100) / 127);
+				// what it plays lands in the scratch as the app's notes, when it's heard, so every view shows each pass
+				if (!shown) continue;
+				const on = transport.perfOf(at);
+				const note = { midi: n.midi, on, off: on + dur * 1000, vel: n.vel ?? 100, label };
+				const id = setTimeout(() => (this._shows.delete(id), appNote(note)), Math.max(0, on - performance.now()));
+				this._shows.add(id);
+			}
 		});
 		transport.start({ owner: OWNER, lead: 0.08 });
 		studio("loop", { layers: layersOf(current(), loop.id).length });
@@ -340,6 +354,8 @@ export default class ScratchLoop extends HTMLElement {
 		this.playing = false;
 		this._unStep?.();
 		this._unStep = null;
+		this._shows?.forEach(clearTimeout);
+		this._shows?.clear();
 		if (transport.owner === OWNER && transport.running) transport.stop(OWNER);
 		if (!keepPopover && this.$pop?.matches(":popover-open")) this.$pop.hidePopover();
 		document.dispatchEvent(new CustomEvent("loop:off"));
