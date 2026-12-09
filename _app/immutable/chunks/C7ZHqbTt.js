@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./YadRRR1J.js","./h2fl8v99.js","../entry/payload.DSmR2FwN.js","./CGYDI3FE.js","./CysCJOOi.js","./D0eaUn38.js","./DoS-adDI.js","./DzO7Z8bi.js","./HC7rEZ6h.js","./DO9bOTGq.js","./BK3JQk7E.js","./BW-LvyL1.js","./CSgSoXqA.js","./BUaRRhLc.js","./Bf5fXO2V.js","./DvUZsbuf.js","./BJLzhaaZ.js","./D_dPNJdk.js","./D1EbhYFv.js","./DGeDUzWF.js","./BlLY1vI4.js","./lo6ZyHcC.js","./RCuXv-hj.js","./DxeQsB10.js","./8ESBi3UQ.js","./TxiAp2Bc.js","./Chb95u47.js","./BCY5Tadb.js","./DQR6Wlyh.js","./B0cLQjZ_.js","./DnmOqN1e.js","./CNWeO1RV.js","./CZxbKE4F.js","./B8ld2oL4.js","./BiDckS_M.js","./DsPTp87g.js","./BsYEABW6.js","./oBBE69_2.js","./D_PXpFvv.js","./G43ojun3.js","./Dw-xqWPF.js","./CM-RKU4u.js","./C7cAqv1F.js","./CD69r8MK.js","./Bym4VAeK.js","./CVSH0Ww7.js","./BJmlBoN9.js","./BhlDOWgY.js","./BTdj1pdO.js","./Co243ABR.js","./DYJ6g0lL.js","./B9D-cEpg.js","./DRBFdTdO.js","./BSl4YCoH.js","./DqDTv4Hv.js","./g21YdJgc.js","./D4msJTwi.js","./OjeUFykO.js","./CTvdpEYK.js","./BoRmfDKY.js","./BQJ6u2Qn.js","./DBOjs-MY.js","./Bu-wrhgc.js","./DIDY_2jy.js","./BND6DB4b.js","./D6nqf2g8.js","./B6j2RaN1.js","./CHexus9z.js","./BPpJLTYL.js","./Dhpa0UEM.js","./Bk9wJ-a-.js","./DMFUCitd.js","./BM9FaIOQ.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./YadRRR1J.js","./h2fl8v99.js","../entry/payload.DSmR2FwN.js","./CGYDI3FE.js","./CysCJOOi.js","./D0eaUn38.js","./DoS-adDI.js","./DzO7Z8bi.js","./TgWMp21e.js","./DO9bOTGq.js","./BK3JQk7E.js","./BW-LvyL1.js","./CSgSoXqA.js","./BUaRRhLc.js","./Bf5fXO2V.js","./DvUZsbuf.js","./BJLzhaaZ.js","./D_dPNJdk.js","./D1EbhYFv.js","./DGeDUzWF.js","./BlLY1vI4.js","./lo6ZyHcC.js","./RCuXv-hj.js","./DxeQsB10.js","./8ESBi3UQ.js","./TxiAp2Bc.js","./Chb95u47.js","./BCY5Tadb.js","./DQR6Wlyh.js","./B0cLQjZ_.js","./DnmOqN1e.js","./CNWeO1RV.js","./CZxbKE4F.js","./B8ld2oL4.js","./BiDckS_M.js","./DsPTp87g.js","./BsYEABW6.js","./oBBE69_2.js","./D_PXpFvv.js","./G43ojun3.js","./DApjucdM.js","./CM-RKU4u.js","./C7cAqv1F.js","./FIY_24HM.js","./CD69r8MK.js","./Bym4VAeK.js","./CVSH0Ww7.js","./BJmlBoN9.js","./BhlDOWgY.js","./BTdj1pdO.js","./Co243ABR.js","./DYJ6g0lL.js","./B9D-cEpg.js","./DRBFdTdO.js","./BSl4YCoH.js","./DqDTv4Hv.js","./g21YdJgc.js","./D4msJTwi.js","./OjeUFykO.js","./CTvdpEYK.js","./BoRmfDKY.js","./BQJ6u2Qn.js","./DBOjs-MY.js","./Bu-wrhgc.js","./DIDY_2jy.js","./BND6DB4b.js","./D6nqf2g8.js","./B6j2RaN1.js","./CHexus9z.js","./BPpJLTYL.js","./Dhpa0UEM.js","./Bk9wJ-a-.js","./DMFUCitd.js","./BM9FaIOQ.js"])))=>i.map(i=>d[i]);
 import{t as e}from"./P3Pd_6ND.js";import"./9V0RpsYT.js";import{t}from"./DUTjbZNf.js";var n="---\ntitle: \"Clips and links\"\ndescription: \"The clip: notes in time and what plays them. How clips are written in a link, so anyone can write another editor or player for them.\"\n---\n\nA clip is a few bars of notes and what plays them. The [sketchpad](/tools/sketchpad) records, edits and shares one. It is plain data, kept in `src/lib/music/clip.js`, with nothing in it about pianos or pages:\n\n```js\n{ bpm: 90, beats: 4, steps: 16, bars: 4, swing: 0.5,\n  program: 0, drums: false, sound: null,\n  notes: [{ midi: 57, step: 0, len: 16, vel: 80 }, …] }\n```\n\n| Field | |\n| --- | --- |\n| `bpm` | tempo, beats per minute (20 to 300) |\n| `beats` | beats in a bar: 4 in 4/4, 3 in 3/4 |\n| `steps` | steps in a bar, a whole number in each beat: 16 is sixteenths in 4/4, 12 triplet eighths in 4/4 or sixteenths in 3/4 |\n| `bars` | how many bars (1 to 8) |\n| `swing` | where the off-beat half of each beat lands, as a part of the beat: 0.5 straight, 0.67 a triplet swing (the band's grooves use the same) |\n| `program` | the [General MIDI](https://en.wikipedia.org/wiki/General_MIDI) program: 0 piano, 24 nylon guitar, 33 bass |\n| `drums` | the channel 10 kit instead: `midi` is then the GM drum key (36 kick, 38 snare) |\n| `sound` | one of our own synths by id (`fm-epiano`, `pad`, `bell`), or none. A player without it plays `program` instead; the sketchpad does that today, so a clip recorded on one of them is heard as a piano |\n| `notes` | `midi` (60 is middle C), `step` where it starts and `len` how long, both in steps, and `vel`, MIDI velocity 1 to 127 (100, the keys' own, when left out) |\n\n## In a link\n\nThe link carries clips in its hash, after `#`. Nothing is kept on a server.\n\n```\n#1/<bpm>/<beats>.<steps in a beat>/<bars>[/<header option>…]/<clip>/<clip>…\nclip:   p<program> or d (drums)  [/<clip option>…]  /<group>/<group>…\ngroup:  <step>-<len>-<note>.<note>…    notes that start and end together\nnote:   <midi> or <midi>v<velocity>\n```\n\n| Option | Where | |\n| --- | --- | --- |\n| `s<n>` | header | swing, in hundredths of a beat: `s67`. Left out when straight |\n| `b<n>` | clip | its own bars, when not the header's: a one-bar drum loop under four bars of chords is `d/b1` |\n| `n<id>` | clip | one of our synths by id: `p4/nfm-epiano` |\n\nAm, F, C and G on the piano, a bar each:\n\n```\n#1/90/4.4/4/p0/0-16-57.60.64/16-16-53.57.60/32-16-48.52.55/48-16-55.59.62\n```\n\nThe same with a one-bar kick and snare, the snare softer, and swing:\n\n```\n#1/90/4.4/4/s67/p0/0-16-57.60.64/…/d/b1/0-1-36/4-1-38v70/8-1-36/12-1-38\n```\n\n## Rules for readers, so links keep working\n\n- The first field is the version. Another version opens nothing (\"this link isn't one this version can open\"), never something wrong.\n- A word `p<n>` or `d` starts a clip. A player that shows one clip, like the sketchpad, keeps the others and writes them back out untouched.\n- Any other word that starts with a letter is an option. One you don't know, skip it and keep it: write it back in the same place (the header's, or its clip's) when you write the link again. That is how later options (a key, a chord name, an effect) can arrive without a new version.\n- Only letters, digits, `-`, `.` and `/`: chat apps and share sheets leave them alone. Anything after the last letter or digit (a `.` or `)` a chat app stuck on) is ignored, and a percent-encoded link reads the same.\n\n## How long\n\nA link is at most 2000 characters after the `#`, and 8 bars: enough for a four-chord loop (about 70 characters) or a busy eight-bar melody (about 1000), not a whole song. The sketchpad stops recording at 8 bars, and says so when a clip is too busy to fit; nothing is cut without telling you.\n",r='---\ntitle: "Colors"\ndescription: "Light or dark as your device is set, and colour that never carries meaning on its own."\n---\n\nostinato is light or dark the way your device is set.\n\nThe interface is ink on paper, kept quiet so the music stands out. Text sits at 7:1 contrast or more, the strictest web standard (WCAG AAA), in the spirit of Protesilaos Stavrou\'s [Modus themes](https://protesilaos.com/emacs/modus-themes).\n\nThe piano has its own colours, the same in light and dark: a warm black body, ivory and black keys, and yellow for the keys to play.\n\nColour never carries meaning on its own here: done steps also get a ✓, the current one a ▸, wrong answers say so in words, and screen readers hear all of it.\n\n## For developers\n\nEverything uses the CSS variables in `src/lib/css/variables.css`: `--color-text`, `--color-bg`, `--color-surface`… for the interface, `--color-piano`, `--color-note-white`, `--color-note-black`, `--color-hint` for the piano. `html[data-theme]` is light or dark; without it the device decides.\n',i=`---
 title: "<ai-chat>"
 description: "Talk with an AI you bring. It plays and lights keys, reads the page and opens lessons."
@@ -53,28 +53,7 @@ description: "A chord: its name, its notes, a small keyboard, and buttons to hea
 <chord-view name="Dm7"></chord-view>
 
 \`name\` is a chord symbol: C, Am, G7, Fmaj7, Dm7, F#m, Bm7b5… Its buttons send \`notes:play { midi, gap }\`, so the dock plays it and lights the keys.
-`,te=`---
-title: "<device-panel> & <device-params>"
-description: "Device controls and parameter tables generated from one declaration."
----
-
-Every device (input, note effect, instrument, audio effect) declares its parameters once as data in \`src/lib/audio/devices.js\`: \`{ id, label, kind, range, default, unit?, midi? }\`.
-
-\`<device-panel device="reverb">\` renders the live controls in the dock's settings chain, persists non-default values to \`ostinato:devices\` (\`src/lib/store/devices.js\`), emits \`device:param { device, param, value, source }\` on \`document\`, and stays in sync when a MIDI controller moves the mapped CC.
-
-\`\`\`html
-<device-panel device="reverb"></device-panel>
-<device-params device="reverb"></device-params>
-\`\`\`
-
-## Reverb parameters (generated from declaration)
-
-<device-params device="reverb"></device-params>
-
-## Live panel
-
-<device-panel device="reverb"></device-panel>
-`,o=`---
+`,te='---\ntitle: "<device-panel> & <device-params>"\ndescription: "Device controls and parameter tables generated from one declaration."\n---\n\nEvery device (input, note effect, instrument, audio effect) declares its parameters once as data via `registerDevice()` in `src/lib/audio/devices.js`: `{ id, label, kind, range, default, unit?, midi? }`. Audio effects live in their own plugin folders under `src/lib/plugins/audio-fx/<id>/` (see [Plugins](/docs/plugins)).\n\n`<device-panel device="reverb">` renders the live controls in the dock\'s settings chain, persists non-default values to `ostinato:devices` (`src/lib/store/devices.js`), emits `device:param { device, param, value, source }` on `document`, and stays in sync when a MIDI controller moves the mapped CC.\n\n```html\n<device-panel device="reverb"></device-panel>\n<device-params device="reverb"></device-params>\n```\n\n## Reverb parameters (generated from declaration)\n\n<device-params device="reverb"></device-params>\n\n## Live panel\n\n<device-panel device="reverb"></device-panel>\n',o=`---
 title: "<ear-quiz>"
 description: "Ear training: it plays a chord you can't see, you say what it was."
 ---
@@ -593,6 +572,7 @@ How the app works, and how it's built. If something here is wrong or missing, sa
 ## Building with it
 
 - [Page shells](/docs/shells): the frame every page shares, and the four layouts a page can be
+- [Plugins](/docs/plugins): how audio effects and devices register themselves into the host
 - [Components](/docs/components): every element the site is made of, its attributes and events, with live examples
 `,A=`---
 title: "Computer keys"
@@ -693,7 +673,7 @@ The settings also have an **Output**. Pick a MIDI device or another app there, a
 ## For developers
 
 One Web MIDI connection serves the whole page, so the permission is asked once. See [\`<piano-midi>\`](/docs/components/piano-midi) for the settings element and its events.
-`,M=`---
+`,M='---\ntitle: "Plugins"\ndescription: "How audio effects and devices plug into ostinato without modifying the host."\n---\n\nAn ostinato plugin is a self-contained folder under `src/lib/plugins/<role>/<id>/` that registers itself into a host slot (`audio-fx`, and later `input`, `note-fx`, `instrument`, `clip-view`). Removing a plugin\'s folder leaves the host running cleanly with no empty slot and no broken audio graph.\n\n## Host contract\n\n- **Registry** (`src/lib/audio/devices.js`): `registerDevice({ id, role, topology, label, params, createAudio })`.\n- **Audio bus** (`src/lib/audio/fx-bus.js`): `<piano-audio>` wires registered `audio-fx` devices between channel outputs and master gain (`topology: "send"` in parallel, `"insert"` in series). With no effects registered, channels pass straight through dry.\n- **Parameters & MIDI**: each parameter is declared once as `{ id, label, kind, range, default, unit?, midi? }`. From that declaration come `<device-panel>` controls, versioned `ostinato:devices` storage, `<device-params>` docs tables, and automatic MIDI CC routing.\n\n## Worked example: Reverb\n\n`src/lib/plugins/audio-fx/reverb/` contains `audio.js` (the 1.4 s stereo convolver send node) and `index.js` (the `registerDevice` call). `src/lib/plugins/index.js` discovers every `src/lib/plugins/*/*/index.js` automatically at build time.\n\n<device-params device="reverb"></device-params>\n',N=`---
 title: "Page shells"
 description: "The frame every page shares, and the four layouts a page can be: entry, index, prose, workspace."
 ---
@@ -722,7 +702,7 @@ The music gets the screen: a tool's controls are one row of 44px icon buttons at
 ## Sizes
 
 All in rem off the root size: the text column is 38rem, the side 22rem, the rail 14rem. Together they fit the band of a 1280 screen, so a page looks the same from there up, and a bigger root size (stage mode) enlarges a page whole.
-`,N=`---
+`,P=`---
 title: "Major or minor?"
 ---
 
@@ -751,7 +731,7 @@ Now only your ears. Press play, listen, and say what you heard; the
 keys stay dark. Don't think about it, go with the feeling.
 
 <ear-quiz kinds="major minor" rounds="8"></ear-quiz>
-`,P=`---
+`,F=`---
 title: "Distances between notes"
 ---
 
@@ -786,7 +766,7 @@ That last one, root and fifth with no third, is what a grunge guitar
 plays. It's neither major nor minor, which is why it sounds so raw.
 A major chord is a major third with a minor third on top. Minor is the
 other way round.
-`,F=`---
+`,I=`---
 title: "Lessons"
 description: "In order, at your own pace."
 author: "sctlib"
@@ -844,7 +824,7 @@ author: "sctlib"
 <p>Waltz for Debby, Peace Piece: touch, space and reharmonisation.</p>
 </section>
 </lesson-list>
-`,I=`---
+`,L=`---
 title: "Make a sound"
 ---
 
@@ -859,7 +839,7 @@ Everything here works with your fingers on the screen. If you have a keyboard, y
 You're playing. There's no wrong note yet, so play around: left is low,
 right is high, and two or three fingers at once make a chord. The arrows
 on the keyboard's bar reach further down and up.
-`,L=`---
+`,R=`---
 title: "Twos and threes"
 ---
 
@@ -881,7 +861,7 @@ them, high or low, is a C.
 
 Hear how the two Cs sound like the same note, one high, one low? That's
 an **octave**. The piano is the same twelve notes, again and again.
-`,R=`---
+`,z=`---
 title: "The white keys have names"
 ---
 
@@ -903,7 +883,7 @@ sit inside the three.
 
 You just played a [C major scale](/library/scales/major), the "do re mi" everyone knows. When it
 feels easy, turn off "light the keys" in the ⋯ menu and find them on your own.
-`,z=`---
+`,B=`---
 title: "Practice — C major triad"
 ---
 
@@ -916,7 +896,7 @@ Three notes at once make a chord. Start with [C major](/library/chords/C): C, E 
 </quest-list>
 
 Then play them one after the other, slowly, and hear the chord unfold.
-`,B=`---
+`,V=`---
 title: "Practice — one shape, many chords"
 ---
 
@@ -945,7 +925,7 @@ Slide that shape around the white keys and you get chords for free.
 Listen to the difference between A minor and C major: they share two
 notes (C and E), yet one leans sad and one feels like home. That one
 note is the whole story.
-`,V=`---
+`,H=`---
 title: "Practice — the four chord loop"
 ---
 
@@ -967,7 +947,7 @@ and round. A huge number of songs live on this loop.
 Don't fill it up and don't rush. Press the chord, let it ring, and
 listen to it fade before moving on. Then hum anything over the loop:
 that is jamming.
-`,H=`---
+`,ue=`---
 title: "Practice — the pull home (A minor, G, F, E)"
 ---
 
@@ -993,7 +973,7 @@ pull is why this descent shows up from flamenco to moody rock. Let it
 hang a moment, then fall home to A minor and go round again.
 
 Play it slow and soft. Sad music doesn't need to be loud.
-`,ue=`---
+`,U=`---
 title: "Jam — Am F C G with the band"
 ---
 
@@ -1003,7 +983,7 @@ Enough drills. Press play, the band counts you in. Yellow keys are the chord, bl
 
 Start with just the bass note, then the chord on beat one. Miss one?
 The band doesn't stop, so neither do you.
-`,U=`---
+`,de=`---
 title: "E minor, the grunge chord"
 description: "The chord under the riffs you already play: Em, then a two-chord jam in its mood."
 ---
@@ -1030,7 +1010,7 @@ E minor, then D, back and forth. That's it. Loads of songs live on less. Slow, h
 <jam-band chords='["Em","D"]' bpm="76"></jam-band>
 
 When that sits, play your riff over the E minor bars instead of the chord. You've gone from a riff to a song with a band underneath it.
-`,de=`---
+`,fe=`---
 title: "Add a fourth note"
 ---
 
@@ -1062,7 +1042,7 @@ Now with your ears. These three are hard to tell apart at first; listen
 for the mood, not the notes.
 
 <ear-quiz kinds="maj7 m7 7" rounds="9"></ear-quiz>
-`,fe=`---
+`,pe=`---
 title: "The ii–V–I"
 ---
 
@@ -1100,7 +1080,7 @@ and it's most of what makes Bill Evans sound like Bill Evans.
 
 Then add the root in the left hand, low: D, then G, then C. Three
 notes, and it already sounds like a record.
-`,pe=`---
+`,me=`---
 title: "Jam — ii–V–I with a swing band"
 ---
 
@@ -1123,7 +1103,7 @@ bottom. That's fine: the bass has the root covered.
 When that's easy, try playing the chord a little **after** the beat, on
 the "and" of one. Jazz pianists call that comping, and it's where the
 swing starts living in your hands.
-`,me=`---
+`,he=`---
 title: "Gypsy Woman: the bass"
 description: "Crystal Waters' organ riff, starting with one finger on the bass."
 ---
@@ -1139,7 +1119,7 @@ note.
 
 To hear the whole riff first, tap **you play** next to Bass under the
 band, and the band plays it too.
-`,he=`---
+`,ge=`---
 title: "Gypsy Woman: the organ shapes"
 description: "Four right-hand shapes, in the order the riff plays them, then the band."
 ---
@@ -1157,7 +1137,7 @@ with your left hand and it turns into **Am7**. Swap the A for a C and
 it's plain C again. Your right hand didn't move; the bass decided.
 That's the whole trick of this riff, and why the shapes are named for
 the chord they make with the band's bass.
-`,ge=`---
+`,_e=`---
 title: "Gypsy Woman: both hands"
 description: "Bass, organ, bass, organ: the hands take turns."
 ---
@@ -1174,7 +1154,7 @@ the band takes it back, and play the other.
 
 When you stop, your notes show as blue strips under the band's, bar by
 bar. See where they fell, then go again.
-`,_e=`---
+`,ve=`---
 title: "Gypsy Woman: the whole riff"
 description: "Eight bars of Crystal Waters' organ riff with both hands."
 ---
@@ -1194,21 +1174,21 @@ E♭7, then back home to Dm7, with the bass sliding E, D♯, D under it.
 When it sits, play the bass in **octaves**: the same note with your
 thumb and little finger, eight white keys apart. That's how the record
 plays it. Then bring the tempo up toward 120.
-`,ve=`---
+`,ye=`---
 title: "Favourites"
 description: "Sounds you kept: chords, scales, intervals and voicings, as you played them. Kept on this device."
 line: "Sounds you kept, newest first."
 ---
 
 <favourites-list></favourites-list>
-`,ye=`---
+`,be=`---
 title: "Learn piano by playing"
 description: "Short steps, each ending in music."
 shell: workspace
 ---
 
 <note-scratch data-slot="tool" data-plays="always"></note-scratch>
-`,be=`---
+`,xe=`---
 title: "About"
 description: "A free place to learn music by playing it, from the first note to jazz harmony."
 ---
@@ -1236,7 +1216,7 @@ is wrong, unclear or missing, say so:
 How it works, from MIDI keyboards to the components: the [docs](/docs).
 
 Ostinato grew out of [sctlib/piano](https://gitlab.com/sctlib/piano).
-`,xe=`---
+`,Se=`---
 title: "Vision"
 ---
 
@@ -1327,7 +1307,7 @@ library only as far as those steps need it.
 
 One loop that feels good beats ten features. Each milestone ships only
 when it feels good to play.
-`,Se=`---
+`,Ce=`---
 title: "Without a piano"
 ---
 
@@ -1367,20 +1347,20 @@ Variations:
 
 <quest-list></quest-list>
 <quest-item type="text" quest-id="finger-independence">Practice finger independence on a table</quest-item>
-`,Ce=`---
+`,we=`---
 title: "Your progress"
 description: "What you've done, kept on this device."
 ---
 
 <progress-view data-total="14"></progress-view>
-`,we=`---
+`,Te=`---
 title: "Projects and scratches"
 description: "Everything you played, saved on this device: a scratch each time you open the app, a project once you name it."
 line: "Saved on this device."
 ---
 
 <recording-list></recording-list>
-`,Te=`---
+`,Ee=`---
 title: "tools"
 author: "sctlib"
 ---
@@ -1426,7 +1406,7 @@ For this, select these app's midi as \`output\` to this page's main
 The pages of this document are built using the piano-layout web
 component and the sounds from the web audio api(s). They are
 available as [web-components](/docs/components) to re-use on other web-sites.
-`,Ee=`---
+`,De=`---
 title: "Sketchpad"
 description: "Play a few bars, fix them by touch, and send them to a friend as a link."
 shell: workspace
@@ -1434,7 +1414,7 @@ line: "Play a few bars, fix them, send them as a link."
 ---
 
 <sketch-pad link data-slot="tool"></sketch-pad>
-`,De=`---
+`,Oe=`---
 title: "Sounds"
 shell: workspace
 ---
@@ -1446,5 +1426,5 @@ Tap one to hear it. The keyboard at the bottom keeps that sound until you pick a
 <gm-sounds></gm-sounds>
 
 With a MIDI keyboard or a sequencer plugged in, each of the 16 channels can play its own instrument (program change), and channel 10 plays the drums. Volume, pan, the sustain pedal, the modulation wheel and pitch bend work too.
-`,Oe=e=>{let t=e.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);if(!t)return{metadata:{},body:e};let n={};for(let e of t[1].split(`
-`)){let t=e.match(/^(\w+):\s*(.*)$/);if(!t)continue;let[,r,i]=t,a=i.trim();n[r]=/^".*"$/.test(a)?a.slice(1,-1).replace(/\\"/g,`"`):a===`true`||a!==`false`&&a}return{metadata:n,body:e.slice(t[0].length)}},ke=e({pathSteps:()=>Q}),W=Object.assign({"/src/content/docs/clips.md":()=>t(()=>import(`./YadRRR1J.js`),__vite__mapDeps([0,1,2,3]),import.meta.url),"/src/content/docs/colors.md":()=>t(()=>import(`./CysCJOOi.js`),__vite__mapDeps([4,1,2,3]),import.meta.url),"/src/content/docs/components/ai-chat.md":()=>t(()=>import(`./D0eaUn38.js`),__vite__mapDeps([5,1,2,3]),import.meta.url),"/src/content/docs/components/chord-shapes.md":()=>t(()=>import(`./DoS-adDI.js`),__vite__mapDeps([6,1,2,3]),import.meta.url),"/src/content/docs/components/chord-view.md":()=>t(()=>import(`./DzO7Z8bi.js`),__vite__mapDeps([7,1,2,3]),import.meta.url),"/src/content/docs/components/device-panel.md":()=>t(()=>import(`./HC7rEZ6h.js`),__vite__mapDeps([8,1,2,3]),import.meta.url),"/src/content/docs/components/ear-quiz.md":()=>t(()=>import(`./DO9bOTGq.js`),__vite__mapDeps([9,1,2,3]),import.meta.url),"/src/content/docs/components/entry-card.md":()=>t(()=>import(`./BK3JQk7E.js`),__vite__mapDeps([10,1,2,3]),import.meta.url),"/src/content/docs/components/favourites-list.md":()=>t(()=>import(`./BW-LvyL1.js`),__vite__mapDeps([11,1,2,3]),import.meta.url),"/src/content/docs/components/gm-sounds.md":()=>t(()=>import(`./CSgSoXqA.js`),__vite__mapDeps([12,1,2,3]),import.meta.url),"/src/content/docs/components/groovebox.md":()=>t(()=>import(`./BUaRRhLc.js`),__vite__mapDeps([13,1,2,3]),import.meta.url),"/src/content/docs/components/index.md":()=>t(()=>import(`./Bf5fXO2V.js`),__vite__mapDeps([14,1,2,3]),import.meta.url),"/src/content/docs/components/input-pick.md":()=>t(()=>import(`./DvUZsbuf.js`),__vite__mapDeps([15,1,2,3]),import.meta.url),"/src/content/docs/components/jam-band.md":()=>t(()=>import(`./BJLzhaaZ.js`),__vite__mapDeps([16,1,2,3]),import.meta.url),"/src/content/docs/components/keep-list.md":()=>t(()=>import(`./D_dPNJdk.js`),__vite__mapDeps([17,1,2,3]),import.meta.url),"/src/content/docs/components/key-map.md":()=>t(()=>import(`./D1EbhYFv.js`),__vite__mapDeps([18,1,2,3]),import.meta.url),"/src/content/docs/components/key-shortcuts.md":()=>t(()=>import(`./DGeDUzWF.js`),__vite__mapDeps([19,1,2,3]),import.meta.url),"/src/content/docs/components/lesson-list.md":()=>t(()=>import(`./BlLY1vI4.js`),__vite__mapDeps([20,1,2,3]),import.meta.url),"/src/content/docs/components/link-preview.md":()=>t(()=>import(`./lo6ZyHcC.js`),__vite__mapDeps([21,1,2,3]),import.meta.url),"/src/content/docs/components/loop-toggle.md":()=>t(()=>import(`./RCuXv-hj.js`),__vite__mapDeps([22,1,2,3]),import.meta.url),"/src/content/docs/components/note-fall.md":()=>t(()=>import(`./DxeQsB10.js`),__vite__mapDeps([23,1,2,3]),import.meta.url),"/src/content/docs/components/note-scratch.md":()=>t(()=>import(`./8ESBi3UQ.js`),__vite__mapDeps([24,1,2,3]),import.meta.url),"/src/content/docs/components/piano-app.md":()=>t(()=>import(`./TxiAp2Bc.js`),__vite__mapDeps([25,1,2,3]),import.meta.url),"/src/content/docs/components/piano-audio.md":()=>t(()=>import(`./Chb95u47.js`),__vite__mapDeps([26,1,2,3]),import.meta.url),"/src/content/docs/components/piano-layout.md":()=>t(()=>import(`./BCY5Tadb.js`),__vite__mapDeps([27,1,2,3]),import.meta.url),"/src/content/docs/components/piano-midi.md":()=>t(()=>import(`./DQR6Wlyh.js`),__vite__mapDeps([28,1,2,3]),import.meta.url),"/src/content/docs/components/piano-vst.md":()=>t(()=>import(`./B0cLQjZ_.js`),__vite__mapDeps([29,1,2,3]),import.meta.url),"/src/content/docs/components/progress-view.md":()=>t(()=>import(`./DnmOqN1e.js`),__vite__mapDeps([30,1,2,3]),import.meta.url),"/src/content/docs/components/quest-list.md":()=>t(()=>import(`./CNWeO1RV.js`),__vite__mapDeps([31,1,2,3]),import.meta.url),"/src/content/docs/components/quest-practice.md":()=>t(()=>import(`./CZxbKE4F.js`),__vite__mapDeps([32,1,2,3]),import.meta.url),"/src/content/docs/components/recording-list.md":()=>t(()=>import(`./B8ld2oL4.js`),__vite__mapDeps([33,1,2,3]),import.meta.url),"/src/content/docs/components/scale-chords.md":()=>t(()=>import(`./BiDckS_M.js`),__vite__mapDeps([34,1,2,3]),import.meta.url),"/src/content/docs/components/scale-view.md":()=>t(()=>import(`./DsPTp87g.js`),__vite__mapDeps([35,1,2,3]),import.meta.url),"/src/content/docs/components/sketch-pad.md":()=>t(()=>import(`./BsYEABW6.js`),__vite__mapDeps([36,1,2,3]),import.meta.url),"/src/content/docs/components/tone-shift.md":()=>t(()=>import(`./oBBE69_2.js`),__vite__mapDeps([37,1,2,3]),import.meta.url),"/src/content/docs/components/view-pick.md":()=>t(()=>import(`./D_PXpFvv.js`),__vite__mapDeps([38,1,2,3]),import.meta.url),"/src/content/docs/data.md":()=>t(()=>import(`./G43ojun3.js`),__vite__mapDeps([39,1,2,3]),import.meta.url),"/src/content/docs/index.md":()=>t(()=>import(`./Dw-xqWPF.js`),__vite__mapDeps([40,1,2,3]),import.meta.url),"/src/content/docs/keys.md":()=>t(()=>import(`./CM-RKU4u.js`),__vite__mapDeps([41,1,2,3]),import.meta.url),"/src/content/docs/midi.md":()=>t(()=>import(`./C7cAqv1F.js`),__vite__mapDeps([42,1,2,3]),import.meta.url),"/src/content/docs/shells.md":()=>t(()=>import(`./CD69r8MK.js`),__vite__mapDeps([43,1,2,3]),import.meta.url),"/src/content/ex/ear/001-major-or-minor.md":()=>t(()=>import(`./Bym4VAeK.js`),__vite__mapDeps([44,1,2,3]),import.meta.url),"/src/content/ex/ear/002-intervals.md":()=>t(()=>import(`./CVSH0Ww7.js`),__vite__mapDeps([45,1,2,3]),import.meta.url),"/src/content/ex/index.md":()=>t(()=>import(`./BJmlBoN9.js`),__vite__mapDeps([46,1,2,3]),import.meta.url),"/src/content/ex/intro/001-make-a-sound.md":()=>t(()=>import(`./BhlDOWgY.js`),__vite__mapDeps([47,1,2,3]),import.meta.url),"/src/content/ex/intro/002-twos-and-threes.md":()=>t(()=>import(`./BTdj1pdO.js`),__vite__mapDeps([48,1,2,3]),import.meta.url),"/src/content/ex/intro/003-the-white-keys.md":()=>t(()=>import(`./Co243ABR.js`),__vite__mapDeps([49,1,2,3]),import.meta.url),"/src/content/ex/practice/001-triad-c-major.md":()=>t(()=>import(`./DYJ6g0lL.js`),__vite__mapDeps([50,1,2,3]),import.meta.url),"/src/content/ex/practice/004-triad-shape.md":()=>t(()=>import(`./B9D-cEpg.js`),__vite__mapDeps([51,1,2,3]),import.meta.url),"/src/content/ex/practice/005-four-chord-loop.md":()=>t(()=>import(`./DRBFdTdO.js`),__vite__mapDeps([52,1,2,3]),import.meta.url),"/src/content/ex/practice/006-the-pull-home.md":()=>t(()=>import(`./BSl4YCoH.js`),__vite__mapDeps([53,1,2,3]),import.meta.url),"/src/content/ex/practice/007-jam-with-the-band.md":()=>t(()=>import(`./DqDTv4Hv.js`),__vite__mapDeps([54,1,2,3]),import.meta.url),"/src/content/ex/practice/008-e-minor.md":()=>t(()=>import(`./g21YdJgc.js`),__vite__mapDeps([55,1,2,3]),import.meta.url),"/src/content/ex/sevenths/001-seventh-chords.md":()=>t(()=>import(`./D4msJTwi.js`),__vite__mapDeps([56,1,2,3]),import.meta.url),"/src/content/ex/sevenths/002-two-five-one.md":()=>t(()=>import(`./OjeUFykO.js`),__vite__mapDeps([57,1,2,3]),import.meta.url),"/src/content/ex/sevenths/003-swing-the-two-five-one.md":()=>t(()=>import(`./CTvdpEYK.js`),__vite__mapDeps([58,1,2,3]),import.meta.url),"/src/content/ex/songs/001-gypsy-woman-bass.md":()=>t(()=>import(`./BoRmfDKY.js`),__vite__mapDeps([59,1,2,3]),import.meta.url),"/src/content/ex/songs/002-gypsy-woman-organ.md":()=>t(()=>import(`./BQJ6u2Qn.js`),__vite__mapDeps([60,1,2,3]),import.meta.url),"/src/content/ex/songs/003-gypsy-woman-take-turns.md":()=>t(()=>import(`./DBOjs-MY.js`),__vite__mapDeps([61,1,2,3]),import.meta.url),"/src/content/ex/songs/004-gypsy-woman-the-riff.md":()=>t(()=>import(`./Bu-wrhgc.js`),__vite__mapDeps([62,1,2,3]),import.meta.url),"/src/content/favourites.md":()=>t(()=>import(`./DIDY_2jy.js`),__vite__mapDeps([63,1,2,3]),import.meta.url),"/src/content/index.md":()=>t(()=>import(`./BND6DB4b.js`),__vite__mapDeps([64,1,2,3]),import.meta.url),"/src/content/info/index.md":()=>t(()=>import(`./D6nqf2g8.js`),__vite__mapDeps([65,1,2,3]),import.meta.url),"/src/content/info/vision.md":()=>t(()=>import(`./B6j2RaN1.js`),__vite__mapDeps([66,1,2,3]),import.meta.url),"/src/content/info/without-a-piano.md":()=>t(()=>import(`./CHexus9z.js`),__vite__mapDeps([67,1,2,3]),import.meta.url),"/src/content/progress.md":()=>t(()=>import(`./BPpJLTYL.js`),__vite__mapDeps([68,1,2,3]),import.meta.url),"/src/content/recordings.md":()=>t(()=>import(`./Dhpa0UEM.js`),__vite__mapDeps([69,1,2,3]),import.meta.url),"/src/content/tools/index.md":()=>t(()=>import(`./Bk9wJ-a-.js`),__vite__mapDeps([70,1,2,3]),import.meta.url),"/src/content/tools/sketchpad.md":()=>t(()=>import(`./DMFUCitd.js`),__vite__mapDeps([71,1,2,3]),import.meta.url),"/src/content/tools/sounds.md":()=>t(()=>import(`./BM9FaIOQ.js`),__vite__mapDeps([72,1,2,3]),import.meta.url)}),G=Object.fromEntries(Object.entries(Object.assign({"/src/content/docs/clips.md":n,"/src/content/docs/colors.md":r,"/src/content/docs/components/ai-chat.md":i,"/src/content/docs/components/chord-shapes.md":a,"/src/content/docs/components/chord-view.md":ee,"/src/content/docs/components/device-panel.md":te,"/src/content/docs/components/ear-quiz.md":o,"/src/content/docs/components/entry-card.md":s,"/src/content/docs/components/favourites-list.md":ne,"/src/content/docs/components/gm-sounds.md":re,"/src/content/docs/components/groovebox.md":ie,"/src/content/docs/components/index.md":ae,"/src/content/docs/components/input-pick.md":oe,"/src/content/docs/components/jam-band.md":se,"/src/content/docs/components/keep-list.md":ce,"/src/content/docs/components/key-map.md":le,"/src/content/docs/components/key-shortcuts.md":c,"/src/content/docs/components/lesson-list.md":l,"/src/content/docs/components/link-preview.md":u,"/src/content/docs/components/loop-toggle.md":d,"/src/content/docs/components/note-fall.md":f,"/src/content/docs/components/note-scratch.md":p,"/src/content/docs/components/piano-app.md":m,"/src/content/docs/components/piano-audio.md":h,"/src/content/docs/components/piano-layout.md":g,"/src/content/docs/components/piano-midi.md":_,"/src/content/docs/components/piano-vst.md":v,"/src/content/docs/components/progress-view.md":y,"/src/content/docs/components/quest-list.md":b,"/src/content/docs/components/quest-practice.md":x,"/src/content/docs/components/recording-list.md":S,"/src/content/docs/components/scale-chords.md":C,"/src/content/docs/components/scale-view.md":w,"/src/content/docs/components/sketch-pad.md":T,"/src/content/docs/components/tone-shift.md":E,"/src/content/docs/components/view-pick.md":D,"/src/content/docs/data.md":O,"/src/content/docs/index.md":k,"/src/content/docs/keys.md":A,"/src/content/docs/midi.md":j,"/src/content/docs/shells.md":M,"/src/content/ex/ear/001-major-or-minor.md":N,"/src/content/ex/ear/002-intervals.md":P,"/src/content/ex/index.md":F,"/src/content/ex/intro/001-make-a-sound.md":I,"/src/content/ex/intro/002-twos-and-threes.md":L,"/src/content/ex/intro/003-the-white-keys.md":R,"/src/content/ex/practice/001-triad-c-major.md":z,"/src/content/ex/practice/004-triad-shape.md":B,"/src/content/ex/practice/005-four-chord-loop.md":V,"/src/content/ex/practice/006-the-pull-home.md":H,"/src/content/ex/practice/007-jam-with-the-band.md":ue,"/src/content/ex/practice/008-e-minor.md":U,"/src/content/ex/sevenths/001-seventh-chords.md":de,"/src/content/ex/sevenths/002-two-five-one.md":fe,"/src/content/ex/sevenths/003-swing-the-two-five-one.md":pe,"/src/content/ex/songs/001-gypsy-woman-bass.md":me,"/src/content/ex/songs/002-gypsy-woman-organ.md":he,"/src/content/ex/songs/003-gypsy-woman-take-turns.md":ge,"/src/content/ex/songs/004-gypsy-woman-the-riff.md":_e,"/src/content/favourites.md":ve,"/src/content/index.md":ye,"/src/content/info/index.md":be,"/src/content/info/vision.md":xe,"/src/content/info/without-a-piano.md":Se,"/src/content/progress.md":Ce,"/src/content/recordings.md":we,"/src/content/tools/index.md":Te,"/src/content/tools/sketchpad.md":Ee,"/src/content/tools/sounds.md":De})).map(([e,t])=>[e,Oe(t).metadata])),K=e=>e.replace(/^\/src\/content\//,``).replace(/\.md$/,``).replace(/(^|\/)index$/,``),q=Object.keys(W).map(e=>({path:K(e),file:e,title:G[e]?.title||K(e).split(`/`).at(-1),description:G[e]?.description||``})),Ae=async e=>{let t=q.find(t=>t.path===e);return t?W[t.file]():null},J=e=>q.filter(t=>t.path.startsWith(e+`/`)&&t.path!==e).sort((e,t)=>e.path.localeCompare(t.path)),Y=[{folder:`ex/songs`,title:`Songs`,about:`Start from a song and work back. Gypsy Woman's organ riff, over a house beat.`},{folder:`ex/intro`,title:`Find your way`,about:`Make a sound, read the black keys like a map, name every white key.`},{folder:`ex/practice`,title:`First chords`,about:`One hand shape, four chords, and a band to play them with.`},{folder:`ex/ear`,title:`Hear it`,about:`Tell major from minor with your eyes shut. Intervals, the bricks chords are made of.`},{folder:`ex/sevenths`,title:`Into jazz`,about:`Seventh chords, the ii–V–I, and your first swing.`},{title:`Standards`,about:`Lead sheets, Autumn Leaves, the blues, left hand shells under a melody.`},{title:`Voicings`,about:`Rootless voicings, voice leading, playing with a bass player.`},{title:`Bill Evans`,about:`Waltz for Debby, Peace Piece: touch, space and reharmonisation.`}],X=Y.filter(e=>e.folder).map(e=>e.folder),Z=e=>Y.find(t=>t.folder&&e.startsWith(t.folder+`/`)),Q=()=>X.flatMap(J),je=e=>{let t=Q(),n=t.findIndex(t=>t.path===e?.last);if(n<0)return null;let r=t=>!!e.steps?.[t.path]?.done;return r(t[n])?t.slice(n+1).find(e=>!r(e))||null:t[n]},$=(e=``)=>e.replace(/^Practice —\s*/,``).replace(/^./,e=>e.toUpperCase()),Me=q.filter(e=>e.path&&!/^(de|fr)\//.test(e.path)).map(e=>{let t=Z(e.path);return{type:t?`lesson`:`page`,title:$(e.title),sub:t?.title||e.description||``,href:`/`+e.path,text:[e.description,e.path.split(`/`).join(` `)].join(` `)}});export{Ae as a,Me as c,je as i,Z as l,Y as n,q as o,ke as r,J as s,X as t,$ as u};
+`,ke=e=>{let t=e.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);if(!t)return{metadata:{},body:e};let n={};for(let e of t[1].split(`
+`)){let t=e.match(/^(\w+):\s*(.*)$/);if(!t)continue;let[,r,i]=t,a=i.trim();n[r]=/^".*"$/.test(a)?a.slice(1,-1).replace(/\\"/g,`"`):a===`true`||a!==`false`&&a}return{metadata:n,body:e.slice(t[0].length)}},Ae=e({pathSteps:()=>Q}),W=Object.assign({"/src/content/docs/clips.md":()=>t(()=>import(`./YadRRR1J.js`),__vite__mapDeps([0,1,2,3]),import.meta.url),"/src/content/docs/colors.md":()=>t(()=>import(`./CysCJOOi.js`),__vite__mapDeps([4,1,2,3]),import.meta.url),"/src/content/docs/components/ai-chat.md":()=>t(()=>import(`./D0eaUn38.js`),__vite__mapDeps([5,1,2,3]),import.meta.url),"/src/content/docs/components/chord-shapes.md":()=>t(()=>import(`./DoS-adDI.js`),__vite__mapDeps([6,1,2,3]),import.meta.url),"/src/content/docs/components/chord-view.md":()=>t(()=>import(`./DzO7Z8bi.js`),__vite__mapDeps([7,1,2,3]),import.meta.url),"/src/content/docs/components/device-panel.md":()=>t(()=>import(`./TgWMp21e.js`),__vite__mapDeps([8,1,2,3]),import.meta.url),"/src/content/docs/components/ear-quiz.md":()=>t(()=>import(`./DO9bOTGq.js`),__vite__mapDeps([9,1,2,3]),import.meta.url),"/src/content/docs/components/entry-card.md":()=>t(()=>import(`./BK3JQk7E.js`),__vite__mapDeps([10,1,2,3]),import.meta.url),"/src/content/docs/components/favourites-list.md":()=>t(()=>import(`./BW-LvyL1.js`),__vite__mapDeps([11,1,2,3]),import.meta.url),"/src/content/docs/components/gm-sounds.md":()=>t(()=>import(`./CSgSoXqA.js`),__vite__mapDeps([12,1,2,3]),import.meta.url),"/src/content/docs/components/groovebox.md":()=>t(()=>import(`./BUaRRhLc.js`),__vite__mapDeps([13,1,2,3]),import.meta.url),"/src/content/docs/components/index.md":()=>t(()=>import(`./Bf5fXO2V.js`),__vite__mapDeps([14,1,2,3]),import.meta.url),"/src/content/docs/components/input-pick.md":()=>t(()=>import(`./DvUZsbuf.js`),__vite__mapDeps([15,1,2,3]),import.meta.url),"/src/content/docs/components/jam-band.md":()=>t(()=>import(`./BJLzhaaZ.js`),__vite__mapDeps([16,1,2,3]),import.meta.url),"/src/content/docs/components/keep-list.md":()=>t(()=>import(`./D_dPNJdk.js`),__vite__mapDeps([17,1,2,3]),import.meta.url),"/src/content/docs/components/key-map.md":()=>t(()=>import(`./D1EbhYFv.js`),__vite__mapDeps([18,1,2,3]),import.meta.url),"/src/content/docs/components/key-shortcuts.md":()=>t(()=>import(`./DGeDUzWF.js`),__vite__mapDeps([19,1,2,3]),import.meta.url),"/src/content/docs/components/lesson-list.md":()=>t(()=>import(`./BlLY1vI4.js`),__vite__mapDeps([20,1,2,3]),import.meta.url),"/src/content/docs/components/link-preview.md":()=>t(()=>import(`./lo6ZyHcC.js`),__vite__mapDeps([21,1,2,3]),import.meta.url),"/src/content/docs/components/loop-toggle.md":()=>t(()=>import(`./RCuXv-hj.js`),__vite__mapDeps([22,1,2,3]),import.meta.url),"/src/content/docs/components/note-fall.md":()=>t(()=>import(`./DxeQsB10.js`),__vite__mapDeps([23,1,2,3]),import.meta.url),"/src/content/docs/components/note-scratch.md":()=>t(()=>import(`./8ESBi3UQ.js`),__vite__mapDeps([24,1,2,3]),import.meta.url),"/src/content/docs/components/piano-app.md":()=>t(()=>import(`./TxiAp2Bc.js`),__vite__mapDeps([25,1,2,3]),import.meta.url),"/src/content/docs/components/piano-audio.md":()=>t(()=>import(`./Chb95u47.js`),__vite__mapDeps([26,1,2,3]),import.meta.url),"/src/content/docs/components/piano-layout.md":()=>t(()=>import(`./BCY5Tadb.js`),__vite__mapDeps([27,1,2,3]),import.meta.url),"/src/content/docs/components/piano-midi.md":()=>t(()=>import(`./DQR6Wlyh.js`),__vite__mapDeps([28,1,2,3]),import.meta.url),"/src/content/docs/components/piano-vst.md":()=>t(()=>import(`./B0cLQjZ_.js`),__vite__mapDeps([29,1,2,3]),import.meta.url),"/src/content/docs/components/progress-view.md":()=>t(()=>import(`./DnmOqN1e.js`),__vite__mapDeps([30,1,2,3]),import.meta.url),"/src/content/docs/components/quest-list.md":()=>t(()=>import(`./CNWeO1RV.js`),__vite__mapDeps([31,1,2,3]),import.meta.url),"/src/content/docs/components/quest-practice.md":()=>t(()=>import(`./CZxbKE4F.js`),__vite__mapDeps([32,1,2,3]),import.meta.url),"/src/content/docs/components/recording-list.md":()=>t(()=>import(`./B8ld2oL4.js`),__vite__mapDeps([33,1,2,3]),import.meta.url),"/src/content/docs/components/scale-chords.md":()=>t(()=>import(`./BiDckS_M.js`),__vite__mapDeps([34,1,2,3]),import.meta.url),"/src/content/docs/components/scale-view.md":()=>t(()=>import(`./DsPTp87g.js`),__vite__mapDeps([35,1,2,3]),import.meta.url),"/src/content/docs/components/sketch-pad.md":()=>t(()=>import(`./BsYEABW6.js`),__vite__mapDeps([36,1,2,3]),import.meta.url),"/src/content/docs/components/tone-shift.md":()=>t(()=>import(`./oBBE69_2.js`),__vite__mapDeps([37,1,2,3]),import.meta.url),"/src/content/docs/components/view-pick.md":()=>t(()=>import(`./D_PXpFvv.js`),__vite__mapDeps([38,1,2,3]),import.meta.url),"/src/content/docs/data.md":()=>t(()=>import(`./G43ojun3.js`),__vite__mapDeps([39,1,2,3]),import.meta.url),"/src/content/docs/index.md":()=>t(()=>import(`./DApjucdM.js`),__vite__mapDeps([40,1,2,3]),import.meta.url),"/src/content/docs/keys.md":()=>t(()=>import(`./CM-RKU4u.js`),__vite__mapDeps([41,1,2,3]),import.meta.url),"/src/content/docs/midi.md":()=>t(()=>import(`./C7cAqv1F.js`),__vite__mapDeps([42,1,2,3]),import.meta.url),"/src/content/docs/plugins.md":()=>t(()=>import(`./FIY_24HM.js`),__vite__mapDeps([43,1,2,3]),import.meta.url),"/src/content/docs/shells.md":()=>t(()=>import(`./CD69r8MK.js`),__vite__mapDeps([44,1,2,3]),import.meta.url),"/src/content/ex/ear/001-major-or-minor.md":()=>t(()=>import(`./Bym4VAeK.js`),__vite__mapDeps([45,1,2,3]),import.meta.url),"/src/content/ex/ear/002-intervals.md":()=>t(()=>import(`./CVSH0Ww7.js`),__vite__mapDeps([46,1,2,3]),import.meta.url),"/src/content/ex/index.md":()=>t(()=>import(`./BJmlBoN9.js`),__vite__mapDeps([47,1,2,3]),import.meta.url),"/src/content/ex/intro/001-make-a-sound.md":()=>t(()=>import(`./BhlDOWgY.js`),__vite__mapDeps([48,1,2,3]),import.meta.url),"/src/content/ex/intro/002-twos-and-threes.md":()=>t(()=>import(`./BTdj1pdO.js`),__vite__mapDeps([49,1,2,3]),import.meta.url),"/src/content/ex/intro/003-the-white-keys.md":()=>t(()=>import(`./Co243ABR.js`),__vite__mapDeps([50,1,2,3]),import.meta.url),"/src/content/ex/practice/001-triad-c-major.md":()=>t(()=>import(`./DYJ6g0lL.js`),__vite__mapDeps([51,1,2,3]),import.meta.url),"/src/content/ex/practice/004-triad-shape.md":()=>t(()=>import(`./B9D-cEpg.js`),__vite__mapDeps([52,1,2,3]),import.meta.url),"/src/content/ex/practice/005-four-chord-loop.md":()=>t(()=>import(`./DRBFdTdO.js`),__vite__mapDeps([53,1,2,3]),import.meta.url),"/src/content/ex/practice/006-the-pull-home.md":()=>t(()=>import(`./BSl4YCoH.js`),__vite__mapDeps([54,1,2,3]),import.meta.url),"/src/content/ex/practice/007-jam-with-the-band.md":()=>t(()=>import(`./DqDTv4Hv.js`),__vite__mapDeps([55,1,2,3]),import.meta.url),"/src/content/ex/practice/008-e-minor.md":()=>t(()=>import(`./g21YdJgc.js`),__vite__mapDeps([56,1,2,3]),import.meta.url),"/src/content/ex/sevenths/001-seventh-chords.md":()=>t(()=>import(`./D4msJTwi.js`),__vite__mapDeps([57,1,2,3]),import.meta.url),"/src/content/ex/sevenths/002-two-five-one.md":()=>t(()=>import(`./OjeUFykO.js`),__vite__mapDeps([58,1,2,3]),import.meta.url),"/src/content/ex/sevenths/003-swing-the-two-five-one.md":()=>t(()=>import(`./CTvdpEYK.js`),__vite__mapDeps([59,1,2,3]),import.meta.url),"/src/content/ex/songs/001-gypsy-woman-bass.md":()=>t(()=>import(`./BoRmfDKY.js`),__vite__mapDeps([60,1,2,3]),import.meta.url),"/src/content/ex/songs/002-gypsy-woman-organ.md":()=>t(()=>import(`./BQJ6u2Qn.js`),__vite__mapDeps([61,1,2,3]),import.meta.url),"/src/content/ex/songs/003-gypsy-woman-take-turns.md":()=>t(()=>import(`./DBOjs-MY.js`),__vite__mapDeps([62,1,2,3]),import.meta.url),"/src/content/ex/songs/004-gypsy-woman-the-riff.md":()=>t(()=>import(`./Bu-wrhgc.js`),__vite__mapDeps([63,1,2,3]),import.meta.url),"/src/content/favourites.md":()=>t(()=>import(`./DIDY_2jy.js`),__vite__mapDeps([64,1,2,3]),import.meta.url),"/src/content/index.md":()=>t(()=>import(`./BND6DB4b.js`),__vite__mapDeps([65,1,2,3]),import.meta.url),"/src/content/info/index.md":()=>t(()=>import(`./D6nqf2g8.js`),__vite__mapDeps([66,1,2,3]),import.meta.url),"/src/content/info/vision.md":()=>t(()=>import(`./B6j2RaN1.js`),__vite__mapDeps([67,1,2,3]),import.meta.url),"/src/content/info/without-a-piano.md":()=>t(()=>import(`./CHexus9z.js`),__vite__mapDeps([68,1,2,3]),import.meta.url),"/src/content/progress.md":()=>t(()=>import(`./BPpJLTYL.js`),__vite__mapDeps([69,1,2,3]),import.meta.url),"/src/content/recordings.md":()=>t(()=>import(`./Dhpa0UEM.js`),__vite__mapDeps([70,1,2,3]),import.meta.url),"/src/content/tools/index.md":()=>t(()=>import(`./Bk9wJ-a-.js`),__vite__mapDeps([71,1,2,3]),import.meta.url),"/src/content/tools/sketchpad.md":()=>t(()=>import(`./DMFUCitd.js`),__vite__mapDeps([72,1,2,3]),import.meta.url),"/src/content/tools/sounds.md":()=>t(()=>import(`./BM9FaIOQ.js`),__vite__mapDeps([73,1,2,3]),import.meta.url)}),G=Object.fromEntries(Object.entries(Object.assign({"/src/content/docs/clips.md":n,"/src/content/docs/colors.md":r,"/src/content/docs/components/ai-chat.md":i,"/src/content/docs/components/chord-shapes.md":a,"/src/content/docs/components/chord-view.md":ee,"/src/content/docs/components/device-panel.md":te,"/src/content/docs/components/ear-quiz.md":o,"/src/content/docs/components/entry-card.md":s,"/src/content/docs/components/favourites-list.md":ne,"/src/content/docs/components/gm-sounds.md":re,"/src/content/docs/components/groovebox.md":ie,"/src/content/docs/components/index.md":ae,"/src/content/docs/components/input-pick.md":oe,"/src/content/docs/components/jam-band.md":se,"/src/content/docs/components/keep-list.md":ce,"/src/content/docs/components/key-map.md":le,"/src/content/docs/components/key-shortcuts.md":c,"/src/content/docs/components/lesson-list.md":l,"/src/content/docs/components/link-preview.md":u,"/src/content/docs/components/loop-toggle.md":d,"/src/content/docs/components/note-fall.md":f,"/src/content/docs/components/note-scratch.md":p,"/src/content/docs/components/piano-app.md":m,"/src/content/docs/components/piano-audio.md":h,"/src/content/docs/components/piano-layout.md":g,"/src/content/docs/components/piano-midi.md":_,"/src/content/docs/components/piano-vst.md":v,"/src/content/docs/components/progress-view.md":y,"/src/content/docs/components/quest-list.md":b,"/src/content/docs/components/quest-practice.md":x,"/src/content/docs/components/recording-list.md":S,"/src/content/docs/components/scale-chords.md":C,"/src/content/docs/components/scale-view.md":w,"/src/content/docs/components/sketch-pad.md":T,"/src/content/docs/components/tone-shift.md":E,"/src/content/docs/components/view-pick.md":D,"/src/content/docs/data.md":O,"/src/content/docs/index.md":k,"/src/content/docs/keys.md":A,"/src/content/docs/midi.md":j,"/src/content/docs/plugins.md":M,"/src/content/docs/shells.md":N,"/src/content/ex/ear/001-major-or-minor.md":P,"/src/content/ex/ear/002-intervals.md":F,"/src/content/ex/index.md":I,"/src/content/ex/intro/001-make-a-sound.md":L,"/src/content/ex/intro/002-twos-and-threes.md":R,"/src/content/ex/intro/003-the-white-keys.md":z,"/src/content/ex/practice/001-triad-c-major.md":B,"/src/content/ex/practice/004-triad-shape.md":V,"/src/content/ex/practice/005-four-chord-loop.md":H,"/src/content/ex/practice/006-the-pull-home.md":ue,"/src/content/ex/practice/007-jam-with-the-band.md":U,"/src/content/ex/practice/008-e-minor.md":de,"/src/content/ex/sevenths/001-seventh-chords.md":fe,"/src/content/ex/sevenths/002-two-five-one.md":pe,"/src/content/ex/sevenths/003-swing-the-two-five-one.md":me,"/src/content/ex/songs/001-gypsy-woman-bass.md":he,"/src/content/ex/songs/002-gypsy-woman-organ.md":ge,"/src/content/ex/songs/003-gypsy-woman-take-turns.md":_e,"/src/content/ex/songs/004-gypsy-woman-the-riff.md":ve,"/src/content/favourites.md":ye,"/src/content/index.md":be,"/src/content/info/index.md":xe,"/src/content/info/vision.md":Se,"/src/content/info/without-a-piano.md":Ce,"/src/content/progress.md":we,"/src/content/recordings.md":Te,"/src/content/tools/index.md":Ee,"/src/content/tools/sketchpad.md":De,"/src/content/tools/sounds.md":Oe})).map(([e,t])=>[e,ke(t).metadata])),K=e=>e.replace(/^\/src\/content\//,``).replace(/\.md$/,``).replace(/(^|\/)index$/,``),q=Object.keys(W).map(e=>({path:K(e),file:e,title:G[e]?.title||K(e).split(`/`).at(-1),description:G[e]?.description||``})),je=async e=>{let t=q.find(t=>t.path===e);return t?W[t.file]():null},J=e=>q.filter(t=>t.path.startsWith(e+`/`)&&t.path!==e).sort((e,t)=>e.path.localeCompare(t.path)),Y=[{folder:`ex/songs`,title:`Songs`,about:`Start from a song and work back. Gypsy Woman's organ riff, over a house beat.`},{folder:`ex/intro`,title:`Find your way`,about:`Make a sound, read the black keys like a map, name every white key.`},{folder:`ex/practice`,title:`First chords`,about:`One hand shape, four chords, and a band to play them with.`},{folder:`ex/ear`,title:`Hear it`,about:`Tell major from minor with your eyes shut. Intervals, the bricks chords are made of.`},{folder:`ex/sevenths`,title:`Into jazz`,about:`Seventh chords, the ii–V–I, and your first swing.`},{title:`Standards`,about:`Lead sheets, Autumn Leaves, the blues, left hand shells under a melody.`},{title:`Voicings`,about:`Rootless voicings, voice leading, playing with a bass player.`},{title:`Bill Evans`,about:`Waltz for Debby, Peace Piece: touch, space and reharmonisation.`}],X=Y.filter(e=>e.folder).map(e=>e.folder),Z=e=>Y.find(t=>t.folder&&e.startsWith(t.folder+`/`)),Q=()=>X.flatMap(J),Me=e=>{let t=Q(),n=t.findIndex(t=>t.path===e?.last);if(n<0)return null;let r=t=>!!e.steps?.[t.path]?.done;return r(t[n])?t.slice(n+1).find(e=>!r(e))||null:t[n]},$=(e=``)=>e.replace(/^Practice —\s*/,``).replace(/^./,e=>e.toUpperCase()),Ne=q.filter(e=>e.path&&!/^(de|fr)\//.test(e.path)).map(e=>{let t=Z(e.path);return{type:t?`lesson`:`page`,title:$(e.title),sub:t?.title||e.description||``,href:`/`+e.path,text:[e.description,e.path.split(`/`).join(` `)].join(` `)}});export{je as a,Ne as c,Me as i,Z as l,Y as n,q as o,Ae as r,J as s,X as t,$ as u};
