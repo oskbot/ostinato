@@ -353,7 +353,7 @@ quest-list:not([compact]) > ol li[current] { padding-right: 2.6rem; box-sizing: 
 quest-list:not([compact]) > ol li[now] { background: none; box-shadow: inset 0 0 0 0.16rem var(--color-text); }
 quest-list:not([compact]) > ol li[now][done] { background: var(--color-done); box-shadow: none; }
 quest-list[compact] > ol li[now] { display: none; }
-quest-list > ol li[current][after] { font-size: 1rem; font-weight: normal; }
+quest-list > ol li[current][after] { width: auto; height: auto; font-size: 1rem; font-weight: normal; }
 @media (scripting: enabled) {
 	quest-list:not([compact]):not(:defined)::before { display: none; }
 }

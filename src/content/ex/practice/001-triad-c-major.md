@@ -2,7 +2,7 @@
 title: "Practice — C major triad"
 ---
 
-Three notes at once make a chord. This one is [C major](/library/chords/C): tap it to hear it.
+Three notes at once make a chord. Tap these to hear [C major](/library/chords/C).
 
 <key-map notes="C E G" view="names"></key-map>
 
