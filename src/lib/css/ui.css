@@ -1322,7 +1322,7 @@ favourites-list ul {
 	padding: 0;
 	list-style: none;
 }
-favourites-list li {
+favourites-list > ul > li {
 	position: relative;
 }
 favourites-list li :is(a, div) {
@@ -1336,7 +1336,7 @@ favourites-list li :is(a, div) {
 favourites-list strong {
 	font-size: 1.5rem;
 }
-favourites-list small {
+favourites-list li :is(a, div) > small {
 	color: var(--color-text-info);
 }
 favourites-list key-map {

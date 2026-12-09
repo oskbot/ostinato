@@ -13,7 +13,7 @@ import path from "node:path";
   Known debts (real today, not caused by this change) are allowed through; take one
   off when its rule is narrowed.
 */
-const KNOWN_DEBTS = ['piano-app.css: "piano-app select" also reaches piano-midi', 'ui.css: "favourites-list li" also reaches entry-card', 'ui.css: "favourites-list small" also reaches key-map'];
+const KNOWN_DEBTS = [];
 
 const strip = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
