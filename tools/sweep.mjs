@@ -47,24 +47,38 @@ const jobs = widths.split(",").map(Number).flatMap((w) => routes.map((r) => [w, 
 const found = [];
 const worker = async () => {
 	const tab = await browser.tab();
-	let loaded = () => {};
+	// a late Page.loadEventFired from a slow navigation must never resolve the *next*
+	// one's wait early (it did: a stray old event made us probe the previous page and
+	// blame its faults on this route, the real cause of the flaky tap-target/table
+	// reports under load) — tag each navigation with its own generation
+	let gen = 0, loaded = () => {};
 	tab.on((d) => d.method === "Page.loadEventFired" && loaded());
 	await tab.send("Page.enable");
 	let width;
+	// one attempt: navigate, wait for load, then probe. A result starting with "/" (its
+	// own path) names the page a failure belongs to, so it's never read as another
+	// route's: a real risk once several tabs each wait on the same kind of event.
+	const attempt = async (w, r) => {
+		const mine = ++gen;
+		const load = new Promise((res) => {
+			loaded = () => { if (gen === mine) res(); };
+			setTimeout(res, 15000);
+		});
+		const nav = await tab.send("Page.navigate", { url: base + "/" + r });
+		// ERR_ABORTED is the page before giving way, not a failure
+		if (nav.result?.errorText && nav.result.errorText !== "net::ERR_ABORTED") return ["/" + r + " did not load: " + nav.result.errorText];
+		await load;
+		await sleep(700);
+		return (await tab.send("Runtime.evaluate", { expression: probe, returnByValue: true })).result?.result?.value || ["/" + r + " gave no result"];
+	};
 	for (let job; (job = jobs.shift()); ) {
 		const [w, r] = job;
 		if (w !== width) await tab.send("Emulation.setDeviceMetricsOverride", { width: (width = w), height: 800, deviceScaleFactor: 1, mobile: true });
-		// loaded, then a moment for the components to settle
-		const load = new Promise((r) => ((loaded = r), setTimeout(r, 15000)));
-		const nav = await tab.send("Page.navigate", { url: base + "/" + r });
-		// ERR_ABORTED is the page before giving way, not a failure
-		if (nav.result?.errorText && nav.result.errorText !== "net::ERR_ABORTED") {
-			found.push([w, r, ["did not load: " + nav.result.errorText]]);
-			continue;
-		}
-		await load;
-		await sleep(700);
-		const v = (await tab.send("Runtime.evaluate", { expression: probe, returnByValue: true })).result?.result?.value || ["?"];
+		let v = await attempt(w, r);
+		// a page that didn't load, or came back as someone else entirely, gets one retry
+		// before it's called a failure
+		const broken = (x) => typeof x[0] === "string" && (x[0].startsWith("/" + r + " did not load") || x[0].startsWith("not the app"));
+		if (broken(v)) v = await attempt(w, r);
 		if (v.length) found.push([w, r, v]);
 	}
 };
