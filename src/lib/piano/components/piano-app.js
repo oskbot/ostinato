@@ -53,6 +53,7 @@ import { ui, named } from "../../i18n/index.js";
 import { settings, setSettings } from "../../store/settings.js";
 import { device, setDevice } from "../../store/device.js";
 import { VIEWS, notation, setNotation } from "../../store/notation.js";
+import { transport } from "../../audio/transport.js";
 const LINGER = 3000; // ms what you let go of stays in the bar
 const MIN_OCTAVE = 1;
 const MAX_OCTAVE = 8;
@@ -98,6 +99,12 @@ const WORDS = [
 	['menu [name="loop"]', "loop_last"],
 	['menu [name="key"]', "transposed_open", false, "title"],
 	['menu [name="sound"]', "piano_settings"],
+	['section[name="tempo"]', "tempo", false, "aria-label"],
+	['section[name="tempo"] [name="click"] > span:last-child', "tempo_click", true, ""],
+	['section[name="tempo"] [name="tap"]', "tempo_tap", true, ""],
+	['section[name="tempo"] [name="slower-bpm"]', "tempo_slower"],
+	['section[name="tempo"] [name="faster-bpm"]', "tempo_faster"],
+	['section[name="tempo"] fieldset[name="beats"] legend', "tempo_beats", true, ""],
 	["#piano-settings-title", "piano_settings", true, ""],
 	['dialog [name="close"]', "close"],
 	['fieldset[name="octave"] legend', "octave", true, ""],
@@ -146,7 +153,12 @@ export default class PianoApp extends HTMLElement {
 		document.addEventListener("notes:hint", this._onHint);
 		document.addEventListener("keydown", this._onKey);
 		document.addEventListener("keyup", this._onKey);
+		window.addEventListener("pagehide", this._onPageHide);
 		this._follow.observe(this.$layout, { subtree: true, attributeFilter: ["quest-hint", "jam-hint"] });
+		this._unsubTransport = transport.subscribe(() => this.showTempo());
+		const content = document.getElementById("content") || document.body;
+		if (content) this._extWatch.observe(content, { subtree: true, childList: true, attributes: true, attributeFilter: ["playing", "recording", "counting", "bpm"] });
+		this.syncExternalClock();
 		// piano-vst builds its keyboard on connect
 		queueMicrotask(() => this.fit(true));
 	}
@@ -162,7 +174,12 @@ export default class PianoApp extends HTMLElement {
 		document.removeEventListener("notes:hint", this._onHint);
 		document.removeEventListener("keydown", this._onKey);
 		document.removeEventListener("keyup", this._onKey);
+		window.removeEventListener("pagehide", this._onPageHide);
 		this._follow.disconnect();
+		this._extWatch?.disconnect();
+		this._unsubTransport?.();
+		this._unsubTransport = null;
+		this.stopPulse();
 		this._timers?.forEach(clearTimeout);
 		this.letGo();
 	}
@@ -176,9 +193,28 @@ export default class PianoApp extends HTMLElement {
 				<button name="keep" type="button" aria-pressed="false" hidden>${icon("star")}</button>
 				<button name="loop" type="button" aria-pressed="false" title="${ui("loop_last")}" aria-label="${ui("loop_last")}" hidden>${icon("repeat")}</button>
 				<button name="key" type="button" title="${ui("transposed_open")}" hidden></button>
+				<button name="tempo" type="button" popovertarget="piano-tempo" aria-expanded="false" accesskey="t"><span name="pulse" aria-hidden="true"></span><span name="bpm"></span></button>
 				<button name="fold" type="button" title="${ui("keys_hide")}" aria-label="${ui("keys_hide")}" accesskey="h"></button>
 				<button name="sound" type="button" title="${ui("piano_settings")}" aria-label="${ui("piano_settings")}" aria-expanded="false" accesskey="s">${icon("settings")}</button>
 			</menu>
+			<section id="piano-tempo" popover name="tempo" aria-label="${ui("tempo")}">
+				<div name="tempo-top">
+					<button name="click" type="button" aria-pressed="false"><span name="pulse" aria-hidden="true"></span><span>${ui("tempo_click")}</span></button>
+					<button name="tap" type="button">${ui("tempo_tap")}</button>
+				</div>
+				<div name="tempo-bpm">
+					<button name="slower-bpm" type="button" aria-label="${ui("tempo_slower")}" title="${ui("tempo_slower")}">${icon("minus")}</button>
+					<output name="bpm-value"></output>
+					<button name="faster-bpm" type="button" aria-label="${ui("tempo_faster")}" title="${ui("tempo_faster")}">${icon("plus")}</button>
+				</div>
+				<fieldset name="beats" role="group">
+					<legend>${ui("tempo_beats")}</legend>
+					<button name="beats" type="button" value="3" aria-pressed="false">3/4</button>
+					<button name="beats" type="button" value="4" aria-pressed="true">4/4</button>
+					<button name="beats" type="button" value="6" aria-pressed="false">6/8</button>
+				</fieldset>
+				<p name="tempo-status" role="status"></p>
+			</section>
 			<dialog name="settings" aria-labelledby="piano-settings-title" closedby="any">
 			<header><h2 id="piano-settings-title">${ui("piano_settings")}</h2><button name="close" type="button" aria-label="${ui("close")}" title="${ui("close")}">${icon("close")}</button></header>
 			<form name="settings" method="dialog">
@@ -249,6 +285,54 @@ export default class PianoApp extends HTMLElement {
 		};
 		this.$vst.$pianoAudio ? settle() : customElements.whenDefined("piano-vst").then(() => requestAnimationFrame(settle));
 		this.$fold = this.querySelector('[name="fold"]');
+		this.$menu = this.querySelector(":scope > menu");
+		this.$tempoBtn = this.querySelector('menu [name="tempo"]');
+		this.$tempoBpm = this.$tempoBtn.querySelector('[name="bpm"]');
+		this.$tempoPop = this.querySelector('section[name="tempo"]');
+		this.$clickBtn = this.$tempoPop.querySelector('[name="click"]');
+		this.$bpmValue = this.$tempoPop.querySelector('output[name="bpm-value"]');
+		this.$tempoStatus = this.$tempoPop.querySelector('[name="tempo-status"]');
+		const saved = settings();
+		if (saved.bpm) transport.setBpm(saved.bpm);
+		if (saved.beats) transport.setBeats(saved.beats);
+		this.$tempoBtn.addEventListener("click", (e) => {
+			if (!e.shiftKey) return;
+			e.preventDefault();
+			transport.setClick(!transport.click);
+		});
+		this.$tempoPop.addEventListener("beforetoggle", (e) => {
+			const open = e.newState === "open";
+			this.$tempoBtn.setAttribute("aria-expanded", String(open));
+			if (open && this.$menu) {
+				const r = this.$menu.getBoundingClientRect();
+				this.$tempoPop.style.setProperty("--tempo-bottom", `${Math.max(8, Math.round(window.innerHeight - r.top + 8))}px`);
+			}
+		});
+		this.$clickBtn.addEventListener("click", () => transport.setClick(!transport.click));
+		this.$tempoPop.querySelector('[name="tap"]').addEventListener("click", () => {
+			const v = transport.tap();
+			if (v != null) {
+				if (settings().bpm !== v) setSettings({ bpm: v });
+				this.sayTempo(ui("tempo_now", { bpm: v }));
+			} else {
+				this.sayTempo(ui("tempo_tap_again"));
+			}
+		});
+		const stepBpm = (delta) => {
+			const v = transport.setBpm(transport.bpm + delta);
+			if (settings().bpm !== v) setSettings({ bpm: v });
+			this.sayTempo(ui("tempo_now", { bpm: v }));
+		};
+		this.$tempoPop.querySelector('[name="slower-bpm"]').addEventListener("click", (e) => stepBpm(e.shiftKey ? -1 : -5));
+		this.$tempoPop.querySelector('[name="faster-bpm"]').addEventListener("click", (e) => stepBpm(e.shiftKey ? 1 : 5));
+		this.$tempoPop.querySelector('fieldset[name="beats"]').addEventListener("click", (e) => {
+			const b = e.target.closest('button[name="beats"]');
+			if (!b) return;
+			const v = transport.setBeats(Number(b.value));
+			if (settings().beats !== v) setSettings({ beats: v });
+		});
+		this._onPageHide = () => transport.setClick(false);
+		this._extWatch = new MutationObserver(() => this.syncExternalClock());
 		this.$notes = this.querySelector('output[name="notes"]');
 		this.querySelector('[name="down"]').addEventListener("click", () => this.shift(-1));
 		this.querySelector('[name="up"]').addEventListener("click", () => this.shift(1));
@@ -346,7 +430,61 @@ export default class PianoApp extends HTMLElement {
 		this.$fold?.setAttribute("aria-label", ui(this.hasAttribute("folded") ? "keys_show" : "keys_hide"));
 		this.$fold.title = this.$fold.getAttribute("aria-label");
 		this.showOctave();
+		this.showTempo();
 		if (this._sounding) this.showSounding();
+	}
+	sayTempo(text) {
+		if (!this.$tempoStatus) return;
+		this.$tempoStatus.textContent = "";
+		requestAnimationFrame(() => (this.$tempoStatus.textContent = text));
+	}
+	/* until landing 3, jam-band and sketch-pad keep their own clocks: quiet our click while either plays */
+	syncExternalClock() {
+		const active = document.querySelector("jam-band[playing], sketch-pad[playing], sketch-pad[recording], sketch-pad[counting]");
+		this._extBpm = active ? Number(active.getAttribute("bpm") || active.clip?.bpm) || null : null;
+		transport.setMuted(!!active);
+		this.showTempo();
+	}
+	showTempo() {
+		if (!this.$tempoBtn) return;
+		const shownBpm = this._extBpm || transport.bpm;
+		const on = transport.click;
+		const paused = on && transport.muted;
+		this.$tempoBpm.textContent = String(shownBpm);
+		this.$tempoBtn.toggleAttribute("clicking", on && !paused);
+		this.$tempoBtn.toggleAttribute("paused", paused);
+		const label = ui(paused ? "tempo_bar_paused" : on ? "tempo_bar_on" : "tempo_bar_off", { bpm: shownBpm });
+		this.$tempoBtn.setAttribute("aria-label", label);
+		this.$tempoBtn.title = label;
+		this.$clickBtn.setAttribute("aria-pressed", String(on));
+		this.$bpmValue.innerHTML = `${transport.bpm} <small>bpm</small>`;
+		this.$tempoPop.querySelectorAll('button[name="beats"]').forEach((b) => b.setAttribute("aria-pressed", String(Number(b.value) === transport.beats)));
+		if (on && transport.running && !transport.muted) this.startPulse();
+		else this.stopPulse();
+	}
+	startPulse() {
+		if (this._pulseRaf) return;
+		const step = () => {
+			if (!transport.click || !transport.running || transport.muted) return this.stopPulse();
+			const pos = transport.audibleStep();
+			const beat = pos && pos.phase < 0.28 ? (pos.beat === 0 ? "1" : "other") : "";
+			if (beat !== this._lastBeat) {
+				this._lastBeat = beat;
+				for (const el of [this.$tempoBtn, this.$clickBtn]) {
+					if (!el) continue;
+					beat ? el.setAttribute("beat", beat) : el.removeAttribute("beat");
+				}
+			}
+			this._pulseRaf = requestAnimationFrame(step);
+		};
+		this._pulseRaf = requestAnimationFrame(step);
+	}
+	stopPulse() {
+		if (this._pulseRaf) cancelAnimationFrame(this._pulseRaf);
+		this._pulseRaf = 0;
+		this._lastBeat = "";
+		this.$tempoBtn?.removeAttribute("beat");
+		this.$clickBtn?.removeAttribute("beat");
 	}
 	get transpose() {
 		return Math.max(-11, Math.min(11, Math.round(Number(this.getAttribute("transpose")) || 0)));

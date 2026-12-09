@@ -343,3 +343,190 @@ piano-app > menu button[name="keep"][aria-pressed="true"] {
 piano-app > menu button[name="keep"][aria-pressed="true"] svg {
 	fill: currentColor;
 }
+
+/* tempo & metronome in the piano bar */
+piano-app > menu button[name="tempo"] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	min-width: 3.1rem;
+	padding: 0 0.4rem;
+	font-size: 0.85rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+piano-app > menu button[name="tempo"][clicking] {
+	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-hint, gold) 65%, transparent);
+}
+piano-app [name="pulse"] {
+	flex: none;
+	width: 0.45rem;
+	height: 0.45rem;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0.35;
+}
+piano-app [clicking] [name="pulse"],
+piano-app button[name="click"][aria-pressed="true"] [name="pulse"] {
+	opacity: 0.65;
+}
+piano-app [paused] [name="pulse"] {
+	background: transparent;
+	box-shadow: inset 0 0 0 1.5px currentColor;
+	opacity: 0.55;
+}
+piano-app [beat="1"] [name="pulse"] {
+	background: var(--color-hint, gold);
+	opacity: 1;
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-hint, gold) 40%, transparent);
+}
+piano-app [beat="other"] [name="pulse"] {
+	background: var(--color-hint, gold);
+	opacity: 0.85;
+}
+
+/* non-modal tempo popover anchored above the piano bar */
+piano-app section[name="tempo"] {
+	position: fixed;
+	inset: auto 0.4rem var(--tempo-bottom, 4rem) auto;
+	margin: 0;
+	padding: 0.65rem;
+	width: min(19rem, calc(100vw - 0.8rem));
+	box-sizing: border-box;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	color: var(--color-text);
+	box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25);
+}
+piano-app section[name="tempo"]:popover-open {
+	display: grid;
+	gap: 0.5rem;
+}
+piano-app section[name="tempo"] button {
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-bg-2);
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+}
+piano-app section[name="tempo"] button[aria-pressed="true"] {
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+piano-app section[name="tempo"] [name="tempo-top"] {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.4rem;
+}
+piano-app section[name="tempo"] button[name="click"] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+}
+piano-app section[name="tempo"] [name="tempo-bpm"] {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+piano-app section[name="tempo"] output[name="bpm-value"] {
+	flex: 1;
+	text-align: center;
+	font-size: 1.2rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+piano-app section[name="tempo"] output[name="bpm-value"] small {
+	font-size: 0.75rem;
+	font-weight: 400;
+	opacity: 0.7;
+}
+piano-app section[name="tempo"] fieldset[name="beats"] {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+piano-app section[name="tempo"] fieldset[name="beats"] legend {
+	float: left;
+	font-size: 0.85rem;
+	opacity: 0.7;
+	margin-right: 0.35rem;
+	padding: 0;
+}
+piano-app section[name="tempo"] fieldset[name="beats"] button {
+	flex: 1 1 0;
+	min-width: 0;
+}
+piano-app section[name="tempo"] p[name="tempo-status"] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	margin: 0;
+}
+
+/* narrow phones (320-480px): keep chord readout on its own steady strip above the buttons when unfolded so keep+loop+key+tempo never crush it or jump */
+@media (max-width: 30rem) {
+	piano-app:not([folded]) > menu {
+		flex-wrap: wrap;
+		height: auto;
+		padding: 2px 2px 3px;
+		gap: 2px;
+		justify-content: space-between;
+	}
+	piano-app:not([folded]) > menu output[name="notes"] {
+		order: -1;
+		flex: 1 0 100%;
+		height: 36px;
+	}
+	piano-app:not([folded]) > menu output[name="notes"] a {
+		min-height: 36px;
+	}
+	piano-app > menu {
+		padding: 3px 2px;
+		gap: 2px;
+	}
+	piano-app > menu button {
+		flex: 0 1 44px;
+		min-width: 40px;
+		height: 44px;
+		padding: 0 2px;
+	}
+	piano-app > menu button[name="tempo"] {
+		flex: 0 0 48px;
+		min-width: 48px;
+		padding: 0 4px;
+	}
+	piano-app > menu button[name="key"] {
+		padding: 0 4px;
+		font-size: 0.85rem;
+	}
+}
+@media (max-width: 340px) {
+	piano-app > menu button {
+		flex: 0 1 41px;
+		min-width: 39px;
+	}
+	piano-app > menu button[name="tempo"] {
+		flex: 0 0 48px;
+		min-width: 48px;
+	}
+}
+@media (orientation: landscape) and (max-height: 500px) {
+	piano-app:not([folded]) > menu {
+		flex-wrap: nowrap;
+		justify-content: flex-start;
+	}
+	piano-app:not([folded]) section[name="tempo"] {
+		inset: auto auto 0.5rem 3.5rem;
+	}
+}

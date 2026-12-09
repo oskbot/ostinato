@@ -17,6 +17,8 @@ const fromOld = () => ({
 	notation: "names",
 	hints: old("ostinato:hints") !== "off",
 	speed: Number(old("ostinato:speed")) || 1,
+	bpm: 90,
+	beats: 4,
 	sound: old("org.internet4000.ostinato.sound") || null,
 });
 export const settings = () => load(KEY, "settings", fromOld);
