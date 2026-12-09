@@ -1012,7 +1012,8 @@ note-scratch [name="head"] {
 	display: flex;
 	flex-direction: column;
 }
-@media (min-width: 48rem) {
+/* one row where the line and the two buttons fit (390 and up), two on the smallest phones */
+@media (min-width: 23rem) {
 	note-scratch:not(:defined) {
 		height: 48px;
 	}
@@ -1116,7 +1117,7 @@ note-scratch [name="tools"] > button {
 	width: 44px;
 	padding: 0;
 }
-@media (min-width: 48rem) {
+@media (min-width: 23rem) {
 	note-scratch > output {
 		top: 52px;
 	}
@@ -1153,20 +1154,14 @@ note-scratch note-fall[hidden] {
 	visibility: hidden;
 	flex: 0 0 0;
 }
-/* the last phrase written down: a bar of it */
-note-scratch note-view {
+/* the chord now, or the staff scrolling: the whole canvas, like the falling notes */
+note-scratch note-trail {
 	flex: 1 1 0;
 	min-height: 0;
-	padding-top: 1.5rem;
-	font-size: 1.6rem;
-	overflow: hidden;
+	margin-inline: calc(-1 * var(--band-pad-x, 1rem));
 }
-note-scratch note-view[hidden] {
+note-scratch note-trail[hidden] {
 	display: none;
-}
-note-scratch note-view svg {
-	max-width: 36rem;
-	margin-inline: auto;
 }
 
 /* <recording-list>: Projects and scratches, then the trash, folded. It fills in
