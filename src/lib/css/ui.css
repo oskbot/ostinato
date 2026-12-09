@@ -1813,3 +1813,10 @@ recording-list span[name="tools"] a[name="sketchpad"] {
 	border-radius: var(--radius);
 	color: inherit;
 }
+scratch-loop [name="share-menu"]:not([hidden]) {
+	display: grid;
+	gap: 0.3rem;
+}
+scratch-loop [name="share-menu"] button {
+	justify-content: flex-start;
+}

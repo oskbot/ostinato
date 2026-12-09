@@ -89,7 +89,7 @@ sketch-pad sketch-list li[selected] span { font-weight: 600; }
 sketch-pad section[name="share-menu"] { position: fixed; inset: var(--menu-top, 6rem) auto auto var(--menu-left, 0.4rem); margin: 0; padding: 0.4rem; border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-surface, white); color: inherit; box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25); }
 sketch-pad section[name="share-menu"]:popover-open { display: grid; gap: 0.25rem; }
 sketch-pad section[name="share-menu"] button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.8rem; border: 0; border-radius: var(--radius, 0.5rem); background: var(--color-bg-2, #eee); color: inherit; font: inherit; font-weight: 600; text-align: left; }
-sketch-pad sketch-bar button[name="track"] { font: inherit; font-size: 0.64rem; letter-spacing: -0.02em; font-weight: 700; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+sketch-pad sketch-bar button[name="track"] { font: inherit; font-size: 0.72rem; letter-spacing: -0.04em; font-weight: 700; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 1px; }
 sketch-pad section[name="tracks"] { position: fixed; inset: var(--menu-top, 6rem) auto auto var(--menu-left, 0.4rem); width: min(18rem, calc(100vw - 0.8rem)); box-sizing: border-box; margin: 0; padding: 0.6rem; border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-surface, white); color: inherit; box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25); }
 sketch-pad section[name="tracks"]:popover-open { display: grid; gap: 0.5rem; }
 sketch-pad section[name="tracks"] fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 0.25rem; }
@@ -296,7 +296,7 @@ export default class SketchPad extends HTMLElement {
 					<button type="button" name="add-track">${icon("plus")} ${ui("sketch_add_track")}</button>
 					<label name="sound"><span></span><select name="sound">${GM_FAMILIES.map((f, fi) => `<optgroup label="${f.name}">${GM_PROGRAMS.filter((p) => p.family === f.id).map((p) => `<option value="${p.program}">${p.name}</option>`).join("")}</optgroup>`).join("")}<option value="drums">${ui("tf_drums")}</option></select></label>
 				</section>
-				<section id="sketch-share" name="share-menu" popover><button type="button" name="share-link">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="save-midi">${icon("down")} ${ui("save_midi")}</button><button type="button" name="save-audio">${icon("down")} ${ui("save_audio")}</button></section>
+				<section id="sketch-share" name="share-menu" popover><button type="button" name="share-link">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="save-midi">${icon("download")} ${ui("save_midi")}</button><button type="button" name="save-audio">${icon("download")} ${ui("save_audio")}</button></section>
 			<sketch-stage>
 				<output role="status" aria-live="polite"></output>
 				<piano-roll edit rows="pitch"></piano-roll>

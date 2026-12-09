@@ -42,7 +42,8 @@ export default class ScratchLoop extends HTMLElement {
 				<div role="group" name="version" aria-label="${ui("loop_version")}" hidden><button type="button" name="played" aria-pressed="false">${ui("loop_as_played")}</button><button type="button" name="edited" aria-pressed="false">${ui("loop_edited")}</button></div>
 				<button type="button" name="record">${icon("record")} ${ui("layer_record")}</button>
 				<ul name="layers"></ul>
-				<menu><button type="button" name="last">${ui("loop_last_phrase")}</button><button type="button" name="share">${icon("share")} ${ui("loop_share")}</button><button type="button" name="midi">${icon("down")} ${ui("save_midi")}</button><button type="button" name="audio">${icon("down")} ${ui("save_audio")}</button></menu>
+				<menu><button type="button" name="last">${ui("loop_last_phrase")}</button><button type="button" name="share-open" aria-expanded="false">${icon("share")} ${ui("loop_share")}</button></menu>
+				<div name="share-menu" hidden><button type="button" name="share">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="midi">${icon("download")} ${ui("save_midi")}</button><button type="button" name="audio">${icon("download")} ${ui("save_audio")}</button></div>
 				<p name="said" role="status"></p>
 			</section>`;
 		this.$b = this.querySelector('button[name="loop"]');
@@ -74,6 +75,12 @@ export default class ScratchLoop extends HTMLElement {
 		this.$pop.addEventListener("click", (e) => {
 			const b = e.target.closest("button");
 			if (!b) return;
+			// Share opens its three ways out, as the Sketchpad's does
+			if (b.name === "share-open") {
+				const m = this.querySelector('[name="share-menu"]');
+				m.hidden = !m.hidden;
+				return b.setAttribute("aria-expanded", String(!m.hidden));
+			}
 			if (b.name === "share") return this.share();
 			if (b.name === "midi") return this.saveMidi();
 			if (b.name === "audio") return this.saveAudio();

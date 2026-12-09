@@ -8,7 +8,7 @@ On [home](/docs/components/note-scratch), beside the view button, once the scrat
 - **Off the click** (as most playing at home is), the loop is the phrase as you played it: free timing, from its first onset to the end of its last note. The tempo is set so the loop is whole beats, and every note sounds at its own time. The grid version is kept beside it.
 - **On the click**, the notes snap to the click's own grid, sixteenths from its downbeat, and that is what loops.
 
-The take itself is never touched: the loop keeps `from` and `to` (ms into it). Tapped while it loops, ↻ opens a popover: Start and End a note earlier or later, As played / Edited (once it was edited in the Sketchpad: both kept, this picks which plays), Record a layer, the layers, Loop the last phrase, Share, Save as MIDI, Save as audio.
+The take itself is never touched: the loop keeps `from` and `to` (ms into it). Tapped while it loops, ↻ opens a popover: Start and End a note earlier or later, As played / Edited (once it was edited in the Sketchpad: both kept, this picks which plays), Record a layer, the layers, Loop the last phrase, Share (opening Share the link, Save as MIDI, Save as audio, as the Sketchpad's share does).
 
 **Record a layer**: one pass of the loop from now; what you play over it becomes a layer, its own track (`role: "layer"`, one clip `{ kind: "layer", of: <loop id>, from, len, play, free, grid }`, a cut of the take, which stays whole), folded onto the loop where you played it, and it plays with the loop at once, the same timing rule as the loop's (free, or the click's grid). ↻ wears a red ring while it records. Each layer is listed with ✕ to drop it, Undo for a few seconds. The link carries the loop and each layer as clips; the Sketchpad plays them all together.
 
