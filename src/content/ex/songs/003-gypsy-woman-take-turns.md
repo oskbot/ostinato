@@ -1,9 +1,10 @@
 ---
 title: "Gypsy Woman: both hands"
 description: "Bass, organ, bass, organ: the hands take turns."
+line: false
 ---
 
-Both hands now, with what you know: three bass notes and four shapes. Press play, listen once, then join in: left hand on the blue key, right hand on the yellow.
+<band-intro>Both hands now, with what you know: three bass notes and four shapes. Press play, listen once, then join in: left hand on the blue key, right hand on the yellow.</band-intro>
 
 <jam-band riff="gypsy-woman" bars="1 3" bpm="90" mute="bass piano"></jam-band>
 

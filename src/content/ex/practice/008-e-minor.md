@@ -20,7 +20,7 @@ The G is what makes it dark. It's a [minor third](/library/intervals/minor-3rd) 
 
 ## Two chords and a band
 
-E minor, then D, back and forth. That's it. Loads of songs live on less. Slow, heavy, and let the chord ring for the whole bar.
+<band-intro>E minor, then D, back and forth. That's it. Loads of songs live on less. Slow, heavy, and let the chord ring for the whole bar.</band-intro>
 
 <jam-band chords='["Em","D"]' bpm="76"></jam-band>
 

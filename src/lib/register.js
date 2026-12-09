@@ -6,6 +6,7 @@ import "./piano/index.js";
 import QuestList, { QuestItem } from "./ui/quest-list.js";
 import QuestPractice from "./ui/quest-practice.js";
 import JamBand from "./ui/jam-band.js";
+import BandIntro from "./ui/band-intro.js";
 import ChordView from "./ui/chord-view.js";
 import ToneShift from "./ui/tone-shift.js";
 import KeyMap from "./ui/key-map.js";
@@ -41,6 +42,7 @@ const elements = {
 	"quest-item": QuestItem,
 	"quest-practice": QuestPractice,
 	"jam-band": JamBand,
+	"band-intro": BandIntro,
 	"chord-view": ChordView,
 	"ear-quiz": EarQuiz,
 	"key-map": KeyMap,

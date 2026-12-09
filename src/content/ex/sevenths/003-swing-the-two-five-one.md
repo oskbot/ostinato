@@ -2,9 +2,7 @@
 title: "Jam — ii–V–I with a swing band"
 ---
 
-Now the band swings: a ride cymbal, and a bass that walks from chord to
-chord. A bar of Dm7, a bar of G7, two bars of Cmaj7, round and round.
-Find your place and lean in.
+<band-intro>Now the band swings: a ride cymbal, and a bass that walks from chord to chord. A bar of Dm7, a bar of G7, two bars of Cmaj7, round and round. Find your place and lean in.</band-intro>
 
 <jam-band chords='["Dm7","G7","Cmaj7","Cmaj7"]' bpm="90" feel="swing" voice-lead></jam-band>
 

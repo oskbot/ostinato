@@ -2,7 +2,7 @@
 title: "Jam — Am F C G with the band"
 ---
 
-Enough drills. Press play, the band counts you in. Yellow keys are the chord, blue is the bass.
+<band-intro>Enough drills. Press play, the band counts you in. Yellow keys are the chord, blue is the bass.</band-intro>
 
 <jam-band chords='["Am","F","C","G"]' bpm="70"></jam-band>
 

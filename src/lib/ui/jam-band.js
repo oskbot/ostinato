@@ -90,7 +90,8 @@ const PARTS = [
 ];
 
 const STYLE = `
-jam-band { display: block; margin: 1.5rem 0; padding: 0.8rem 0.7rem; border-radius: var(--radius, 0.6rem); background: var(--color-surface, white); box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08); }
+jam-band { display: block; margin: 1rem 0 1.5rem; padding: 0.8rem 0.7rem; border-radius: var(--radius, 0.6rem); background: var(--color-surface, white); box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08); }
+band-intro + jam-band { margin-top: 0.6rem; }
 jam-band jam-chords { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; min-height: 3.5rem; padding: 0.2rem 0; background: var(--color-surface, white); }
 jam-band[playing] jam-chords { position: sticky; top: 0; z-index: 4; box-shadow: 0 -0.7rem 0 var(--color-surface, white); /* covers the scroller's own padding above it */ }
 jam-band jam-chord[now] { font-size: 2.6rem; font-weight: 700; line-height: 1.1; }

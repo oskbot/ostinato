@@ -47,14 +47,15 @@
    getting small; an empty line takes no room */
 @container band (width < 50rem) {
 	[data-shell] > [data-slot="head"] {
-		margin-bottom: 0.9rem;
+		margin-bottom: 0.25rem;
 	}
 	[data-shell] > [data-slot="head"] > [data-slot="label"] {
 		min-height: 0;
 	}
 	[data-shell] > [data-slot="head"] > h1 {
 		margin: 0.1rem 0 0;
-		font-size: clamp(1.5rem, 8cqw, 1.9rem);
+		font-size: clamp(1.4rem, 7.2cqw, 1.7rem);
+		line-height: 1.05;
 	}
 	[data-shell] > [data-slot="head"] > [data-slot="line"] {
 		min-height: 0;
@@ -62,6 +63,16 @@
 	}
 	[data-shell] > [data-slot="head"] > [data-slot="line"]:empty {
 		display: none;
+	}
+	/* a band step's own intro (<band-intro>, right after the head) already gives the one-line
+	   teaser the task needs: the description above it (the "line") clips to one line too, so
+	   the two don't double the room before the band. Full text stays for a screen reader:
+	   clipping is visual only, not display:none or a closed <details>. */
+	[data-shell="entry"] > [data-slot="head"]:has(+ band-intro) > [data-slot="line"] {
+		overflow: hidden;
+		display: -webkit-box;
+		-webkit-line-clamp: 1;
+		-webkit-box-orient: vertical;
 	}
 }
 /* a workspace is the tool: its name is in the bar's "you are in", so the head
@@ -215,9 +226,9 @@
 		position: sticky;
 		bottom: calc(-1 * var(--band-pad-bottom));
 		z-index: 2;
-		margin: 1.5rem calc(-1 * var(--band-pad-x)) calc(-1 * var(--band-pad-bottom));
+		margin: 1rem calc(-1 * var(--band-pad-x)) calc(-1 * var(--band-pad-bottom));
 		max-width: none;
-		padding: 0.5rem var(--band-pad-x);
+		padding: 0.35rem var(--band-pad-x);
 		box-shadow: none;
 	}
 }

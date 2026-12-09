@@ -1,9 +1,10 @@
 ---
 title: "Gypsy Woman: the whole riff"
 description: "Eight bars of Crystal Waters' organ riff with both hands."
+line: false
 ---
 
-Four bars now. New: bar 2's two shapes and bass notes, and bar 4's bass walking down into bar 1.
+<band-intro>Four bars now. New: bar 2's two shapes and bass notes, and bar 4's bass walking down into bar 1.</band-intro>
 
 <jam-band riff="gypsy-woman" bars="1-4" bpm="96" mute="bass piano"></jam-band>
 
