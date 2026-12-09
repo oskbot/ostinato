@@ -22,6 +22,8 @@ Home is a workspace too: the scratch fills the band, with the piano already open
 
 A tool page wraps itself in `<Shell shell="workspace" title="…">`; as markdown it says `shell: workspace` in its frontmatter (then the bar shows its title as the last place in "you are in"). Its head takes no room: the name is in the bar, the `<h1>` stays for screen readers and the outline. Its tool is one element marked `data-slot="tool"`: it gets the band's whole width and all its height, sizes itself to that box and scrolls inside itself if it must. No second `<h1>`, no viewport units.
 
+The music gets the screen: a tool's controls are one row of 44px icon buttons at most (the [sketchpad](/docs/components/sketch-pad)'s is 44px under the bar), never stretched on a wide screen; a status line floats over the tool instead of taking a row; and the tempo is the bar's, never a second one.
+
 ## Sizes
 
 All in rem off the root size: the text column is 38rem, the side 22rem, the rail 14rem. Together they fit the band of a 1280 screen, so a page looks the same from there up, and a bigger root size (stage mode) enlarges a page whole.

@@ -21,7 +21,7 @@ A link with several clips opens its first one; the others, and options this vers
 | --- | --- |
 | `clip` | a clip in its link form (see [clips and links](/docs/clips)) |
 | `link` | read the clip from the page's address, and keep the address up to date as it changes: the address is always the link |
-| `bpm` | tempo of a new recording (90) |
+| `bpm` | tempo of a new recording (the bar's tempo) |
 | `share-to` | without `link`: the page a shared link opens (`/tools/sketchpad`) |
 
 Reflects `counting` (the count-in), `recording`, `playing`, `empty`, and `fresh` (opened from a link and not changed or played yet). Record is the main button on an empty pad and while it records; otherwise Play is. A link never plays by itself.
@@ -34,7 +34,11 @@ Listens on document for `clip:add`: notes from elsewhere join the clip. `{ midi:
 
 ## The tools
 
-Under the buttons, one line says what to do now. Then one row: the tempo (− and + in steps of 5), or, while a note is selected, its tools in that place (shorter, longer, delete); on the right, undo and a view selector. Choose the piano roll, a note list or [falling notes](/docs/components/note-fall): three views of the same clip, in the same space. In Falling notes the notes fall onto the dock's keys during playback and rise from them during recording. The roll shows the whole clip: when every key won't fit, only the keys that play (and one above and below), with a dashed line where keys are left out.
+Everything sits in one row of 44 px icon buttons above the music, never wider than it needs: Play, Record and Share, or, while a note is selected, its tools in the place of Record and Share (shorter, longer, delete); on the right, undo and the view. What to do now is one short line over the foot of the music, there only while it says something: news (copied, undone) goes after 5 s, and it grows to the right, so nothing moves.
+
+There is one tempo, the [bar's](/docs/components/piano-app): a sketch sets it when it loads (and when you undo), and changing it in the bar changes the sketch. A new sketch takes the bar's tempo.
+
+Choose the piano roll, a note list or [falling notes](/docs/components/note-fall): three views of the same clip, in the same space. In Falling notes the notes fall onto the dock's keys during playback and rise from them during recording. The roll shows the whole clip: when every key won't fit, only the keys that play (and one above and below), with a dashed line where keys are left out.
 
 ## Recording
 
