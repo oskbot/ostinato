@@ -312,7 +312,7 @@ piano-midi[state="unsupported"] output[name="last"] {
 piano-midi[pedal] output[name="last"]::after {
 	content: " · " attr(data-pedal);
 }
-piano-app select {
+piano-midi select {
 	font: inherit;
 	font-size: 0.9rem;
 	max-width: 100%;
