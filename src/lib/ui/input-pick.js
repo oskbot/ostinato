@@ -4,7 +4,7 @@ import { input, setInput } from "../store/input.js";
 import { midiAccess } from "../piano/components/midi-access.js";
 
 /*
-  <instrument-pick> "What will you play on?" Big choices, one tap:
+  <input-pick> "What will you play on?" Big choices, one tap:
   - the keys on the screen (always there; touch is a full way to learn)
   - a MIDI keyboard (only where the browser has Web MIDI; not iPhone/iPad)
   - the computer's letter keys (only with a real keyboard and pointer)
@@ -18,7 +18,7 @@ const CHOICES = [
 	{ id: "midi", icon: "midi" },
 	{ id: "computer", icon: "keyboard" },
 ];
-export default class InstrumentPick extends HTMLElement {
+export default class InputPick extends HTMLElement {
 	connectedCallback() {
 		const midi = !!midiAccess?.supported;
 		const keys = matchMedia("(any-pointer: fine)").matches && matchMedia("(any-hover: hover)").matches;
@@ -47,7 +47,7 @@ export default class InstrumentPick extends HTMLElement {
 		}
 		// then the task, in view above the keys once they've slid up
 		setTimeout(() => {
-			const next = this.parentElement?.querySelector("instrument-pick ~ quest-list");
+			const next = this.parentElement?.querySelector("input-pick ~ quest-list");
 			next?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 		}, 350);
 		this.querySelector('[name="said"]').textContent = ui(`pick_${id}_said`);

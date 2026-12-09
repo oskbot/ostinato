@@ -67,7 +67,7 @@
 		if (!app) return;
 		// closed until you've said what you play on (the first lesson asks, gently)
 		const chosen = !!input();
-		const asking = !!document.querySelector("#content instrument-pick:not([picked])");
+		const asking = !!document.querySelector("#content input-pick:not([picked])");
 		const content = document.getElementById("content");
 		// home is played before anything is asked: its keys are open from the first frame
 		const always = !!content?.querySelector('[data-plays="always"]');

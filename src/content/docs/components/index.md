@@ -20,7 +20,7 @@ Every part of ostinato is a custom HTML element: attributes in, DOM events out, 
 - [`<quest-list>`](/docs/components/quest-list): an exercise, with `<quest-item>`s
 - [`<quest-practice>`](/docs/components/quest-practice): Again, Loop, Next key and Every root inside a library `<quest-list>`
 - [`<ai-chat>`](/docs/components/ai-chat): talk with an AI you bring; it plays keys and opens lessons
-- [`<instrument-pick>`](/docs/components/instrument-pick): what do you play on? Opens the piano
+- [`<input-pick>`](/docs/components/input-pick): what do you play on? Opens the piano
 - [`<tone-shift>`](/docs/components/tone-shift): move one key of a sounding chord or interval
 - [`<chord-shapes>`](/docs/components/chord-shapes): every chord a step needs, side by side before you play
 - [`<key-map>`](/docs/components/key-map): a picture of keys with notes marked
@@ -46,7 +46,3 @@ Every part of ostinato is a custom HTML element: attributes in, DOM events out, 
 - [`<favourites-list>`](/docs/components/favourites-list): everything you kept, newest first
 - [`<progress-view>`](/docs/components/progress-view): steps done and what you've found
 - [`<lesson-list>`](/docs/components/lesson-list): the path, by stage
-
-## Older
-
-From sctlib/piano, not used by the app now: [`<midi-sequencer>`](/docs/components/midi-sequencer), [`<checkbox-count>`](/docs/components/checkbox-count).
