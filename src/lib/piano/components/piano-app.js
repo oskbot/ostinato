@@ -255,13 +255,8 @@ export default class PianoApp extends HTMLElement {
 		this.$key = this.querySelector('button[name="key"]');
 		// the transposed badge opens the row at its note effect
 		this.$key.addEventListener("click", () => {
-			this.setAttribute("settings", "");
+			this.setAttribute("settings", "note-fx");
 			this.removeAttribute("folded");
-			// scroll the row only: scrollIntoView would nudge the page's clipped body sideways too
-			requestAnimationFrame(() => {
-				const $fx = this.$row.querySelector('section[name="note-fx"]');
-				if ($fx) this.$settings.scrollTo({ left: $fx.offsetLeft - this.$settings.offsetLeft - parseFloat(getComputedStyle(this.$settings).paddingLeft) });
-			});
 		});
 		this.querySelector('[name="lower"]').addEventListener("click", () => this.transposeBy(-1));
 		this.querySelector('[name="raise"]').addEventListener("click", () => this.transposeBy(1));
@@ -506,7 +501,22 @@ export default class PianoApp extends HTMLElement {
 		const open = this.hasAttribute("settings");
 		this.$gear.setAttribute("aria-expanded", String(open));
 		if (!open && this.$row.contains(document.activeElement)) this.$gear.focus();
+		const was = !this.$row.hidden;
 		this.$row.hidden = !open;
+		if (open && (!was || this._shownDevice !== this.getAttribute("settings"))) this.showDevice(this.getAttribute("settings"));
+	}
+	/* the row opens on one device, always the same: the one named by settings="…"
+	   (input, note-fx, audio-fx), else the Instrument, the thing you hear, in the
+	   middle with its neighbours peeking in. Only the row scrolls (scrollIntoView
+	   would nudge the page's clipped body sideways too) */
+	showDevice(name) {
+		this._shownDevice = name;
+		const f = this.$settings;
+		const $d = f.querySelector(`:scope > section[name="${name}"]`) || f.querySelector(':scope > section[name="instrument"]');
+		if (!$d) return;
+		const fr = f.getBoundingClientRect();
+		const dr = $d.getBoundingClientRect();
+		f.scrollTo({ left: f.scrollLeft + dr.left - fr.left - (f.clientWidth - dr.width) / 2, behavior: "instant" });
 	}
 	showSounding(releasing = false) {
 		const held = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]);

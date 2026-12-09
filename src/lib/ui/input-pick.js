@@ -43,7 +43,7 @@ export default class InputPick extends HTMLElement {
 		// a plugged-in keyboard needs the browser's yes: ask now, and show how it goes in the settings
 		if (id === "midi") {
 			midiAccess?.connect();
-			app?.setAttribute("settings", "");
+			app?.setAttribute("settings", "input");
 		}
 		// then the task, in view above the keys once they've slid up
 		setTimeout(() => {
