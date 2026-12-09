@@ -1436,6 +1436,57 @@ progress-view a {
 progress-view small {
 	color: var(--color-text-info);
 }
+progress-view [name="clear-lessons"],
+progress-view [name="clear-found"] {
+	min-height: 2.75rem;
+	padding: 0 0.6rem;
+	border: 0;
+	background: none;
+	color: var(--color-text-info);
+	font: inherit;
+	text-decoration: underline;
+}
+progress-view dialog[name="confirm"] footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.6rem;
+}
+progress-view dialog[name="confirm"] footer button {
+	min-height: 2.75rem;
+	padding: 0 1rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-bg-2);
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+}
+progress-view dialog[name="confirm"] footer [name="go"] {
+	background: var(--color-accent, var(--color-bg-2));
+	color: var(--color-on-accent, white);
+}
+progress-view [name="toast"] {
+	position: sticky;
+	bottom: 0.6rem;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-top: 1rem;
+	padding: 0.6rem 1rem;
+	border-radius: var(--radius);
+	background: var(--color-bg-2);
+}
+progress-view [name="toast"] button {
+	min-height: 2.75rem;
+	padding: 0 0.8rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+}
 
 /* <lesson-list>: the path, by stage. Static in the markdown already (the
    stages and their steps are fixed at build time), so there's no

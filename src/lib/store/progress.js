@@ -48,6 +48,8 @@ export const visit = (path) => {
 };
 export const isDone = (path, state = read()) => !!state.steps[path]?.done;
 export const reset = () => write(empty());
+/** write back a snapshot read() once gave (Start over's Undo) */
+export const restore = write;
 /** mark many steps done at once (jumping ahead, or a code from another device) */
 export const markAll = (paths, last = null) => {
 	const state = read();

@@ -105,3 +105,26 @@ test.serial("migration runs once: documents already there win over old keys chan
 	t.is(Object.keys(f.read()).length, 3);
 	t.is(fav.list().length, 4);
 });
+test.serial("Start over: clears progress and found, nothing else; undo brings both back", async (t) => {
+	const { settings } = await import("../src/lib/store/settings.js");
+	const p = await import("../src/lib/store/progress.js");
+	const f = await import("../src/lib/store/found.js");
+	const fav = await import("../src/lib/store/favourites.js");
+	const { device } = await import("../src/lib/store/device.js");
+	const { aiSettings } = await import("../src/lib/store/ai.js");
+	settings(), device(), aiSettings(); // materialize their documents, so a reset leaving them alone is checked against something
+	const beforeProgress = p.read();
+	const beforeFound = f.snapshot();
+	const otherDocs = () => ["ostinato:settings", "ostinato:favourites", "ostinato:device", "ostinato:ai"].map((k) => mem.get(k));
+	const before = otherDocs();
+	p.reset();
+	f.reset();
+	t.deepEqual(doc("ostinato:progress"), { $type: NS + "progress", v: 1, steps: {}, last: null, updatedAt: doc("ostinato:progress").updatedAt });
+	t.deepEqual(doc("ostinato:found").items, {});
+	t.deepEqual(otherDocs(), before, "settings, favourites, device and AI untouched");
+	p.restore(beforeProgress);
+	f.restore(beforeFound);
+	t.deepEqual(p.read(), beforeProgress);
+	t.deepEqual(f.snapshot(), beforeFound);
+	untouched(t);
+});
