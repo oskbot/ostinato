@@ -99,3 +99,18 @@ export function jamProject({ chords = ["Am", "F", "C", "G"], feel = "rock", bpm 
 		],
 	};
 }
+
+/*
+  The built-in songs and jams, for Projects and scratches: every riff, and each chord loop
+  a lesson plays (tests/projects.js checks that none is missing). query: the Sketchpad's address.
+*/
+export const BUILT_INS = [
+	{ kind: "song", song: "gypsy-woman" },
+	{ kind: "jam", chords: ["Am", "F", "C", "G"], feel: "rock", bpm: 70 },
+	{ kind: "jam", chords: ["Em", "D"], feel: "rock", bpm: 76 },
+	{ kind: "jam", chords: ["Dm7", "G7", "Cmaj7", "Cmaj7"], feel: "swing", bpm: 90, voiceLead: true },
+].map((b) => {
+	const r = b.song && riff(b.song);
+	const q = new URLSearchParams(b.song ? { song: b.song } : { jam: b.chords.join("."), feel: b.feel, bpm: String(b.bpm), ...(b.voiceLead ? { vl: "1" } : {}) });
+	return { ...b, title: r ? r.title : b.chords.join(" "), artist: r?.artist || null, bpm: b.bpm || r?.bpm, bars: r ? r.clips.piano.bars : b.chords.length, query: q.toString() };
+});

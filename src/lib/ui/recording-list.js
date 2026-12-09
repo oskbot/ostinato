@@ -1,6 +1,7 @@
 import { resolve } from "$app/paths";
 import { list, rename, trash, untrash, destroy, summary, order, subscribe, TRASH_DAYS } from "../store/recordings.js";
 import { icon } from "./icons.js";
+import { BUILT_INS } from "../music/projects.js";
 import { ui, pageLang } from "../i18n/index.js";
 
 /*
@@ -28,6 +29,8 @@ export const when = (iso, short) => {
 	const today = short && d.toDateString() === new Date().toDateString();
 	return new Intl.DateTimeFormat(pageLang(), today ? { timeStyle: "short" } : { dateStyle: "medium", timeStyle: "short" }).format(d);
 };
+/** the day, only when it isn't today ("Dec 8, 2026"), else nothing */
+const notToday = (iso) => (new Date(iso).toDateString() === new Date().toDateString() ? "" : new Intl.DateTimeFormat(pageLang(), { dateStyle: "medium" }).format(new Date(iso)));
 /** its name, or for a scratch "Scratch, 9 Dec 2026, 18:04" (short: today's only "Scratch, 18:04") */
 export const recordingName = (doc, short = false) => doc.title || ui("scratch_name", { date: when(doc.startedAt, short) });
 
@@ -63,7 +66,8 @@ export default class RecordingList extends HTMLElement {
 		const binned = this.docs.filter((d) => d.trashedAt);
 		const meta = (d) => {
 			// a song or jam made yours: what it is and how many tracks, not notes you played
-			if (d.source === "song" || d.source === "jam") return [when(d.startedAt), ui("recording_" + d.source), ui("recording_tracks", { n: d.tracks.filter((t) => t.clips?.length).length })].join(" · ");
+			// its name says the time already: the day only when it isn't today
+			if (d.source === "song" || d.source === "jam") return [notToday(d.startedAt), ui("recording_" + d.source), ui("recording_tracks", { n: d.tracks.filter((t) => t.clips?.length).length })].filter(Boolean).join(" · ");
 			const { ms, n } = summary(d);
 			return [d.title ? when(d.startedAt) : null, duration(ms), ui(n === 1 ? "recording_note" : "recording_notes", { n })].filter(Boolean).join(" · ");
 		};
@@ -96,6 +100,7 @@ export default class RecordingList extends HTMLElement {
 		const open = this.querySelector('details[name="trash"]')?.open;
 		this.$list.innerHTML =
 			(live.length ? part("recordings_projects", live.filter((d) => d.title)) + part("recordings_scratches", live.filter((d) => !d.title)) : `<p>${esc(ui("recordings_empty"))}</p>`) +
+			this.builtIns() +
 			(binned.length
 				? `<details name="trash"${open ? " open" : ""}><summary>${esc(ui("trash_count", { n: binned.length }))}</summary>
 					<p>${esc(ui("trash_note", { days: TRASH_DAYS }))}</p>
@@ -104,6 +109,15 @@ export default class RecordingList extends HTMLElement {
 				</details>`
 				: "");
 		if (focus) this.querySelector(`li[data-id="${CSS.escape(focus)}"] :is(a[name="open"], button)`)?.focus();
+	}
+	/* the band's songs and jams, built in: each opens in the Sketchpad as tracks, yours at the first change */
+	builtIns() {
+		const pad = resolve("/tools/sketchpad");
+		const rows = BUILT_INS.map((b) => {
+			const meta = b.kind === "song" ? [ui("recording_song"), b.artist, ui("sketch_bars", { n: b.bars })] : [ui("recording_jam"), b.feel[0].toUpperCase() + b.feel.slice(1), `${b.bpm} bpm`];
+			return `<li><a name="open" href="${esc(pad + "?" + b.query)}"><strong translate="no">${esc(b.title)}</strong><small>${esc(meta.filter(Boolean).join(" · "))}</small></a></li>`;
+		});
+		return `<h2>${esc(ui("recordings_built_in"))}</h2><ul name="built-in">${rows.join("")}</ul>`;
 	}
 	onClick(e) {
 		const b = e.target.closest("button");

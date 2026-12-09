@@ -33,3 +33,15 @@ test("a jam is the feel's patterns on each chord, a bar each, as the band plays 
 	t.is(p.clips[1].program, FEELS.rock.programs.bass);
 	t.is(jamProject({ chords: ["Xq"] }), null);
 });
+
+test("every chord loop a lesson plays is a built-in jam, and every riff a built-in song", async (t) => {
+	const { BUILT_INS } = await import("../src/lib/music/projects.js");
+	const { RIFFS } = await import("../src/lib/music/riffs.js");
+	const fs = await import("node:fs");
+	const path = await import("node:path");
+	const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith(".md") ? [path.join(d, e.name)] : []));
+	const jams = new Set(walk("src/content/ex").flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/<jam-band chords='([^']+)'/g)].map((m) => JSON.parse(m[1]).join(" "))));
+	const have = new Set(BUILT_INS.filter((b) => b.kind === "jam").map((b) => b.chords.join(" ")));
+	for (const j of jams) t.true(have.has(j), j);
+	for (const id of Object.keys(RIFFS)) t.true(BUILT_INS.some((b) => b.song === id), id);
+});
