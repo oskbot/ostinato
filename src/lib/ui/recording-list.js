@@ -62,6 +62,8 @@ export default class RecordingList extends HTMLElement {
 		const live = this.docs.filter((d) => !d.trashedAt);
 		const binned = this.docs.filter((d) => d.trashedAt);
 		const meta = (d) => {
+			// a song or jam made yours: what it is and how many tracks, not notes you played
+			if (d.source === "song" || d.source === "jam") return [when(d.startedAt), ui("recording_" + d.source), ui("recording_tracks", { n: d.tracks.filter((t) => t.clips?.length).length })].join(" · ");
 			const { ms, n } = summary(d);
 			return [d.title ? when(d.startedAt) : null, duration(ms), ui(n === 1 ? "recording_note" : "recording_notes", { n })].filter(Boolean).join(" · ");
 		};

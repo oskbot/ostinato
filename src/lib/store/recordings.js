@@ -293,6 +293,13 @@ export const useVersion = (id, loopId, use) =>
 	});
 const loopOfId = (doc, id) => doc?.tracks?.[0]?.clips?.find((c) => c.id === id) || null;
 
+/** a new recording made whole elsewhere (a song or jam forked in the Sketchpad): written as it is; returns its id */
+export async function createRecording(doc) {
+	const full = { $type, v: 1, id: newId(), source: "song", title: null, startedAt: new Date().toISOString(), endedAt: null, ppq: null, tempo: [], meter: [], clips: [], ...doc };
+	await tx("readwrite", (s) => s.put(full));
+	return full.id;
+}
+
 /* layers recorded on top of a loop: each its own track (role "layer"), one clip that plays with that loop */
 export const layersOf = (doc, loopId) => (doc?.tracks || []).filter((t) => t.role === "layer" && t.clips?.[0]?.of === loopId);
 /** add a layer track to this tab's recording: { id, name, program, clip } */

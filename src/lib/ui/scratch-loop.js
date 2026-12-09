@@ -265,7 +265,6 @@ export default class ScratchLoop extends HTMLElement {
 		const kept = loopOf(current());
 		if (this.playing) this.play(kept);
 		this.show();
-		this.$said.textContent = ui(use === "edited" ? "loop_now_edited" : "loop_now_played");
 	}
 	/* one pass of the loop, from now: what you play becomes a layer on it, then plays with it at once */
 	record() {

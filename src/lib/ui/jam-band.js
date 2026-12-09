@@ -23,7 +23,8 @@
 	            The lit keys are the next notes of the parts you play (muted), and after a
 	            round your notes are drawn in the part's roll beside the band's, unjudged.
 	  bars        with riff: which bars to loop, "1 3" or "1-4" (all of them when left out)
-	  sketchpad   with riff: the Sketchpad's address (default: the site's /tools/sketchpad)
+	  sketchpad   the Sketchpad's address (default: the site's /tools/sketchpad); "Open in the Sketchpad" opens
+	              this band there, every part a track, the part you play muted (?song= or ?jam=)
 	Events: jam:end { bars, full, passed } when it stops; passed is a full
 	round of the loop with every chord found. notes:show { midi } on start.
 	pattern:change { part, pattern } when a drum step is tapped.
@@ -292,6 +293,8 @@ export default class JamBand extends HTMLElement {
 		});
 		const $shapes = this.querySelector("chord-shapes");
 		if ($shapes) $shapes.shapes = this.shapeList();
+		// the Sketchpad link mutes what you play here too
+		this.querySelector("jam-riff a")?.setAttribute("href", this.sketchpadHref());
 	}
 	/* the chord a riff bar is spelled by: one with flats when it has one (B♭, not A♯, in D minor) */
 	speller(c) {
@@ -345,6 +348,23 @@ export default class JamBand extends HTMLElement {
 		const p = this.programs?.[id];
 		return id === "piano" && p >= 16 && p <= 23 ? ui("part_organ") : ui("part_" + id);
 	}
+	/* this band in the Sketchpad, every part a track (drums, bass, piano or organ), the part you play muted:
+	   ?song=<riff>&bars=… or ?jam=Am.F.C.G&feel=…, built in until you change it (music/projects.js) */
+	sketchpadHref() {
+		const r = this.riff;
+		const q = new URLSearchParams();
+		if (r) {
+			q.set("song", r.id);
+			if (this.getAttribute("bars")) q.set("bars", this.getAttribute("bars"));
+		} else {
+			q.set("jam", this.chords.map((c) => c.symbol).join("."));
+			q.set("feel", this.feel || "rock");
+			if (this.hasAttribute("voice-lead")) q.set("vl", "1");
+		}
+		if (this.getAttribute("bpm")) q.set("bpm", this.getAttribute("bpm"));
+		q.set("mute", [...(this.muted || [])].join(" "));
+		return `${this.sketchpad}?${q}`;
+	}
 	/* the Sketchpad, from this page: the site's root is what comes before /ex/ */
 	get sketchpad() {
 		return this.getAttribute("sketchpad") || location.pathname.replace(/\/(ex|tools|library|docs)\/.*$/, "").replace(/\/$/, "") + "/tools/sketchpad";
@@ -364,7 +384,7 @@ export default class JamBand extends HTMLElement {
 			<jam-feedback></jam-feedback>
 			<jam-bars role="group" aria-label="${ui("band_bars")}">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="${ui("band_bar", { n: (c.riffBar ?? i) + 1, chord: label(c) })}">${label(c)}</button>`).join("")}</jam-bars>
 			<details name="band"${this.hasAttribute("open") ? " open" : ""}><summary>${ui(r ? "band_parts_riff" : "band_parts")}</summary>
-			${r ? `<jam-riff><a href="${this.sketchpad}#${encode([r.clips.piano, r.clips.bass])}">${ui("sketch_open")}</a><button type="button" name="sketch">${ui("band_add_sketch")}</button><output></output></jam-riff>` : ""}
+			<jam-riff><a href="${this.sketchpadHref()}">${ui("sketch_open")}</a>${r ? `<button type="button" name="sketch">${ui("band_add_sketch")}</button><output></output>` : ""}</jam-riff>
 			<jam-views role="group" aria-label="${ui("band_views")}">${VIEWS.map((v) => `<button name="view" value="${v.id}" aria-pressed="${v.id === this.view}">${word("view_" + v.id, v.name)}</button>`).join("")}</jam-views>
 			${PARTS.map(
 				(p) => `<jam-part name="${p.id}">

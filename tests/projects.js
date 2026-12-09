@@ -1,0 +1,35 @@
+import test from "ava";
+import { songProject, jamProject } from "../src/lib/music/projects.js";
+import { riff, barOf } from "../src/lib/music/riffs.js";
+import { parseChord } from "../src/lib/music/chords.js";
+import { FEELS, BASS, PIANO, DRUMS, find, bassNotes, pianoNotes, hitsAt } from "../src/lib/music/patterns.js";
+
+test("a song is the riff's looped bars, organ and bass as the band plays them, and the feel's drums", (t) => {
+	const p = songProject("gypsy-woman", { bars: "1 3" });
+	const r = riff("gypsy-woman");
+	t.is(p.clips.length, 3);
+	t.deepEqual(p.chords, [r.chords[0], r.chords[2]]);
+	t.is(p.clips[0].program, r.clips.piano.program);
+	t.is(p.clips[1].program, r.clips.bass.program);
+	t.true(p.clips[2].drums);
+	// bar 2 of the project is the riff's bar 3, note for note
+	const bar = (c, i) => c.notes.filter((n) => n.step >= i * 16 && n.step < (i + 1) * 16).map((n) => [n.step - i * 16, n.midi, n.len]);
+	t.deepEqual(bar(p.clips[0], 1), barOf(r.clips.piano, 2).map((n) => [n.step, n.midi, n.len]));
+	t.deepEqual(bar(p.clips[1], 1), barOf(r.clips.bass, 2).map((n) => [n.step, n.midi, n.len]));
+	// the drums are the house feel's, every step the band would hit
+	const rows = find(DRUMS, FEELS.house.drums).rows;
+	for (let s = 0; s < 16; s++) t.deepEqual(bar(p.clips[2], 0).filter((n) => n[0] === s).map((n) => n[1]).sort(), hitsAt(rows, s).map((h) => h.key).sort());
+});
+
+test("a jam is the feel's patterns on each chord, a bar each, as the band plays them", (t) => {
+	const p = jamProject({ chords: ["Am", "F", "C", "G"], feel: "rock", bpm: 70 });
+	t.is(p.clips[0].bars, 4);
+	t.deepEqual(p.chords, [["Am"], ["F"], ["C"], ["G"]]);
+	const cs = ["Am", "F", "C", "G"].map(parseChord);
+	const want = cs.flatMap((c, i) => bassNotes(find(BASS, FEELS.rock.bass), c, cs[(i + 1) % 4]).map((n) => [n.step + i * 16, n.midi]));
+	t.deepEqual(p.clips[1].notes.map((n) => [n.step, n.midi]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), want.sort((a, b) => a[0] - b[0] || a[1] - b[1]));
+	const wantP = cs.flatMap((c, i) => pianoNotes(find(PIANO, FEELS.rock.piano), c, cs[(i + 1) % 4]).map((n) => [n.step + i * 16, n.midi]));
+	t.deepEqual(p.clips[0].notes.map((n) => [n.step, n.midi]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), wantP.sort((a, b) => a[0] - b[0] || a[1] - b[1]));
+	t.is(p.clips[1].program, FEELS.rock.programs.bass);
+	t.is(jamProject({ chords: ["Xq"] }), null);
+});

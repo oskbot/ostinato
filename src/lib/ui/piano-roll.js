@@ -29,6 +29,8 @@
     fit        when every key from low to high won't fit readably, show only the keys
                that play, one above and one below (reflects folded; dashed lines mark keys left out)
     selected   the index of the selected note
+    chords     the chords over the bars, as JSON [[{ step, label }, …] per bar] (a song's or jam's):
+               a sticky row at the top of the roll
     ghosts     notes that play along but aren't edited here, as JSON [{ step, len, midi }]:
                drawn hollow and dashed, untouchable (another clip in the same link)
     rows       what a row is: "pitch" (default), or "drums": the GM kit's pads by name
@@ -40,7 +42,7 @@
 import { parseChord, pretty } from "../music/chords.js";
 import { spell, degree, parseTimed, formatTimed } from "../music/notation.js";
 import { notation } from "../store/notation.js";
-import { ui } from "../i18n/index.js";
+import { ui, named } from "../i18n/index.js";
 import { GM_DRUMS } from "../piano/synths/gm-names.js";
 
 /* rows="drums": the GM kit's usual pads, top to bottom (cymbals, hats, toms, snare, kick), named */
@@ -59,6 +61,9 @@ piano-roll roll-note { z-index: 1; display: flex; align-items: center; min-width
 piano-roll roll-note[now] { background: var(--color-hint-deep, orange); color: black; }
 /* a second voice in the same roll, like what you played against the band: a strip along the row's foot, so both show */
 piano-roll roll-note[mark] { z-index: 2; align-self: end; height: 40%; padding: 0; background: var(--color-link, blue); opacity: 1 !important; }
+/* chords over the bars: a row at the top that stays as the roll scrolls */
+piano-roll roll-chord { z-index: 3; position: sticky; top: 0; align-self: stretch; display: flex; align-items: center; padding: 0 0.3rem; overflow: hidden; white-space: nowrap; font-weight: 700; font-size: 0.8rem; background: var(--color-bg, #f4f4f4); border-left: 2px solid var(--color-text, #222); border-bottom: 1px solid #0002; }
+piano-roll roll-key[chords] { position: sticky; top: 0; z-index: 4; }
 /* ghosts: notes that play along, not edited here (another clip in the link): hollow, dashed, like the app's own notes elsewhere */
 piano-roll roll-ghost { z-index: 0; margin: 2px 2px 2px 0; border: 2px dashed var(--color-accent, teal); border-radius: 0.25rem; pointer-events: none; }
 piano-roll roll-head { z-index: 2; grid-row: 1 / -1; width: 2px; margin-left: -1px; background: var(--color-hint-deep, orange); pointer-events: none; }
@@ -84,7 +89,7 @@ const nameOf = (m) => pretty(spell(m));
 
 export default class PianoRoll extends HTMLElement {
 	static get observedAttributes() {
-		return ["notes", "steps", "beats", "step", "chord", "view", "edit", "bars", "low", "high", "selected", "ghosts"];
+		return ["notes", "steps", "beats", "step", "chord", "view", "edit", "bars", "low", "high", "selected", "ghosts", "chords"];
 	}
 	get notes() {
 		return parseTimed(this.getAttribute("notes"));
@@ -194,12 +199,18 @@ export default class PianoRoll extends HTMLElement {
 		} catch (e) {}
 		const pitches = this.pitches(this.drums ? notes : [...notes, ...ghosts]); // a kit: its own pads only
 		this._pitches = pitches;
-		const row = (m) => pitches.indexOf(m) + 1;
+		// chords over the bars (a song's or jam's): a row of their own at the top, sticky
+		let chords = null;
+		try {
+			chords = edit && JSON.parse(this.getAttribute("chords") || "null");
+		} catch (e) {}
+		const top = chords?.length ? 1 : 0;
+		const row = (m) => pitches.indexOf(m) + 1 + top;
 		const hadFocus = this.contains(document.activeElement);
 		this.style.setProperty("--steps", steps);
 		this.style.setProperty("--cols", cols);
 		this.style.setProperty("--per", steps / this.beats);
-		this.style.setProperty("--rows", pitches.length);
+		this.style.setProperty("--rows", pitches.length + top);
 		if (edit) {
 			this.removeAttribute("role");
 			this.removeAttribute("aria-label");
@@ -225,6 +236,18 @@ export default class PianoRoll extends HTMLElement {
 					return `<roll-note n="${i}"${a} style="grid-row: ${row(n.midi)}; grid-column: ${n.step + 2} / span ${span}${n.vel || n.level ? `; opacity: ${0.55 + (n.vel ? n.vel / 127 : n.level) * 0.45}` : ""}">${n.len >= 2 ? this.label(n.midi) : ""}</roll-note>`;
 				})
 				.join("") +
+			(top
+				? `<roll-key style="grid-row: 1" chords aria-hidden="true"></roll-key>` +
+					chords
+						.flatMap((changes, bar) =>
+							changes.map((c, k) => {
+								const from = bar * steps + c.step;
+								const to = bar * steps + (changes[k + 1]?.step ?? steps);
+								return from < cols ? `<roll-chord style="grid-row: 1; grid-column: ${from + 2} / span ${Math.max(1, Math.min(to, cols) - from)}" translate="no">${named(c.label)}</roll-chord>` : "";
+							}),
+						)
+						.join("")
+				: "") +
 			ghosts
 				.filter((n) => pitches.includes(n.midi) && n.step < cols)
 				.map((n) => `<roll-ghost aria-hidden="true" style="grid-row: ${row(n.midi)}; grid-column: ${n.step + 2} / span ${Math.max(1, Math.min(n.len, cols - n.step))}"></roll-ghost>`)

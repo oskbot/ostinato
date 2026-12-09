@@ -19,7 +19,8 @@ A backing band that loops a chord progression. You play along on the dock; it li
 | `chords` | JSON list of chord symbols, one bar each |
 | `bpm`, `beats` | tempo, and beats in a bar (4) |
 | `feel` | `rock` (default), `swing` or `house`: picks the patterns and sounds |
-| `riff` | a riff from a song, as clips (`src/lib/music/riffs.js`, say `gypsy-woman`): the band plays its bass and keys note for note over its drums, instead of patterns on chords. The lit keys are the next notes of the parts you play, the chord line follows the changes inside a bar, and after a round your notes are drawn as strips in the part's roll, under the band's, with no word on timing. Its fold links the riff to the sketchpad and adds the looped bars to your sketch |
+| `riff` | a riff from a song, as clips (`src/lib/music/riffs.js`, say `gypsy-woman`): the band plays its bass and keys note for note over its drums, instead of patterns on chords. The lit keys are the next notes of the parts you play, the chord line follows the changes inside a bar, and after a round your notes are drawn as strips in the part's roll, under the band's, with no word on timing. Its fold adds the looped bars to your sketch |
+| (any) | its fold opens this band in the [sketchpad](/tools/sketchpad), every part a track (organ or piano, bass, drums), the part you play muted, the chords over the bars (`?song=` or `?jam=`) |
 | `bars` | with `riff`: the bars to loop, `1 3` or `1-4` (all when left out) |
 | `voice-lead` | each chord in the shape nearest the one before |
 | `drums`, `bass`, `piano` | pattern ids, to choose other than the feel's |

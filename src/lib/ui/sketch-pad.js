@@ -32,7 +32,8 @@ import { transport } from "../audio/transport.js";
 import { ui } from "../i18n/index.js";
 import "./piano-roll.js";
 import { GM_FAMILIES, GM_PROGRAMS } from "../piano/synths/gm-names.js";
-import { get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt } from "../store/recordings.js";
+import { get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt, createRecording } from "../store/recordings.js";
+import { songProject, jamProject } from "../music/projects.js";
 import { loopClip } from "../music/loop.js";
 import { when } from "./recording-list.js";
 import { saveMidi, fromGrid } from "./save-midi.js";
@@ -195,6 +196,7 @@ export default class SketchPad extends HTMLElement {
 		this.retrack(list, this.active);
 	}
 	trackName(i) {
+		if (this.names?.[i]) return this.names[i];
 		return i ? ui("sketch_layer", { n: i }) : ui("sketch_track");
 	}
 	/* "Acoustic Grand Piano", "Drums"; short: the family, "Piano", "Bass" (what you'll hear, on the Track button) */
@@ -386,8 +388,11 @@ export default class SketchPad extends HTMLElement {
 	/* where the clip comes from: the address, the attribute, your last sketch, or nothing yet */
 	load() {
 		// ?r=<id>: a scratch from Projects and scratches (or home's pencil): its loop and layers, as tracks, saved back into it
-		const r = this.hasAttribute("link") && new URLSearchParams(location.search).get("r");
+		const q = new URLSearchParams(location.search);
+		const r = this.hasAttribute("link") && q.get("r");
 		if (r) return void this.fromRecording(r);
+		// ?song=<riff>&bars=1+3 or ?jam=Am.F.C.G&feel=rock: the band's music as tracks, built in until you change it
+		if (this.hasAttribute("link") && (q.get("song") || q.get("jam"))) return void this.fromBuiltIn(q);
 		if (this.hasAttribute("link") && this.fromAddress()) return;
 		const own = decode(this.getAttribute("clip"));
 		let draft = null;
@@ -433,6 +438,10 @@ export default class SketchPad extends HTMLElement {
 		};
 		const clips = [asClip(loop, loop.program ?? 0), ...layers.map((t) => asClip(t.clips[0], t.prog?.[0]?.[1] ?? 0))];
 		this.project = { id, loop, cut, ids: [loop.id, ...layers.map((t) => t.id)] };
+		// a song or jam made yours keeps its parts' names and its chords
+		const own = doc.source === "song" || doc.source === "jam";
+		this.names = own ? [doc.tracks[0].name, ...layers.map((t) => t.name)] : null;
+		doc.changes ? this.$roll.setAttribute("chords", JSON.stringify(doc.changes)) : this.$roll.removeAttribute("chords");
 		this.undos = [];
 		this.adopt(Object.assign(clips, { extra: [], bars: clips[0].bars }));
 		this.selected = -1;
@@ -442,6 +451,58 @@ export default class SketchPad extends HTMLElement {
 		const bars = clips[0].bars === 1 ? ui("sketch_bars_1") : ui("sketch_bars", { n: clips[0].bars });
 		const head = `${doc.title || when(doc.startedAt, true)} · ${bars}`;
 		this.say(clips.length > 1 ? "sketch_opened_more" : "sketch_opened_own", { bars: head, others: clips.slice(1).map((_, i) => ui("sketch_layer", { n: i + 1 })).join(", ") });
+	}
+	fromBuiltIn(q) {
+		const num = (k) => Number(q.get(k)) || undefined;
+		const p = q.get("song")
+			? songProject(q.get("song"), { bars: q.get("bars"), bpm: num("bpm"), feel: q.get("feel") })
+			: jamProject({ chords: q.get("jam").split(/[.\s]+/).filter(Boolean), feel: q.get("feel") || "rock", bpm: num("bpm") || 70, voiceLead: q.has("vl") });
+		if (!p) {
+			this.clip = tidy({ bpm: this.bpm, bars: 2 });
+			this.show(true);
+			return this.say("sketch_bad_link");
+		}
+		// a lesson's "you play": that track muted, so you play it over the rest
+		const mute = (q.get("mute") || "").split(/[\s,+]+/).map((m) => (m === "piano" ? p.names[0] : m));
+		const clips = p.clips.map((c, i) => tidy({ ...c, muted: mute.includes(p.names[i]) }));
+		this.builtin = p;
+		this.names = p.names.map((n) => ui("band_part_" + n));
+		this.undos = [];
+		this.adopt(Object.assign(clips, { extra: [], bars: clips[0].bars }), 0);
+		this.$roll.setAttribute("chords", JSON.stringify(p.changes));
+		this.selected = -1;
+		this.show(true);
+		this.showTracks();
+		this.say("sketch_opened_more", { bars: p.title, others: this.names.slice(1).join(", ") });
+	}
+	/* the first change to a built-in song or jam makes it yours: a project in the list, "Gypsy Woman, 11:40 AM" */
+	async fork() {
+		const p = this.builtin;
+		this.builtin = null;
+		const list = this.all();
+		const at = new Date().toISOString();
+		const edited = (c) => ({ at, grid: { bpm: c.bpm, beats: c.beats, steps: c.steps, bars: c.bars, notes: c.notes }, program: c.program, drums: c.drums, muted: !!c.muted });
+		const loopId = Date.now().toString(36);
+		const c0 = list[0];
+		const loop = { id: loopId, kind: "loop", from: null, to: null, play: "grid", free: { len: 0, notes: [] }, grid: edited(c0).grid, edited: edited(c0), use: "edited" };
+		const layers = list.slice(1).map((c, i) => {
+			const id = "layer-" + loopId + i;
+			return { id, name: this.trackName(i + 1), ch: 0, role: "layer", prog: [[0, c.program]], ctl: [], notes: [], clips: [{ id, kind: "layer", of: loopId, from: null, len: null, play: "grid", free: { len: 0, notes: [] }, grid: edited(c).grid, edited: edited(c), use: "edited" }] };
+		});
+		const id = await createRecording({
+			source: p.kind,
+			title: `${p.title}, ${when(at, true)}`,
+			chords: p.chords,
+			changes: p.changes,
+			tracks: [{ name: this.trackName(0), ch: 0, role: null, prog: [[0, c0.program]], ctl: [], notes: [], clips: [loop] }, ...layers],
+		});
+		this.project = { id, loop, cut: null, ids: [loopId, ...layers.map((l) => l.id)] };
+		// the address is this project's now: a reload opens it, not the built-in
+		const u = new URL(location.href);
+		for (const k of ["song", "jam", "bars", "feel", "bpm", "mute", "vl"]) u.searchParams.delete(k);
+		u.searchParams.set("r", id);
+		history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+		this.say("sketch_forked", { name: `${p.title}, ${when(at, true)}` });
 	}
 	/* edits back into the recording, a moment after the last one */
 	saveBack() {
@@ -529,7 +590,8 @@ export default class SketchPad extends HTMLElement {
 	}
 	save() {
 		const text = this.text;
-		if (this.project) this.saveBack();
+		if (this.builtin) this.fork().then(() => this.saveBack());
+		else if (this.project) this.saveBack();
 		else
 			try {
 				localStorage.setItem(DRAFT, text);
@@ -653,7 +715,8 @@ export default class SketchPad extends HTMLElement {
 		this.$roll.setAttribute("rows", c.drums ? "drums" : "pitch");
 		this.$roll.setAttribute("notes", JSON.stringify(c.notes));
 		// the clips that play along (layers in a link): seen as well as heard, hollow
-		const ghosts = (this.rest?.others || []).flatMap((x) => x.notes.map(({ step, len, midi }) => ({ step: step % (c.steps * c.bars), len, midi })));
+		// only ghosts of the same kind: a kit's pads aren't pitches, nor pitches pads (they still play)
+		const ghosts = (this.rest?.others || []).filter((x) => !!x.drums === !!c.drums).flatMap((x) => x.notes.map(({ step, len, midi }) => ({ step: step % (c.steps * c.bars), len, midi })));
 		ghosts.length ? this.$roll.setAttribute("ghosts", JSON.stringify(ghosts)) : this.$roll.removeAttribute("ghosts");
 		this.pushTempo();
 		this.toggleAttribute("empty", !c.notes.length);
