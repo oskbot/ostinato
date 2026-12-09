@@ -13,7 +13,7 @@ The [sketchpad](/tools/sketchpad): one tap records what you play in the dock, af
 
 It records whatever sends `noteon` and `noteoff` on the page: the keys on screen, computer keys, a MIDI keyboard, or another instrument in the dock, with each note's velocity. It never listens to a keyboard by name. Notes the page plays itself (`demo`) are not recorded. It records on the dock's sound: a GM program, the drum kit, or one of our own synths by name (played back as its GM program).
 
-A link with several clips opens its first one to edit; the others play along with it (each looping on its own length), and the line says so ("+ 1 playing along (view only)"). They are drawn in the roll too, hollow and dashed, so you see what plays along. They, and options this version doesn't know, go back out untouched when you change it. Share opens two ways out: the link, or Save as MIDI, a type-1 file with a track per clip on the sketch's tempo and metre.
+A link with several clips is a project of tracks, one clip each. The Track button in the row shows what the track you edit sounds like ("Piano", "Bass", "Drums"), and opens the tracks: pick the one to edit (the others play along, drawn hollow and dashed in the roll), mute one (kept and shown, not heard: an `m` on its clip in the link), remove one, add one, and choose the edited track's sound (a GM program, or the drum kit). Record records into the track you edit while the others play along, keeping its sound. Undo steps back across tracks. Options this version doesn't know go back out untouched. Share opens two ways out: the link, or Save as MIDI, a type-1 file with a track per clip on the sketch's tempo and metre.
 
 ## Attributes
 

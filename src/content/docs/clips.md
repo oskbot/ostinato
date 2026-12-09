@@ -7,7 +7,7 @@ A clip is a few bars of notes and what plays them. The [sketchpad](/tools/sketch
 
 ```js
 { bpm: 90, beats: 4, steps: 16, bars: 4, swing: 0.5,
-  program: 0, drums: false, sound: null,
+  program: 0, drums: false, sound: null, muted: false,
   notes: [{ midi: 57, step: 0, len: 16, vel: 80 }, …] }
 ```
 
@@ -39,6 +39,7 @@ note:   <midi> or <midi>v<velocity>
 | `s<n>` | header | swing, in hundredths of a beat: `s67`. Left out when straight |
 | `b<n>` | clip | its own bars, when not the header's: a one-bar drum loop under four bars of chords is `d/b1` |
 | `n<id>` | clip | one of our synths by id: `p4/nfm-epiano` |
+| `m` | clip | muted: kept and shown, not heard (a track switched off in the sketchpad): `p33/m` |
 
 Am, F, C and G on the piano, a bar each:
 

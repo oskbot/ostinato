@@ -84,7 +84,7 @@ sketch-pad sketch-list li[selected] span { font-weight: 600; }
 sketch-pad section[name="share-menu"] { position: fixed; inset: var(--menu-top, 6rem) auto auto var(--menu-left, 0.4rem); margin: 0; padding: 0.4rem; border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-surface, white); color: inherit; box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25); }
 sketch-pad section[name="share-menu"]:popover-open { display: grid; gap: 0.25rem; }
 sketch-pad section[name="share-menu"] button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.8rem; border: 0; border-radius: var(--radius, 0.5rem); background: var(--color-bg-2, #eee); color: inherit; font: inherit; font-weight: 600; text-align: left; }
-sketch-pad sketch-bar button[name="track"] { font: inherit; font-size: 0.68rem; font-weight: 700; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+sketch-pad sketch-bar button[name="track"] { font: inherit; font-size: 0.64rem; letter-spacing: -0.02em; font-weight: 700; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
 sketch-pad section[name="tracks"] { position: fixed; inset: var(--menu-top, 6rem) auto auto var(--menu-left, 0.4rem); width: min(18rem, calc(100vw - 0.8rem)); box-sizing: border-box; margin: 0; padding: 0.6rem; border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-surface, white); color: inherit; box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25); }
 sketch-pad section[name="tracks"]:popover-open { display: grid; gap: 0.5rem; }
 sketch-pad section[name="tracks"] fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 0.25rem; }
@@ -194,7 +194,7 @@ export default class SketchPad extends HTMLElement {
 	}
 	/* "Acoustic Grand Piano", "Drums"; short: the family, "Piano", "Bass" (what you'll hear, on the Track button) */
 	soundName(c, short = false) {
-		if (c.drums) return ui("tf_drums");
+		if (c.drums) return ui(short ? "tf_drums_short" : "tf_drums");
 		const p = GM_PROGRAMS[c.program ?? 0];
 		return short ? ui("tf_" + p.family) : p.name;
 	}
