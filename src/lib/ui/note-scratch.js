@@ -1,6 +1,6 @@
 import { resolve } from "$app/paths";
 import { goto } from "$app/navigation";
-import { subscribe as recordingOf, current, tempoAt, phrase, phraseOf, addClip, get, summary } from "../store/recordings.js";
+import { subscribe as recordingOf, current, tempoAt, phrase, phraseOf, addClip, get, summary, isOwn, pause } from "../store/recordings.js";
 import { transport } from "../audio/transport.js";
 import { notation, setNotation } from "../store/notation.js";
 import { quantise, encode, tidy, MAX_BARS } from "../music/clip.js";
@@ -69,23 +69,23 @@ export default class NoteScratch extends HTMLElement {
 		this.$edit.addEventListener("click", () => this.edit());
 		this._unsubs = [
 			recordingOf((rec) => {
-				// before the first note: only "New scratch"; the rest keeps its place, unseen
-				this.toggleAttribute("fresh", !rec?.tracks[0].notes.length);
+				// before your first own note: only "New scratch"; the rest keeps its place, unseen
+				const own = !!rec?.tracks[0].notes.some(isOwn);
+				// said once, when your first note starts this scratch (not after a reload, not for the app's sounds)
+				if (own && this.hasAttribute("fresh") && this._seen === false) this.$said.textContent = ui("scratch_recording");
+				this._seen = own;
+				this.toggleAttribute("fresh", !own);
 				if (!rec) {
 					this.$what.textContent = ui("scratch_waiting");
 					this.$edit.disabled = true;
-					return (this._for = null);
-				}
-				if (this._for !== rec.id) {
-					// a new recording (or this tab's, picked up after a reload): said once
-					if (this._for !== undefined || rec.tracks[0].notes.length === 1) this.$said.textContent = ui("scratch_recording");
-					this._for = rec.id;
+					return;
 				}
 				const notes = rec.tracks[0].notes;
-				this.what(rec);
+				if (own) this.what(rec);
+				else this.$what.textContent = ui("scratch_waiting");
 				this.$fall.origin = rec.origin;
 				this.$fall.notes = notes;
-				this.$edit.disabled = !notes.length;
+				this.$edit.disabled = !own;
 				this.showNotes(notes, performance.now() - rec.origin);
 				if (notes.at(-1)?.off == null) this.$output.textContent = "";
 			}),
@@ -118,7 +118,8 @@ export default class NoteScratch extends HTMLElement {
 		this._notes = notes;
 		this._now = now;
 		if (this.$view.hidden) return;
-		const last = phraseOf(notes, now);
+		// the notation views write your own notes; the app's sounds show in the falling view
+		const last = phraseOf(notes.filter(isOwn), now);
 		if (!last.length) return void this.$view.setAttribute("notes", "");
 		const t0 = last[0].on;
 		const { bpm, beats } = tempoAt(this._doc || current(), t0, transport);
@@ -187,6 +188,7 @@ export default class NoteScratch extends HTMLElement {
 	/* replay in the time it was played, on the keys (as demo notes: not recorded again; again: a loop going on keeps its own sound) */
 	play() {
 		const { notes, end } = this.saved;
+		pause(true); // a replay is not played again into this tab's scratch
 		const t0 = performance.now() - (notes[0]?.on ?? 0) + 300;
 		let i = 0;
 		this.face("stop", "sketch_stop");
@@ -207,6 +209,7 @@ export default class NoteScratch extends HTMLElement {
 		if (!this._raf) return;
 		cancelAnimationFrame(this._raf);
 		this._raf = 0;
+		setTimeout(() => pause(false), 2000); // its last notes still sounding
 		this.$fall.time = this.saved.end;
 		this.face("play", "play");
 		this.$edit.setAttribute("aria-pressed", "false");

@@ -1,10 +1,12 @@
 /*
   Recordings: everything played on the dock, on any page (the keys on screen,
-  computer keys, a MIDI keyboard), in free time, as played. Not the band, not
-  notes a page plays itself (demo), not a replay. Each opening of the app is
-  one recording, a scratch; a reload carries on with the same one (its id in
-  sessionStorage), a new tab starts another. Nothing is saved before the
-  first note. Saved on this device in IndexedDB (db "ostinato", store
+  computer keys, a MIDI keyboard), in free time, as played, and the sounds the
+  app plays on the dock (a card, a lesson's Play, a loop) as source: "app",
+  with their label. Not the band (its own engine), not hidden notes (an ear
+  quiz's answer), not a replay; a loop for its first 2 minutes after the last
+  ask. Each opening of the app is one recording, a scratch; a reload carries
+  on with the same one (its id in sessionStorage), a new tab starts another.
+  Nothing is saved before your first own note: app sounds alone save nothing. Saved on this device in IndexedDB (db "ostinato", store
   "recordings"), never overwritten by another and never deleted but by you:
   delete moves one to the trash, which empties itself after 30 days.
   A title makes a scratch a project, the same document.
@@ -12,9 +14,11 @@
   The document (notes/data-models.md §3):
     { $type, v: 1, id, source: "played", title: null, startedAt, endedAt,
       ppq: null, tempo: [], meter: [],          tempo [[ms, bpm]], meter [[ms, beats, unit]], when known
-      tracks: [{ name, ch, role, prog: [[ms, program]], ctl: [], notes: [{ on, off, midi, vel }] }],
+      tracks: [{ name, ch, role, prog: [[ms, program]], ctl: [], notes: [{ on, off, midi, vel, source?, label? }] }],
       clips: ["1/90/…"] }                        phrases cut from it for the Sketchpad, as link text
-  on / off are ms from startedAt.
+  on / off are ms from startedAt. source "app" with label (what the page called it)
+  is the app's sound; no source is your own (so older recordings read as yours).
+  Counts, length and phrase() are own notes only.
 
   Writes are batched: when the browser is idle (at most 5 s after a change,
   so also during continuous playing), and on hide and pagehide. Never per note.
@@ -91,7 +95,8 @@ const stored = (r) => {
 	return doc;
 };
 function save() {
-	if (!rec || !dirty) return;
+	// a scratch is kept from its first own note: browsing that only played the app's sounds saves nothing
+	if (!rec || !dirty || !rec.tracks[0].notes.some(isOwn)) return;
 	dirty = false;
 	const notes = rec.tracks[0].notes;
 	const end = Math.max(0, ...notes.map((n) => n.off ?? n.on));
@@ -157,9 +162,26 @@ export function tempoAt(doc, ms = 0, fallback = {}) {
 	return { bpm, beats };
 }
 
+/* the app's own sounds (a card, a lesson's Play, a loop) are recorded too, as source: "app",
+   with what the page called them; never hidden ones (an ear quiz's answer), never a replay,
+   and a loop only for its first 2 minutes after the last ask */
+export const isOwn = (n) => !n.source || n.source === "own";
+const LOOP_CAP = 120000;
+let ask = { at: -Infinity, label: null };
+let paused = false;
+const appHeld = new Map(); // midi -> app note still sounding
+function onAsk(e) {
+	const d = e.detail || {};
+	if (d.hidden || d.hold != null || d.again) return;
+	ask = { at: performance.now(), label: d.label || null };
+}
+/** a replay pauses recording while it plays (true), and resumes (false) */
+export const pause = (on = true) => (paused = !!on);
+
 function onNote(e) {
 	const d = e.detail;
-	if (!d || d.demo || d.midi == null || !e.target.closest?.("piano-app")) return;
+	if (!d || d.midi == null || !e.target.closest?.("piano-app")) return;
+	if (d.demo) return onAppNote(e);
 	const midi = Number(d.midi);
 	const now = performance.now();
 	if (!rec) {
@@ -179,6 +201,33 @@ function onNote(e) {
 		rec.tracks[0].notes.push(note);
 		held.set(midi, note);
 	}
+	later();
+	tell();
+}
+
+function onAppNote(e) {
+	const d = e.detail;
+	const midi = Number(d.midi);
+	const now = performance.now();
+	const was = appHeld.get(midi);
+	if (e.type === "noteoff") {
+		if (!was || !rec) return;
+		was.off = Math.max(round(now - rec.origin), was.on + 1);
+		appHeld.delete(midi);
+		later();
+		return tell();
+	}
+	if (paused || d.hidden || now - ask.at > LOOP_CAP) return;
+	if (!rec) {
+		rec = fresh(now);
+		recordTransport(rec, 0, transport);
+	}
+	const at = round(now - rec.origin);
+	if (was) was.off = Math.max(at, was.on + 1);
+	const note = { on: at, midi, vel: Number(d.velocity) || 100, source: "app" };
+	if (ask.label) note.label = ask.label;
+	rec.tracks[0].notes.push(note);
+	appHeld.set(midi, note);
 	later();
 	tell();
 }
@@ -204,6 +253,7 @@ export function start() {
 	listening = true;
 	document.addEventListener("noteon", onNote, true);
 	document.addEventListener("noteoff", onNote, true);
+	document.addEventListener("notes:play", onAsk, true);
 	transport.subscribe((s) => {
 		if (!rec) return;
 		if (recordTransport(rec, performance.now() - rec.origin, s)) later();
@@ -222,7 +272,8 @@ export function subscribe(fn) {
 	return () => subs.delete(fn);
 }
 
-export const phrase = (gap = GAP) => (rec ? phraseOf(rec.tracks[0].notes, performance.now() - rec.origin, gap) : []);
+/* your own notes only: what Edit in Sketchpad takes */
+export const phrase = (gap = GAP) => (rec ? phraseOf(rec.tracks[0].notes.filter(isOwn), performance.now() - rec.origin, gap) : []);
 
 export function addClip(text) {
 	if (!rec || !text) return;
@@ -242,7 +293,7 @@ export async function list() {
 		all = all.filter((d) => !gone.includes(d));
 	}
 	// this tab's newest notes may not be on disk yet
-	return rec ? [...all.filter((d) => d.id !== rec.id), stored(rec)] : all;
+	return rec?.tracks[0].notes.some(isOwn) ? [...all.filter((d) => d.id !== rec.id), stored(rec)] : all;
 }
 export const get = (id) => (rec?.id === id ? Promise.resolve(stored(rec)) : tx("readonly", (s) => s.get(id)));
 
@@ -281,8 +332,9 @@ export async function untrash(id) {
 /* for ever: only from the trash */
 export const destroy = (ids) => tx("readwrite", (s) => [].concat(ids).forEach((id) => s.delete(id)));
 
+/* how long and how many of your own notes (the app's sounds don't count) */
 export function summary(doc) {
-	const notes = doc?.tracks?.flatMap((t) => t.notes) || [];
+	const notes = (doc?.tracks?.flatMap((t) => t.notes) || []).filter(isOwn);
 	const ms = notes.length ? Math.max(...notes.map((n) => n.off ?? n.on)) - Math.min(...notes.map((n) => n.on)) : 0;
 	return { ms, n: notes.length };
 }
