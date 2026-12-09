@@ -77,6 +77,7 @@ const spellAs = (letter, pc) => {
 	const a = accidental((pc - LETTER_PC[letter] + 12) % 12);
 	return a === undefined ? null : letter + a;
 };
+export { LETTERS, spellAs };
 
 /* degree names for non-seven-note scales: which letter a step usually takes */
 const DEGREE = { 0: 1, 1: 2, 2: 2, 3: 3, 4: 3, 5: 4, 6: 5, 7: 5, 8: 6, 9: 6, 10: 7, 11: 7 };

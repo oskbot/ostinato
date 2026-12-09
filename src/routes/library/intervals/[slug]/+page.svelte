@@ -66,8 +66,6 @@
 		<loop-toggle notes={n.midi.join(" ")} gap="450" label="{named(root)} {iv.name.toLowerCase()}"></loop-toggle>
 	</menu>
 
-	<tone-shift notes={n.midi.join(" ")} selected="1" base="../.."></tone-shift>
-
 	<KeepToggle id="interval:{iv.id}" notes={n.midi} name="{named(root)} {iv.name.toLowerCase()}" extra={{ root }} />
 
 	{#key iv.id}
