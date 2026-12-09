@@ -18,12 +18,12 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 - `notes:play` `{ midi, gap, duration, hidden, loop, label }` or `{ midi, hold }` on document: from `ai/tools`, `ui/chord-view`, `ui/ear-quiz`, `ui/entry-card`, `ui/gm-sounds`, `ui/keep-list`, `ui/key-map`, `ui/loop-toggle`, `ui/note-scratch`, `ui/piano-roll`, `ui/quest-list`, `ui/scale-chords`, `ui/scale-view`, `ui/tone-shift`, `routes/library/intervals/[slug]/+page`, `routes/library/notes/[note]/+page`; to `piano/components/piano-app`, `store/recordings`.
 - `notes:show` `{ midi, unfold }` on document: from `ai/tools`, `ui/chord-shapes`, `ui/entry-card`, `ui/jam-band-play`, `ui/keep-list`, `ui/quest-practice`, `ui/scale-chords`, `ui/tone-shift`, `routes/+layout`; to `piano/components/piano-app`, `routes/+layout`.
 - `notes:hint` `{ kind, midi, state, label }` on document: from `ui/keep-list`, `ui/scale-chords`; to `piano/components/piano-app`.
-- `notes:stop` on document, ends a loop: from `piano/components/piano-app`, `ui/loop-toggle`; to `piano/components/piano-app`, `ui/scratch-loop`.
+- `notes:stop` on document, ends a loop: from `piano/components/piano-app`, `routes/+layout`, `ui/loop-toggle`; to `piano/components/piano-app`, `ui/scratch-loop`.
 - `notes:keep` `{ midi, keep }` bubbles from the dock's ☆: from `piano/components/piano-app`; to `routes/+layout`.
-- `loop:start` `{ midi, gap, duration, label, program }` bubbles: from `piano/components/piano-app-bar`; to `ui/loop-toggle`.
-- `loop:stop` bubbles: from `piano/components/piano-app-bar`; to `ui/loop-toggle`.
-- `loop:on` `{ label }` on document, a loop someone else runs: from `ui/scratch-loop`; to `piano/components/piano-app`.
-- `loop:off` on document: from `ui/scratch-loop`; to `piano/components/piano-app`.
+- `loop:start` `{ midi, gap, duration, label, program }` bubbles: from `piano/components/piano-app-bar`; to `routes/+layout`, `ui/loop-toggle`.
+- `loop:stop` bubbles: from `piano/components/piano-app-bar`; to `routes/+layout`, `ui/loop-toggle`.
+- `loop:on` `{ label }` on document, a loop someone else runs: from `ui/scratch-loop`; to `piano/components/piano-app`, `routes/+layout`.
+- `loop:off` on document: from `ui/scratch-loop`; to `piano/components/piano-app`, `routes/+layout`.
 - `sound:select` `{ id }` or `{ program }` on document: from `ui/gm-sounds`; to `piano/components/piano-audio`.
 - `sound:change` `{ id, program, name, family }` bubbles: from `piano/components/piano-audio`; to `ui/gm-sounds`.
 - `device:param` `{ device, param, value, source }` on document: from `store/devices`; to `piano/components/piano-audio`, `ui/device-panel`.

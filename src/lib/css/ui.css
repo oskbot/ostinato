@@ -510,11 +510,15 @@ body > div > header li {
 	align-items: center;
 	min-width: 0;
 }
+body > div > header li:not(:last-child) {
+	flex: none; /* the places before keep their words; the last one gives way */
+}
 body > div > header li:last-child {
 	flex: 0 1 auto;
 }
 body > div > header li::before {
 	content: "/";
+	flex: none; /* the slash stays when the place names give way */
 	margin: 0 0.4rem;
 	opacity: 0.6;
 }
@@ -539,9 +543,82 @@ body > div > header > button[name="menu"] {
 	background: var(--color-bg-2);
 	color: inherit;
 }
-/* a phone: the word goes, the mark stays */
+/* two slots before the menu, there on every page so nothing moves: the loop (home's ↻, moved in by
+   <note-scratch>; else a stop while anything loops) and Project (this take, once it has a note of yours) */
+body > div > header > :is([name="loop"], [name="project"]) {
+	flex: none;
+	display: flex;
+	min-width: 2.75rem;
+	height: 2.75rem;
+}
+body > div > header > [name="loop"] {
+	margin-left: auto;
+}
+body > div > header > [name="loop"]:has(scratch-loop) > button[name="stop"],
+body > div > header > [name="loop"] > button[name="stop"][hidden] {
+	display: none;
+}
+body > div > header scratch-loop:not([ready]) {
+	visibility: hidden;
+}
+body > div > header > [name="loop"] > button[name="stop"],
+body > div > header > [name="project"] > a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	box-sizing: border-box;
+	min-width: 2.75rem;
+	height: 2.75rem;
+	padding: 0 0.6rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	background: var(--color-bg);
+	color: inherit;
+	font-weight: 600;
+	font-size: 0.9rem;
+	text-decoration: none;
+	animation: slot-in 0.2s ease-out;
+}
+body > div > header > [name="loop"] > button[name="stop"] {
+	padding: 0;
+	background: var(--color-hint, gold);
+	border-color: transparent;
+	color: #000;
+}
+/* before your first note it keeps its place, unseen */
+body > div > header > [name="project"] > a:not([href]) {
+	visibility: hidden;
+	animation: none;
+}
+body > div > header scratch-loop > button {
+	width: 2.75rem;
+	height: 2.75rem;
+}
+body > div > header > [name="project"] > a[aria-current] {
+	border-color: var(--color-accent);
+	box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+@keyframes slot-in {
+	from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	body > div > header > :is([name="loop"], [name="project"]) > * { animation: none; }
+}
+body > div > header > button[name="menu"] {
+	margin-left: 0;
+}
+/* the bar's own stop gives way to the top bar's loop slot */
+body:has(> div > header > [name="loop"]) piano-app menu > button[name="loop"] {
+	display: none;
+}
+/* a phone: the word goes, the mark stays; Project is its icon alone */
 @media (max-width: 30rem) {
 	body > div > header > a span { display: none; }
+}
+@media (max-width: 24rem) {
+	body > div > header > [name="project"] > a { padding: 0; }
+	body > div > header > [name="project"] > a > span { display: none; }
 }
 /* a small phone: only the nearest place, so it can be read */
 @media (max-width: 24rem) {
@@ -1106,6 +1183,29 @@ note-scratch [name="tools"] view-pick > button {
 /* before the first note only "Play any key" shows; the rest keeps its place */
 note-scratch[fresh] :is(a[name="all"], view-pick, scratch-loop, [name="tools"] > button) {
 	visibility: hidden;
+}
+/* home: the canvas whole; "Play any key" over its top left until your first note, the view in its top right
+   corner. The take's line, All and the pencil gave way to the top bar (Project), ↻ to its loop slot.
+   A saved take (?r=, reflects saved) keeps its row: its name, All, Play. */
+note-scratch:not([saved]) > [name="head"] {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	left: 0;
+	right: 0;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	pointer-events: none;
+}
+note-scratch:not([saved]) > [name="head"] > * {
+	pointer-events: auto;
+}
+note-scratch:not([saved]):not([fresh]) > [name="head"] > [name="line"] {
+	visibility: hidden;
+}
+note-scratch:not([saved]) :is(a[name="all"], [name="tools"] > button[name="edit"]) {
+	display: none;
 }
 /* Edit in Sketchpad (Play on a saved one): the pencil alone, the view button's size and look */
 note-scratch [name="tools"] > button {

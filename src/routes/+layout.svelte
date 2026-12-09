@@ -12,7 +12,7 @@
 	import { apply, setLang, chosen, deviceLang } from "#lib/store/lang.js";
 	import { systemFor } from "#lib/store/names.js";
 	import { VIEWS, notation, setNotation } from "#lib/store/notation.js";
-	import { start as startCapture } from "#lib/store/recordings.js";
+	import { start as startCapture, subscribe as takeOf, isOwn } from "#lib/store/recordings.js";
 	import { input, setInput } from "#lib/store/input.js";
 	import SearchResult from "#lib/SearchResult.svelte";
 	// define the web components once Svelte has hydrated the page, so they never
@@ -20,6 +20,19 @@
 	onMount(() => import("#lib/register.js"));
 	// everything you play on the dock, this session (home shows it rising over the keys)
 	onMount(startCapture);
+	// the top bar's two slots, the same on every page: the loop (home's ↻ moves in, see note-scratch; else a stop while
+	// anything loops) and Project (this take in the Sketchpad, once it has a note of yours)
+	let take = $state(null);
+	onMount(() => takeOf((rec) => (take = rec?.tracks[0].notes.some(isOwn) ? rec.id : null)));
+	let looping = $state(false);
+	onMount(() => {
+		const on = () => (looping = true), off = () => (looping = false);
+		const names = [["loop:start", on], ["loop:on", on], ["loop:stop", off], ["loop:off", off]];
+		names.forEach(([n, f]) => document.addEventListener(n, f));
+		return () => names.forEach(([n, f]) => document.removeEventListener(n, f));
+	});
+	const stopLoops = () => document.dispatchEvent(new CustomEvent("notes:stop"));
+
 	// on home the top bar holds the way into lessons: the first step before you've started one, then where you left off, then all of them
 	const first = pathSteps()[0];
 	let next = $state(null);
@@ -257,6 +270,8 @@
 			</ol>
 		</nav>
 	{/if}
+	<span name="loop" data-ui="box"><button name="stop" type="button" hidden={!looping} onclick={stopLoops} aria-label={t(lang, "loop_stop")} title={t(lang, "loop_stop")}>{@html icon("stop")}</button></span>
+	<span name="project"><a href={take ? resolve("/tools/sketchpad") + "?r=" + encodeURIComponent(take) : undefined} aria-hidden={take ? undefined : "true"} aria-current={here === resolve("/tools/sketchpad") ? "page" : undefined} title={t(lang, "project_open")} data-ui="box">{@html icon("project")}<span>{t(lang, "project")}</span></a></span>
 	<button name="menu" type="button" onclick={openSearch} aria-haspopup="dialog" aria-label={t(lang, "menu")} title={t(lang, "menu")} shortcut="search">{@html icon("menu")}</button>
 </header>
 
