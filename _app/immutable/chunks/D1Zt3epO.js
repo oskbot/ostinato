@@ -1,0 +1,3 @@
+import{$ as e,H as t,W as n,Z as r,_t as i,w as a}from"./B7kVIEQk.js";import"./DoL8qiRb.js";var o={title:`Jam with the band`},s=n(`<band-intro>Yellow: chord. Blue: bass.</band-intro> <jam-band></jam-band> <p>The band counts you in. Start with just the bass note, then add the
+chord on beat one, the way you did with two hands. Miss one? The band
+doesn&#39;t stop, so neither do you.</p>`,1);function c(n){var o=s(),c=r(o),l=e(c,2);a(l,`chords`,`["Am","F","C","G"]`),a(l,`bpm`,`70`),i(2),t(n,o)}export{c as default,o as metadata};

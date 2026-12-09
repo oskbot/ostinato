@@ -1,0 +1,1 @@
+import{H as e,W as t,w as n}from"./B7kVIEQk.js";import"./DoL8qiRb.js";var r={title:`Your progress`,description:`What you've done, kept on this device.`},i=t(`<progress-view></progress-view>`);function a(t){var r=i();n(r,`data-total`,`24`),e(t,r)}export{a as default,r as metadata};

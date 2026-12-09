@@ -1,0 +1,1 @@
+import{H as e,W as t}from"./B7kVIEQk.js";import"./DoL8qiRb.js";var n={title:`Favourites`,description:`Sounds you kept: chords, scales, intervals and voicings, as you played them. Kept on this device.`,line:`Sounds you kept, newest first.`},r=t(`<favourites-list></favourites-list>`);function i(t){var n=r();e(t,n)}export{i as default,n as metadata};
