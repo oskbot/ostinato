@@ -23,7 +23,7 @@ export const duration = (ms) => {
 	const hms = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60];
 	return (hms[0] ? `${hms[0]}:${String(hms[1]).padStart(2, "0")}` : `${hms[1]}`) + `:${String(hms[2]).padStart(2, "0")}`;
 };
-const when = (iso, short) => {
+export const when = (iso, short) => {
 	const d = new Date(iso);
 	const today = short && d.toDateString() === new Date().toDateString();
 	return new Intl.DateTimeFormat(pageLang(), today ? { timeStyle: "short" } : { dateStyle: "medium", timeStyle: "short" }).format(d);

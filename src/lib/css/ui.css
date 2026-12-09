@@ -1012,7 +1012,7 @@ note-scratch [name="head"] {
 	display: flex;
 	flex-direction: column;
 }
-/* one row where the line and the two buttons fit (390 and up), two on the smallest phones */
+/* one row where the line and the three buttons fit (368px and up), two below */
 @media (min-width: 23rem) {
 	note-scratch:not(:defined) {
 		height: 48px;
@@ -1038,7 +1038,7 @@ note-scratch [name="head"] > [name="line"] {
 	gap: 0.75rem;
 	align-items: center;
 	height: 44px;
-	flex: none;
+	flex: 0 1 auto; /* in one row it gives way to the buttons (its name ellipsises) */
 	min-width: 0;
 	font-size: 0.9rem;
 }
@@ -1050,12 +1050,12 @@ note-scratch [name="what"] {
 	color: var(--color-text-info);
 	font-variant-numeric: tabular-nums;
 }
-note-scratch [name="what"] span:first-child {
+note-scratch [name="what"] > span:first-child {
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-note-scratch [name="what"] span:last-child {
+note-scratch [name="what"] > span:last-child {
 	flex: none;
 	white-space: pre;
 }
@@ -1109,7 +1109,7 @@ note-scratch [name="tools"] button {
 	white-space: nowrap;
 }
 /* before the first note only "New scratch" shows; the rest keeps its place */
-note-scratch[fresh] :is(a[name="all"], view-pick, [name="tools"] > button) {
+note-scratch[fresh] :is(a[name="all"], view-pick, scratch-loop, [name="tools"] > button) {
 	visibility: hidden;
 }
 /* Edit in Sketchpad (Play on a saved one): the pencil alone, the view button's size and look */
@@ -1122,7 +1122,7 @@ note-scratch [name="tools"] > button {
 		top: 52px;
 	}
 }
-note-scratch output {
+note-scratch > output {
 	position: absolute;
 	z-index: 1;
 	top: 96px;
@@ -1652,4 +1652,121 @@ view-pick > button {
 	color: inherit;
 	font: inherit;
 	cursor: pointer;
+}
+
+/* <scratch-loop>: home's ↻, the view button's size and look; lit while it loops; its popover like the view's */
+scratch-loop {
+	display: inline-flex;
+	flex: none;
+}
+scratch-loop > button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	background: var(--color-bg);
+	color: inherit;
+	cursor: pointer;
+}
+scratch-loop[playing] > button {
+	background: var(--color-hint, gold);
+	border-color: transparent;
+	color: #000;
+}
+scratch-loop > section[popover] {
+	position: fixed;
+	inset: var(--pick-top, 6rem) var(--pick-right, 0.4rem) auto auto;
+	margin: 0;
+	padding: 0.65rem;
+	width: min(18rem, calc(100vw - 0.8rem));
+	box-sizing: border-box;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	background: var(--color-surface);
+	color: var(--color-text);
+	box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25);
+}
+scratch-loop > section[popover]:popover-open {
+	display: grid;
+	gap: 0.4rem;
+}
+/* Start and End: a label, ‹, the time, › on one line each */
+scratch-loop [role="group"] {
+	display: grid;
+	grid-template-columns: 1fr 44px 4.6rem 44px;
+	align-items: center;
+	gap: 0.3rem;
+}
+scratch-loop [role="group"] > span {
+	font-size: 0.85rem;
+	color: var(--color-text-info);
+}
+scratch-loop output {
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+scratch-loop section button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 0.6rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-bg-2);
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+scratch-loop [role="group"] button {
+	padding: 0;
+}
+scratch-loop menu {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.3rem;
+	margin: 0.2rem 0 0;
+	padding: 0;
+}
+scratch-loop menu button[name="last"] {
+	grid-column: 1 / -1;
+}
+scratch-loop p[name="said"] {
+	margin: 0;
+	max-width: 18rem;
+	font-size: 0.85rem;
+	overflow-wrap: anywhere;
+}
+scratch-loop p[name="said"]:empty {
+	display: none;
+}
+
+/* one row on a phone: the word "Scratch" gives way to the buttons (still read out); the time stays */
+@media (min-width: 23rem) and (max-width: 30rem) {
+	note-scratch [name="head"] {
+		gap: 0.5rem;
+	}
+	note-scratch [name="head"] > [name="line"] {
+		gap: 0.5rem;
+	}
+	note-scratch [name="head"] > [name="tools"] {
+		gap: 2px;
+	}
+	note-scratch [name="what"] span[name="word"] {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
 }
