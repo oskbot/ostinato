@@ -34,6 +34,7 @@ For GitHub Pages under a sub path: `BASE_PATH=/ostinato npm run build`.
 - `src/lib/register.js`: defines every element; loaded once on the client.
 - `src/routes/`: the SvelteKit shell (menu, page loader). Kept thin. The library: `/library/chords/<kind>` (`major-seventh`, lowercase words) and `/library/chords/<chord>` (`Dbmaj7`, `Fsharpm7`, starting with a capital) share one route; `/library/notes/<note>`, `/library/scales/<id>?key=`, `/library/intervals/<id>`.
 - `static/`: files served as they are.
+- The installable app: `static/manifest.webmanifest` and `static/icons/` (made from `favicon.svg` by `node tools/icons.mjs`). `src/service-worker.js` keeps each build, whole, in a cache named by its version (the commit, as in `version.txt`): pages come from the network first and fall back to it, so the app opens offline after one visit and a new deploy shows on the next open. `static/pwa.js` keeps the screen on while something plays, fits the shell above the phone's keyboard (`html[data-keyboard]`, `--vv-h`; the dock folds away) and reloads an app left open in the background when a new version is live.
 
 ## When a concept is done
 

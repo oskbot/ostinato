@@ -2,12 +2,18 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 		<meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="ostinato" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/icons/apple-touch-icon.png" />
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+		<!-- the screen kept on while you play, the on-screen keyboard, a new deploy: the app around the page -->
+		<script src="%sveltekit.assets%/pwa.js" defer></script>
 		<script>
 			// the language and note names before anything draws (store/settings.js keeps them after,
 			// and the keys from before it until it is first built);
@@ -25,6 +31,9 @@
 			} catch (e) {}
 		</script>
 		<style>
+			/* the paper colour before any stylesheet, so opening or reloading the app never flashes white */
+			html { background: #f4f4f2; }
+			@media (prefers-color-scheme: dark) { html { background: #101012; } }
 			html[data-wait] body { visibility: hidden; }
 			/* what has no words to change shows at once: the bar and its icons, the dock, lessons and theory (lang="en"), symbols (translate="no") */
 			html[data-wait] :is(body > div > header, piano-app, [lang="en"], [translate="no"]) { visibility: visible; }
