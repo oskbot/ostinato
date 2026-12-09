@@ -1,0 +1,1 @@
+import{H as e,W as t}from"./DbV0yl__.js";import"./BQ3v0usz.js";var n={title:`Projects and scratches`,description:`Everything you played, saved on this device: a scratch each time you open the app, a project once you name it.`,line:`Saved on this device.`},r=t(`<recording-list></recording-list>`);function i(t){var n=r();e(t,n)}export{i as default,n as metadata};

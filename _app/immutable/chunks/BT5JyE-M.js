@@ -1,0 +1,5 @@
+import{H as e,Q as t,W as n,et as r,vt as i}from"./DbV0yl__.js";import"./BQ3v0usz.js";var a={title:`<band-intro>`,description:`A lesson step's intro line, folded to one row on a phone with a More to read the rest.`},o=n(`<p>Right before a step&#39;s <a href="../../docs/components/jam-band"><code>&lt;jam-band&gt;</code></a>, the intro sentence used to push the band
+far down a phone screen. This shows it as one line with a <strong>More</strong> button; the full text is always in
+the DOM, so a screen reader reads all of it whether or not it&#39;s open. Only the picture is clipped for
+sighted readers, and only when the line doesn&#39;t fit.</p> <pre><code class="language-html">&lt;band-intro&gt;Enough drills. Press play, the band counts you in. Yellow keys are the chord, blue is the bass.&lt;/band-intro&gt;</code></pre> <band-intro>Enough drills. Press play, the band counts you in. Yellow keys are the chord, blue is the bass.</band-intro> <p>Attribute <code>open</code> reflects whether the full text is showing (set by the button; no attribute to set
+yourself). No events out.</p>`,1);function s(n){var a=o();r(t(a),4),i(2),e(n,a)}export{s as default,a as metadata};

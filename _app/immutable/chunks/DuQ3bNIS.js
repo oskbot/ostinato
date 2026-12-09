@@ -1,3 +1,0 @@
-import{H as e,W as t,Z as n,_t as r,w as i}from"./B7kVIEQk.js";import"./DoL8qiRb.js";var a={title:`Count to four`,description:`Four beats make a bar; the first one is the strongest. Tap only the ones.`},o=t(`<beat-tap></beat-tap> <p>Listen: the first click of every four is higher. That&#39;s <strong>one</strong>, the
-downbeat, and four beats from one to the next make a <strong>bar</strong>.</p> <p>Count along out loud, &quot;<strong>one</strong>, two, three, four&quot;, and tap only on one.
-The quiet beats still count; you just keep them in your head.</p>`,1);function s(t){var a=o(),s=n(a);i(s,`bpm`,`80`),i(s,`bars`,`4`),i(s,`on`,`1`),r(4),e(t,a)}export{s as default,a as metadata};

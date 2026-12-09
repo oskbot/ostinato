@@ -1,1 +1,0 @@
-import{H as e,W as t,w as n}from"./B7kVIEQk.js";import"./DoL8qiRb.js";var r={title:`Learn piano by playing`,description:`Short steps, each ending in music.`,shell:`workspace`},i=t(`<note-scratch></note-scratch>`);function a(t){var r=i();n(r,`data-slot`,`tool`),n(r,`data-plays`,`always`),e(t,r)}export{a as default,r as metadata};

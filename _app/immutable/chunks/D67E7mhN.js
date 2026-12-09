@@ -1,0 +1,5 @@
+import{H as e,Q as t,W as n,et as r,vt as i,w as a}from"./DbV0yl__.js";import"./BQ3v0usz.js";var o={title:`Gypsy Woman: bass`,description:`Crystal Waters' organ riff, starting with one finger on the bass.`,line:!1},s=n(`<band-intro>Left hand: the lit key.</band-intro> <jam-band></jam-band> <p>Tap the notes to hear them, then press play. Only three: <strong>A</strong>, then <strong>B♭</strong> right next to it, then <strong>D</strong>. Play
+each one with the kick drum and hold it until the next. Listen to the
+organ while you do: the same chords sound different over each bass
+note.</p> <p>To hear the whole riff first, tap <strong>you play</strong> next to Bass under the
+band, and the band plays it too.</p>`,1);function c(n){var o=s(),c=t(o),l=r(c,2);a(l,`riff`,`gypsy-woman`),a(l,`bars`,`1 3`),a(l,`bpm`,`96`),a(l,`mute`,`bass`),i(4),e(n,o)}export{c as default,o as metadata};
