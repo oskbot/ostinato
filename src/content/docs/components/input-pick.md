@@ -1,13 +1,13 @@
 ---
-title: "<instrument-pick>"
+title: "<input-pick>"
 description: "Asks what you play on: the keys on the screen, a MIDI keyboard, or the computer keys. Opens the piano for you."
 ---
 
 ```html
-<instrument-pick></instrument-pick>
+<input-pick></input-pick>
 ```
 
-<instrument-pick></instrument-pick>
+<input-pick></input-pick>
 
 The first lesson asks this, once. Until you answer, the piano at the bottom stays closed, so the first thing a new person sees is a question, not a wall of keys.
 

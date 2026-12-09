@@ -186,22 +186,22 @@ quest-list > p[name="say"] {
 	white-space: nowrap;
 	margin: 0;
 }
-/* <instrument-pick>: big, calm choices, the screen first */
-instrument-pick { display: block; margin: 1.5rem 0; }
-instrument-pick > p[name="ask"] { font-size: 1.3rem; font-weight: 700; margin: 0 0 0.6rem; }
-instrument-pick > menu { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-instrument-pick button {
+/* <input-pick>: big, calm choices, the screen first */
+input-pick { display: block; margin: 1.5rem 0; }
+input-pick > p[name="ask"] { font-size: 1.3rem; font-weight: 700; margin: 0 0 0.6rem; }
+input-pick > menu { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+input-pick button {
 	display: flex; align-items: center; gap: 0.9rem; width: 100%; min-height: 4rem;
 	padding: 0.8rem 1rem; border: 2px solid transparent; border-radius: var(--radius);
 	background: var(--color-surface); color: inherit; font: inherit; text-align: left;
 	box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 }
-instrument-pick button svg { width: 1.8rem; height: 1.8rem; }
-instrument-pick button span { display: flex; flex-direction: column; }
-instrument-pick button small { color: var(--color-text-info); }
-instrument-pick button[aria-pressed="true"] { border-color: var(--color-text); }
-instrument-pick button[aria-pressed="true"] strong::after { content: " ✓"; }
-instrument-pick[picked] button[aria-pressed="false"] { opacity: 0.6; }
+input-pick button svg { width: 1.8rem; height: 1.8rem; }
+input-pick button span { display: flex; flex-direction: column; }
+input-pick button small { color: var(--color-text-info); }
+input-pick button[aria-pressed="true"] { border-color: var(--color-text); }
+input-pick button[aria-pressed="true"] strong::after { content: " ✓"; }
+input-pick[picked] button[aria-pressed="false"] { opacity: 0.6; }
 instrument-pick > p[name="said"]:empty { display: none; }
 /* <ai-chat>: a key form until there's a key, then a conversation */
 ai-chat { display: flex; flex-direction: column; gap: 0.6rem; }
@@ -575,13 +575,13 @@ body > div > header > button[name="search"] {
 	chord-view:not(:defined) { display: block; min-height: 311px; }
 	@media (min-width: 40rem) { chord-view:not(:defined) { min-height: 291px; } }
 	/* the instrument question: what to play on, two choices (the screen, a MIDI keyboard) */
-	instrument-pick:not(:defined) { min-height: 241px; }
+	input-pick:not(:defined) { min-height: 241px; }
 	/* on iPhone and iPad there is no MIDI; with a mouse and keyboard, computer keys too */
 	@supports (-webkit-touch-callout: none) {
-		instrument-pick:not(:defined) { min-height: calc(241px - 91px); }
+		input-pick:not(:defined) { min-height: calc(241px - 91px); }
 	}
 	@media (any-pointer: fine) and (any-hover: hover) {
-		instrument-pick:not(:defined) { min-height: calc(241px + 91px); }
+		input-pick:not(:defined) { min-height: calc(241px + 91px); }
 	}
 	/* the band and the ear quiz: their card, empty, at the least they take */
 	jam-band:not(:defined),
@@ -595,7 +595,7 @@ body > div > header > button[name="search"] {
 	jam-band:not(:defined) { min-height: 326px; }
 	ear-quiz:not(:defined) { min-height: 254px; }
 	@media (max-width: 359px) {
-		instrument-pick:not(:defined) { min-height: 291px; }
+		input-pick:not(:defined) { min-height: 291px; }
 		jam-band:not(:defined) { min-height: 366px; }
 		ear-quiz:not(:defined) { min-height: 331px; }
 	}

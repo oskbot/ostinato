@@ -11,7 +11,6 @@ import PianoAudio from "./components/piano-audio.js";
 import PianoMidi from "./components/piano-midi.js";
 import PianoVst from "./components/piano-vst.js";
 import PianoApp from "./components/piano-app.js";
-import MidiSequencer from "./components/midi-sequencer.js";
 import { soundRegistry, registerDefaultSounds } from "./sound-registry.js";
 
 const componentDefinitions = {
@@ -22,7 +21,6 @@ const componentDefinitions = {
 	"piano-midi": PianoMidi,
 	"piano-vst": PianoVst,
 	"piano-app": PianoApp,
-	"midi-sequencer": MidiSequencer,
 };
 
 defineComponents(componentDefinitions);
@@ -35,7 +33,6 @@ export {
 	PianoMidi,
 	PianoVst,
 	PianoApp,
-	MidiSequencer,
 	soundRegistry,
 	registerDefaultSounds,
 };

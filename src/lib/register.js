@@ -15,10 +15,9 @@ import ScaleView from "./ui/scale-view.js";
 import ScaleChords from "./ui/scale-chords.js";
 import LinkPreview from "./ui/link-preview.js";
 import EarQuiz from "./ui/ear-quiz.js";
-import CheckboxCount from "./ui/checkbox-count.js";
 import GmSounds from "./ui/gm-sounds.js";
 import KeyShortcuts from "./ui/key-shortcuts.js";
-import InstrumentPick from "./ui/instrument-pick.js";
+import InputPick from "./ui/input-pick.js";
 import AiChat from "./ui/ai-chat.js";
 import EntryCard from "./ui/entry-card.js";
 import SketchPad from "./ui/sketch-pad.js";
@@ -34,7 +33,6 @@ const elements = {
 	"quest-item": QuestItem,
 	"quest-practice": QuestPractice,
 	"jam-band": JamBand,
-	"checkbox-count": CheckboxCount,
 	"chord-view": ChordView,
 	"ear-quiz": EarQuiz,
 	"key-map": KeyMap,
@@ -48,7 +46,7 @@ const elements = {
 	"piano-roll": PianoRoll,
 	"note-view": NoteView,
 	"key-shortcuts": KeyShortcuts,
-	"instrument-pick": InstrumentPick,
+	"input-pick": InputPick,
 	"ai-chat": AiChat,
 	"entry-card": EntryCard,
 	"sketch-pad": SketchPad,
