@@ -33,6 +33,7 @@ Every part of ostinato is a custom HTML element: attributes in, DOM events out, 
 
 - [`<jam-band>`](/docs/components/jam-band): a band that loops your chords
 - [`<band-intro>`](/docs/components/band-intro): a step's intro, folded to one line on a phone
+- [`<beat-tap>`](/docs/components/beat-tap): tap along to a click or drums and see if you rush or drag
 - [Groovebox parts](/docs/components/groovebox): `<step-grid>`, `<piano-roll>`, `<note-view>`
 - [`<sketch-pad>`](/docs/components/sketch-pad): record a few bars, fix them, share them as a link ([clips and links](/docs/clips))
 - [`<note-fall>`](/docs/components/note-fall): notes as bars over the keys, rising as you play or falling onto them

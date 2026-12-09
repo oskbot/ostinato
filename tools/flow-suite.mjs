@@ -4,6 +4,8 @@
 //   layer    home: play a phrase, ↻ loop it, record a layer over it, hear both
 //   sketch   the Sketchpad: add a chord and two notes, play the clip
 //   band     the band in a lesson, 4 s
+//   shown    home: play a phrase, tap ↻: each pass lands in the scratch as app notes, falling view and staff alike
+// A flow that returns { error } fails the run (exit 1).
 // Each returns when its notes landed on the audio clock (ms from the first) and a few counts.
 // Usage: node tools/flow-suite.mjs <url>             print what each flow heard
 //        node tools/flow-suite.mjs <base-url> <url>  run both and compare: same onsets within
@@ -61,6 +63,21 @@ await sleep(3000);
 const both = await captureSchedule(3000);
 document.dispatchEvent(new CustomEvent("notes:stop"));
 return { loop: loop.length, loopPlusLayer: both.length, layers: document.querySelectorAll('scratch-loop [name="layers"] li, scratch-loop [name="layers"] button').length };`],
+	shown: ["/", `
+for (const m of [60, 64, 67, 72]) { await key(m, 200); await sleep(150); }
+await sleep(300);
+const b = document.querySelector('scratch-loop button[name="loop"]');
+if (!b || b.hidden) return { error: "no loop button" };
+tap('scratch-loop button[name="loop"]');
+const app = (el) => document.querySelector("note-scratch " + el).notes.filter((n) => n.source === "app").length;
+await sleep(1500);
+const first = app("note-fall");
+await sleep(2500);
+const later = app("note-fall"), staff = app("note-trail");
+document.dispatchEvent(new CustomEvent("notes:stop"));
+const r = { first, later, staff };
+if (!(first > 0 && later > first && staff === later)) r.error = "the loop's notes don't show in the scratch";
+return r;`],
 	sketch: ["/tools/sketchpad", `
 const sp = document.querySelector("sketch-pad");
 document.dispatchEvent(new CustomEvent("clip:add", { detail: { midi: [60, 64, 67] } }));
@@ -117,7 +134,7 @@ if (!a) {
 const first = run(a);
 if (!b) {
 	console.log(JSON.stringify(first, null, 1));
-	process.exit(0);
+	process.exit(Object.values(first).some((r) => r.error) ? 1 : 0);
 }
 const second = run(b);
 let bad = 0;
@@ -125,6 +142,6 @@ for (const [flow, r] of Object.entries(first))
 	for (const [k, u] of Object.entries(r)) {
 		const ok = same(u, second[flow]?.[k]);
 		bad += !ok;
-		console.log(`${ok ? "same" : "DIFF"} ${flow}.${k}: ${JSON.stringify(u).slice(0, 70)} | ${JSON.stringify(second[flow]?.[k]).slice(0, 70)}`);
+		console.log(`${ok ? "same" : "DIFF"} ${flow}.${k}: ${String(JSON.stringify(u)).slice(0, 70)} | ${String(JSON.stringify(second[flow]?.[k])).slice(0, 70)}`);
 	}
 process.exit(bad ? 1 : 0);

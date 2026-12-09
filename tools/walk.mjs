@@ -108,7 +108,7 @@ for (const w of sizes.split(",").map(Number)) {
 		const notes = [];
 		await go(path);
 		await shot(`${slug}-0`);
-		if (await ev(`return !!document.querySelector('#content quest-list, #content jam-band, #content ear-quiz') && document.querySelector('piano-app').hasAttribute('folded')`)) {
+		if (await ev(`return !!document.querySelector('#content quest-list, #content jam-band, #content beat-tap, #content ear-quiz') && document.querySelector('piano-app').hasAttribute('folded')`)) {
 			notes.push("keys folded");
 			await tap(`document.querySelector('piano-app [name=fold]')`);
 			await sleep(600);
@@ -212,6 +212,30 @@ for (const w of sizes.split(",").map(Number)) {
 			if (!r?.passed) notes.push(`band ${b + 1}: ${r?.full} of ${r?.bars} bars full, "${r?.said}"`);
 		}
 
+		// keep time: play, then touch the pad on each beat it marks, until it stops by itself
+		const taps = await ev(`return document.querySelectorAll('#content beat-tap').length`);
+		for (let b = 0; b < taps; b++) {
+			const bt = `document.querySelectorAll('#content beat-tap')[${b}]`;
+			await tap(`${bt}.querySelector('[name=play]')`);
+			const pad = await ev(`const r = ${bt}.querySelector('[name=pad]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]`);
+			// ms until the next beat it wants, as heard; null once it's done
+			const next = `const e = ${bt}; if (!e.playing) return null; const p = e.beatAt(performance.now()); let n = Math.max(0, Math.ceil(p - 0.2));
+				while (!e.targets.includes(((n % e.beats) + e.beats) % e.beats)) n++; return (n - p) * 60000 / e.bpm`;
+			for (let t0 = Date.now(), w; Date.now() - t0 < 60000 && (w = await ev(next)) != null; ) {
+				if (w > 60) { await sleep(w - 40); continue; }
+				await sleep(Math.max(0, w - 8));
+				await down([pad]);
+				await sleep(40);
+				await up();
+				await sleep(150);
+			}
+			await sleep(400);
+			await shot(`${slug}-tap${b}`);
+			const r = await ev(`const e = ${bt}; return { ...e.result, said: e.querySelector('beat-say')?.innerText }`);
+			if (!r?.passed) notes.push(`beat-tap ${b + 1}: ${r?.full} taps of ${r?.bars} bars, "${r?.said}"`);
+			else notes.push(`tap: ${r.verdict}`);
+		}
+
 		// ear quizzes: a perfect ear, reading what it plays
 		const quizzes = await ev(`return document.querySelectorAll('#content ear-quiz').length`);
 		for (let i = 0; i < quizzes; i++) {
@@ -228,7 +252,7 @@ for (const w of sizes.split(",").map(Number)) {
 		await sleep(400);
 		const done = await ev(`return !!JSON.parse(localStorage.getItem('ostinato:progress') || '{}').steps?.[${JSON.stringify(path.replace(/^\//, ""))}]?.doneAt`);
 		await shot(`${slug}-1`);
-		const bad = notes.some((n) => /stuck|nothing|no |bars full/.test(n));
+		const bad = notes.some((n) => /stuck|nothing|no |bars full|beat-tap/.test(n));
 		const ok = done && !bad;
 		if (!ok) failed++;
 		console.log(`${w} ${ok ? "ok  " : "FAIL"} ${path}${notes.length ? "  " + notes.join("; ") : ""}`);

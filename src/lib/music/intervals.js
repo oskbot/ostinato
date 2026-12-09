@@ -2,7 +2,7 @@
    white, counted from one to the next). Every chord and scale is made of them.
    Pure data; the pages, cards and previews are built from it. */
 import { NAMES } from "./chords.js";
-import { pcOf } from "./scales.js";
+import { pcOf, LETTERS, spellAs } from "./scales.js";
 
 export const INTERVALS = [
 	{ id: "minor-2nd", semis: 1, name: "Minor 2nd", short: "♭2", mood: "tense, rubbing", about: "The very next key. Played together the two notes rub; one after the other they creep, like the shark music in Jaws.", song: "Jaws theme" },
@@ -21,12 +21,27 @@ export const INTERVALS = [
 export const intervalById = (id) => INTERVALS.find((i) => i.id === id);
 export const intervalBySemis = (n) => INTERVALS.find((i) => i.semis === n);
 
+// how many letters above the root an interval's top note takes: a 3rd is always two letters up
+// (B major 3rd is D♯, not E♭). Octave repeats the root's letter; the tritone has no single answer
+// (augmented 4th or diminished 5th), so it's spelled both ways and the simpler one kept.
+const LETTER_STEPS = { "minor-2nd": 1, "major-2nd": 1, "minor-3rd": 2, "major-3rd": 2, "perfect-4th": 3, "perfect-5th": 4, "minor-6th": 5, "major-6th": 5, "minor-7th": 6, "major-7th": 6, octave: 0 };
+const accCount = (name) => (/##|bb/.test(name) ? 2 : /#|b/.test(name) ? 1 : 0);
+const letterSpelling = (iv, root, pc) => {
+	const letterIdx = LETTERS.indexOf(root[0]);
+	if (iv.id !== "tritone") return spellAs(LETTERS[(letterIdx + LETTER_STEPS[iv.id]) % 7], pc);
+	// augmented 4th vs diminished 5th: whichever needs fewer sharps/flats; ties go to the 5th
+	const fourth = spellAs(LETTERS[(letterIdx + 3) % 7], pc);
+	const fifth = spellAs(LETTERS[(letterIdx + 4) % 7], pc);
+	if (!fourth || !fifth) return fourth || fifth;
+	return accCount(fourth) < accCount(fifth) ? fourth : fifth;
+};
+
 /* the two notes, from a root: names and midi (root at middle C by default) */
 const FLATS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 export const intervalNotes = (iv, root = "C", from = 60) => {
 	const r = pcOf(root);
 	const pc = (r + iv.semis) % 12;
-	// flat names read the way the interval is called (minor 3rd from C is E♭); sharps for the quests
-	const top = iv.semis === 6 ? NAMES[pc] : FLATS[pc];
+	// the letter two (a third), four (a fifth) … steps up from the root, with its own accidental
+	const top = letterSpelling(iv, root, pc) || (/b/.test(root) ? FLATS[pc] : NAMES[pc]);
 	return { names: [root, top], sharps: [NAMES[r], NAMES[pc]], midi: [from + r, from + r + iv.semis] };
 };

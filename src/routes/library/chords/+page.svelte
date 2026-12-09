@@ -2,13 +2,15 @@
 	import Shell from "#lib/Shell.svelte";
 	import { resolve } from "$app/paths";
 	import { chordsOfKind } from "#lib/music/library.js";
-	import { KINDS } from "#lib/music/kinds.js";
-	import { pretty } from "#lib/music/chords.js";
+	import { KINDS, rootFor, symbolOf } from "#lib/music/kinds.js";
 	import { subscribe } from "#lib/store/found.js";
 	import { ui, named } from "#lib/i18n/index.js";
+	import KeyPicker from "#lib/KeyPicker.svelte";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));
-	const sign = (k) => (k.symbol ? pretty("C" + k.symbol).slice(1).replace("b5", "♭5") : "");
+	// each kind named and opened in the picked key
+	let root = $state("C");
+	const keyed = (k) => resolve(`/library/chords/${k.id}`) + (root === "C" ? "" : `?key=${encodeURIComponent(rootFor(k, root))}`);
 </script>
 
 <svelte:head>
@@ -19,14 +21,16 @@
 
 <Shell shell="index" label={ui("nav_library")} title={ui("nav_chords")} line={ui("chords_intro")}>
 
+<KeyPicker bind:root />
+
 {#each KINDS as k}
 	{@const all = chordsOfKind(k.id)}
 	<section>
-		<h2 lang="en"><a href={resolve(`/library/chords/${k.id}`)}>{k.name} <b>{sign(k)}</b></a></h2>
+		<h2 lang="en"><a href={keyed(k)}>{k.name} <b translate="no">{named(symbolOf(k, root))}</b></a></h2>
 		<p><span lang="en">{k.mood}</span> · {all.filter((c) => mine[`chord:${c.slug}`]).length}/12</p>
 		<ul>
 			{#each all as c}
-				<li><a href={resolve(`/library/chords/${c.slug}`)} data-found={mine[`chord:${c.slug}`] ? "" : undefined}>{named(c.symbol)}</a></li>
+				<li><a href={resolve(`/library/chords/${c.slug}`)} aria-current={c.root === rootFor(k, root) ? "true" : undefined} data-found={mine[`chord:${c.slug}`] ? "" : undefined}>{named(c.symbol)}</a></li>
 			{/each}
 		</ul>
 	</section>
@@ -78,5 +82,8 @@
 		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 		color: inherit;
+	}
+	ul a[aria-current] {
+		outline: 2px solid var(--color-accent);
 	}
 </style>

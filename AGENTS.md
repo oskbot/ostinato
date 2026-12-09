@@ -21,11 +21,15 @@ Never edit the main checkout (`/home/osk/piano/sctlib-piano`, branch `jamal-chor
 
 `node tools/deploy.mjs <topic>`: it waits its turn, merges your branch into `jamal-chords`, tests, builds, pushes, deploys and waits until the site serves it. If the merge conflicts it stops: merge `jamal-chords` into your branch, fix (a conflict in `src/lib/i18n/*.json`: `node tools/i18n-sort.mjs` keeps both sides), run it again. Then check your change on https://oskbot.github.io/ostinato/.
 
+Your lead's go (Jamal's) is Oskar's approval to land with deploy.mjs to oskbot; origin and sctlib stay push-disabled.
+
 ## Gotchas
 
 - Edit files with the edit tool, not sed or scripts. There's no python here.
 - A file over 40KB: edit it with exact replacements only, never read-and-rewrite (the read tool truncates past 50KB, and a rewrite from a truncated read silently cuts the file; `tests/parse.js` catches that, but don't rely on it).
 - `tools/flow.mjs` (with `FLOW=1 node tools/check.mjs`): tap/playNotes/captureSchedule/compare/readRecording for a check.mjs body that plays real notes and checks when they actually sounded.
+- Anything that records or plays: test with flow.mjs tap, not synthetic events.
+- Run tools from the main checkout; a fix to a tool goes in its own small branch and lands right away.
 - `node tools/flow-suite.mjs https://oskbot.github.io/ostinato <your preview url>`: playing, the loop, a layer, the Sketchpad and the band, live against yours, note onsets compared; for a change that must not change how anything plays.
 - Octave labels in quests run one higher than standard: MIDI 60 is `C5`.
 - Plain letter keys play the piano everywhere but text fields, so shortcuts need a modifier. Accesskeys don't fire over CDP: say so and ask a person to press them.

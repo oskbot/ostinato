@@ -1,12 +1,12 @@
 ---
 title: "<progress-view>"
-description: "Steps done, a Start over, and what you've found, by day."
+description: "What you've found, and the clears, right after the lesson list."
 ---
 
-[Your progress](/progress): a meter and "N of M steps done", a Start over at the bottom (a native dialog says what it clears, lesson progress, your last step and what you've found, and what stays, scratches, projects, favourites and settings; after it, an Undo toast lasts the visit), its two sections each with their own small clear too (lessons, found), and [what you've found](/docs/data) (every chord, interval and scale you've played), by day, newest first.
+[Your progress](/progress) is the same [`<lesson-list>`](/docs/components/lesson-list) `/ex` has (done marks, counts, no separate meter), then `<progress-view>`: [what you've found](/docs/data) (every chord, interval and scale you've played, by day, newest first, one [`<entry-card>`](/docs/components/entry-card) each, the [`<favourites-list>`](/docs/components/favourites-list) look), and the clears. A small trash icon shows under the lessons once any are done ("Clear lessons") and under found once there's any ("Clear found"); "Start over" at the bottom clears both. Each acts at once, with an inline "Cleared · Undo" for the visit, the same wording and six seconds as a scratch going to trash on [Projects and scratches](/recordings): no confirm dialog.
 
 ```html
-<progress-view data-total="14"></progress-view>
+<progress-view></progress-view>
 ```
 
-`data-total` is the number of lesson steps there are, baked in at build time (`tools/gen-lesson-list.mjs` writes it, kept in step with [`<lesson-list>`](/docs/components/lesson-list)'s), so the first line shows at once; the done count and what you've found come from reading [your progress and finds](/docs/data), kept on this device. No events.
+No attributes or events: it reads [your progress and finds](/docs/data), kept on this device.

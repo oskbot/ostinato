@@ -4,8 +4,12 @@
 	import { INTERVALS, intervalNotes } from "#lib/music/intervals.js";
 	import { subscribe } from "#lib/store/found.js";
 	import { ui, named } from "#lib/i18n/index.js";
+	import KeyPicker from "#lib/KeyPicker.svelte";
 	let mine = $state({});
 	$effect(() => subscribe((s) => (mine = s)));
+	// every interval from the picked root, so none belongs to C
+	let root = $state("C");
+	const keyed = (iv) => resolve(`/library/intervals/${iv.id}`) + (root === "C" ? "" : `?key=${encodeURIComponent(root)}`);
 </script>
 
 <svelte:head>
@@ -16,15 +20,21 @@
 
 <Shell shell="index" label={ui("nav_library")} title={ui("nav_intervals")} line={ui("intervals_intro")}>
 
+<KeyPicker bind:root />
+
+<!-- keyed, so each card's buttons say the new root too -->
+{#key root}
 <ul class="grid">
 	{#each INTERVALS as iv}
+		{@const n = intervalNotes(iv, root)}
 		<li>
-			<entry-card notes={intervalNotes(iv).midi.join(" ")} gap="500" label={iv.name}><a href={resolve(`/library/intervals/${iv.id}`)} data-found={mine[`interval:${iv.id}`] ? "" : undefined}
-				><strong>{iv.short}</strong><span lang="en">{iv.name}</span><small>{intervalNotes(iv).names.map((n) => named(n)).join(" → ")} · {iv.semis}</small></a
+			<entry-card notes={n.midi.join(" ")} gap="500" label="{named(root)} {iv.name.toLowerCase()}"><a href={keyed(iv)} data-found={mine[`interval:${iv.id}`] ? "" : undefined}
+				><strong>{iv.short}</strong><span lang="en">{iv.name}</span><small>{n.names.map((x) => named(x)).join(" → ")} · {iv.semis}</small></a
 			></entry-card>
 		</li>
 	{/each}
 </ul>
+{/key}
 
 </Shell>
 

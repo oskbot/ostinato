@@ -221,6 +221,7 @@ details[name="more"] > menu button {
 	display: flex;
 	align-items: center;
 	gap: 0.6rem;
+	box-sizing: border-box;
 	width: 100%;
 	min-height: 2.75rem;
 	padding: 0 0.7rem;
@@ -510,11 +511,15 @@ body > div > header li {
 	align-items: center;
 	min-width: 0;
 }
+body > div > header li:not(:last-child) {
+	flex: none; /* the places before keep their words; the last one gives way */
+}
 body > div > header li:last-child {
 	flex: 0 1 auto;
 }
 body > div > header li::before {
 	content: "/";
+	flex: none; /* the slash stays when the place names give way */
 	margin: 0 0.4rem;
 	opacity: 0.6;
 }
@@ -539,9 +544,82 @@ body > div > header > button[name="menu"] {
 	background: var(--color-bg-2);
 	color: inherit;
 }
-/* a phone: the word goes, the mark stays */
+/* two slots before the menu, there on every page so nothing moves: the loop (home's ↻, moved in by
+   <note-scratch>; else a stop while anything loops) and Project (this take, once it has a note of yours) */
+body > div > header > :is([name="loop"], [name="project"]) {
+	flex: none;
+	display: flex;
+	min-width: 2.75rem;
+	height: 2.75rem;
+}
+body > div > header > [name="loop"] {
+	margin-left: auto;
+}
+body > div > header > [name="loop"]:has(scratch-loop) > button[name="stop"],
+body > div > header > [name="loop"] > button[name="stop"][hidden] {
+	display: none;
+}
+body > div > header scratch-loop:not([ready]) {
+	visibility: hidden;
+}
+body > div > header > [name="loop"] > button[name="stop"],
+body > div > header > [name="project"] > a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	box-sizing: border-box;
+	min-width: 2.75rem;
+	height: 2.75rem;
+	padding: 0 0.6rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	background: var(--color-bg);
+	color: inherit;
+	font-weight: 600;
+	font-size: 0.9rem;
+	text-decoration: none;
+	animation: slot-in 0.2s ease-out;
+}
+body > div > header > [name="loop"] > button[name="stop"] {
+	padding: 0;
+	background: var(--color-hint, gold);
+	border-color: transparent;
+	color: #000;
+}
+/* before your first note it keeps its place, unseen */
+body > div > header > [name="project"] > a:not([href]) {
+	visibility: hidden;
+	animation: none;
+}
+body > div > header scratch-loop > button {
+	width: 2.75rem;
+	height: 2.75rem;
+}
+body > div > header > [name="project"] > a[aria-current] {
+	border-color: var(--color-accent);
+	box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+@keyframes slot-in {
+	from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	body > div > header > :is([name="loop"], [name="project"]) > * { animation: none; }
+}
+body > div > header > button[name="menu"] {
+	margin-left: 0;
+}
+/* the bar's own stop gives way to the top bar's loop slot */
+body:has(> div > header > [name="loop"]) piano-app menu > button[name="loop"] {
+	display: none;
+}
+/* a phone: the word goes, the mark stays; Project is its icon alone */
 @media (max-width: 30rem) {
 	body > div > header > a span { display: none; }
+}
+@media (max-width: 24rem) {
+	body > div > header > [name="project"] > a { padding: 0; }
+	body > div > header > [name="project"] > a > span { display: none; }
 }
 /* a small phone: only the nearest place, so it can be read */
 @media (max-width: 24rem) {
@@ -1107,6 +1185,29 @@ note-scratch [name="tools"] view-pick > button {
 note-scratch[fresh] :is(a[name="all"], view-pick, scratch-loop, [name="tools"] > button) {
 	visibility: hidden;
 }
+/* home: the canvas whole; "Play any key" over its top left until your first note, the view in its top right
+   corner. The take's line, All and the pencil gave way to the top bar (Project), ↻ to its loop slot.
+   A saved take (?r=, reflects saved) keeps its row: its name, All, Play. */
+note-scratch:not([saved]) > [name="head"] {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	left: 0;
+	right: 0;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	pointer-events: none;
+}
+note-scratch:not([saved]) > [name="head"] > * {
+	pointer-events: auto;
+}
+note-scratch:not([saved]):not([fresh]) > [name="head"] > [name="line"] {
+	visibility: hidden;
+}
+note-scratch:not([saved]) :is(a[name="all"], [name="tools"] > button[name="edit"]) {
+	display: none;
+}
 /* Edit in Sketchpad (Play on a saved one): the pencil alone, the view button's size and look */
 note-scratch [name="tools"] > button {
 	width: 44px;
@@ -1318,16 +1419,19 @@ html[lang="fr"] favourites-list:not(:defined)::after {
 	content: "Rien de gardé pour l'instant.";
 }
 /* <favourites-list>: a grid of kept sounds, ▶ and ⋯ from <entry-card>, ✕ to drop it */
-favourites-list ul {
+favourites-list ul,
+progress-view [name="found"] ul {
 	display: grid;
 	gap: 0.8rem;
 	padding: 0;
 	list-style: none;
 }
-favourites-list > ul > li {
+favourites-list > ul > li,
+progress-view [name="found"] > ul > li {
 	position: relative;
 }
-favourites-list li :is(a, div) {
+favourites-list li :is(a, div),
+progress-view [name="found"] li :is(a, div) {
 	display: flex;
 	flex-direction: column;
 	gap: 0.15rem;
@@ -1335,14 +1439,17 @@ favourites-list li :is(a, div) {
 	color: inherit;
 	text-decoration: none;
 }
-favourites-list strong {
+favourites-list strong,
+progress-view [name="found"] strong {
 	font-size: 1.5rem;
 }
-favourites-list li :is(a, div) > small {
+favourites-list li :is(a, div) > small,
+progress-view [name="found"] li :is(a, div) > small {
 	color: var(--color-text-info);
 }
-favourites-list key-map {
-	margin: 0.6rem -2.4rem 0 0;
+favourites-list key-map,
+progress-view [name="found"] entry-card {
+	margin: 0.6rem 0 0;
 }
 favourites-list button[name="remove"] {
 	position: absolute;
@@ -1365,124 +1472,72 @@ favourites-list button[name="remove"]:focus-visible {
 	color: var(--color-text);
 }
 
-/* before its JS runs: a fresh visitor's text (0 done; nothing found yet),
-   per html[lang]; the real <meter> and heading land with no shift once it does */
+/* before its JS runs: a fresh visitor's text (nothing found yet), per
+   html[lang]; the heading lands with no shift once the real list does.
+   The lessons above it are <lesson-list>, already real markup: no flash there. */
 progress-view:not(:defined) {
 	display: block;
-	min-height: 6.4rem;
-}
-progress-view:not(:defined)::before {
-	content: "0 of " attr(data-total) " steps done, kept on this device.";
-	display: block;
-	margin-bottom: 1.4rem;
+	min-height: 3.4rem;
 }
 progress-view:not(:defined)::after {
 	content: "What you found\A Nothing yet. Hold a chord or two notes on the keys, anywhere in the app, and it shows up here.";
 	white-space: pre-line;
 	display: block;
 }
-html[lang="de"] progress-view:not(:defined)::before {
-	content: "0 von " attr(data-total) " Schritten geschafft, auf diesem Gerät gespeichert.";
-}
 html[lang="de"] progress-view:not(:defined)::after {
 	content: "Was du gefunden hast\A Noch nichts. Halte einen Akkord oder zwei Töne auf den Tasten, irgendwo in der App, und er erscheint hier.";
-}
-html[lang="fr"] progress-view:not(:defined)::before {
-	content: "0 étapes sur " attr(data-total) " faites, gardées sur cet appareil.";
 }
 html[lang="fr"] progress-view:not(:defined)::after {
 	content: "Ce que tu as trouvé\A Rien encore. Tiens un accord ou deux notes sur les touches, n'importe où dans l'app, et il apparaît ici.";
 }
-/* <progress-view>: the meter, "start over", and what you've found by day */
-progress-view meter {
-	width: 100%;
-	display: block;
-	margin-bottom: 0.3rem;
-}
-progress-view [name="over"] {
-	margin-top: 3rem;
-}
-progress-view [name="over"] button {
-	min-height: 2.75rem;
-	padding: 0 1rem;
-	border: 0;
-	border-radius: var(--radius);
-	background: var(--color-bg-2);
-	color: inherit;
-	font: inherit;
-	font-weight: 600;
-}
+/* <progress-view>, right after /progress's <lesson-list>: what you've found
+   (an <entry-card> row each, the favourites-list look: see below) and the
+   clears — a small trash icon under what it clears, shown only once
+   there's something to, Start over at the bottom for both. Immediate, with
+   an inline "Cleared · Undo" (the scratches' trash wording and timing). */
 progress-view h3 {
 	margin: 1.4rem 0 0.3rem;
 	font-size: 1rem;
 	color: var(--color-text-info);
 }
-progress-view ul {
-	margin: 0;
-	padding: 0;
-	list-style: none;
+progress-view [name="clear-lessons-wrap"],
+progress-view [name="clear-found-wrap"] {
+	margin: 0.6rem 0;
 }
-progress-view li {
-	display: flex;
-	align-items: baseline;
-	gap: 0.5rem;
-}
-progress-view a {
-	display: inline-flex;
-	align-items: center;
-	min-height: 2.75rem;
-	font-weight: 600;
-}
-progress-view small {
-	color: var(--color-text-info);
+progress-view [name="over"] {
+	margin-top: 2rem;
 }
 progress-view [name="clear-lessons"],
-progress-view [name="clear-found"] {
-	min-height: 2.75rem;
-	padding: 0 0.6rem;
-	border: 0;
-	background: none;
-	color: var(--color-text-info);
-	font: inherit;
-	text-decoration: underline;
-}
-progress-view dialog[name="confirm"] footer {
-	display: flex;
-	justify-content: flex-end;
-	gap: 0.6rem;
-}
-progress-view dialog[name="confirm"] footer button {
-	min-height: 2.75rem;
-	padding: 0 1rem;
-	border: 0;
-	border-radius: var(--radius);
-	background: var(--color-bg-2);
-	color: inherit;
-	font: inherit;
-	font-weight: 600;
-}
-progress-view dialog[name="confirm"] footer [name="go"] {
-	background: var(--color-accent, var(--color-bg-2));
-	color: var(--color-on-accent, white);
-}
-progress-view [name="toast"] {
-	position: sticky;
-	bottom: 0.6rem;
-	z-index: 1;
-	display: flex;
+progress-view [name="clear-found"],
+progress-view [name="start-over"] {
+	display: inline-flex;
 	align-items: center;
-	gap: 0.6rem;
-	margin-top: 1rem;
-	padding: 0.6rem 1rem;
-	border-radius: var(--radius);
-	background: var(--color-bg-2);
-}
-progress-view [name="toast"] button {
+	gap: 0.4rem;
 	min-height: 2.75rem;
 	padding: 0 0.8rem;
 	border: 0;
 	border-radius: var(--radius);
-	background: var(--color-surface);
+	background: none;
+	color: var(--color-text-info);
+	font: inherit;
+}
+progress-view [name="start-over"] {
+	background: var(--color-bg-2);
+	color: inherit;
+	font-weight: 600;
+}
+progress-view [name="said"]:not(:empty) {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-top: 0.6rem;
+}
+progress-view [name="said"] button {
+	min-height: 2.75rem;
+	padding: 0 0.8rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--color-bg-2);
 	color: inherit;
 	font: inherit;
 	font-weight: 600;

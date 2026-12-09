@@ -36,7 +36,7 @@ const LABELS = { names: "names", midi: "midi" };
 
 export default class NoteScratch extends HTMLElement {
 	connectedCallback() {
-		if (this.$fall) return;
+		if (this.$fall) return void this.placeLoop();
 		const lang = pageLang();
 		this.innerHTML = `
 			<div name="head"><div name="line" lang="${lang}" data-ui>
@@ -81,7 +81,8 @@ export default class NoteScratch extends HTMLElement {
 		this.showView();
 
 		const id = new URLSearchParams(location.search).get("r");
-		if (id) return this.openSaved(id);
+		if (id) return (this.setAttribute("saved", ""), this.openSaved(id));
+		this.placeLoop();
 		// the pencil opens this scratch in the Sketchpad: its loop and layers as tracks, edits saved back into it
 		this.$edit.addEventListener("click", () => current() && goto(resolve("/tools/sketchpad") + "?r=" + encodeURIComponent(current().id)));
 		this._unsubs = [
@@ -106,7 +107,16 @@ export default class NoteScratch extends HTMLElement {
 			}),
 		];
 	}
+	/* ↻ lives in the top bar's loop slot while this is on the page (beside its tools where there's no such bar) */
+	placeLoop() {
+		if (this.hasAttribute("saved")) return;
+		this.$loop ||= this.querySelector("scratch-loop") || document.createElement("scratch-loop");
+		const slot = document.querySelector('body > div > header [name="loop"]');
+		if (slot) slot.prepend(this.$loop);
+		else this.querySelector('[name="tools"]').append(this.$loop);
+	}
 	disconnectedCallback() {
+		this.$loop?.remove();
 		this._unsubs?.forEach((u) => u());
 		this._unsubs = null;
 		document.removeEventListener("notation:change", this._onNotation);
@@ -147,8 +157,8 @@ export default class NoteScratch extends HTMLElement {
 	/* the notes both views draw, on one clock: live (origin) or a replay's playhead (time) */
 	showNotes(notes, { origin, time } = {}) {
 		this.$fall.notes = notes;
-		// the notation views write your own notes; the app's sounds show in the falling view
-		this.$trail.notes = notes.filter(isOwn);
+		// every view shows the app's sounds too (a loop's passes): hollow beside yours
+		this.$trail.notes = notes;
 		if (origin != null) this.$fall.origin = this.$trail.origin = origin;
 		if (time != null) this.$fall.time = this.$trail.time = time;
 	}
