@@ -22,7 +22,7 @@ author: "sctlib"
 	<li><a href="/ex/practice/004-triad-shape">One shape, many chords</a></li>
 	<li><a href="/ex/practice/005-four-chord-loop">The four chord loop</a></li>
 	<li><a href="/ex/practice/006-the-pull-home">The pull home (A minor, G, F, E)</a></li>
-	<li><a href="/ex/practice/007-jam-with-the-band">Jam — Am F C G with the band</a></li>
+	<li><a href="/ex/practice/007-jam-with-the-band">Jam with the band</a></li>
 	<li><a href="/ex/practice/008-e-minor">E minor, the grunge chord</a></li>
 </ol>
 </section>
@@ -40,7 +40,7 @@ author: "sctlib"
 <ol>
 	<li><a href="/ex/sevenths/001-seventh-chords">Add a fourth note</a></li>
 	<li><a href="/ex/sevenths/002-two-five-one">The ii–V–I</a></li>
-	<li><a href="/ex/sevenths/003-swing-the-two-five-one">Jam — ii–V–I with a swing band</a></li>
+	<li><a href="/ex/sevenths/003-swing-the-two-five-one">Swing with the band</a></li>
 </ol>
 </section>
 <section data-soon>

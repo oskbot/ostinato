@@ -1,5 +1,5 @@
 ---
-title: "Gypsy Woman: the bass"
+title: "Gypsy Woman: bass"
 description: "Crystal Waters' organ riff, starting with one finger on the bass."
 line: false
 ---

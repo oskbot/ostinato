@@ -1,5 +1,5 @@
 ---
-title: "Jam — ii–V–I with a swing band"
+title: "Swing with the band"
 ---
 
 <band-intro>Now the band swings: a ride cymbal, and a bass that walks from chord to chord. A bar of Dm7, a bar of G7, two bars of Cmaj7, round and round. Find your place and lean in.</band-intro>

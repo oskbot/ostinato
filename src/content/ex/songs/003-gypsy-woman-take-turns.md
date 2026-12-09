@@ -1,5 +1,5 @@
 ---
-title: "Gypsy Woman: both hands"
+title: "Gypsy Woman: hands"
 description: "Bass, organ, bass, organ: the hands take turns."
 line: false
 ---

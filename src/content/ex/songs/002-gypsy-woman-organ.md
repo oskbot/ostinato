@@ -1,5 +1,5 @@
 ---
-title: "Gypsy Woman: the organ shapes"
+title: "Gypsy Woman: organ"
 description: "Four right-hand shapes, in the order the riff plays them, then the band."
 line: false
 ---
