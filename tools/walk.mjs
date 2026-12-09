@@ -2,14 +2,44 @@
 // browser per size (progress carries, as for a person). It follows the lit keys with real CDP
 // touches (several fingers for a chord), uses ‹ › when lit keys are off screen, drags a gated
 // slider, plays along with each band for a round, and answers ear quizzes by what they play.
-//   node tools/walk.mjs <url> [320,390] [only-steps-matching] [shots-dir]
+//   node tools/walk.mjs <url> [320,390] [only-steps-matching | changed] [shots-dir]
+// changed: only the stages your branch touched since jamal-chords (committed or not): a lesson
+//   file, an element its lessons use (src/lib/ui/<tag>.js), or everything for the keys, dock,
+//   audio, music and routes. It says which and why; nothing touched, nothing walked.
+// Each stage at each size is its own browser, JOBS=8 at a time (2 off your preview), progress
+// carrying within a stage: both sizes in about 2 minutes on a preview.
 // One line per step and size: ok, skip (studio tools, not walked), or what got stuck.
 // Exits 1 if any walked step isn't done.
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import { chrome } from "./chrome.mjs";
 
 const [given, sizes = "320,390", only = "", shots = ""] = process.argv.slice(2);
 const base = given.replace("//localhost", "//127.0.0.1").replace(/\/$/, "");
+const t0 = Date.now();
+// the checkout you're in, even when its own tools/ are older (as sweep.mjs)
+const repo = (() => { try { return execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim() + "/"; } catch { return new URL("..", import.meta.url).pathname; } })();
+const touched = () => {
+	const git = (...a) => execFileSync("git", a, { cwd: repo, encoding: "utf8" }).trim();
+	const files = git("diff", "--name-only", git("merge-base", "jamal-chords", "HEAD")).split("\n").concat(git("ls-files", "--others", "--exclude-standard").split("\n")).filter(Boolean);
+	const stages = fs.readdirSync(repo + "src/content/ex", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+	const text = Object.fromEntries(stages.map((s) => [s, fs.globSync("**/*", { cwd: `${repo}src/content/ex/${s}` }).map((f) => { try { return fs.readFileSync(`${repo}src/content/ex/${s}/${f}`, "utf8"); } catch { return ""; } }).join("\n")]));
+	const why = new Map();
+	const add = (s, f) => why.has(s) || why.set(s, f);
+	for (const f of files) {
+		let m;
+		if ((m = f.match(/^src\/content\/ex\/([^/]+)\//)) && stages.includes(m[1])) add(m[1], f);
+		else if (/^src\/(lib\/(piano|audio|music|band)\/|routes\/|lib\/(Shell\.svelte|register\.js|stages\.js|content\.js|store\/progress\.js|css\/piano-))/.test(f)) stages.forEach((s) => add(s, f));
+		else if ((m = f.match(/^src\/lib\/ui\/([a-z-]+)\.js$/))) {
+			// an element, or a part of one (jam-band-chords is jam-band's)
+			for (let tag = m[1]; tag.includes("-"); tag = tag.replace(/-[^-]+$/, "")) {
+				const used = stages.filter((s) => text[s].includes("<" + tag));
+				if (used.length) { used.forEach((s) => add(s, f)); break; }
+			}
+		}
+	}
+	return why;
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HEIGHT = { 320: 640, 390: 844 };
 // lit keys and whether a finger can reach them: [midi, x, y, on screen]
@@ -18,8 +48,33 @@ const LIT = (sel) => `[...document.querySelectorAll('piano-app ${sel}')].map((n)
 	return [+n.getAttribute('midi'), r.x + r.width / 2, r.y + r.height * (black ? 0.6 : 0.85), r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight];
 })`;
 let failed = 0;
+const counts = { ok: 0, skip: 0, FAIL: 0 };
 
-for (const w of sizes.split(",").map(Number)) {
+// the steps, in order, as /ex lists them
+const html = await fetch(base + "/ex").then((r) => r.text(), (e) => (console.error(`nothing answers at ${base}: is the preview running? (${e.cause?.code || e.message})`), process.exit(2)));
+const all = [...new Set([...(html.match(/<lesson-list[\s\S]*?<\/lesson-list>/)?.[0] || "").matchAll(/href="[^"]*?(\/ex\/[^"#?]+)"/g)].map((m) => m[1]))];
+let steps = all.filter((p) => only === "changed" || p.includes(only));
+if (only === "changed") {
+	const why = touched();
+	steps = steps.filter((p) => why.has(p.split("/")[2]));
+	if (!why.size) (console.log("changed: no /ex stage touched, nothing to walk"), process.exit(0));
+	console.log("changed: " + [...why].map(([s, f]) => `${s} (${f})`).join(", "));
+}
+// one job per stage and size, longest stages first
+const jobs = sizes.split(",").map(Number).flatMap((w) => Object.values(Object.groupBy(steps, (p) => p.split("/")[2])).map((s) => [w, s])).sort((a, b) => b[1].length - a[1].length);
+// GitHub Pages answers 429 to eight browsers at once: two for a site that isn't your preview
+const JOBS = +process.env.JOBS || (/\/\/(127\.0\.0\.1|localhost)[:/]/.test(base + "/") ? 8 : 2);
+await Promise.all(Array.from({ length: Math.min(JOBS, jobs.length) }, async () => {
+	for (let j; (j = jobs.shift()); ) {
+		const lines = await walk(...j);
+		console.log(lines.join("\n"));
+	}
+}));
+console.log(`walk: ${counts.ok} ok, ${counts.skip} skip, ${counts.FAIL} FAIL in ${Math.round((Date.now() - t0) / 1000)} s`);
+process.exit(failed ? 1 : 0);
+
+async function walk(w, steps) {
+	const out = [];
 	const h = HEIGHT[w] || Math.round(w * 2);
 	const browser = await chrome(["--autoplay-policy=no-user-gesture-required", `--window-size=${w},${h}`]);
 	const { send } = await browser.tab();
@@ -44,9 +99,7 @@ for (const w of sizes.split(",").map(Number)) {
 	};
 	const go = async (path) => (await send("Page.navigate", { url: base + path }), await sleep(2500));
 
-	await go("/ex");
-	const steps = (await ev(`return [...document.querySelectorAll('lesson-list a[href*="/ex/"]')].map((a) => new URL(a.href).pathname)`)).map((p) => p.slice(p.indexOf("/ex/")));
-	for (const path of steps.filter((p) => p.includes(only))) {
+	for (const path of steps) {
 		const slug = path.replace(/^\/ex\//, "").replace(/\//g, "-");
 		const notes = [];
 		await go(path);
@@ -196,8 +249,10 @@ for (const w of sizes.split(",").map(Number)) {
 		const ok = done && !bad;
 		const skip = !ok && !bad && notes.includes("studio quests not walked");
 		if (!ok && !skip) failed++;
-		console.log(`${w} ${ok ? "ok  " : skip ? "skip" : "FAIL"} ${path}${notes.length ? "  " + notes.join("; ") : ""}`);
+		const said = ok ? "ok" : skip ? "skip" : "FAIL";
+		counts[said]++;
+		out.push(`${w} ${said.padEnd(4)} ${path}${notes.length ? "  " + notes.join("; ") : ""}`);
 	}
 	await browser.close();
+	return out;
 }
-process.exit(failed ? 1 : 0);
