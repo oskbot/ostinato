@@ -6,8 +6,9 @@
   noteon / noteoff), see them as a piano roll, fix them by touch or by
   keyboard, play them back, and send them as a link. One clip
   (src/lib/music/clip.js): notes in time, tempo, metre, the instrument.
-  A link with more clips opens its first here; the others, and any options
-  this version doesn't know, go back out untouched when it's saved.
+  A link with more clips opens its first here to edit; the others play along with
+  it (each looping on its own length), and they and any options this version
+  doesn't know go back out untouched when it's saved.
 
   Attributes:
     clip     a clip as its link text, "1/90/4.4/4/p0/0-16-57.60.64/…" (see /docs/clips)
@@ -32,7 +33,7 @@ import { ui } from "../i18n/index.js";
 import "./piano-roll.js";
 
 const DRAFT = "ostinato:sketch";
-const STAYS = ["sketch_hint", "sketch_opened", "sketch_count", "sketch_recording"]; // the rest is news, and goes
+const STAYS = ["sketch_hint", "sketch_opened", "sketch_opened_more", "sketch_count", "sketch_recording"]; // the rest is news, and goes
 const COUNT_KEYS = [76, 77]; // GM hi and low wood block: the count-in and the click
 
 const STYLE = `
@@ -252,7 +253,9 @@ export default class SketchPad extends HTMLElement {
 		this._written = this.text;
 		this.toggleAttribute("fresh", true);
 		this.show(true);
-		this.say("sketch_opened", { bars: this.clip.bars, n: this.clip.notes.length });
+		// more clips than this one: they play along, and say so (editing them comes later)
+		const more = this.rest.others.length;
+		this.say(more ? "sketch_opened_more" : "sketch_opened", { bars: this.clip.bars, n: this.clip.notes.length, more });
 		return true;
 	}
 	/* one short line over the music: what to do now stays, news (copied, undone) goes after a while */
@@ -517,8 +520,8 @@ export default class SketchPad extends HTMLElement {
 		this.removeAttribute("fresh");
 		this.audio();
 		const c = this.clip;
-		const total = c.steps * c.bars;
-		const byStep = Map.groupBy(c.notes, (n) => n.step);
+		// every clip in the link sounds together, each looping on its own length (only the first is edited here)
+		const parts = [c, ...(this.rest?.others || [])].map((x) => ({ x, total: x.steps * x.bars, byStep: Map.groupBy(x.notes, (n) => n.step) }));
 		this._pushing = true;
 		transport.setBpm(c.bpm);
 		transport.setBeats(c.beats);
@@ -532,12 +535,13 @@ export default class SketchPad extends HTMLElement {
 		this._unStep = transport.onStep((n, t, _dur, info) => {
 			if (n < 0) return;
 			const sec = (60 / info.bpm) * (c.beats / c.steps);
-			for (const note of byStep.get(n % total) || []) {
-				// our own synths (c.sound) play as their GM program here, like on any player without them
-				const level = (note.vel ?? VEL) / 127;
-				if (c.drums) this.sound.drum(note.midi, t, level);
-				else this.sound.note(c.program, note.midi, t, note.len * sec * 0.95, level);
-			}
+			for (const { x, total, byStep } of parts)
+				for (const note of byStep.get(n % total) || []) {
+					// our own synths (x.sound) play as their GM program here, like on any player without them
+					const level = (note.vel ?? VEL) / 127;
+					if (x.drums) this.sound.drum(note.midi, t, level);
+					else this.sound.note(x.program, note.midi, t, note.len * sec * 0.95, level);
+				}
 		});
 		transport.start({ owner: "sketch", lead: 0.08 });
 		this.startFrame();

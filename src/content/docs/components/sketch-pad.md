@@ -13,7 +13,7 @@ The [sketchpad](/tools/sketchpad): one tap records what you play in the dock, af
 
 It records whatever sends `noteon` and `noteoff` on the page: the keys on screen, computer keys, a MIDI keyboard, or another instrument in the dock, with each note's velocity. It never listens to a keyboard by name. Notes the page plays itself (`demo`) are not recorded. It records on the dock's sound: a GM program, the drum kit, or one of our own synths by name (played back as its GM program).
 
-A link with several clips opens its first one; the others, and options this version doesn't know, go back out untouched when you change it.
+A link with several clips opens its first one to edit; the others play along with it (each looping on its own length), and the line says so ("and 1 more playing along, view only here for now"). They, and options this version doesn't know, go back out untouched when you change it.
 
 ## Attributes
 

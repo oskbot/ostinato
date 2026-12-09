@@ -1135,7 +1135,7 @@ note-scratch > output {
 	color: var(--color-text-info);
 }
 /* said once to screen readers ("recording"), not shown: the notes rising show it */
-note-scratch p[name="said"] {
+note-scratch > p[name="said"] {
 	position: absolute;
 	width: 1px;
 	height: 1px;
@@ -1772,4 +1772,35 @@ scratch-loop p[name="said"]:empty {
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
+}
+scratch-loop[recording] > button {
+	box-shadow: 0 0 0 3px #d22;
+}
+scratch-loop section > button[name="record"] svg {
+	color: #d22;
+}
+scratch-loop section > button[name="record"][aria-busy] {
+	opacity: 0.6;
+}
+scratch-loop ul[name="layers"] {
+	display: grid;
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+scratch-loop ul[name="layers"]:empty {
+	display: none;
+}
+scratch-loop ul[name="layers"] li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.4rem;
+	padding-left: 0.4rem;
+	font-weight: 600;
+}
+scratch-loop p[name="said"] button {
+	min-height: 44px;
+	margin-left: 0.3rem;
 }

@@ -261,6 +261,29 @@ export function addLoop(loop) {
 /** the loop that plays: the newest of track 1's clips, or null */
 export const loopOf = (doc) => doc?.tracks?.[0]?.clips?.at(-1) || null;
 
+/* layers recorded on top of a loop: each its own track (role "layer"), one clip that plays with that loop */
+export const layersOf = (doc, loopId) => (doc?.tracks || []).filter((t) => t.role === "layer" && t.clips?.[0]?.of === loopId);
+/** add a layer track to this tab's recording: { id, name, program, clip } */
+export function addLayer({ id, name, program = 0, clip }) {
+	if (!rec) return null;
+	const track = { id, name, ch: 0, role: "layer", prog: [[0, program]], ctl: [], notes: [], clips: [clip] };
+	rec.tracks = [...rec.tracks.filter((t) => t.id !== id), track];
+	later();
+	save();
+	tell();
+	return track;
+}
+/** drop a layer track; returns it, for undo (addLayer puts it back) */
+export function removeLayer(id) {
+	const t = rec?.tracks.find((x) => x.id === id && x.role === "layer");
+	if (!t) return null;
+	rec.tracks = rec.tracks.filter((x) => x !== t);
+	later();
+	save();
+	tell();
+	return t;
+}
+
 /* after a reload: carry on with this tab's recording, its clock where it was */
 async function pickUp() {
 	let id = null;

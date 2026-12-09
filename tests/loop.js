@@ -34,3 +34,22 @@ test("on the click the notes snap to the click's own grid, the loop starting on 
 	t.deepEqual(c.grid.notes.map((n) => n.step), [1, 4, 8, 9, 15]);
 	t.is(c.grid.bars, 2);
 });
+
+test("a layer is one pass of what you played over the loop, folded onto it where you played it", async (t) => {
+	const { layerClip } = await import("../src/lib/music/loop.js");
+	const loop = loopClip(take, { from: 1000, to: 2810 }); // free, 2330 ms
+	// a pass began at 10000 ms; recording from 10700 for one pass (2330 ms): notes wrap round its end
+	const played = [
+		{ on: 10800, off: 11000, midi: 72 }, // 800 into the pass
+		{ on: 12100, off: 12200, midi: 74 }, // 2100
+		{ on: 12500, off: 12700, midi: 76 }, // 2500 -> wraps to 170
+		{ on: 13100, off: 13200, midi: 77 }, // after the pass: not in the layer
+	];
+	const l = layerClip(played, { from: 10700, period: 2330, pass0: 10000, loop });
+	t.is(l.play, "free");
+	t.deepEqual(l.free.notes.map((n) => [n.at, n.midi]), [[170, 76], [800, 72], [2100, 74]]);
+	t.is(l.grid.bars, loop.grid.bars);
+	// the tempo moved a little since the loop was cut: places scale to the loop's own length
+	const s = layerClip(played, { from: 10700, period: 2330 * 1.01, pass0: 10000, loop });
+	t.true(Math.abs(s.free.notes.find((n) => n.midi === 72).at - 800 / 1.01) < 2);
+});
