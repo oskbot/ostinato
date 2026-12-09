@@ -36,7 +36,8 @@ import { get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, temp
 import { songProject, jamProject } from "../music/projects.js";
 import { loopClip } from "../music/loop.js";
 import { when } from "./recording-list.js";
-import { saveMidi, fromGrid } from "./save-midi.js";
+import { saveMidi, saveAudio, fromGrid } from "./save-midi.js";
+import { PPQ } from "../music/midi-file.js";
 
 const DRAFT = "ostinato:sketch";
 const STAYS = ["sketch_hint", "sketch_opened", "sketch_opened_own", "sketch_opened_more", "sketch_count", "sketch_recording"]; // the rest is news, and goes
@@ -295,7 +296,7 @@ export default class SketchPad extends HTMLElement {
 					<button type="button" name="add-track">${icon("plus")} ${ui("sketch_add_track")}</button>
 					<label name="sound"><span></span><select name="sound">${GM_FAMILIES.map((f, fi) => `<optgroup label="${f.name}">${GM_PROGRAMS.filter((p) => p.family === f.id).map((p) => `<option value="${p.program}">${p.name}</option>`).join("")}</optgroup>`).join("")}<option value="drums">${ui("tf_drums")}</option></select></label>
 				</section>
-				<section id="sketch-share" name="share-menu" popover><button type="button" name="share-link">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="save-midi">${icon("down")} ${ui("save_midi")}</button></section>
+				<section id="sketch-share" name="share-menu" popover><button type="button" name="share-link">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="save-midi">${icon("down")} ${ui("save_midi")}</button><button type="button" name="save-audio">${icon("down")} ${ui("save_audio")}</button></section>
 			<sketch-stage>
 				<output role="status" aria-live="polite"></output>
 				<piano-roll edit rows="pitch"></piano-roll>
@@ -360,7 +361,7 @@ export default class SketchPad extends HTMLElement {
 			const b = e.target.closest("button");
 			if (!b) return;
 			menu.hidePopover();
-			b.name === "save-midi" ? this.saveMidi() : this.share();
+			b.name === "save-midi" ? this.saveMidi() : b.name === "save-audio" ? this.saveAudio() : this.share();
 		});
 		$('[name="undo"]').addEventListener("click", () => this.undo());
 		$('[name="shorter"]').addEventListener("click", () => this.editSelected({ len: -1 }));
@@ -1012,10 +1013,31 @@ export default class SketchPad extends HTMLElement {
 	/* Save as MIDI: every clip in the link a track of its own (the sketch, then the layers), on the sketch's tempo and metre */
 	saveMidi() {
 		if (!this.clip.notes.length) return;
+		const s = this.spec();
+		saveMidi(s.name, s);
+		this.say("midi_saved");
+	}
+	/* Save as audio: the same tracks rendered offline (the muted ones left out), through the same sounds and reverb */
+	async saveAudio() {
+		if (!this.clip.notes.length) return;
+		const s = this.spec();
+		s.tracks = s.tracks.filter((t, i) => !this.all()[i].muted);
+		this.say("audio_rendering");
+		try {
+			await saveAudio(s.name, s);
+			this.say("audio_saved");
+		} catch (e) {
+			this.say("audio_failed");
+		}
+	}
+	/* every track as ticks, named; one pass of the longest (the one list both files are made from) */
+	spec() {
 		const clips = this.all();
 		const names = clips.map((_, i) => this.trackName(i));
-		saveMidi(ui("sketch_track"), { bpm: this.clip.bpm, beats: this.clip.beats, tracks: fromGrid(clips, names) });
-		this.say("midi_saved");
+		const c = this.clip;
+		const perStep = PPQ / (c.steps / c.beats);
+		const lengthTicks = Math.max(...clips.map((x) => x.steps * x.bars)) * perStep;
+		return { name: this.builtin?.title || ui("sketch_track"), bpm: c.bpm, beats: c.beats, tracks: fromGrid(clips, names), lengthTicks };
 	}
 	/* share: the native share sheet where there is one, else copy the link */
 	async share() {

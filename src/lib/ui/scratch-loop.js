@@ -7,7 +7,8 @@ import { engine } from "../band/sounds.js";
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
 import { when, recordingName } from "./recording-list.js";
-import { saveMidi, fromLoop } from "./save-midi.js";
+import { saveMidi, saveAudio, fromLoop } from "./save-midi.js";
+import { ticks, PPQ } from "../music/midi-file.js";
 
 /*
   <scratch-loop></scratch-loop>
@@ -41,7 +42,7 @@ export default class ScratchLoop extends HTMLElement {
 				<div role="group" name="version" aria-label="${ui("loop_version")}" hidden><button type="button" name="played" aria-pressed="false">${ui("loop_as_played")}</button><button type="button" name="edited" aria-pressed="false">${ui("loop_edited")}</button></div>
 				<button type="button" name="record">${icon("record")} ${ui("layer_record")}</button>
 				<ul name="layers"></ul>
-				<menu><button type="button" name="last">${ui("loop_last_phrase")}</button><button type="button" name="share">${icon("share")} ${ui("loop_share")}</button><button type="button" name="midi">${icon("down")} ${ui("save_midi")}</button></menu>
+				<menu><button type="button" name="last">${ui("loop_last_phrase")}</button><button type="button" name="share">${icon("share")} ${ui("loop_share")}</button><button type="button" name="midi">${icon("down")} ${ui("save_midi")}</button><button type="button" name="audio">${icon("down")} ${ui("save_audio")}</button></menu>
 				<p name="said" role="status"></p>
 			</section>`;
 		this.$b = this.querySelector('button[name="loop"]');
@@ -75,6 +76,7 @@ export default class ScratchLoop extends HTMLElement {
 			if (!b) return;
 			if (b.name === "share") return this.share();
 			if (b.name === "midi") return this.saveMidi();
+			if (b.name === "audio") return this.saveAudio();
 			if (b.name === "record") return this.record();
 			if (b.name === "played" || b.name === "edited") return this.version(b.name);
 			if (b.name === "drop") return this.drop(b.value);
@@ -336,9 +338,28 @@ export default class ScratchLoop extends HTMLElement {
 	/* Save as MIDI: the loop and its layers, a track each, named after the scratch; a free loop
 	   at its real times on the recording's tempo there, a click loop on its grid */
 	saveMidi() {
+		const s = this.spec();
+		if (!s) return;
+		saveMidi(s.name, s);
+		this.$said.textContent = ui("midi_saved");
+	}
+	/* Save as audio: the same tracks as the MIDI, rendered offline through the same sounds and reverb */
+	async saveAudio() {
+		const s = this.spec();
+		if (!s) return;
+		this.$said.textContent = ui("audio_rendering");
+		try {
+			await saveAudio(s.name, s);
+			this.$said.textContent = ui("audio_saved");
+		} catch (e) {
+			this.$said.textContent = ui("audio_failed");
+		}
+	}
+	/* what plays, as tracks of ticks (the one list both files are made from) */
+	spec() {
 		const doc = current();
 		const l = this.loop || loopOf(doc);
-		if (!doc || !l) return;
+		if (!doc || !l) return null;
 		const pa = document.querySelector("piano-audio");
 		const name = recordingName(doc, false);
 		// what plays: the edited version when it's chosen, else as played
@@ -349,10 +370,11 @@ export default class ScratchLoop extends HTMLElement {
 			const c = effective(t.clips[0]);
 			return { ...t, prog: c !== t.clips[0] ? [[0, c.program]] : t.prog, clips: [c] };
 		});
-		const tracks = fromLoop({ ...e, program: e !== l ? e.program : pa?.channels?.[0]?.program ?? 0 }, layers, bpm);
+		const tracks = fromLoop({ ...e, program: e !== l ? e.program : pa?.channels?.[0]?.program ?? 0, drums: e !== l && e.drums }, layers.filter((t) => !t.clips[0].muted), bpm);
 		tracks[0].name = ui("midi_loop_track");
-		saveMidi(name, { bpm, beats, tracks });
-		this.$said.textContent = ui("midi_saved");
+		// one pass: a free loop's own length, or its bars
+		const lengthTicks = e.play === "free" ? ticks(e.free.len, bpm) : Math.round(e.grid.steps * e.grid.bars * (PPQ / (e.grid.steps / e.grid.beats)));
+		return { name, bpm, beats, tracks, lengthTicks };
 	}
 	/* a Sketchpad link of the loop (on its grid); too long for a link: said, never cut */
 	async share() {
