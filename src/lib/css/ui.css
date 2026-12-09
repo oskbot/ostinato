@@ -106,9 +106,16 @@ quest-list > header button[name="back"] {
 	cursor: pointer;
 }
 quest-list > header button[name="back"]:hover { background: var(--color-bg-2); color: var(--color-text); }
-/* nothing to undo yet: it keeps its room, unseen */
-quest-list > header button[name="back"]:disabled { visibility: hidden; }
-quest-list > header button[name="back"] + details[name="more"] { margin-left: 0; }
+/* nothing to undo yet, so it isn't there: keeping its 44px+ room reserved alongside a
+   title, a count and ⋯ left nothing to fit the title in at 320px (it, ‹ and ⋯ all bleed
+   into the card's padding the same way, and the two bleeds together ran past the card,
+   then the screen); the title can take its place once there's something to go back to */
+quest-list > header button[name="back"]:disabled { display: none; }
+/* a step in, back is shown too: it and ⋯ are two icon buttons the same size, close
+   enough that their own bleeds already keep them tap-safe apart — the row's usual
+   gap between items was one icon's worth more than a title, a count and both buttons
+   fit in at 320, so this pair alone sits without it */
+quest-list > header button[name="back"] + details[name="more"] { margin-left: -0.8rem; }
 /* one thing at a time: the current step, big; the rest a row of dots */
 quest-list > ol {
 	list-style: none;
