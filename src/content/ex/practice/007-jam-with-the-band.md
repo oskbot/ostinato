@@ -1,5 +1,5 @@
 ---
-title: "Jam — Am F C G with the band"
+title: "Jam with the band"
 ---
 
 <band-intro>Enough drills. Press play, the band counts you in. Yellow keys are the chord, blue is the bass.</band-intro>

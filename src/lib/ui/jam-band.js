@@ -94,6 +94,11 @@ jam-band { display: block; margin: 1rem 0 1.5rem; padding: 0.8rem 0.7rem; border
 band-intro + jam-band { margin-top: 0.6rem; }
 jam-band jam-chords { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; min-height: 3.5rem; padding: 0.2rem 0; background: var(--color-surface, white); }
 jam-band[playing] jam-chords { position: sticky; top: 0; z-index: 4; box-shadow: 0 -0.7rem 0 var(--color-surface, white); /* covers the scroller's own padding above it */ }
+/* a phone: the bars below (jam-bars) already name every chord and light the one
+   now sounding (aria-label says it too), so this big repeat of the same name goes */
+@container band (width < 50rem) {
+	jam-band jam-chords { display: none; }
+}
 jam-band jam-chord[now] { font-size: 2.6rem; font-weight: 700; line-height: 1.1; }
 jam-band jam-chord[next] { font-size: 1.3rem; opacity: 0.5; }
 jam-band jam-beats { display: flex; gap: 0.5rem; margin-left: auto; align-self: center; }
@@ -102,6 +107,10 @@ jam-band jam-beat[on] { background: var(--color-hint-deep, orange); border-color
 jam-band menu { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding: 0; margin: 0.4rem 0 0; }
 jam-band menu button[name="play"] { flex: 1 1 auto; font-size: 1.15rem; font-weight: 600; padding: 0.75rem 1rem; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: var(--color-on-accent, white); }
 jam-band[playing] menu button[name="play"] { background: var(--color-text, black); color: var(--color-bg, white); }
+/* Play's own label, next to the ⋯ menu, in the narrowest band: one line, not two */
+@container band (width < 50rem) {
+	jam-band menu button[name="play"] { font-size: 1rem; padding: 0.6rem 0.8rem; }
+}
 jam-band jam-feedback { display: block; margin-top: 0.8rem; font-style: italic; }
 jam-band jam-feedback:empty { display: none; }
 jam-band jam-bars, jam-band jam-views { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.9rem 0 0.2rem; }

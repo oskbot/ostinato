@@ -1,5 +1,5 @@
 ---
-title: "Gypsy Woman: the whole riff"
+title: "Gypsy Woman: riff"
 description: "Eight bars of Crystal Waters' organ riff with both hands."
 line: false
 ---
