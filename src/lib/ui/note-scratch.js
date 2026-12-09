@@ -189,7 +189,7 @@ export default class NoteScratch extends HTMLElement {
 		this.$edit.disabled = !notes.length;
 		this.$edit.addEventListener("click", () => (this._raf ? this.stop() : this.play()));
 	}
-	/* replay in the time it was played, on the keys (as demo notes: not recorded again) */
+	/* replay in the time it was played, on the keys (as demo notes: not recorded again; again: a loop going on keeps its own sound) */
 	play() {
 		const { notes, end } = this.saved;
 		const t0 = performance.now() - (notes[0]?.on ?? 0) + 300;
@@ -200,7 +200,7 @@ export default class NoteScratch extends HTMLElement {
 			const at = performance.now() - t0;
 			while (i < notes.length && notes[i].on <= at) {
 				const x = notes[i++];
-				document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [x.midi], duration: Math.max(80, x.off - x.on) } }));
+				document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [x.midi], duration: Math.max(80, x.off - x.on), again: true } }));
 			}
 			this.$fall.time = at;
 			if (at > end + 500) return this.stop();

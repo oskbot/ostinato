@@ -10,7 +10,7 @@ There is no account and no server keeping anything about you. What the app remem
 | lessons done, where you are | `ostinato:progress` | `…progress` |
 | chords, intervals and scales you found, and when (the timeline on [Your progress](/progress)) | `ostinato:found` | `…found` |
 | your [favourites](/favourites): notes you kept as you played them (a one-bar clip), and library entries (which one) | `ostinato:favourites` | `…favourite` |
-| your settings: language and note names from the ☰ menu (`auto`: your device's), lighting the keys in exercises, how fast ↻ loops (0.5 to 2), the sound you picked | `ostinato:settings` | `…settings` |
+| your settings: language and note names from the ☰ menu (`auto`: your device's), lighting the keys in exercises, how fast a loop goes (0.5 to 2), the sound you picked | `ostinato:settings` | `…settings` |
 | this device only, never to be copied elsewhere: what you play on (screen, MIDI or computer keys), the MIDI keyboard and output you picked, silent keys | `ostinato:device` | `…device` |
 | device effect parameters (only values you changed from their default, such as Reverb) | `ostinato:devices` | `…devices` |
 | your AI, this device only: OpenRouter key, model, read aloud (the key is sent only to OpenRouter) | `ostinato:ai` | `…ai` |

@@ -43,7 +43,7 @@
 
   Events: noteon / noteoff bubble up from the keyboard, as everywhere;
   notes:keep { midi, keep } when ☆ is tapped (the page keeps them and sets kept).
-  Listens on document: notes:play { midi, gap, duration, hidden, loop }, notes:stop (ends a loop),
+  Listens on document: notes:play { midi, gap, duration, hidden, loop, label }, notes:stop (ends a loop),
   notes:play { midi, hold: owner } (holds those keys down until that owner sends
   other notes, by what changed, or midi: [] to let go),
   notes:show { midi, unfold } (unfold: false moves the keys without opening a folded dock), notes:hint { kind, midi, state, label } (lights keys as
@@ -102,7 +102,6 @@ export function holdNotes($l, holds, owner, midi = []) {
 }
 /* the interface words, by selector: [selector, key, text too]; words() puts them in again on lang:change */
 const WORDS = [
-	['menu [name="loop"]', "loop_last"],
 	['menu [name="key"]', "transposed_open", false, "title"],
 	['menu [name="sound"]', "piano_settings"],
 	['section[name="tempo"]', "tempo", false, "aria-label"],
@@ -191,7 +190,7 @@ export default class PianoApp extends HTMLElement {
 				<button name="favourites" type="button" title="${ui("nav_favourites")}" aria-label="${ui("nav_favourites")}" aria-expanded="false" hidden>${icon("favourites")}</button>
 				<output name="notes" aria-live="off"></output>
 				<button name="keep" type="button" aria-pressed="false" hidden>${icon("star")}</button>
-				<button name="loop" type="button" aria-pressed="false" title="${ui("loop_last")}" aria-label="${ui("loop_last")}" hidden>${icon("repeat")}</button>
+				<button name="loop" type="button" hidden>${icon("stop")}</button>
 				<button name="key" type="button" title="${ui("transposed_open")}" hidden></button>
 				<button name="tempo" type="button" popovertarget="piano-tempo" aria-expanded="false" shortcut="tempo-open"><span name="pulse" aria-hidden="true"></span><span name="bpm"></span></button>
 				<button name="fold" type="button" title="${ui("keys_hide")}" aria-label="${ui("keys_hide")}" shortcut="keys-fold"></button>
@@ -355,9 +354,10 @@ export default class PianoApp extends HTMLElement {
 			const midi = (this.getAttribute("held") || "").split(" ").filter(Boolean).map(Number);
 			if (midi.length) this.dispatchEvent(new CustomEvent("notes:keep", { bubbles: true, detail: { midi, keep: !this.hasAttribute("kept") } }));
 		});
-		// ↻ repeats the last sound a page played, at the bar's tempo, until pressed again
+		// ↻ shows while a loop runs (started on the thing that loops) and stops it
 		this.$loop = this.querySelector('[name="loop"]');
-		this.$loop.addEventListener("click", () => (this.hasAttribute("looping") ? this.stopLoop() : this.startLoop()));
+		// the bar only stops a loop; starting one is on the thing that loops (a card's ⋯, a page's own Loop)
+		this.$loop.addEventListener("click", () => this.stopLoop());
 		// silent keys: your own playing makes no sound here, kept on this device
 		const $quiet = this.querySelector('input[name="quiet"]');
 		const quiet = (on) => {
@@ -421,6 +421,7 @@ export default class PianoApp extends HTMLElement {
 		}
 		this.$fold?.setAttribute("aria-label", ui(this.hasAttribute("folded") ? "keys_show" : "keys_hide"));
 		this.$fold.title = this.$fold.getAttribute("aria-label");
+		this.showLoop();
 		this.showOctave();
 		this.showTempo();
 		if (this._sounding) this.showSounding();
@@ -576,7 +577,7 @@ export default class PianoApp extends HTMLElement {
 	startLoop() {
 		if (!this._last) return;
 		this.setAttribute("looping", "");
-		this.$loop.setAttribute("aria-pressed", "true");
+		this.showLoop();
 		this.dispatchEvent(new CustomEvent("loop:start", { bubbles: true, detail: this._last }));
 		this.playNotes({ ...this._last, loop: true, again: true });
 	}
@@ -585,8 +586,18 @@ export default class PianoApp extends HTMLElement {
 		this._phrase?.stop();
 		if (!this.hasAttribute("looping")) return;
 		this.removeAttribute("looping");
-		this.$loop?.setAttribute("aria-pressed", "false");
+		this.showLoop();
 		this.dispatchEvent(new CustomEvent("loop:stop", { bubbles: true }));
+	}
+	/* ↻ shows only while a loop runs, as its stop: "Stop loop: C major" when the page named it */
+	showLoop() {
+		if (!this.$loop) return;
+		const on = this.hasAttribute("looping");
+		this.$loop.hidden = !on;
+		const name = this._last?.label;
+		const s = name ? ui("loop_stop_name", { name }) : ui("loop_stop");
+		this.$loop.setAttribute("aria-label", s);
+		this.$loop.title = s;
 	}
 	/* notes:play with hold: owner, see holdNotes */
 	hold(owner, midi = []) {
@@ -601,14 +612,13 @@ export default class PianoApp extends HTMLElement {
 		for (const owner of this._holds?.keys() || []) holdIds.delete(owner);
 		this._holds?.clear();
 	}
-	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold } = {}) {
+	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold, label } = {}) {
 		const $l = this.$layout;
 		if (hold != null) return this.hold(hold, midi);
 		if (!$l || !midi.length) return;
-		// a new sound is the one ↻ repeats; asking for a loop starts it, a loop going on takes it over
+		// a new sound is the one a loop repeats; asking for a loop starts it, a loop going on takes it over
 		if (!again && !hidden) {
-			this._last = { midi, gap, duration };
-			this.$loop.hidden = false;
+			this._last = { midi, gap, duration, label };
 			if (loop || this.hasAttribute("looping")) return this.startLoop();
 		}
 		this._phrase ??= createPhrasePlayer(transport);

@@ -335,8 +335,8 @@ piano-app form[name="settings"] button[hidden] { display: none; }
 	piano-app form[name="settings"] output { flex: 1; text-align: center; }
 }
 
-/* ↻ the last sound, again and again: lit while it loops */
-piano-app > menu button[name="loop"][aria-pressed="true"] {
+/* the loop's stop: only while a loop runs, lit */
+piano-app > menu button[name="loop"] {
 	background: var(--color-hint, gold);
 	color: #000;
 }

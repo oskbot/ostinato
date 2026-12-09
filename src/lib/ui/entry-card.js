@@ -59,7 +59,7 @@ export default class EntryCard extends HTMLElement {
 			const gap = name === "arpeggio" ? 350 : Number(this.getAttribute("gap") || 0);
 			const loop = name === "loop";
 			this.dispatchEvent(new CustomEvent("card:play", { bubbles: true, detail: { midi, gap } }));
-			document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1600, loop } }));
+			document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1600, loop, label: this.getAttribute("label") || this.querySelector("a")?.textContent.trim() || undefined } }));
 		}
 		if (name === "sketch") {
 			// a real link, so the page's router takes it; outside the text, so no preview takes it first
