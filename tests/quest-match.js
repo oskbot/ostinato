@@ -1,5 +1,5 @@
 import test from "ava";
-import { listen, hear, check, ALONE_MS } from "../src/lib/ui/quest-match.js";
+import { listen, hear, check, gateOpen, ALONE_MS } from "../src/lib/ui/quest-match.js";
 
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const n = (midi) => ({ midi, name: NAMES[midi % 12] });
@@ -93,6 +93,16 @@ test("the parser's other enharmonic spellings still find their key", (t) => {
 	t.true(play({ type: "pressNoteName", name: "Fb" }, tap([64])));
 	t.true(play({ type: "pressNoteName", name: "E#" }, tap([65])));
 	t.true(play({ type: "pressNoteName", name: "B#" }, tap([60])));
+});
+
+test("a quest waiting on a knob counts only once it's turned that far", (t) => {
+	const at = (v) => (device, param) => (device === "reverb" && param === "amount" ? v : undefined);
+	t.true(gateOpen({ type: "chord" }, at(0)));
+	t.false(gateOpen({ param: "reverb.amount", min: 100 }, at(24)));
+	t.true(gateOpen({ param: "reverb.amount", min: 100 }, at(127)));
+	t.true(gateOpen({ param: "reverb.amount", max: 10 }, at(0)));
+	t.false(gateOpen({ param: "reverb.amount", max: 10 }, at(24)));
+	t.false(gateOpen({ param: "delay.time", min: 1 }, at(127)));
 });
 
 test("a flat target does not light up on the wrong key", (t) => {

@@ -2,7 +2,8 @@ import { hintsOn } from "../store/hints.js";
 import { ui, pageLang } from "../i18n/index.js";
 import { moreMenu } from "./more-menu.js";
 import { MIDI_NOTES } from "../piano/midi-gm.js";
-import { listen, hear, check, BEAT_MS, pc } from "./quest-match.js";
+import { listen, hear, check, gateOpen, BEAT_MS, pc } from "./quest-match.js";
+import { deviceParam } from "../store/devices.js";
 import { icon } from "./icons.js";
 
 
@@ -137,6 +138,7 @@ export default class QuestList extends HTMLElement {
     const quest = { id: q.id || crypto.randomUUID(), type: q.type || "pressNote", label: q.label || "" };
     if (q.from) quest.from = q.from;
     if (q.tip) quest.tip = q.tip;
+    if (q.param) Object.assign(quest, { param: q.param, min: q.min, max: q.max });
     if (quest.type === "pressNote") {
       let midi = q.midi;
       if (!midi && q.note) midi = parseNoteToMidi(q.note);
@@ -174,7 +176,7 @@ export default class QuestList extends HTMLElement {
     hear(this._hands, ev.type, note, now);
     if (ev.type !== "noteon" || this.waiting || this._shown) return;
     const current = this.current;
-    if (!current) return;
+    if (!current || !gateOpen(current, deviceParam)) return;
     const { done, progress } = check(current, this._state[current.id], note, this._hands, now);
     this._state[current.id] = progress;
     if (!done) return;
@@ -371,6 +373,8 @@ export default class QuestList extends HTMLElement {
   Declares a quest in plain HTML; the page's <quest-list> shows and checks it.
   type: pressNote (note="C4"), pressNoteName (name="C"), sequence or chord
   (notes="A C E"), pressAnyNote, text. The label is the element's text.
+  param="reverb.amount" with min and/or max (the device's own range): the
+  notes count only while that knob is turned that far.
 */
 export class QuestItem extends HTMLElement {
   // works on a not-yet-upgraded element too
@@ -383,6 +387,9 @@ export class QuestItem extends HTMLElement {
     if (a("name")) quest.name = a("name");
     if (a("tip")) quest.tip = a("tip");
     if (a("window-ms")) quest.windowMs = Number(a("window-ms"));
+    if (a("param")) quest.param = a("param");
+    if (a("min")) quest.min = Number(a("min"));
+    if (a("max")) quest.max = Number(a("max"));
     return quest;
   }
   get quest() {

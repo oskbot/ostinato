@@ -15,10 +15,11 @@ author: "sctlib"
 </ol>
 </section>
 <section>
-<h2><small>2</small> First chords <span data-ui data-count>0 of 6</span></h2>
+<h2><small>2</small> First chords <span data-ui data-count>0 of 7</span></h2>
 <p>One hand shape, four chords, and a band to play them with.</p>
 <ol>
 	<li><a href="/ex/practice/001-triad-c-major">C major triad</a></li>
+	<li><a href="/ex/practice/002-the-room">The room</a></li>
 	<li><a href="/ex/practice/004-triad-shape">One shape, many chords</a></li>
 	<li><a href="/ex/practice/005-four-chord-loop">The four chord loop</a></li>
 	<li><a href="/ex/practice/006-the-pull-home">The pull home (A minor, G, F, E)</a></li>
