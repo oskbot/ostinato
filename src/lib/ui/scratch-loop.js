@@ -6,6 +6,7 @@ import { transport } from "../audio/transport.js";
 import { engine } from "../band/sounds.js";
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
+import { when } from "./recording-list.js";
 
 /*
   <scratch-loop></scratch-loop>
@@ -15,8 +16,8 @@ import { ui } from "../i18n/index.js";
   the click was off, snapped to the click's grid when it was on. Tapped while it
   loops, it opens a popover: Start and End a note earlier or later, Last phrase,
   Share (a Sketchpad link of the loop on the grid; said in words when it's too
-  long for a link), Stop. The piano bar shows the loop's named stop (loop:on /
-  loop:off), and notes:stop stops it. After a reload the kept loop plays again
+  long for a link). Stopping is the piano bar's: its stop, named by the scratch
+  ("Stop loop: 10:46 AM"), shows while it loops (loop:on / loop:off), and notes:stop stops it. After a reload the kept loop plays again
   on the first tap. Reflects: playing.
 */
 const OWNER = "scratch-loop";
@@ -33,7 +34,7 @@ export default class ScratchLoop extends HTMLElement {
 					const what = ui(end === "from" ? "loop_start" : "loop_end");
 					return `<div role="group" name="${end}" aria-label="${what}"><span aria-hidden="true">${what}</span><button type="button" name="${end}-" aria-label="${ui("loop_earlier", { what })}">${icon("left")}</button><output aria-live="polite"></output><button type="button" name="${end}+" aria-label="${ui("loop_later", { what })}">${icon("right")}</button></div>`;
 				}).join("")}
-				<menu><button type="button" name="last">${ui("loop_last_phrase")}</button><button type="button" name="share">${icon("share")} ${ui("loop_share")}</button><button type="button" name="stop">${icon("stop")} ${ui("sketch_stop")}</button></menu>
+				<menu><button type="button" name="last">${ui("loop_last_phrase")}</button><button type="button" name="share">${icon("share")} ${ui("loop_share")}</button></menu>
 				<p name="said" role="status"></p>
 			</section>`;
 		this.$b = this.querySelector('button[name="loop"]');
@@ -65,7 +66,6 @@ export default class ScratchLoop extends HTMLElement {
 		this.$pop.addEventListener("click", (e) => {
 			const b = e.target.closest("button");
 			if (!b) return;
-			if (b.name === "stop") return document.dispatchEvent(new CustomEvent("notes:stop"));
 			if (b.name === "share") return this.share();
 			if (b.name === "last") return this.start({ fresh: true });
 			const [end, dir] = [b.name.slice(0, -1), b.name.endsWith("+") ? 1 : -1];
@@ -91,8 +91,10 @@ export default class ScratchLoop extends HTMLElement {
 	get own() {
 		return current()?.tracks[0].notes.filter(isOwn) || [];
 	}
-	label(loop) {
-		return ui("loop_phrase", { at: mmss(loop.from) });
+	/* the loop is named by its scratch: "10:46 AM", or the scratch's name */
+	label() {
+		const doc = current();
+		return doc ? doc.title || when(doc.startedAt, true) : "";
 	}
 	show() {
 		if (!this.$b) return;

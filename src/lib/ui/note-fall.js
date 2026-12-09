@@ -37,7 +37,6 @@ import { noteName } from "../music/names.js";
 import { decode, timed } from "../music/clip.js";
 import { spell } from "../music/notation.js";
 
-const NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
 const BLACK = [1, 3, 6, 8, 10];
 const isBlack = (m) => BLACK.includes(((m % 12) + 12) % 12);
@@ -268,7 +267,8 @@ export default class NoteFall extends HTMLElement {
 	/* what screen readers get: the last few notes, by name */
 	label() {
 		const system = document.documentElement.dataset.names || "letters";
-		const last = this._notes.slice(-6).map((n) => noteName(NAMES[((n.midi % 12) + 12) % 12], system));
+		// spelled as every view spells them (sharps going up, with no key to say otherwise)
+		const last = this._notes.slice(-6).map((n) => noteName(spell(n.midi), system));
 		this.setAttribute("aria-label", last.length ? ui("fall_label", { notes: last.join(" ") }) : ui("fall_empty"));
 	}
 }
