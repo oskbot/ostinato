@@ -53,22 +53,22 @@ for (const w of sizes.split(",").map(Number)) {
 	};
 	// a studio quest, done the way its tip says, by touch on the tools
 	const studio = async (wants, notes) => {
-		const loop = "document.querySelector('#content scratch-loop [name=loop]')";
+		const loop = "document.querySelector('scratch-loop [name=loop]')";
 		const pad = (name) => `document.querySelector('#content sketch-pad [name="${name}"]')`;
 		const want = (a) => wants.includes(a);
 		if (want("loop")) {
 			// your last phrase is what loops: play the line again (the step before's quest), then ↻
-			if (!(await ev(`return !!document.querySelector("#content scratch-loop[playing]")`))) {
+			if (!(await ev(`return !!document.querySelector("scratch-loop[playing]")`))) {
 				for (const n of [45, 45, 40, 40]) await press([n], 300); // the line, low, as the tip says
 				await sleep(900);
 			}
 			await tap(loop);
 		} else if (want("layer")) {
 			// ↻ again opens its popover: Record a layer, then A minor and E minor over one pass
-			if (!(await ev(`return !!document.querySelector("#content scratch-loop[playing]")`))) (await tap(loop), await sleep(400));
-			if (!(await ev(`return document.querySelector("#content scratch-loop [name=record]")?.checkVisibility()`))) await tap(loop);
+			if (!(await ev(`return !!document.querySelector("scratch-loop[playing]")`))) (await tap(loop), await sleep(400));
+			if (!(await ev(`return document.querySelector("scratch-loop [name=record]")?.checkVisibility()`))) await tap(loop);
 			await sleep(300);
-			const rec = await tap("document.querySelector('#content scratch-loop [name=record]')");
+			const rec = await tap("document.querySelector('scratch-loop [name=record]')");
 			await sleep(300);
 			// any octave counts: each note of the chord on a key that's on screen
 			for (const chord of [[9, 0, 4], [4, 7, 11]]) {
