@@ -38,3 +38,18 @@ test("the app's sounds are kept apart: counts and length are your own notes; no 
 	t.deepEqual(summary({ tracks: [{ notes }] }), { ms: 1600, n: 2 });
 	t.deepEqual(notes.map(isOwn), [false, true, true, false]);
 });
+
+test("an edited loop keeps both versions: effective plays the chosen one", async (t) => {
+	const { effective } = await import("../src/lib/store/recordings.js");
+	const loop = { id: "a", play: "free", free: { len: 1000, notes: [{ at: 0, midi: 60 }] }, grid: { bpm: 90, beats: 4, steps: 16, bars: 1, notes: [{ step: 0, len: 1, midi: 60 }] } };
+	t.is(effective(loop), loop);
+	const edited = { ...loop, edited: { grid: { bpm: 100, beats: 4, steps: 16, bars: 1, notes: [{ step: 2, len: 1, midi: 38 }] }, program: 0, drums: true, muted: false }, use: "edited" };
+	const e = effective(edited);
+	t.is(e.play, "grid");
+	t.is(e.grid.bpm, 100);
+	t.true(e.drums);
+	// as played: the edit stays, only not played
+	const back = effective({ ...edited, use: "played" });
+	t.is(back.play, "free");
+	t.truthy(back.edited);
+});

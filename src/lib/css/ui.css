@@ -1802,3 +1802,21 @@ scratch-loop p[name="said"] button {
 	min-height: 44px;
 	margin-left: 0.3rem;
 }
+scratch-loop [name="version"]:not([hidden]) {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.3rem;
+}
+scratch-loop [name="version"] button[aria-pressed="true"] {
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+recording-list span[name="tools"] a[name="sketchpad"] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border-radius: var(--radius);
+	color: inherit;
+}

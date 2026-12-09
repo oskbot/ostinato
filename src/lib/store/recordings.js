@@ -261,6 +261,38 @@ export function addLoop(loop) {
 /** the loop that plays: the newest of track 1's clips, or null */
 export const loopOf = (doc) => doc?.tracks?.[0]?.clips?.at(-1) || null;
 
+/**
+  change a recording from elsewhere (the Sketchpad editing its loop and layers): fn(doc) changes it in place.
+  This tab's own live one is changed where it lives (and saved as it always is); another is read, changed, written.
+*/
+export async function updateDoc(id, fn) {
+	if (rec?.id === id) {
+		fn(rec);
+		later();
+		save();
+		tell();
+		return stored(rec);
+	}
+	const doc = await tx("readonly", (s) => s.get(id));
+	if (!doc) return null;
+	fn(doc);
+	await tx("readwrite", (s) => s.put(doc));
+	return doc;
+}
+/**
+  what a loop's or a layer's clip plays now: its edited version (from the Sketchpad) when that's the one chosen,
+  else as played. Both are kept: "As played" and "Edited" switch between them until a new edit replaces the edited one.
+  clip.edited = { at, grid: { bpm, beats, steps, bars, notes }, program, drums, muted }, clip.use = "edited" | "played"
+*/
+export const effective = (clip) =>
+	clip?.use === "edited" && clip.edited ? { ...clip, play: "grid", grid: clip.edited.grid, program: clip.edited.program, drums: !!clip.edited.drums, muted: !!clip.edited.muted } : clip;
+/** switch a loop (and its layers) between as played and edited */
+export const useVersion = (id, loopId, use) =>
+	updateDoc(id, (doc) => {
+		for (const c of [loopOfId(doc, loopId), ...layersOf(doc, loopId).map((t) => t.clips[0])]) if (c?.edited) c.use = use;
+	});
+const loopOfId = (doc, id) => doc?.tracks?.[0]?.clips?.find((c) => c.id === id) || null;
+
 /* layers recorded on top of a loop: each its own track (role "layer"), one clip that plays with that loop */
 export const layersOf = (doc, loopId) => (doc?.tracks || []).filter((t) => t.role === "layer" && t.clips?.[0]?.of === loopId);
 /** add a layer track to this tab's recording: { id, name, program, clip } */

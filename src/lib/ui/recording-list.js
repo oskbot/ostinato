@@ -74,6 +74,7 @@ export default class RecordingList extends HTMLElement {
 				<a name="open" href="${esc(resolve("/") + "?r=" + encodeURIComponent(d.id))}"><strong>${esc(name)}</strong><small>${esc(meta(d))}</small></a>
 				${clips ? `<span name="sketches">${clips}</span>` : ""}
 				<span name="tools">
+					<a name="sketchpad" href="${esc(resolve("/tools/sketchpad") + "?r=" + encodeURIComponent(d.id))}" title="${esc(ui("recording_sketchpad", { name }))}" aria-label="${esc(ui("recording_sketchpad", { name }))}">${icon("roll")}</a>
 					<button type="button" name="rename" title="${esc(ui("recording_rename", { name }))}" aria-label="${esc(ui("recording_rename", { name }))}">${icon("edit")}</button>
 					<button type="button" name="trash" title="${esc(ui("recording_remove", { name }))}" aria-label="${esc(ui("recording_remove", { name }))}">${icon("trash")}</button>
 				</span>

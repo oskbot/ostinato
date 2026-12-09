@@ -32,10 +32,13 @@ import { transport } from "../audio/transport.js";
 import { ui } from "../i18n/index.js";
 import "./piano-roll.js";
 import { GM_FAMILIES, GM_PROGRAMS } from "../piano/synths/gm-names.js";
+import { get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt } from "../store/recordings.js";
+import { loopClip } from "../music/loop.js";
+import { when } from "./recording-list.js";
 import { saveMidi, fromGrid } from "./save-midi.js";
 
 const DRAFT = "ostinato:sketch";
-const STAYS = ["sketch_hint", "sketch_opened", "sketch_opened_more", "sketch_count", "sketch_recording"]; // the rest is news, and goes
+const STAYS = ["sketch_hint", "sketch_opened", "sketch_opened_own", "sketch_opened_more", "sketch_count", "sketch_recording"]; // the rest is news, and goes
 const COUNT_KEYS = [76, 77]; // GM hi and low wood block: the count-in and the click
 
 const STYLE = `
@@ -153,7 +156,7 @@ export default class SketchPad extends HTMLElement {
 	}
 	/* a change to the tracks (add, remove, mute) as one step back for undo */
 	snapshot() {
-		this.undos.push({ text: this.text, active: this.active });
+		this.undos.push({ text: this.text, active: this.active, ids: this.project?.ids.slice() });
 		if (this.undos.length > 100) this.undos.shift();
 	}
 	retrack(list, active, say) {
@@ -171,6 +174,7 @@ export default class SketchPad extends HTMLElement {
 		this.snapshot();
 		const c = this.clip;
 		const list = [...this.all(), tidy({ bpm: c.bpm, beats: c.beats, steps: c.steps, swing: c.swing, bars: c.bars, program: 0 })];
+		this.project?.ids.push(null);
 		this.retrack(list, list.length - 1, ["sketch_track_added", { name: this.trackName(list.length - 1) }]);
 	}
 	removeTrack(i) {
@@ -179,6 +183,7 @@ export default class SketchPad extends HTMLElement {
 		this.snapshot();
 		const name = this.trackName(i);
 		list.splice(i, 1);
+		this.project?.ids.splice(i, 1);
 		this.retrack(list, Math.min(this.active > i ? this.active - 1 : this.active, list.length - 1), ["sketch_track_removed", { name }]);
 	}
 	/* muted: kept and shown, not heard (the link's m on its clip) */
@@ -204,7 +209,9 @@ export default class SketchPad extends HTMLElement {
 		const label = ui("sketch_track_label", { name: this.trackName(this.active), sound: this.soundName(c) });
 		this.$track.setAttribute("aria-label", label);
 		this.$track.title = label;
-		this.$track.textContent = this.soundName(c, true);
+		// a kit shows a drum, the same size as the words on the button
+		if (c.drums) this.$track.innerHTML = icon("drum");
+		else this.$track.textContent = this.soundName(c, true);
 		const esc = (s) => String(s).replace(/[&<>"]/g, (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[x]);
 		const list = this.all();
 		this.$tracks.querySelector('[name="list"]').innerHTML = list
@@ -378,6 +385,9 @@ export default class SketchPad extends HTMLElement {
 
 	/* where the clip comes from: the address, the attribute, your last sketch, or nothing yet */
 	load() {
+		// ?r=<id>: a scratch from Projects and scratches (or home's pencil): its loop and layers, as tracks, saved back into it
+		const r = this.hasAttribute("link") && new URLSearchParams(location.search).get("r");
+		if (r) return void this.fromRecording(r);
 		if (this.hasAttribute("link") && this.fromAddress()) return;
 		const own = decode(this.getAttribute("clip"));
 		let draft = null;
@@ -388,6 +398,83 @@ export default class SketchPad extends HTMLElement {
 		clip ? this.adopt(clip) : (this.clip = tidy({ bpm: this.bpm, bars: 2 }));
 		this.show(true);
 		this.say(clip ? "sketch_recorded" : "sketch_hint");
+	}
+	/*
+	  A recording as a project: its newest loop and that loop's layers, each a track (its edited version when it
+	  has one, else its grid as played). With no loop yet, the last phrase you played, cut as home's ↻ would.
+	  Edits go back into the same clips (store/recordings.js updateDoc): edited beside as played, never over it.
+	*/
+	async fromRecording(id) {
+		const doc = await getRecording(id);
+		if (!doc) {
+			this.clip = tidy({ bpm: this.bpm, bars: 2 });
+			this.show(true);
+			return this.say("recording_gone");
+		}
+		let loop = loopOf(doc);
+		let cut = null;
+		if (!loop) {
+			// no loop yet: the last phrase of your own notes, as home's ↻ would cut it (kept once you edit)
+			const own = doc.tracks[0].notes.filter(isOwn).map((n) => ({ ...n, off: n.off ?? n.on + 200 }));
+			if (!own.length) {
+				this.clip = tidy({ bpm: this.bpm, bars: 2 });
+				this.show(true);
+				return this.say("sketch_hint");
+			}
+			const phrase = phraseOf(own, Infinity);
+			const { bpm, beats } = tempoAt(doc, phrase[0].on, transport);
+			loop = cut = { id: Date.now().toString(36), kind: "loop", ...loopClip(own, { from: phrase[0].on, to: phrase.at(-1).on, click: clickAt(doc, phrase[0].on), bpm, beats }) };
+		}
+		const layers = layersOf(doc, loop.id);
+		const asClip = (c, program = 0) => {
+			const e = c.edited;
+			const g = e?.grid || c.grid;
+			return tidy({ bpm: g.bpm, beats: g.beats, steps: g.steps, bars: g.bars, swing: 0.5, notes: g.notes, program: e?.program ?? program, drums: !!e?.drums, muted: !!e?.muted });
+		};
+		const clips = [asClip(loop, loop.program ?? 0), ...layers.map((t) => asClip(t.clips[0], t.prog?.[0]?.[1] ?? 0))];
+		this.project = { id, loop, cut, ids: [loop.id, ...layers.map((t) => t.id)] };
+		this.undos = [];
+		this.adopt(Object.assign(clips, { extra: [], bars: clips[0].bars }));
+		this.selected = -1;
+		this.show(true);
+		this.showTracks();
+		// "10:46 AM · 1 bar · + Layer 1": which scratch, how long, what plays along
+		const bars = clips[0].bars === 1 ? ui("sketch_bars_1") : ui("sketch_bars", { n: clips[0].bars });
+		const head = `${doc.title || when(doc.startedAt, true)} · ${bars}`;
+		this.say(clips.length > 1 ? "sketch_opened_more" : "sketch_opened_own", { bars: head, others: clips.slice(1).map((_, i) => ui("sketch_layer", { n: i + 1 })).join(", ") });
+	}
+	/* edits back into the recording, a moment after the last one */
+	saveBack() {
+		const p = this.project;
+		if (!p) return;
+		clearTimeout(this._backTimer);
+		this._backTimer = setTimeout(() => {
+			const list = this.all();
+			const at = new Date().toISOString();
+			const edited = (c) => ({ at, grid: { bpm: c.bpm, beats: c.beats, steps: c.steps, bars: c.bars, notes: c.notes }, program: c.program, drums: c.drums, muted: !!c.muted });
+			updateDoc(p.id, (doc) => {
+				const loops = doc.tracks[0].clips || (doc.tracks[0].clips = []);
+				let loop = loops.find((c) => c.id === p.loop.id);
+				if (!loop) loops.push((loop = { ...p.loop }));
+				loop.edited = edited(list[0]);
+				loop.use = "edited";
+				// the layers: as they are here now (one added here is drawn, not cut from the take; one removed here goes)
+				const keep = new Set();
+				list.slice(1).forEach((c, i) => {
+					let id = p.ids[i + 1];
+					let t = id && doc.tracks.find((x) => x.id === id);
+					if (!t) {
+						id = p.ids[i + 1] = "layer-" + Date.now().toString(36) + i;
+						t = { id, name: ui("layer_name", { n: i + 1 }), ch: 0, role: "layer", prog: [[0, c.program]], ctl: [], notes: [], clips: [{ id, kind: "layer", of: loop.id, from: null, len: null, play: "grid", free: { len: loop.free.len, notes: [] }, grid: { ...edited(c).grid } }] };
+						doc.tracks.push(t);
+					}
+					keep.add(id);
+					t.clips[0].edited = edited(c);
+					t.clips[0].use = "edited";
+				});
+				doc.tracks = doc.tracks.filter((x) => x.role !== "layer" || x.clips?.[0]?.of !== loop.id || keep.has(x.id));
+			});
+		}, 400);
 	}
 	fromAddress() {
 		const h = location.hash;
@@ -413,7 +500,7 @@ export default class SketchPad extends HTMLElement {
 		// "1 bar · + Layer 1": the others named as the layers they are (Play says the rest)
 		const bars = this.clip.bars === 1 ? ui("sketch_bars_1") : ui("sketch_bars", { n: this.clip.bars });
 		const others = this.rest.others.map((_, i) => ui("sketch_layer", { n: i + 1 })).join(", ");
-		this.say(more ? "sketch_opened_more" : "sketch_opened", { bars: more ? bars : this.clip.bars, n: this.clip.notes.length, others });
+		this.say(more ? "sketch_opened_more" : "sketch_opened", { bars, n: this.clip.notes.length, others });
 		return true;
 	}
 	/* one short line over the music: what to do now stays, news (copied, undone) goes after a while */
@@ -426,7 +513,7 @@ export default class SketchPad extends HTMLElement {
 
 	/* a change: remember the last one for undo, show it, keep it */
 	set(clip, note) {
-		const before = { text: this.text, active: this.active };
+		const before = { text: this.text, active: this.active, ids: this.project?.ids.slice() };
 		const next = tidy(clip);
 		if (encode(next) === encode(this.clip)) return this.show();
 		if (this.hasAttribute("fresh")) {
@@ -442,9 +529,11 @@ export default class SketchPad extends HTMLElement {
 	}
 	save() {
 		const text = this.text;
-		try {
-			localStorage.setItem(DRAFT, text);
-		} catch (e) {}
+		if (this.project) this.saveBack();
+		else
+			try {
+				localStorage.setItem(DRAFT, text);
+			} catch (e) {}
 		if (this.hasAttribute("link")) {
 			this._written = text;
 			// keep SvelteKit's (or anyone's) history state; only the hash changes
@@ -456,6 +545,7 @@ export default class SketchPad extends HTMLElement {
 		if (this.recording || this.counting || !this.undos.length) return;
 		// a step back across every track: the whole link as it was, and which one was being edited
 		const u = this.undos.pop();
+		if (this.project && u.ids) this.project.ids = u.ids;
 		const clips = decode(u.text);
 		this.adopt(Object.assign(clips, { extra: this.rest.extra, bars: this.rest.bars }), u.active);
 		this.showTracks();
@@ -560,6 +650,7 @@ export default class SketchPad extends HTMLElement {
 		// the whole clip in view; while you record, the rows stay put
 		this.$roll.toggleAttribute("fit", !this.recording && !this.counting);
 		this.selected >= 0 ? this.$roll.setAttribute("selected", this.selected) : this.$roll.removeAttribute("selected");
+		this.$roll.setAttribute("rows", c.drums ? "drums" : "pitch");
 		this.$roll.setAttribute("notes", JSON.stringify(c.notes));
 		// the clips that play along (layers in a link): seen as well as heard, hollow
 		const ghosts = (this.rest?.others || []).flatMap((x) => x.notes.map(({ step, len, midi }) => ({ step: step % (c.steps * c.bars), len, midi })));

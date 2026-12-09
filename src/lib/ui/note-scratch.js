@@ -82,7 +82,8 @@ export default class NoteScratch extends HTMLElement {
 
 		const id = new URLSearchParams(location.search).get("r");
 		if (id) return this.openSaved(id);
-		this.$edit.addEventListener("click", () => this.edit());
+		// the pencil opens this scratch in the Sketchpad: its loop and layers as tracks, edits saved back into it
+		this.$edit.addEventListener("click", () => current() && goto(resolve("/tools/sketchpad") + "?r=" + encodeURIComponent(current().id)));
 		this._unsubs = [
 			recordingOf((rec) => {
 				// before your first own note: only "New scratch"; the rest keeps its place, unseen

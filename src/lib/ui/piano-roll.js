@@ -31,8 +31,8 @@
     selected   the index of the selected note
     ghosts     notes that play along but aren't edited here, as JSON [{ step, len, midi }]:
                drawn hollow and dashed, untouchable (another clip in the same link)
-    rows       what a row is: "pitch" (default, the only one so far; a drum clip would
-               show named pads, a guitar clip strings)
+    rows       what a row is: "pitch" (default), or "drums": the GM kit's pads by name
+               (Kick, Snare, Closed hat…), the kit's usual rows and any key that's played
   Events (edit): notes:change { notes, note } with every note after a change (note: the
   one changed or added, null when one was removed); note:select { index, note }
   (index -1: none). The page owns the notes: it sets them back, or doesn't.
@@ -41,6 +41,12 @@ import { parseChord, pretty } from "../music/chords.js";
 import { spell, degree, parseTimed, formatTimed } from "../music/notation.js";
 import { notation } from "../store/notation.js";
 import { ui } from "../i18n/index.js";
+import { GM_DRUMS } from "../piano/synths/gm-names.js";
+
+/* rows="drums": the GM kit's usual pads, top to bottom (cymbals, hats, toms, snare, kick), named */
+const KIT = [49, 51, 46, 42, 44, 50, 48, 45, 41, 39, 38, 37, 36, 56, 54];
+const KIT_ORDER = (m) => (KIT.includes(m) ? KIT.indexOf(m) : 100 + m);
+const DRUM_WORD = { 36: "drum_kick", 37: "drum_rim", 38: "drum_snare", 39: "drum_clap", 41: "drum_floor_tom", 42: "drum_closed_hat", 44: "drum_pedal_hat", 45: "drum_low_tom", 46: "drum_open_hat", 48: "drum_mid_tom", 49: "drum_crash", 50: "drum_high_tom", 51: "drum_ride", 54: "drum_tambourine", 56: "drum_cowbell" };
 
 const BLACK = [1, 3, 6, 8, 10];
 
@@ -60,6 +66,8 @@ piano-roll roll-head[hidden] { display: none; }
 piano-roll roll-empty { grid-column: 1 / -1; padding: 0 0.4rem; align-self: center; color: var(--color-text-info, gray); }
 piano-roll[edit] { --row-h: 1.15rem; --step-w: 0.25rem; grid-template-columns: 2.6rem repeat(var(--cols), minmax(var(--step-w), 1fr)); grid-template-rows: repeat(var(--rows), minmax(var(--row-h), 1fr)); grid-auto-rows: unset; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; padding: 0; row-gap: 0; user-select: none; -webkit-user-select: none; }
 piano-roll[edit] roll-key { position: sticky; left: 0; z-index: 3; background: var(--color-bg, #f4f4f4); border-bottom: 1px solid #0001; }
+piano-roll[edit][rows="drums"] { grid-template-columns: 5.2rem repeat(var(--cols), minmax(var(--step-w), 1fr)); }
+piano-roll[rows="drums"] roll-key { font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 piano-roll[edit] roll-key[c] { color: var(--color-text, black); font-weight: 600; }
 piano-roll[edit] roll-lane { border-bottom: 1px solid #0001; background: repeating-linear-gradient(to right, #0000 0 calc(100% * var(--steps) / var(--cols) - 2px), #0004 0 calc(100% * var(--steps) / var(--cols))), repeating-linear-gradient(to right, #0000 0 calc(100% * var(--per) / var(--cols) - 1px), #0002 0 calc(100% * var(--per) / var(--cols))); cursor: copy; }
 piano-roll[edit] roll-lane[black] { background-color: #0000000d; }
@@ -146,6 +154,7 @@ export default class PianoRoll extends HTMLElement {
 		return v === "staff" ? "names" : v;
 	}
 	label(midi) {
+		if (this.drums) return DRUM_WORD[midi] ? ui(DRUM_WORD[midi]) : GM_DRUMS.find((d) => d.key === midi)?.name || String(midi);
 		const view = this.view;
 		const chord = parseChord(this.getAttribute("chord"));
 		if (view === "midi") return String(midi);
@@ -153,7 +162,12 @@ export default class PianoRoll extends HTMLElement {
 		return pretty(spell(midi, chord));
 	}
 	/* the rows, top to bottom */
+	get drums() {
+		return this.getAttribute("rows") === "drums";
+	}
 	pitches(notes) {
+		// a kit: the rows a kit has (kick at the foot, cymbals at the top), and any other key that's played
+		if (this.drums) return [...new Set([...KIT, ...notes.map((n) => n.midi)])].sort((a, b) => KIT_ORDER(a) - KIT_ORDER(b));
 		if (!this.hasAttribute("edit")) return [...new Set(notes.map((n) => n.midi))].sort((a, b) => b - a);
 		const ms = notes.map((n) => n.midi);
 		let low = Number(this.getAttribute("low")) || 57;
@@ -199,10 +213,10 @@ export default class PianoRoll extends HTMLElement {
 		}
 		const folded = this.hasAttribute("folded");
 		// folded, every row says its octave, and a row with keys left out under it says so
-		const keyText = (m) => (edit && (folded || m % 12 === 0) ? `${this.label(m)}${Math.floor(m / 12)}` : this.label(m));
+		const keyText = (m) => (edit && !this.drums && (folded || m % 12 === 0) ? `${this.label(m)}${Math.floor(m / 12)}` : this.label(m));
 		const gap = (m, i) => (folded && pitches[i + 1] != null && m - pitches[i + 1] > 1 ? " gap" : "");
 		this.innerHTML =
-			pitches.map((m, i) => `<roll-key style="grid-row: ${row(m)}" ${edit && m % 12 === 0 ? "c" : ""}${gap(m, i)} aria-hidden="true">${keyText(m)}</roll-key><roll-lane style="grid-row: ${row(m)}" ${BLACK.includes(m % 12) ? "black" : ""}${gap(m, i)}></roll-lane>`).join("") +
+			pitches.map((m, i) => `<roll-key style="grid-row: ${row(m)}" ${edit && !this.drums && m % 12 === 0 ? "c" : ""}${gap(m, i)} aria-hidden="true">${keyText(m)}</roll-key><roll-lane style="grid-row: ${row(m)}" ${!this.drums && BLACK.includes(m % 12) ? "black" : ""}${gap(m, i)}></roll-lane>`).join("") +
 			notes
 				.map((n, i) => {
 					const span = Math.max(1, Math.min(n.len, cols - n.step));
