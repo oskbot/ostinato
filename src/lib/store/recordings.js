@@ -188,6 +188,7 @@ function onNote(e) {
 		if (e.type !== "noteon") return;
 		rec = fresh(now);
 		recordTransport(rec, 0, transport);
+		logClick(rec);
 	}
 	const at = round(now - rec.origin);
 	recordTransport(rec, at, transport);
@@ -232,6 +233,34 @@ function onAppNote(e) {
 	tell();
 }
 
+/* whether the click was sounding, and its grid: click [[ms, on, beat0]] (beat0: ms in the take of its
+   downbeat), logged as it changes, so a loop cut later knows to snap to it or keep your timing */
+function logClick(doc, s = transport) {
+	const on = !!(s.running && s.click);
+	const last = doc.click?.at(-1);
+	const beat0 = on && transport.perfOf ? round(transport.perfOf(s.t0) - doc.origin) : null;
+	if (last && last[1] === on && (!on || last[2] === beat0)) return false;
+	(doc.click ||= []).push([Math.max(0, round(performance.now() - doc.origin)), on, beat0]);
+	return true;
+}
+/** the click at ms in a recording: null when it was off, else { beat0 } */
+export function clickAt(doc, ms) {
+	let c = null;
+	for (const [at, on, beat0] of doc?.click || []) if (at <= ms + 0.5) c = on ? { beat0 } : null;
+	return c;
+}
+/** keep a loop cut from this tab's recording (track 1's grid/free clips); the newest is the one that plays */
+export function addLoop(loop) {
+	if (!rec || !loop) return;
+	const t = rec.tracks[0];
+	t.clips = [...(t.clips || []).filter((c) => c.id !== loop.id), loop];
+	later();
+	save();
+	tell();
+}
+/** the loop that plays: the newest of track 1's clips, or null */
+export const loopOf = (doc) => doc?.tracks?.[0]?.clips?.at(-1) || null;
+
 /* after a reload: carry on with this tab's recording, its clock where it was */
 async function pickUp() {
 	let id = null;
@@ -257,6 +286,7 @@ export function start() {
 	transport.subscribe((s) => {
 		if (!rec) return;
 		if (recordTransport(rec, performance.now() - rec.origin, s)) later();
+		if (logClick(rec, s)) later();
 	});
 	const flush = () => save();
 	document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());

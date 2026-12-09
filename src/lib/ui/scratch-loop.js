@@ -1,0 +1,230 @@
+import { resolve } from "$app/paths";
+import { current, subscribe, addLoop, loopOf, clickAt, tempoAt, isOwn, phraseOf } from "../store/recordings.js";
+import { loopClip, onsets } from "../music/loop.js";
+import { encode, tidy, fits } from "../music/clip.js";
+import { transport } from "../audio/transport.js";
+import { engine } from "../band/sounds.js";
+import { icon } from "./icons.js";
+import { ui } from "../i18n/index.js";
+
+/*
+  <scratch-loop></scratch-loop>
+  Home's ↻: loop a phrase of this scratch. A tap loops the last phrase you
+  played (your own notes) at once on the shared transport, and keeps it in the
+  recording (track 1's clips, music/loop.js): in the timing you played it when
+  the click was off, snapped to the click's grid when it was on. Tapped while it
+  loops, it opens a popover: Start and End a note earlier or later, Last phrase,
+  Share (a Sketchpad link of the loop on the grid; said in words when it's too
+  long for a link), Stop. The piano bar shows the loop's named stop (loop:on /
+  loop:off), and notes:stop stops it. After a reload the kept loop plays again
+  on the first tap. Reflects: playing.
+*/
+const OWNER = "scratch-loop";
+const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}.${Math.floor((ms % 1000) / 100)}`;
+let n = 0;
+
+export default class ScratchLoop extends HTMLElement {
+	connectedCallback() {
+		if (this.$b) return;
+		const id = `scratch-loop-${++n}`;
+		this.innerHTML = `<button type="button" name="loop" aria-pressed="false" aria-expanded="false" popovertarget="${id}">${icon("repeat")}</button>
+			<section id="${id}" popover="manual">
+				${["from", "to"].map((end) => {
+					const what = ui(end === "from" ? "loop_start" : "loop_end");
+					return `<div role="group" name="${end}" aria-label="${what}"><span aria-hidden="true">${what}</span><button type="button" name="${end}-" aria-label="${ui("loop_earlier", { what })}">${icon("left")}</button><output aria-live="polite"></output><button type="button" name="${end}+" aria-label="${ui("loop_later", { what })}">${icon("right")}</button></div>`;
+				}).join("")}
+				<menu><button type="button" name="last">${ui("loop_last_phrase")}</button><button type="button" name="share">${icon("share")} ${ui("loop_share")}</button><button type="button" name="stop">${icon("stop")} ${ui("sketch_stop")}</button></menu>
+				<p name="said" role="status"></p>
+			</section>`;
+		this.$b = this.querySelector('button[name="loop"]');
+		this.$pop = this.querySelector("section");
+		this.$said = this.querySelector('[name="said"]');
+		// the button starts the loop; only while it loops does it open the popover
+		this.$b.addEventListener("click", (e) => {
+			if (this.playing) return; // popovertarget toggles it
+			e.preventDefault();
+			this.start();
+		});
+		this.$pop.addEventListener("beforetoggle", (e) => {
+			const open = e.newState === "open";
+			if (open && !this.playing) return e.preventDefault?.();
+			this.$b.setAttribute("aria-expanded", String(open));
+			if (!open) return;
+			const r = this.$b.getBoundingClientRect();
+			this.$pop.style.setProperty("--pick-top", `${Math.round(r.bottom + 6)}px`);
+			this.$pop.style.setProperty("--pick-right", `${Math.max(4, Math.round(innerWidth - r.right))}px`);
+			this.$said.textContent = "";
+			this.show();
+		});
+		// too wide to hang from the button's right edge: keep it on the screen
+		this.$pop.addEventListener("toggle", (e) => {
+			if (e.newState !== "open") return;
+			const p = this.$pop.getBoundingClientRect();
+			if (p.left < 4) this.$pop.style.setProperty("--pick-right", `${Math.max(4, Math.round(innerWidth - p.width - 4))}px`);
+		});
+		this.$pop.addEventListener("click", (e) => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			if (b.name === "stop") return document.dispatchEvent(new CustomEvent("notes:stop"));
+			if (b.name === "share") return this.share();
+			if (b.name === "last") return this.start({ fresh: true });
+			const [end, dir] = [b.name.slice(0, -1), b.name.endsWith("+") ? 1 : -1];
+			this.trim(end, dir);
+		});
+		this._stop = () => this.stop();
+		document.addEventListener("notes:stop", this._stop);
+		this._outside = (e) => this.$pop.matches(":popover-open") && !this.contains(e.target) && this.$pop.hidePopover();
+		document.addEventListener("pointerdown", this._outside);
+		this._unT = transport.subscribe((s) => this.playing && (s.owner !== OWNER || !s.running) && this.stop(true));
+		this._unR = subscribe(() => this.show());
+		this.show();
+	}
+	disconnectedCallback() {
+		document.removeEventListener("notes:stop", this._stop);
+		document.removeEventListener("pointerdown", this._outside);
+		this._unT?.();
+		this._unR?.();
+		this.stop();
+		this.$b = null;
+	}
+	/* the take's own notes, and the loop kept in it */
+	get own() {
+		return current()?.tracks[0].notes.filter(isOwn) || [];
+	}
+	label(loop) {
+		return ui("loop_phrase", { at: mmss(loop.from) });
+	}
+	show() {
+		if (!this.$b) return;
+		const loop = loopOf(current());
+		this.toggleAttribute("playing", !!this.playing);
+		this.$b.setAttribute("aria-pressed", String(!!this.playing));
+		const s = this.playing ? ui("loop_edit", { name: this.label(this.loop) }) : loop ? ui("loop_name", { name: this.label(loop) }) : ui("loop_last_phrase");
+		this.$b.setAttribute("aria-label", s);
+		this.$b.title = s;
+		const l = this.loop;
+		if (l) {
+			this.querySelector('[name="from"] output').textContent = mmss(l.from);
+			this.querySelector('[name="to"] output').textContent = mmss(l.to);
+		}
+	}
+	/* cut a loop: the last phrase, or the kept one when it's from that phrase still */
+	cut({ fresh = false } = {}) {
+		const doc = current();
+		const own = this.own;
+		if (!doc || !own.length) return null;
+		const end = performance.now() - doc.origin;
+		const phrase = phraseOf(own, end);
+		const kept = loopOf(doc);
+		if (kept && !fresh && kept.from >= phrase[0].on) return kept;
+		return this.make(phrase[0].on, phrase.at(-1).on, kept?.id);
+	}
+	make(from, to, id) {
+		const doc = current();
+		const own = this.own.map((n) => ({ ...n, off: n.off ?? performance.now() - doc.origin }));
+		const click = clickAt(doc, from);
+		const { bpm, beats } = tempoAt(doc, from, transport);
+		const loop = { id: id || Date.now().toString(36), kind: "loop", ...loopClip(own, { from, to, click, bpm, beats }) };
+		addLoop(loop);
+		return loop;
+	}
+	start(opts) {
+		const loop = this.cut(opts);
+		if (!loop) return;
+		this.play(loop);
+	}
+	trim(end, dir) {
+		const l = this.loop;
+		if (!l) return;
+		const all = onsets(this.own);
+		const i = all.indexOf(l[end]);
+		const next = all[Math.max(0, Math.min(all.length - 1, i + dir))];
+		const from = end === "from" ? Math.min(next, l.to) : l.from;
+		const to = end === "to" ? Math.max(next, l.from) : l.to;
+		if (from === l.from && to === l.to) return;
+		this.play(this.make(from, to, l.id));
+		this.$said.textContent = "";
+	}
+	/* on the transport: a free loop sets the tempo so the loop is whole beats, and plays each note at its own time */
+	play(loop) {
+		this.stop(true, true);
+		const pa = document.querySelector("piano-audio");
+		const ctx = pa?.audioContext || (this.ownCtx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }));
+		if (ctx !== this.ctx) {
+			this.ctx = ctx;
+			this.out = ctx.createGain();
+			if (pa?.mainGainNode) this.out.connect(pa.mainGainNode);
+			else this.out.connect(ctx.destination);
+			this.sound = engine(ctx, this.out);
+		}
+		ctx.resume?.();
+		const program = pa?.channels?.[0]?.program ?? 0;
+		let total, at;
+		if (loop.play === "free") {
+			// whole beats near the bar's tempo, so the click (if you turn it on) lines up with the loop
+			const L = loop.free.len;
+			let beats = Math.max(1, Math.round(L / (60000 / transport.bpm)));
+			while (60000 * beats / L > 240) beats--;
+			while (60000 * beats / L < 40) beats++;
+			transport.setBpm(Math.round(((60000 * beats) / L) * 100) / 100);
+			transport.setStepsPerBeat(4);
+			transport.setSwing(0.5);
+			total = beats * 4;
+			const stepMs = L / total;
+			// each note on the step it falls in, at its fraction of that step: the timing as played
+			at = new Map();
+			for (const n of loop.free.notes) {
+				const k = Math.min(total - 1, Math.floor(n.at / stepMs));
+				(at.get(k) || at.set(k, []).get(k)).push({ frac: (n.at - k * stepMs) / stepMs, steps: n.dur / stepMs, midi: n.midi, vel: n.vel });
+			}
+		} else {
+			const g = loop.grid;
+			transport.setBpm(g.bpm);
+			transport.setBeats(g.beats);
+			transport.setStepsPerBeat(Math.max(1, Math.round(g.steps / g.beats)));
+			total = g.steps * g.bars;
+			at = new Map();
+			for (const n of g.notes) (at.get(n.step) || at.set(n.step, []).get(n.step)).push({ frac: 0, steps: n.len, midi: n.midi, vel: n.vel });
+		}
+		this.loop = loop;
+		this.playing = true;
+		this._unStep = transport.onStep((k, t, _dur, info) => {
+			if (k < 0) return;
+			const sec = 60 / (info?.bpm || transport.bpm) / transport.stepsPerBeat;
+			for (const n of at.get(k % total) || []) this.sound.note(program, n.midi, t + n.frac * sec, Math.max(0.05, n.steps * sec * 0.97), (n.vel ?? 100) / 127);
+		});
+		transport.start({ owner: OWNER, lead: 0.08 });
+		document.dispatchEvent(new CustomEvent("loop:on", { detail: { label: this.label(loop) } }));
+		this.show();
+	}
+	stop(quiet = false, keepPopover = false) {
+		if (!this.playing) return;
+		this.playing = false;
+		this._unStep?.();
+		this._unStep = null;
+		if (transport.owner === OWNER && transport.running) transport.stop(OWNER);
+		if (!keepPopover && this.$pop?.matches(":popover-open")) this.$pop.hidePopover();
+		document.dispatchEvent(new CustomEvent("loop:off"));
+		this.show();
+	}
+	/* a Sketchpad link of the loop (on its grid); too long for a link: said, never cut */
+	async share() {
+		const l = this.loop || loopOf(current());
+		if (!l) return;
+		const g = l.grid;
+		const pa = document.querySelector("piano-audio");
+		const clip = tidy({ bpm: Math.round(g.bpm), beats: g.beats, steps: g.steps, bars: g.bars, program: pa?.channels?.[0]?.program ?? 0, notes: g.notes });
+		if (!fits([clip])) return void (this.$said.textContent = ui("loop_too_long"));
+		const url = new URL(resolve("/tools/sketchpad") + "#" + encode(clip), location.origin).href;
+		try {
+			if (navigator.share) await navigator.share({ url, title: this.label(l) });
+			else {
+				await navigator.clipboard.writeText(url);
+				this.$said.textContent = ui("loop_link_copied");
+			}
+		} catch (e) {
+			this.$said.textContent = url;
+		}
+		this._url = url;
+	}
+}

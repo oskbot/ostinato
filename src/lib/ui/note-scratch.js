@@ -7,8 +7,9 @@ import { quantise, encode, tidy, MAX_BARS } from "../music/clip.js";
 import { appendToSketch } from "../favourite.js";
 import { icon } from "./icons.js";
 import { ui, pageLang } from "../i18n/index.js";
-import { recordingName } from "./recording-list.js";
+import { recordingName, when } from "./recording-list.js";
 import "./note-trail.js";
+import "./scratch-loop.js";
 import "./view-pick.js";
 
 /*
@@ -44,6 +45,7 @@ export default class NoteScratch extends HTMLElement {
 			</div>
 			<div name="tools" lang="${lang}" data-ui>
 				<view-pick views="fall names chord staff midi"></view-pick>
+				<scratch-loop></scratch-loop>
 				<button type="button" name="edit" disabled title="${ui("scratch_edit")}" aria-label="${ui("scratch_edit")}">${icon("edit")}</button>
 			</div></div>
 			<output aria-live="polite" lang="${lang}"></output>
@@ -114,7 +116,14 @@ export default class NoteScratch extends HTMLElement {
 		const { n } = summary(doc);
 		// on a phone the name gives way; how much stays
 		this.$what.innerHTML = `<span></span><span></span>`;
-		this.$what.firstChild.textContent = recordingName(doc, true);
+		const name = recordingName(doc, true);
+		// an untitled scratch: "Scratch, " then its time; where the row is tight the word gives way (still read out), the time names it
+		const date = !doc.title && when(doc.startedAt, true);
+		if (date && name.endsWith(date)) {
+			this.$what.firstChild.innerHTML = `<span name="word"></span><span name="time"></span>`;
+			this.$what.firstChild.firstChild.textContent = name.slice(0, -date.length);
+			this.$what.firstChild.lastChild.textContent = date;
+		} else this.$what.firstChild.textContent = name;
 		this.$what.lastChild.textContent = ` · ${ui(n === 1 ? "recording_note" : "recording_notes", { n })}`;
 	}
 	/* falling notes (names or numbers over their keys), or the trail: the chord now, or a staff */

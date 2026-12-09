@@ -170,6 +170,8 @@ export default class PianoApp extends HTMLElement {
 		document.removeEventListener("names:change", this._onLang);
 		document.removeEventListener("notes:play", this._onPlay);
 		document.removeEventListener("notes:stop", this._onStop);
+		document.removeEventListener("loop:on", this._onLoopOn);
+		document.removeEventListener("loop:off", this._onLoopOff);
 		clearTimeout(this._loopTimer);
 		document.removeEventListener("notes:show", this._onShow);
 		document.removeEventListener("notes:hint", this._onHint);
@@ -355,7 +357,12 @@ export default class PianoApp extends HTMLElement {
 		// ↻ shows while a loop runs (started on the thing that loops) and stops it
 		this.$loop = this.querySelector('[name="loop"]');
 		// the bar only stops a loop; starting one is on the thing that loops (a card's ⋯, a page's own Loop)
-		this.$loop.addEventListener("click", () => this.stopLoop());
+		// a loop someone else runs (home's scratch loop, on the transport) shows the same stop: loop:on { label } / loop:off
+		this.$loop.addEventListener("click", () => document.dispatchEvent(new CustomEvent("notes:stop")));
+		this._onLoopOn = (e) => ((this._other = e.detail?.label || ""), this.showLoop());
+		this._onLoopOff = () => ((this._other = null), this.showLoop());
+		document.addEventListener("loop:on", this._onLoopOn);
+		document.addEventListener("loop:off", this._onLoopOff);
 		// silent keys: your own playing makes no sound here, kept on this device
 		const $quiet = this.querySelector('input[name="quiet"]');
 		const quiet = (on) => {
@@ -606,9 +613,9 @@ export default class PianoApp extends HTMLElement {
 	/* ↻ shows only while a loop runs, as its stop: "Stop loop: C major" when the page named it */
 	showLoop() {
 		if (!this.$loop) return;
-		const on = this.hasAttribute("looping");
-		this.$loop.hidden = !on;
-		const name = this._last?.label;
+		const own = this.hasAttribute("looping");
+		this.$loop.hidden = !own && this._other == null;
+		const name = own ? this._last?.label : this._other;
 		const s = name ? ui("loop_stop_name", { name }) : ui("loop_stop");
 		this.$loop.setAttribute("aria-label", s);
 		this.$loop.title = s;

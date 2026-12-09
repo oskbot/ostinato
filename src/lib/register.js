@@ -31,6 +31,7 @@ import RecordingList from "./ui/recording-list.js";
 import LoopToggle from "./ui/loop-toggle.js";
 import ViewPick from "./ui/view-pick.js";
 import NoteTrail from "./ui/note-trail.js";
+import ScratchLoop from "./ui/scratch-loop.js";
 import ProgressView from "./ui/progress-view.js";
 import LessonList from "./ui/lesson-list.js";
 import DevicePanel from "./ui/device-panel.js";
@@ -66,6 +67,7 @@ const elements = {
 	"loop-toggle": LoopToggle,
 	"view-pick": ViewPick,
 	"note-trail": NoteTrail,
+	"scratch-loop": ScratchLoop,
 	"progress-view": ProgressView,
 	"lesson-list": LessonList,
 	"device-panel": DevicePanel,
