@@ -18,3 +18,4 @@ How the app works, and how it's built. If something here is wrong or missing, sa
 - [Page shells](/docs/shells): the frame every page shares, and the four layouts a page can be
 - [Plugins](/docs/plugins): how audio effects and devices register themselves into the host
 - [Components](/docs/components): every element the site is made of, its attributes and events, with live examples
+- [Events](/docs/events): every event the parts send each other, who sends it and who listens
