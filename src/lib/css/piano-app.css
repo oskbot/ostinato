@@ -210,7 +210,7 @@ piano-app form[name="settings"] > section {
 	min-width: 0;
 	padding: 0.4rem 0.7rem;
 	overflow-y: auto;
-	scroll-snap-align: start;
+	scroll-snap-align: center;
 	border-radius: var(--radius);
 	background: var(--color-piano-2);
 }
