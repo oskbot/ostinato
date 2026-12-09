@@ -1,0 +1,21 @@
+---
+title: "<device-panel> & <device-params>"
+description: "Device controls and parameter tables generated from one declaration."
+---
+
+Every device (input, note effect, instrument, audio effect) declares its parameters once as data in `src/lib/audio/devices.js`: `{ id, label, kind, range, default, unit?, midi? }`.
+
+`<device-panel device="reverb">` renders the live controls in the dock's settings chain, persists non-default values to `ostinato:devices` (`src/lib/store/devices.js`), emits `device:param { device, param, value, source }` on `document`, and stays in sync when a MIDI controller moves the mapped CC.
+
+```html
+<device-panel device="reverb"></device-panel>
+<device-params device="reverb"></device-params>
+```
+
+## Reverb parameters (generated from declaration)
+
+<device-params device="reverb"></device-params>
+
+## Live panel
+
+<device-panel device="reverb"></device-panel>

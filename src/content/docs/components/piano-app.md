@@ -3,13 +3,13 @@ title: "<piano-app>"
 description: "The keyboard dock at the bottom of every page: keys across the width, octaves, sound and MIDI settings."
 ---
 
-The instrument dock: thumb-sized keys across the full width of the screen with `‹` `›` octave buttons on the left and right edges, a 57px bar to see what sounds, open tempo/metronome, fold the keys, and open the device-chain settings (Input → Note effect → Instrument) behind ⚙︎. The site has one, at the bottom, kept between pages.
+The instrument dock: thumb-sized keys across the full width of the screen with `‹` `›` octave buttons on the left and right edges, a 57px bar to see what sounds, open tempo/metronome, fold the keys, and open the device-chain settings (Input → Note effect → Instrument → Audio effect) behind ⚙︎. The site has one, at the bottom, kept between pages.
 
 ```html
 <piano-app></piano-app>
 ```
 
-Buttons you put inside join its bar; anything else joins the end of its settings. The settings are a modal dialog grouped in signal order: **Input** (MIDI keyboard, hidden when Web MIDI is unsupported), **Note effect** (Transpose, shifting screen, computer keys and MIDI keyboards alike), and **Instrument** (Sound, Silent keys, and MIDI output when connected). App-wide settings (Language, Write the notes as, Keyboard shortcuts and help links) live in the site menu (`☰`).
+Buttons you put inside join its bar; anything else joins the end of its settings. The settings are a modal dialog grouped in signal order: **Input** (MIDI keyboard, hidden when Web MIDI is unsupported), **Note effect** (Transpose, shifting screen, computer keys and MIDI keyboards alike), **Instrument** (Sound, Silent keys, and MIDI output when connected), and **Audio effect** ([`<device-panel>`](/docs/components/device-panel) for each registered effect, starting with Reverb on CC91). App-wide settings (Language, Write the notes as, Keyboard shortcuts and help links) live in the site menu (`☰`).
 
 ## Attributes
 

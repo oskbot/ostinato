@@ -36,6 +36,7 @@ Every part of ostinato is a custom HTML element: attributes in, DOM events out, 
 - [`<sketch-pad>`](/docs/components/sketch-pad): record a few bars, fix them, share them as a link ([clips and links](/docs/clips))
 - [`<note-fall>`](/docs/components/note-fall): notes as bars over the keys, rising as you play or falling onto them
 - [`<gm-sounds>`](/docs/components/gm-sounds): every sound, by family
+- [`<device-panel>`](/docs/components/device-panel): device controls and `<device-params>` tables generated from one declaration
 
 ## Around the site
 

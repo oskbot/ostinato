@@ -28,6 +28,8 @@ import FavouritesList from "./ui/favourites-list.js";
 import RecordingList from "./ui/recording-list.js";
 import ProgressView from "./ui/progress-view.js";
 import LessonList from "./ui/lesson-list.js";
+import DevicePanel from "./ui/device-panel.js";
+import DeviceParams from "./ui/device-params.js";
 
 const elements = {
 	"quest-list": QuestList,
@@ -58,6 +60,8 @@ const elements = {
 	"recording-list": RecordingList,
 	"progress-view": ProgressView,
 	"lesson-list": LessonList,
+	"device-panel": DevicePanel,
+	"device-params": DeviceParams,
 };
 for (const [name, cls] of Object.entries(elements)) {
 	if (!customElements.get(name)) customElements.define(name, cls);
