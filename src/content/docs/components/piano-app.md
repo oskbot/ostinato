@@ -34,7 +34,7 @@ Tap a chord name to open its library page. Chords without a page show as plain t
 
 When you let go of two notes or more, the bar keeps showing them (and the chord name) for 3 s, to read, open or keep.
 
-The bar has one height whatever it shows: its buttons are 44 px, and the notes stay on one line that ends in … when the bar is narrow.
+The bar is one row of one height whatever it shows, on a phone too: its buttons are 44 px, and the notes sit between them on one line that ends in … when the bar is narrow, the chord's name first. With `keep`, ☆ keeps its place while it's away, so nothing moves when a chord comes.
 
 It reflects `from` (MIDI number of the first key on screen) and `keys` (white keys on screen). It shows about one key per 48 px, and moves by itself to keys a lesson lights, never while you hold one.
 

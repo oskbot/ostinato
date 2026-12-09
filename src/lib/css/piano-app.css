@@ -340,6 +340,11 @@ piano-app fieldset[name="notation"] button[aria-pressed="true"] { background: va
 piano-app > menu button[name="keep"][aria-pressed="true"] {
 	color: var(--color-hint, gold);
 }
+/* where you can keep, ☆ has its place even while it's away, so a chord coming moves nothing */
+piano-app[keep] > menu button[name="keep"][hidden] {
+	display: inline-block;
+	visibility: hidden;
+}
 piano-app > menu button[name="keep"][aria-pressed="true"] svg {
 	fill: currentColor;
 }
@@ -474,22 +479,15 @@ piano-app section[name="tempo"] p[name="tempo-status"] {
 	margin: 0;
 }
 
-/* narrow phones (320-480px): keep chord readout on its own steady strip above the buttons when unfolded so keep+loop+key+tempo never crush it or jump */
+/* narrow phones (320-480px): one row still, the readout between the buttons; a chord's name
+   comes first and the notes after it shorten with …, so nothing grows or moves */
 @media (max-width: 30rem) {
-	piano-app:not([folded]) > menu {
-		flex-wrap: wrap;
-		height: auto;
-		padding: 2px 2px 3px;
-		gap: 2px;
-		justify-content: space-between;
+	piano-app > menu output[name="notes"] {
+		gap: 0.2rem;
+		font-size: 0.85rem;
 	}
-	piano-app:not([folded]) > menu output[name="notes"] {
-		order: -1;
-		flex: 1 0 100%;
-		height: 36px;
-	}
-	piano-app:not([folded]) > menu output[name="notes"] a {
-		min-height: 36px;
+	piano-app > menu output[name="notes"] :is(strong, a) {
+		font-size: 1.25rem;
 	}
 	piano-app > menu {
 		padding: 3px 2px;

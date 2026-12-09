@@ -17,8 +17,9 @@ const STYLE = `
 gm-sounds { display: block; }
 gm-sounds section { margin: 1rem 0 1.6rem; }
 gm-sounds h3 { margin: 0 0 0.5rem; font-size: 1rem; }
-gm-sounds menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.4rem; padding: 0; margin: 0; list-style: none; }
-gm-sounds button { display: flex; gap: 0.5rem; align-items: baseline; width: 100%; min-height: 2.75rem; padding: 0.45rem 0.6rem; line-height: 1.2; text-align: left; border: 1px solid #0002; border-radius: var(--radius, 0.6rem); background: var(--color-bg, white); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+gm-sounds menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.3rem; padding: 0; margin: 0; list-style: none; }
+gm-sounds menu > li { margin: 0; }
+gm-sounds button { display: flex; gap: 0.35rem; align-items: baseline; width: 100%; min-height: 2.75rem; padding: 0.4rem 0.5rem; line-height: 1.2; text-align: left; border: 1px solid #0002; border-radius: var(--radius, 0.6rem); background: var(--color-bg, white); color: inherit; font: inherit; font-size: 0.92rem; cursor: pointer; touch-action: manipulation; }
 gm-sounds button small { min-width: 1.5rem; font-size: 0.75em; color: var(--color-text-info, gray); font-variant-numeric: tabular-nums; }
 gm-sounds button[selected] { background: var(--color-hint, gold); border-color: transparent; font-weight: 600; }
 gm-sounds button:active { filter: brightness(0.92); }

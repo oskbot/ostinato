@@ -27,38 +27,38 @@
 import { encode, decode, tidy, quantise, beatOf, timed, MAX_BARS, MAX_LINK, VEL } from "../music/clip.js";
 import { engine } from "../band/sounds.js";
 import { icon } from "./icons.js";
+import { transport } from "../audio/transport.js";
 import { ui } from "../i18n/index.js";
 import "./piano-roll.js";
 
 const DRAFT = "ostinato:sketch";
+const STAYS = ["sketch_hint", "sketch_opened", "sketch_count", "sketch_recording"]; // the rest is news, and goes
 const COUNT_KEYS = [76, 77]; // GM hi and low wood block: the count-in and the click
 
 const STYLE = `
 sketch-pad { display: flex; flex-direction: column; gap: 0.4rem; min-height: 0; min-width: 0; }
-sketch-pad sketch-bar, sketch-pad sketch-tools { display: flex; gap: 0.4rem; align-items: center; min-width: 0; }
-sketch-pad sketch-bar button { flex: 1 1 auto; min-width: 0; min-height: 3rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0 0.6rem; border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-bg, #f4f4f4); color: inherit; font-weight: 600; white-space: nowrap; overflow: hidden; }
-sketch-pad sketch-bar button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* one row above the music, never wider than it needs: play, record, share (or a selected note's
+   tools in their place), and on its right undo and the view */
+sketch-pad sketch-bar { display: flex; align-items: center; gap: 0.25rem; max-width: 26rem; min-width: 0; }
+sketch-pad sketch-bar > span { display: flex; gap: 0.25rem; align-items: center; }
+sketch-pad sketch-bar > span[name="end"] { margin-left: auto; }
+sketch-pad sketch-bar [hidden] { display: none !important; }
+sketch-pad sketch-bar button, sketch-pad sketch-bar label { flex: none; box-sizing: border-box; width: max(44px, 2.6rem); height: max(44px, 2.6rem); padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-bg, #f4f4f4); color: inherit; }
+sketch-pad sketch-bar button:disabled { opacity: 0.35; }
 sketch-pad sketch-bar button[name="record"] svg { color: #d22; }
 /* the button that matters now: Record on an empty pad and while it records, else Play */
 sketch-pad[empty] sketch-bar button[name="record"], sketch-pad:not([empty], [recording], [counting]) sketch-bar button[name="play"], sketch-pad:is([recording], [counting]) sketch-bar button[name="record"] { background: var(--color-accent, teal); color: var(--color-on-accent, white); border-color: transparent; }
 sketch-pad:is([recording], [counting]) sketch-bar button[name="record"] svg { color: inherit; }
-@media (max-width: 24rem) { sketch-pad sketch-bar { gap: 0.25rem; } sketch-pad sketch-bar button { flex-basis: auto; padding: 0 0.25rem; gap: 0.2rem; font-size: 0.9rem; } }
-/* what to do now: one line, two on a small phone, always that much room so nothing moves */
-sketch-pad > output { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; height: 1.3em; font-size: 0.85rem; line-height: 1.3; color: var(--color-text-info, gray); }
-@media (max-width: 24rem) { sketch-pad > output { -webkit-line-clamp: 2; height: 2.6em; } }
-/* one band: tempo, or the selected note's tools in its place; undo and the list on the right */
-sketch-pad sketch-tools { justify-content: space-between; }
-sketch-pad sketch-tools > span { display: flex; gap: 0.25rem; align-items: center; min-width: 0; }
-sketch-pad sketch-tools [hidden] { display: none !important; }
-sketch-pad sketch-tools button { flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--color-border, #0002); border-radius: var(--radius, 0.5rem); background: none; color: inherit; }
-sketch-pad sketch-tools button:disabled { opacity: 0.35; }
-sketch-pad sketch-tempo { display: flex; align-items: center; gap: 0.25rem; }
-sketch-pad sketch-tempo > span { font-size: 0.85rem; color: var(--color-text-info, gray); }
-sketch-pad sketch-tempo output { min-width: 3.4rem; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
-sketch-pad sketch-tempo output small { font-weight: 400; font-size: 0.75em; color: var(--color-text-info, gray); }
-@media (max-width: 30rem) { sketch-pad sketch-tempo > span { display: none; } }
-/* a small phone: the tempo is just its number, so the view switch, undo and the list still fit */
-@media (max-width: 22rem) { sketch-pad sketch-tools, sketch-pad sketch-tools > span { gap: 0.15rem; } sketch-pad sketch-tempo { gap: 0; } sketch-pad sketch-tempo output { min-width: 1.8rem; } sketch-pad sketch-tempo output small { display: none; } sketch-pad sketch-tools button { width: 44px; height: 44px; } }
+/* the view: a native select, unseen, over its icon */
+sketch-pad sketch-bar label { position: relative; }
+sketch-pad sketch-bar label select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font: inherit; cursor: pointer; }
+sketch-pad sketch-bar label:has(select:focus-visible) { outline: 2px solid var(--color-accent, teal); outline-offset: 1px; }
+/* a small phone: six buttons of 44px fit, reaching a little into the band's margin */
+@media (max-width: 22rem) { sketch-pad sketch-bar { margin-inline: -0.4rem; } sketch-pad sketch-bar, sketch-pad sketch-bar > span { gap: 2px; } sketch-pad sketch-bar button, sketch-pad sketch-bar label { width: 44px; height: 44px; } }
+/* what to do now: one short line over the foot of the music, there only when it says something;
+   held at its left edge, so a longer line grows to the right and moves nothing */
+sketch-pad sketch-stage > output { position: absolute; z-index: 5; left: 0.5rem; bottom: 0.5rem; box-sizing: border-box; max-width: calc(100% - 1rem); height: calc(1.3em + 0.6rem); padding: 0.3rem 0.7rem; border-radius: 1rem; background: var(--color-surface, white); box-shadow: 0 0.1rem 0.5rem #0002; font-size: 0.85rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-info, gray); pointer-events: none; transition: opacity 0.2s; }
+sketch-pad sketch-stage > output:empty { opacity: 0; }
 sketch-pad sketch-stage { position: relative; flex: 1 1 0; min-height: 3.5rem; display: flex; flex-direction: column; }
 sketch-pad sketch-stage piano-roll { flex: 1 1 0; min-height: 0; }
 /* the other view of the same clip: it takes the roll's box, so switching moves nothing */
@@ -66,13 +66,11 @@ sketch-pad sketch-stage note-fall { flex: 1 1 0; min-height: 0; }
 /* as the page's tool, its columns run edge to edge like the keys under them */
 sketch-pad[data-slot="tool"] sketch-stage note-fall { margin-inline: calc(-1 * var(--band-pad-x, 0px)); }
 sketch-pad sketch-stage [hidden] { display: none; }
-sketch-pad sketch-tools button[aria-pressed="true"] { background: var(--color-bg-2, #0001); }
 sketch-pad sketch-count { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; font-size: clamp(4rem, 20vmin, 9rem); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--color-accent, teal); text-shadow: 0 0 0.5rem var(--color-bg, white); }
 sketch-pad sketch-count[hidden] { display: none; }
 sketch-pad sketch-count[beat] { animation: sketch-beat 0.25s ease-out; }
 @keyframes sketch-beat { from { transform: scale(1.25); opacity: 0.6; } }
 @media (prefers-reduced-motion: reduce) { sketch-pad sketch-count[beat] { animation: none; } }
-sketch-pad select[name="view"] { min-width: 44px; max-width: 8rem; height: 2.75rem; min-height: 44px; padding-inline: 0.3rem; font: inherit; font-size: 0.87em; color: inherit; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
 sketch-pad sketch-list { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
 sketch-pad sketch-list[hidden] { display: none; }
 sketch-pad sketch-list ol { margin: 0; padding: 0; list-style: none; }
@@ -112,8 +110,21 @@ export default class SketchPad extends HTMLElement {
 		this.clip = clips[0];
 		this.rest = { others: clips.slice(1), extra: clips.extra || [], bars: clips.bars };
 	}
+	/* a new sketch's tempo: the attribute, else the bar's */
 	get bpm() {
-		return Number(this.getAttribute("bpm")) || 90;
+		return Number(this.getAttribute("bpm")) || transport.bpm;
+	}
+	/* one tempo, the bar's: a sketch sets it when it loads (and on undo); changing it in the bar changes the sketch */
+	pushTempo() {
+		if (transport.bpm === this.clip.bpm) return;
+		this._pushing = true;
+		transport.setBpm(this.clip.bpm);
+		this._pushing = false;
+	}
+	onTempo({ bpm }) {
+		if (this._pushing || bpm === this.clip.bpm || this.recording || this.counting) return;
+		this.set({ ...this.clip, bpm });
+		if (this.playing) this.play();
 	}
 	connectedCallback() {
 		if (!document.getElementById("sketch-pad-style")) {
@@ -131,6 +142,7 @@ export default class SketchPad extends HTMLElement {
 		this._onAdd = (e) => this.addNotes(e.detail || {});
 		document.addEventListener("clip:add", this._onAdd);
 		this.load();
+		this._unTempo = transport.subscribe((s) => this.onTempo(s));
 	}
 	disconnectedCallback() {
 		this.stopAll();
@@ -138,6 +150,8 @@ export default class SketchPad extends HTMLElement {
 		document.removeEventListener("noteoff", this._onNote, true);
 		window.removeEventListener("hashchange", this._onHash);
 		document.removeEventListener("clip:add", this._onAdd);
+		this._unTempo?.();
+		clearTimeout(this._sayTimer);
 	}
 	attributeChangedCallback(name, before, after) {
 		if (this.isConnected && this.$roll && before !== after) this.load();
@@ -145,29 +159,21 @@ export default class SketchPad extends HTMLElement {
 	build() {
 		this.innerHTML = `
 			<sketch-bar>
-				<button type="button" name="record" aria-pressed="false">${icon("record")}<span>${ui("sketch_record")}</span></button>
-				<button type="button" name="play" aria-pressed="false">${icon("play")}<span>${ui("sketch_play")}</span></button>
-				<button type="button" name="share">${icon("share")}<span>${ui("sketch_share")}</span></button>
-			</sketch-bar>
-			<output role="status" aria-live="polite"></output>
-			<sketch-tools>
-				<sketch-tempo role="group" aria-label="${ui("sketch_tempo")}">
-					<span aria-hidden="true">${ui("sketch_tempo")}</span>
-					<button type="button" name="slower" aria-label="${ui("slower")}" title="${ui("slower")}">${icon("minus")}</button>
-					<output name="bpm" aria-live="polite"></output>
-					<button type="button" name="faster" aria-label="${ui("faster")}" title="${ui("faster")}">${icon("plus")}</button>
-				</sketch-tempo>
+				<button type="button" name="play" aria-pressed="false"></button>
+				<button type="button" name="record" aria-pressed="false"></button>
+				<button type="button" name="share" aria-label="${ui("sketch_share")}" title="${ui("sketch_share")}">${icon("share")}</button>
 				<span name="note" hidden>
 					<button type="button" name="shorter" aria-label="${ui("sketch_shorter")}" title="${ui("sketch_shorter")}">${icon("shorter")}</button>
 					<button type="button" name="longer" aria-label="${ui("sketch_longer")}" title="${ui("sketch_longer")}">${icon("longer")}</button>
 					<button type="button" name="delete" aria-label="${ui("sketch_delete")}" title="${ui("sketch_delete")}">${icon("trash")}</button>
 				</span>
-				<span>
+				<span name="end">
 					<button type="button" name="undo" aria-label="${ui("sketch_undo")}" title="${ui("sketch_undo")}" aria-keyshortcuts="Control+Z Meta+Z">${icon("undo")}</button>
-					<select name="view" aria-label="${ui("band_views")}"><option value="roll">${ui("sketch_view_roll")}</option><option value="fall">${ui("sketch_view_fall")}</option><option value="list">${ui("sketch_view_list")}</option></select>
+					<label title="${ui("sketch_view")}">${icon("roll")}<select name="view" aria-label="${ui("sketch_view")}"><option value="roll">${ui("sketch_view_roll")}</option><option value="fall">${ui("sketch_view_fall")}</option><option value="list">${ui("sketch_view_list")}</option></select></label>
 				</span>
-			</sketch-tools>
+			</sketch-bar>
 			<sketch-stage>
+				<output role="status" aria-live="polite"></output>
 				<piano-roll edit rows="pitch"></piano-roll>
 				<note-fall direction="down" hidden></note-fall>
 				<sketch-list hidden><ol></ol><button type="button" name="add">${ui("sketch_add")}</button></sketch-list>
@@ -177,10 +183,10 @@ export default class SketchPad extends HTMLElement {
 		this.$record = $('[name="record"]');
 		this.$play = $('[name="play"]');
 		this.$share = $('[name="share"]');
-		this.$bpm = $('output[name="bpm"]');
-		this.$tempo = $("sketch-tempo");
 		this.$noteTools = $('span[name="note"]');
-		this.$status = $(":scope > output");
+		this.$status = $("sketch-stage > output");
+		this.press(this.$play, false, "play", "sketch_play");
+		this.press(this.$record, false, "record", "sketch_record");
 		this.$roll = $("piano-roll");
 		this.$fall = $("note-fall");
 		this.$view = $('[name="view"]');
@@ -196,9 +202,6 @@ export default class SketchPad extends HTMLElement {
 		$('[name="longer"]').addEventListener("click", () => this.editSelected({ len: 1 }));
 		$('[name="delete"]').addEventListener("click", () => this.editSelected(null));
 		$('[name="add"]').addEventListener("click", () => this.addNote());
-		const tempo = (by) => this.set({ ...this.clip, bpm: Math.max(40, Math.min(200, this.clip.bpm + by)) });
-		$('[name="slower"]').addEventListener("click", () => tempo(-5));
-		$('[name="faster"]').addEventListener("click", () => tempo(5));
 		this.$roll.addEventListener("notes:change", (e) => {
 			e.stopPropagation();
 			this.set({ ...this.clip, notes: e.detail.notes }, e.detail.note);
@@ -252,9 +255,12 @@ export default class SketchPad extends HTMLElement {
 		this.say("sketch_opened", { bars: this.clip.bars, n: this.clip.notes.length });
 		return true;
 	}
+	/* one short line over the music: what to do now stays, news (copied, undone) goes after a while */
 	say(key, vars) {
 		const c = this.clip;
+		clearTimeout(this._sayTimer);
 		this.$status.value = ui(key, { n: c.notes.length, bars: c.bars, max: MAX_BARS, ...vars });
+		if (!STAYS.includes(key)) this._sayTimer = setTimeout(() => (this.$status.value = ""), 5000);
 	}
 
 	/* a change: remember the last one for undo, show it, keep it */
@@ -351,6 +357,7 @@ export default class SketchPad extends HTMLElement {
 		this.$roll.hidden = view !== "roll";
 		this.$listBox.hidden = view !== "list";
 		this.setAttribute("view", view);
+		this.$view.previousElementSibling.outerHTML = icon(view);
 		if (fall) this.selected = -1;
 		this.show();
 	}
@@ -389,7 +396,7 @@ export default class SketchPad extends HTMLElement {
 		this.$roll.toggleAttribute("fit", !this.recording && !this.counting);
 		this.selected >= 0 ? this.$roll.setAttribute("selected", this.selected) : this.$roll.removeAttribute("selected");
 		this.$roll.setAttribute("notes", JSON.stringify(c.notes));
-		this.$bpm.innerHTML = `${c.bpm} <small>bpm</small>`;
+		this.pushTempo();
 		this.toggleAttribute("empty", !c.notes.length);
 		this.showTools();
 		this.showList();
@@ -400,12 +407,12 @@ export default class SketchPad extends HTMLElement {
 		const busy = this.recording || this.counting;
 		const none = this.selected < 0 || busy;
 		this.querySelector('[name="undo"]').disabled = busy || !this.undos.length;
-		// a selected note's tools take the tempo's place; focus goes along if it was there
-		const had = this.$tempo.contains(document.activeElement) || this.$noteTools.contains(document.activeElement);
+		// a selected note's tools take the place of Record and Share; focus goes along if it was there
+		const swap = [this.$record, this.$share];
+		const had = swap.includes(document.activeElement) || this.$noteTools.contains(document.activeElement);
 		this.$noteTools.hidden = none;
-		this.$tempo.hidden = !none;
-		if (had) (none ? this.$tempo : this.$noteTools).querySelector("button").focus();
-		this.$tempo.querySelectorAll("button").forEach((b) => (b.disabled = busy));
+		swap.forEach((b) => (b.hidden = !none));
+		if (had) (none ? this.$record : this.$noteTools.querySelector("button")).focus();
 		this.$play.disabled = busy || !this.clip.notes.length;
 		this.$share.disabled = busy || !this.clip.notes.length;
 	}
@@ -501,7 +508,9 @@ export default class SketchPad extends HTMLElement {
 	/* a toggle button: pressed or not, its icon and its word */
 	press($b, on, glyph, word) {
 		$b.setAttribute("aria-pressed", String(on));
-		$b.innerHTML = `${icon(glyph)}<span>${ui(word)}</span>`;
+		$b.innerHTML = icon(glyph);
+		$b.setAttribute("aria-label", ui(word));
+		$b.title = ui(word);
 	}
 
 	/* play: the clip loops until Stop */

@@ -31,6 +31,7 @@ const ICONS = {
 	longer: '<path d="M16 12h6"/> <path d="M8 12H2"/> <path d="M12 2v20"/> <path d="m19 15 3-3-3-3"/> <path d="m5 9-3 3 3 3"/>',
 	stop: '<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>',
 	share: '<path d="M12 2v13"/> <path d="m16 6-4-4-4 4"/> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
+	roll: '<path d="M3 6h8"/> <path d="M9 12h9"/> <path d="M4 18h6"/> <path d="M14 18h7"/>',
 	fall: '<path d="M6 3v8"/> <path d="M12 8v8"/> <path d="M18 3v4"/> <path d="M3 20h18"/>',
 	repeat: '<path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
 };
