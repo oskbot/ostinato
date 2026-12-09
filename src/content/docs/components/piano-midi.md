@@ -15,8 +15,10 @@ No attributes to set. It never asks for permission by itself, only from the butt
 
 | Attribute | |
 | --- | --- |
+| `mode` | optional: `in` (input status, connect, input port, last note) or `out` (output port only); omit to show both |
 | `state` | `unsupported` (no Web MIDI), `idle`, `pending`, `denied`, `failed`, `ready` |
 | `inputs` | how many keyboards are plugged in |
+| `has-output` | set when `state` is `ready` and at least one MIDI output port exists |
 | `pedal` | while the sustain pedal is down |
 
 Inside: `<p name="status">`, `<button name="connect">`, `<select name="input">`, `<select name="output">`, `<output name="last">` (the last note and its velocity).

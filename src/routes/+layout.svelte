@@ -11,6 +11,7 @@
 	import { t, LANGS } from "#lib/i18n/index.js";
 	import { apply, setLang, chosen, deviceLang } from "#lib/store/lang.js";
 	import { systemFor } from "#lib/store/names.js";
+	import { VIEWS, notation, setNotation } from "#lib/store/notation.js";
 	import { start as startCapture } from "#lib/store/recordings.js";
 	import { input, setInput } from "#lib/store/input.js";
 	import SearchResult from "#lib/SearchResult.svelte";
@@ -39,6 +40,14 @@
 		};
 		document.addEventListener("found:new", onNew);
 		return () => (stop?.(), clearTimeout(timer), document.removeEventListener("found:new", onNew));
+	});
+	// the notation view (names / chord / staff / midi), kept in sync across the app
+	let view = $state("names");
+	onMount(() => {
+		view = notation();
+		const onNotation = () => (view = notation());
+		document.addEventListener("notation:change", onNotation);
+		return () => document.removeEventListener("notation:change", onNotation);
 	});
 	// the page scrolls inside main, so a new page starts at its top
 	afterNavigate(({ type }) => {
@@ -255,14 +264,7 @@
 </main>
 
 <!-- the big piano stays mounted while you move between pages -->
-<piano-app folded favourites="favourites"
-	><fieldset name="keys">
-		<legend>{t(lang, "computer_keys")}</legend>
-		<p>{t(lang, "computer_keys_about")}</p>
-		<key-shortcuts list></key-shortcuts>
-	</fieldset>
-	<p><a href={resolve("/docs/midi")}>{t(lang, "help_midi")}</a> · <a href={resolve("/docs/keys")}>{t(lang, "computer_keys_link")}</a></p></piano-app
->
+<piano-app folded favourites="favourites"></piano-app>
 <!-- your favourites, behind the dock's door: practise one, open it, add it to the sketch -->
 <keep-list panel="favourites" base={resolve("/")}></keep-list>
 <dialog id="site-menu" closedby="any" aria-labelledby="site-menu-title" onclose={(e) => unpin(e.currentTarget)} onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
@@ -282,15 +284,25 @@
 	{/each}
 	<button type="button" name="ask" onclick={() => (closeMenu(), document.getElementById("ai-sheet").showPopover())}>{t(lang, "ask_ai")}</button>
 </nav>
-<footer
-	><label
+<footer>
+	<label
 		>{t(lang, "language")}
-	<select value={pick} onchange={(e) => (pick = e.currentTarget.value) && setLang(pick)}>
-		<option value="auto">{t(lang, "lang_device", { name: LANGS.find((l) => l.id === deviceLang())?.name })}</option>
-		{#each LANGS as l}<option value={l.id} lang={l.id}>{l.name}</option>{/each}
-	</select></label
-	></footer
->
+		<select value={pick} onchange={(e) => (pick = e.currentTarget.value) && setLang(pick)}>
+			<option value="auto">{t(lang, "lang_device", { name: LANGS.find((l) => l.id === deviceLang())?.name })}</option>
+			{#each LANGS as l}<option value={l.id} lang={l.id}>{l.name}</option>{/each}
+		</select></label
+	>
+	<fieldset name="notation" role="group">
+		<legend>{t(lang, "band_views")}</legend>
+		{#each VIEWS as v}<button type="button" value={v.id} aria-pressed={view === v.id} onclick={() => ((view = v.id), setNotation(v.id))}>{t(lang, `view_${v.id}`)}</button>{/each}
+	</fieldset>
+	<details name="shortcuts">
+		<summary>{t(lang, "computer_keys")}</summary>
+		<p>{t(lang, "computer_keys_about")}</p>
+		<key-shortcuts list></key-shortcuts>
+	</details>
+	<p name="help"><a href={resolve("/docs/midi")} onclick={closeMenu}>{t(lang, "help_midi")}</a> · <a href={resolve("/docs/keys")} onclick={closeMenu}>{t(lang, "computer_keys_link")}</a></p>
+</footer>
 </dialog>
 <!-- the AI you bring, a sheet over the page that keeps talking as you move around -->
 <section id="ai-sheet" popover="manual" aria-label={t(lang, "ask_ai")}
@@ -370,7 +382,12 @@
 		flex-direction: column;
 		gap: 0.2rem;
 	}
-	/* the language, at the foot: a native select, one line */
+	/* app settings at the foot of the menu: language, notation, shortcuts, help */
+	#site-menu > footer {
+		display: grid;
+		gap: 0.7rem;
+		font-size: 0.9rem;
+	}
 	#site-menu > footer label {
 		display: flex;
 		align-items: center;
@@ -387,6 +404,78 @@
 		background: var(--color-surface);
 		color: inherit;
 		font: inherit;
+	}
+	#site-menu > footer fieldset[name="notation"] {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+	#site-menu > footer fieldset[name="notation"] legend {
+		width: 100%;
+		margin-bottom: 0.3rem;
+		padding: 0;
+		opacity: 0.75;
+	}
+	#site-menu > footer fieldset[name="notation"] button {
+		flex: 1 1 0;
+		min-width: 0;
+		min-height: 2.75rem;
+		padding: 0 0.4rem;
+		border: 0;
+		border-radius: var(--radius);
+		background: var(--color-bg-2);
+		color: inherit;
+		font: inherit;
+	}
+	#site-menu > footer fieldset[name="notation"] button[aria-pressed="true"] {
+		background: var(--color-text);
+		color: var(--color-bg);
+	}
+	#site-menu > footer details[name="shortcuts"] summary {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		cursor: pointer;
+		font-weight: 600;
+	}
+	#site-menu > footer details[name="shortcuts"] p {
+		margin: 0.2rem 0 0.4rem;
+		opacity: 0.85;
+	}
+	#site-menu > footer :global(key-shortcuts p) { margin: 0 0 0.3rem; opacity: 0.7; }
+	#site-menu > footer :global(key-shortcuts dl) {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0.3rem 0.8rem;
+		margin: 0;
+	}
+	#site-menu > footer :global(key-shortcuts dd) { margin: 0; opacity: 0.85; }
+	#site-menu > footer :global(kbd) {
+		display: inline-block;
+		min-width: 1.6em;
+		padding: 0.05rem 0.4rem;
+		border-radius: 0.3rem;
+		background: var(--color-bg-2);
+		font: 600 0.85rem ui-monospace, monospace;
+		text-align: center;
+	}
+	@media (pointer: coarse) and (hover: none) {
+		#site-menu > footer details[name="shortcuts"] { display: none; }
+	}
+	#site-menu > footer p[name="help"] {
+		margin: 0;
+		font-size: 0.85rem;
+	}
+	#site-menu > footer p[name="help"] a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0;
+		font-size: inherit;
+		text-decoration: underline;
 	}
 	#site-menu button[name="ask"] {
 		min-height: 3rem;

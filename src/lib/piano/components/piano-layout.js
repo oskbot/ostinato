@@ -1,6 +1,7 @@
 import { keyboardTable } from "../config.js";
 import { MIDI_NOTES, MIDI_NOTES_MAP } from "../midi-gm.js";
 import { midiAccess } from "./midi-access.js";
+import { transposeMidi } from "../midi-transpose.js";
 import { ui } from "../../i18n/index.js";
 
 /*
@@ -71,6 +72,7 @@ export default class PianoLayout extends HTMLElement {
 		this._sounding = new Map(); // midi -> Set of sources holding it
 		this._pointers = new Map(); // pointerId -> source while the finger is down
 		this._out = new Map(); // midi -> channel of a note on sent to the MIDI output
+		this._midiShift = new Map(); // `${inputId}:${channel}:${raw}` -> shifted midi while held
 		this.keyboardTable = null;
 		this.onKeydown = this.onKeydown.bind(this);
 		this.onKeyup = this.onKeyup.bind(this);
@@ -313,11 +315,14 @@ export default class PianoLayout extends HTMLElement {
 	/* ---- MIDI in ---- */
 
 	onMidiMessage({ detail }) {
-		const { data, input } = detail;
+		const { data: rawData, input } = detail;
+		const inputId = input?.id ?? "";
+		const data = transposeMidi(rawData, this.modalShift, this._midiShift, inputId);
+		if (!data) return;
 		// raw bytes first, so a synth listening hears it before anything else runs
-		this.dispatchEvent(new CustomEvent("midimessage", { bubbles: true, detail }));
+		this.dispatchEvent(new CustomEvent("midimessage", { bubbles: true, detail: data === rawData ? detail : { ...detail, data } }));
 		const type = data[0] & 0xf0, channel = data[0] & 0x0f, d1 = data[1], d2 = data[2];
-		const source = `midi:${input.id}:${channel}:${d1}`;
+		const source = `midi:${inputId}:${channel}:${rawData[1]}`;
 		if (type === 0x90 && d2 > 0) return this.press(source, MIDI_NOTES_MAP[d1], { velocity: d2, channel, shift: false, kind: "midi" });
 		if (type === 0x80 || type === 0x90) return this.release(source);
 		const info = { channel, input, data };
@@ -326,7 +331,11 @@ export default class PianoLayout extends HTMLElement {
 				this.toggleAttribute("sustain", d2 >= 64);
 				return this.emit(d2 >= 64 ? "sustainon" : "sustainoff", { ...info, value: d2 });
 			}
-			if (d1 === 120 || d1 === 123) this.releaseAll((s) => s.startsWith(`midi:${input.id}:${channel}:`));
+			if (d1 === 120 || d1 === 123) {
+				const prefix = `${inputId}:${channel}:`;
+				for (const k of this._midiShift.keys()) if (k.startsWith(prefix)) this._midiShift.delete(k);
+				this.releaseAll((s) => s.startsWith(`midi:${inputId}:${channel}:`));
+			}
 			if (d1 === 1) this.emit("modulation", { ...info, value: d2 });
 			return this.emit("controlchange", { ...info, controller: d1, value: d2 });
 		}

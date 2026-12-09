@@ -61,9 +61,14 @@ export default class PianoMidi extends HTMLElement {
 		this.$output.previousElementSibling.textContent = ui("midi_output");
 		this.setAttribute("state", state);
 		this.setAttribute("inputs", inputs.length);
-		this.$connect.hidden = !["idle", "denied", "failed"].includes(state);
-		this.$input.parentElement.hidden = state !== "ready" || !inputs.length;
-		this.$output.parentElement.hidden = state !== "ready" || !outputs.length;
+		const mode = this.getAttribute("mode");
+		const hasOut = state === "ready" && outputs.length > 0;
+		this.toggleAttribute("has-output", hasOut);
+		this.$status.hidden = mode === "out";
+		this.$connect.hidden = mode === "out" || !["idle", "denied", "failed"].includes(state);
+		this.$input.parentElement.hidden = mode === "out" || state !== "ready" || !inputs.length;
+		this.$output.parentElement.hidden = mode === "in" || !hasOut;
+		this.$last.hidden = mode === "out";
 		this.$status.textContent = this.statusText(state, inputs);
 		const opts = (sel, first, list, current, last = []) => {
 			const html = [first, ...list.map((p) => [p.name, p.name]), ...last]

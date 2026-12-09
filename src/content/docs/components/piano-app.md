@@ -3,22 +3,20 @@ title: "<piano-app>"
 description: "The keyboard dock at the bottom of every page: keys across the width, octaves, sound and MIDI settings."
 ---
 
-The instrument dock: thumb-sized keys across the full width of the screen, a bar to move octaves and transpose, the sound and MIDI settings behind ⚙︎, and a fold. The site has one, at the bottom, kept between pages.
+The instrument dock: thumb-sized keys across the full width of the screen with `‹` `›` octave buttons on the left and right edges, a 57px bar to see what sounds, open tempo/metronome, fold the keys, and open the device-chain settings (Input → Note effect → Instrument) behind ⚙︎. The site has one, at the bottom, kept between pages.
 
 ```html
-<piano-app>
-  <p><a href="/docs/midi">Help with MIDI keyboards</a></p>
-</piano-app>
+<piano-app></piano-app>
 ```
 
-Buttons you put inside join its bar; a paragraph becomes the footer of its settings; anything else joins the end of its settings. The settings are a modal dialog in the site's shared dialog look: a header with a title and ✕, a scrolling middle, a footer.
+Buttons you put inside join its bar; anything else joins the end of its settings. The settings are a modal dialog grouped in signal order: **Input** (MIDI keyboard, hidden when Web MIDI is unsupported), **Note effect** (Transpose, shifting screen, computer keys and MIDI keyboards alike), and **Instrument** (Sound, Silent keys, and MIDI output when connected). App-wide settings (Language, Write the notes as, Keyboard shortcuts and help links) live in the site menu (`☰`).
 
 ## Attributes
 
 | Attribute | |
 | --- | --- |
-| `root-octave` | the octave the ‹ › buttons and computer keys are on (4: Q plays MIDI 48) |
-| `transpose` | semitones every key plays above itself, -11 to 11 |
+| `root-octave` | the octave the ‹ › edge buttons and computer keys are on (4: Q plays MIDI 48) |
+| `transpose` | semitones every key (screen, computer keys, and MIDI in; drums ch 10 untouched) plays above itself, -11 to 11 |
 | `octaves` | show exactly this many, instead of fitting the screen |
 | `folded` | only the bar shows |
 | `quiet` | set by it: Silent keys in its settings; what you play makes no sound, lessons and the band still do (`quiet` in `ostinato:device`) |
@@ -74,14 +72,6 @@ With `keep`, ☆ shows in the bar while it shows two notes or more, held or just
 
 ## Loop
 
-After a page plays something through `notes:play`, ↻ shows in the bar: press it and that sound repeats until you press it again, fold the keys, or a page sends `notes:stop`. Send `loop: true` to start looping straight away. A new sound while it loops takes over the loop. Loop speed (½× to 2×) is in the settings, kept as `speed` in `ostinato:settings`. It fires `loop:start` and `loop:stop`.
+After a page plays something through `notes:play`, ↻ shows in the bar: press it and that sound repeats at the bar's tempo until you press it again, fold the keys, or a page sends `notes:stop`. Send `loop: true` to start looping straight away. A new sound while it loops takes over the loop. It fires `loop:start` and `loop:stop`.
 
 Notes it plays this way carry `demo: true`, so exercises don't count them as yours. Shortcuts are on [computer keys](/docs/keys).
-
-## How notes are written
-
-The settings also hold "Write the notes as": names, chord symbols, a staff or MIDI numbers
-(`notation` in `ostinato:settings`, `src/lib/store/notation.js`). Changing it there, or in
-[`<jam-band>`](/docs/components/jam-band)'s own switch, tells every page at once
-(`notation:change` on `document`) and sticks after reload; [`<note-view>` and `<piano-roll>`](/docs/components/groovebox)
-follow it unless a page pins one of them to a view.

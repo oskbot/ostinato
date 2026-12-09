@@ -52,7 +52,6 @@ import { chordBySlug } from "../../music/library.js";
 import { ui, named } from "../../i18n/index.js";
 import { settings, setSettings } from "../../store/settings.js";
 import { device, setDevice } from "../../store/device.js";
-import { VIEWS, notation, setNotation } from "../../store/notation.js";
 import { transport } from "../../audio/transport.js";
 import { createPhrasePlayer } from "../../audio/phrase-player.js";
 const LINGER = 3000; // ms what you let go of stays in the bar
@@ -108,21 +107,21 @@ const WORDS = [
 	['section[name="tempo"] fieldset[name="beats"] legend', "tempo_beats", true, ""],
 	["#piano-settings-title", "piano_settings", true, ""],
 	['dialog [name="close"]', "close"],
-	['fieldset[name="octave"] legend', "octave", true, ""],
-	['[name="down"]', "octave_down"],
-	['[name="up"]', "octave_up"],
+	['section[name="input"] > h3', "chain_input", true, ""],
+	['section[name="note-fx"] > h3', "chain_note_fx", true, ""],
+	['section[name="instrument"] > h3', "chain_instrument", true, ""],
+	['piano-keys [name="down"]', "octave_down"],
+	['piano-keys [name="up"]', "octave_up"],
 	['fieldset[name="quiet"] span', "silent_keys", true, ""],
 	['fieldset[name="quiet"] small', "silent_keys_about", true, ""],
-	['fieldset[name="notation"] legend', "band_views", true, ""],
-	...VIEWS.map((v) => [`fieldset[name="notation"] button[value="${v.id}"]`, `view_${v.id}`, true, ""]),
 	['fieldset[name="transpose"] legend', "transpose", true, ""],
 	['[name="lower"]', "transpose_down"],
 	['[name="raise"]', "transpose_up"],
 	['[name="keep"]', "keep_notes"],
 	['menu [name="favourites"]', "nav_favourites"],
 	// the settings' section titles are drawn by CSS (piano-app.css), from data-label
-	['form[name="settings"] > piano-audio', "sound", false, "data-label"],
-	['form[name="settings"] > piano-midi', "midi_keyboard", false, "data-label"],
+	['form[name="settings"] piano-audio', "sound", false, "data-label"],
+	['form[name="settings"] piano-midi[mode="in"]', "midi_keyboard", false, "data-label"],
 ];
 
 export default class PianoApp extends HTMLElement {
@@ -133,7 +132,7 @@ export default class PianoApp extends HTMLElement {
 	get keys() {
 		const fixed = Number(this.getAttribute("octaves"));
 		if (fixed) return Math.min(TOTAL_WHITE, fixed * 7);
-		const w = this.clientWidth || window.innerWidth;
+		const w = this.$vst?.clientWidth || this.clientWidth || window.innerWidth;
 		return Math.max(7, Math.min(36, Math.round(w / KEY_WIDTH)));
 	}
 	/* kept for older callers: octaves on screen, rounded up */
@@ -161,7 +160,6 @@ export default class PianoApp extends HTMLElement {
 		window.removeEventListener("resize", this._onResize);
 		document.removeEventListener("lang:change", this._onLang);
 		document.removeEventListener("names:change", this._onLang);
-		document.removeEventListener("notation:change", this._onNotation);
 		document.removeEventListener("notes:play", this._onPlay);
 		document.removeEventListener("notes:stop", this._onStop);
 		clearTimeout(this._loopTimer);
@@ -213,27 +211,30 @@ export default class PianoApp extends HTMLElement {
 			<dialog name="settings" aria-labelledby="piano-settings-title" closedby="any">
 			<header><h2 id="piano-settings-title">${ui("piano_settings")}</h2><button name="close" type="button" aria-label="${ui("close")}" title="${ui("close")}">${icon("close")}</button></header>
 			<form name="settings" method="dialog">
-				<fieldset name="octave">
-					<legend>${ui("octave")}</legend>
-					<button name="down" type="button" title="${ui("octave_down")}" aria-label="${ui("octave_down")}" accesskey=",">${icon("left")}</button>
-					<output name="octave"></output>
-					<button name="up" type="button" title="${ui("octave_up")}" aria-label="${ui("octave_up")}" accesskey=".">${icon("right")}</button>
-				</fieldset>
-				<fieldset name="quiet"><label><input type="checkbox" name="quiet" /> <span>${ui("silent_keys")}</span></label><small>${ui("silent_keys_about")}</small></fieldset>
-				<fieldset name="notation" role="group">
-					<legend>${ui("band_views")}</legend>
-					${VIEWS.map((v) => `<button type="button" name="notation" value="${v.id}" aria-pressed="false">${ui(`view_${v.id}`)}</button>`).join("")}
-				</fieldset>
-				<fieldset name="transpose">
-					<legend>${ui("transpose")}</legend>
-					<button name="lower" type="button" title="${ui("transpose_down")}" aria-label="${ui("transpose_down")}">${icon("minus")}</button>
-					<output name="transpose"></output>
-					<button name="raise" type="button" title="${ui("transpose_up")}" aria-label="${ui("transpose_up")}">${icon("plus")}</button>
-					<button name="reset" type="button">C</button>
-				</fieldset>
+				<section name="input">
+					<h3>${ui("chain_input")}</h3>
+				</section>
+				<section name="note-fx">
+					<h3>${ui("chain_note_fx")}</h3>
+					<fieldset name="transpose">
+						<legend>${ui("transpose")}</legend>
+						<button name="lower" type="button" title="${ui("transpose_down")}" aria-label="${ui("transpose_down")}">${icon("minus")}</button>
+						<output name="transpose"></output>
+						<button name="raise" type="button" title="${ui("transpose_up")}" aria-label="${ui("transpose_up")}">${icon("plus")}</button>
+						<button name="reset" type="button">C</button>
+					</fieldset>
+				</section>
+				<section name="instrument">
+					<h3>${ui("chain_instrument")}</h3>
+					<fieldset name="quiet"><label><input type="checkbox" name="quiet" /> <span>${ui("silent_keys")}</span></label><small>${ui("silent_keys_about")}</small></fieldset>
+					<piano-midi mode="out"></piano-midi>
+				</section>
 			</form>
-			<footer></footer>
-			</dialog>`;
+			</dialog>
+			<piano-keys>
+				<button name="down" type="button" title="${ui("octave_down")}" aria-label="${ui("octave_down")}">${icon("left")}</button>
+				<button name="up" type="button" title="${ui("octave_up")}" aria-label="${ui("octave_up")}">${icon("right")}</button>
+			</piano-keys>`;
 		// on the right, first of the buttons, under the thumb
 		this.querySelector("menu > output").after(...own.filter((el) => el.localName === "button"));
 		this.$settings = this.querySelector('form[name="settings"]');
@@ -247,7 +248,8 @@ export default class PianoApp extends HTMLElement {
 			const r = this.$dialog.getBoundingClientRect();
 			if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) this.$dialog.close();
 		});
-		this.$octave = this.querySelector('output[name="octave"]');
+		this.$down = this.querySelector('piano-keys [name="down"]');
+		this.$up = this.querySelector('piano-keys [name="up"]');
 		this.$transpose = this.querySelector('output[name="transpose"]');
 		this.$key = this.querySelector('button[name="key"]');
 		this.$key.addEventListener("click", () => this.setAttribute("settings", ""));
@@ -261,15 +263,22 @@ export default class PianoApp extends HTMLElement {
 		for (const [k, v] of Object.entries(attrs)) $layout.setAttribute(k, v);
 		if (this.hasAttribute("names")) $layout.setAttribute("names", this.getAttribute("names"));
 		this.$vst.append($layout);
-		this.append(this.$vst);
-		// the synth's sound picker and the MIDI picker show in the settings
+		this.$up.before(this.$vst);
+		// wire the chain: MIDI In in Input, Sound in Instrument, any extra children after
 		const settle = () => {
-			// a paragraph you put inside (help links, say) is the footer; the rest are settings
-			this.$settings.append(...[this.$vst.$pianoAudio, this.$vst.$pianoMidi].filter(Boolean), ...this.$extra.filter((el) => el.localName !== "p"));
-			this.$dialog.querySelector("footer").append(...this.$extra.filter((el) => el.localName === "p"));
-			// the section titles of what just moved in (words() keeps them in step after)
-			this.$vst.$pianoAudio?.setAttribute("data-label", ui("sound"));
-			this.$vst.$pianoMidi?.setAttribute("data-label", ui("midi_keyboard"));
+			const $in = this.$settings.querySelector('section[name="input"]');
+			const $inst = this.$settings.querySelector('section[name="instrument"]');
+			const $quiet = $inst?.querySelector('fieldset[name="quiet"]');
+			if (this.$vst.$pianoMidi) {
+				this.$vst.$pianoMidi.setAttribute("mode", "in");
+				this.$vst.$pianoMidi.setAttribute("data-label", ui("midi_keyboard"));
+				$in?.append(this.$vst.$pianoMidi);
+			}
+			if (this.$vst.$pianoAudio) {
+				this.$vst.$pianoAudio.setAttribute("data-label", ui("sound"));
+				$quiet ? $quiet.before(this.$vst.$pianoAudio) : $inst?.append(this.$vst.$pianoAudio);
+			}
+			if (this.$extra.length) this.$settings.append(...this.$extra);
 			this.showOctave();
 		};
 		this.$vst.$pianoAudio ? settle() : customElements.whenDefined("piano-vst").then(() => requestAnimationFrame(settle));
@@ -351,15 +360,6 @@ export default class PianoApp extends HTMLElement {
 		};
 		$quiet.addEventListener("change", () => quiet($quiet.checked));
 		quiet(!!device().quiet);
-		// how notes are written, app-wide: a button each, aria-pressed marks the one in use
-		this.$notation = this.querySelector('fieldset[name="notation"]');
-		this.$notation.addEventListener("click", (e) => {
-			const b = e.target.closest('button[name="notation"]');
-			if (b) setNotation(b.value);
-		});
-		this._onNotation = () => this.showNotation();
-		document.addEventListener("notation:change", this._onNotation);
-		this.showNotation();
 		this._onStop = () => this.stopLoop();
 		document.addEventListener("notes:stop", this._onStop);
 		this.$gear = this.querySelector('[name="sound"]');
@@ -469,14 +469,11 @@ export default class PianoApp extends HTMLElement {
 		const t = Math.max(-11, Math.min(11, this.transpose + by));
 		t ? this.setAttribute("transpose", t) : this.removeAttribute("transpose");
 	}
-	showNotation() {
-		const v = notation();
-		this.$notation?.querySelectorAll('button[name="notation"]').forEach((b) => b.setAttribute("aria-pressed", String(b.value === v)));
-	}
 	showOctave() {
 		// note names as the page names them (C, do); the octave number stays
 		const c = named("C");
-		if (this.$octave) this.$octave.value = c + this.rootOctave;
+		if (this.$down) this.$down.disabled = this.rootOctave <= MIN_OCTAVE;
+		if (this.$up) this.$up.disabled = this.rootOctave >= MAX_OCTAVE;
 		if (!this.$transpose) return;
 		const t = this.transpose;
 		const name = named(NAMES[((t % 12) + 12) % 12]);
@@ -705,9 +702,9 @@ export default class PianoApp extends HTMLElement {
 		const center = this._fromIndex === undefined ? null : this.fromIndex + this._keys / 2;
 		this._keys = n;
 		this.style.setProperty("--white-keys", n);
-		// in px from our own width (container query units cost a layout per touch on phones)
-		const width = this.clientWidth || window.innerWidth;
-		const margin = parseFloat(getComputedStyle($l).marginLeft) * 2 || 8;
+		// in px from the keyboard's own width (container query units cost a layout per touch on phones)
+		const width = this.$vst?.clientWidth || this.clientWidth || window.innerWidth;
+		const margin = parseFloat(getComputedStyle($l).marginLeft) * 2 || 0;
 		$l.style.setProperty("--note-width", `${Math.floor(((width - margin) / n) * 100) / 100}px`);
 		this.setAttribute("keys", n);
 		this.$fold.innerHTML = icon(this.hasAttribute("folded") ? "up" : "down");
