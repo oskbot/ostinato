@@ -21,6 +21,8 @@ Never edit the main checkout (`/home/osk/piano/sctlib-piano`, branch `jamal-chor
 
 `node tools/deploy.mjs <topic>`: it waits its turn, merges your branch into `jamal-chords`, tests, builds, pushes, deploys and waits until the site serves it. If the merge conflicts it stops: merge `jamal-chords` into your branch, fix (a conflict in `src/lib/i18n/*.json`: `node tools/i18n-sort.mjs` keeps both sides), run it again. Then check your change on https://oskbot.github.io/ostinato/.
 
+Your lead's go (Jamal's) is Oskar's approval to land with deploy.mjs to oskbot; origin and sctlib stay push-disabled.
+
 ## Gotchas
 
 - Edit files with the edit tool, not sed or scripts. There's no python here.
