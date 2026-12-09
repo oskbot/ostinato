@@ -417,13 +417,15 @@ piano-app fieldset[name="quiet"] small { position: absolute; width: 1px; height:
 piano-app form[name="settings"] piano-midi[mode="in"][state="idle"] p[name="status"],
 piano-app form[name="settings"] piano-midi[mode="in"][state="idle"]::before { display: none; }
 
-/* <device-panel>: parameter controls generated from src/lib/audio/devices.js */
-piano-app form[name="settings"] device-panel {
+/* <device-panel>: parameter controls generated from src/lib/audio/devices.js
+   (styled by its own tag, not by where it's mounted: the dock's settings chain
+   and a bare demo on a docs page both get a 44px+ slider) */
+device-panel {
 	display: grid;
 	gap: 0.2rem;
 	padding: 0;
 }
-piano-app form[name="settings"] device-panel > fieldset {
+device-panel > fieldset {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -433,22 +435,22 @@ piano-app form[name="settings"] device-panel > fieldset {
 	padding: 0.35rem 0;
 	border: 0;
 }
-piano-app form[name="settings"] device-panel input[type="range"] {
+device-panel input[type="range"] {
 	flex: 1 1 7rem;
 	min-width: 0;
 	min-height: 2.75rem;
 	margin: 0;
 	accent-color: var(--color-accent, teal);
 }
-piano-app form[name="settings"] device-panel output {
+device-panel output {
 	min-width: 3rem;
 	text-align: right;
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 }
 @media (max-width: 30rem) {
-	piano-app form[name="settings"] device-panel > fieldset { flex-wrap: wrap; }
-	piano-app form[name="settings"] device-panel output { flex: 0 0 auto; }
+	device-panel > fieldset { flex-wrap: wrap; }
+	device-panel output { flex: 0 0 auto; }
 }
 
 /* ☆ keeps what the bar shows: filled once it's kept */
