@@ -54,6 +54,7 @@ import { settings, setSettings } from "../../store/settings.js";
 import { device, setDevice } from "../../store/device.js";
 import { VIEWS, notation, setNotation } from "../../store/notation.js";
 import { transport } from "../../audio/transport.js";
+import { createPhrasePlayer } from "../../audio/phrase-player.js";
 const LINGER = 3000; // ms what you let go of stays in the bar
 const MIN_OCTAVE = 1;
 const MAX_OCTAVE = 8;
@@ -180,6 +181,7 @@ export default class PianoApp extends HTMLElement {
 		this._unsubTransport?.();
 		this._unsubTransport = null;
 		this.stopPulse();
+		this._phrase?.stop();
 		this._timers?.forEach(clearTimeout);
 		this.letGo();
 	}
@@ -596,23 +598,17 @@ export default class PianoApp extends HTMLElement {
 		if (settings().speed !== this.speed) setSettings({ speed: this.speed });
 		this.$speed.textContent = `${this.speed}×`;
 	}
-	/** play the last sound again and again; each round waits for the one before to end */
+	/** play the last sound again and again, locked to the shared transport */
 	startLoop() {
 		if (!this._last) return;
 		this.setAttribute("looping", "");
 		this.$loop.setAttribute("aria-pressed", "true");
 		this.dispatchEvent(new CustomEvent("loop:start", { bubbles: true, detail: this._last }));
-		const round = () => {
-			if (!this.hasAttribute("looping")) return;
-			const { midi, gap = 0, duration = 1400 } = this._last;
-			this.playNotes({ ...this._last, again: true });
-			const period = midi.length > 1 && gap ? midi.length * gap : duration + 500;
-			this._loopTimer = setTimeout(round, period / this.speed);
-		};
-		round();
+		this.playNotes({ ...this._last, loop: true, again: true });
 	}
 	stopLoop() {
 		clearTimeout(this._loopTimer);
+		this._phrase?.stop();
 		if (!this.hasAttribute("looping")) return;
 		this.removeAttribute("looping");
 		this.$loop?.setAttribute("aria-pressed", "false");
@@ -639,30 +635,30 @@ export default class PianoApp extends HTMLElement {
 		if (!again && !hidden) {
 			this._last = { midi, gap, duration };
 			this.$loop.hidden = false;
-			if (loop || this.hasAttribute("looping")) return (clearTimeout(this._loopTimer), this.startLoop());
+			if (loop || this.hasAttribute("looping")) return this.startLoop();
 		}
-		// faster loops play faster
-		if (again) (gap /= this.speed), (duration = Math.max(200, duration / this.speed));
-		const later = (fn, ms) => {
-			const t = setTimeout(() => (this._timers.delete(t), fn()), ms);
-			this._timers.add(t);
-		};
+		this._phrase ??= createPhrasePlayer(transport);
 		// hidden: for ear training, sound only, no keys lit
 		if (hidden) {
 			const send = (type, m) => $l.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { ...$l.getMidiNoteInfo(m), velocity: 100, channel: 0, source: "api", demo: true } }));
-			midi.forEach((m, i) => {
-				later(() => send("noteon", m), i * gap);
-				later(() => send("noteoff", m), i * gap + duration);
-			});
+			this._phrase.play(
+				{ midi, gap, duration, loop: !!loop },
+				{
+					onNoteOn: (m) => send("noteon", m),
+					onNoteOff: (m) => send("noteoff", m),
+				},
+			);
 			return;
 		}
 		this.show(midi);
 		const run = (this._demoRun = (this._demoRun || 0) + 1);
-		midi.forEach((m, i) => {
-			const source = `demo:${run}:${i}`;
-			later(() => $l.playNote({ midi: m, source, demo: true }), i * gap);
-			later(() => $l.stopNote({ midi: m, source }), i * gap + duration);
-		});
+		this._phrase.play(
+			{ midi, gap, duration, loop: !!loop },
+			{
+				onNoteOn: (m, i) => $l.playNote({ midi: m, source: `demo:${run}:${i}`, demo: true }),
+				onNoteOff: (m, i) => $l.stopNote({ midi: m, source: `demo:${run}:${i}` }),
+			},
+		);
 	}
 	/* open the dock and move it so these notes are on screen; unfold: false leaves it folded,
 	   the keys moved there for when it opens */

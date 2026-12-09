@@ -13,6 +13,8 @@
 */
 import { parseChord } from "../music/chords.js";
 import { ui, pageLang, named } from "../i18n/index.js";
+import { transport } from "../audio/transport.js";
+import { afterBeats } from "../audio/phrase-player.js";
 
 const KINDS = {
 	major: { suffix: "", label: "Major", hint: "bright, settled" },
@@ -56,7 +58,13 @@ export default class EarQuiz extends HTMLElement {
 		}
 		this.reset();
 	}
+	disconnectedCallback() {
+		this._cancelCompare?.();
+		this._cancelCompare = null;
+	}
 	reset() {
+		this._cancelCompare?.();
+		this._cancelCompare = null;
 		this.right = 0;
 		this.round = 0;
 		this.current = null;
@@ -109,7 +117,8 @@ export default class EarQuiz extends HTMLElement {
 			this.$say.textContent = ui("quiz_was", { name, kind: ui("quiz_said_" + kind) });
 			this.play({ chord: said });
 			const was = this.current;
-			setTimeout(() => this.play(was), 1500);
+			this._cancelCompare?.();
+			this._cancelCompare = afterBeats(transport, 2, () => this.isConnected && this.play(was));
 		}
 		this.current = null;
 		this.$out.textContent = ui("quiz_score", { right: this.right, round: this.round, left: this.rounds - this.round });

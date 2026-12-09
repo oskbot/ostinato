@@ -15,7 +15,8 @@
 import { nextFourth, fourthsFrom, practiceQuest } from "../music/practice.js";
 import { pcOf } from "../music/scales.js";
 import { ui, named, pageLang } from "../i18n/index.js";
-import { BEAT_MS } from "./quest-match.js";
+import { transport } from "../audio/transport.js";
+import { scheduleNextBeat } from "../audio/phrase-player.js";
 
 export default class QuestPractice extends HTMLElement {
 	static get observedAttributes() {
@@ -154,20 +155,24 @@ export default class QuestPractice extends HTMLElement {
 		}
 		this.render();
 	}
+	clearPending() {
+		this._cancel?.();
+		this._cancel = null;
+	}
 	again() {
-		clearTimeout(this._timer);
+		this.clearPending();
 		this._list?.again();
 		this.render();
 	}
 	toggleLoop() {
-		clearTimeout(this._timer);
+		this.clearPending();
 		this._loop = !this._loop;
 		if (this._loop && this._list?.complete) this._list.again();
 		this.render();
 		this.say(ui(this._loop ? "practice_loop_on" : "practice_loop_off"));
 	}
 	toggleEveryRoot(on) {
-		clearTimeout(this._timer);
+		this.clearPending();
 		this._everyRoot = !!on;
 		if (this._mEvery) this._mEvery.input.checked = this._everyRoot;
 		if (this._everyRoot) {
@@ -186,21 +191,21 @@ export default class QuestPractice extends HTMLElement {
 		}
 	}
 	toggleUpDown(on) {
-		clearTimeout(this._timer);
+		this.clearPending();
 		this._upDown = !!on;
 		if (this._mUpDown) this._mUpDown.input.checked = this._upDown;
 		this.applyQuest(false);
 		this.render();
 	}
 	stepKey() {
-		clearTimeout(this._timer);
+		this.clearPending();
 		const next = nextFourth(this._root);
 		this.setRoot(next);
 		if (this._everyRoot) this.announceKey();
 		else this.say(ui("practice_key_now", { key: named(next) }));
 	}
 	onComplete() {
-		clearTimeout(this._timer);
+		this.clearPending();
 		if (this._everyRoot) {
 			this._played.add(pcOf(this._root));
 			const doneAll = this._cycle.every((r) => this._played.has(pcOf(r)));
@@ -208,35 +213,35 @@ export default class QuestPractice extends HTMLElement {
 				this.render();
 				this.say(ui("practice_all_12"));
 				if (this._loop) {
-					this._timer = setTimeout(() => {
+					this._cancel = scheduleNextBeat(transport, () => {
 						if (!this.isConnected || !this._loop || !this._everyRoot) return;
 						this._played = new Set();
 						this.setRoot(this._cycle[0]);
 						this.announceKey();
-					}, BEAT_MS);
+					});
 				}
 				return;
 			}
 			const next = this._cycle.find((r) => !this._played.has(pcOf(r)));
 			this.render();
-			this._timer = setTimeout(() => {
+			this._cancel = scheduleNextBeat(transport, () => {
 				if (!this.isConnected || !this._everyRoot) return;
 				this.setRoot(next);
 				this.announceKey();
-			}, BEAT_MS);
+			});
 			return;
 		}
 		this.render();
 		if (this._loop) {
-			this._timer = setTimeout(() => {
+			this._cancel = scheduleNextBeat(transport, () => {
 				if (!this.isConnected || !this._loop) return;
 				this._list?.again();
 				this.render();
-			}, BEAT_MS);
+			});
 		}
 	}
 	stopAll() {
-		clearTimeout(this._timer);
+		this.clearPending();
 		this._loop = false;
 		this._everyRoot = false;
 		if (this._mEvery) this._mEvery.input.checked = false;

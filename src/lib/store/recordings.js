@@ -28,6 +28,8 @@
   summary(doc)      { ms, n }: how long, how many notes
   order(docs)       projects first (by name), then scratches newest first
 */
+import { transport } from "../audio/transport.js";
+
 const GAP = 4000;
 const DB = "ostinato";
 const STORE = "recordings";
@@ -119,6 +121,30 @@ function fresh(now) {
 	};
 }
 
+/* log the transport's tempo and meter onto a recording, deduped against the last entry */
+export function recordTransport(doc, at, { bpm, beats } = {}) {
+	if (!doc) return false;
+	let changed = false;
+	const ms = Math.max(0, round(at));
+	if (Number.isFinite(bpm) && bpm > 0) {
+		doc.tempo ||= [];
+		const last = doc.tempo.at(-1);
+		if (!last || last[1] !== bpm) {
+			doc.tempo.push([ms, bpm]);
+			changed = true;
+		}
+	}
+	if (Number.isFinite(beats) && beats > 0) {
+		doc.meter ||= [];
+		const last = doc.meter.at(-1);
+		if (!last || last[1] !== beats || last[2] !== 4) {
+			doc.meter.push([ms, beats, 4]);
+			changed = true;
+		}
+	}
+	return changed;
+}
+
 function onNote(e) {
 	const d = e.detail;
 	if (!d || d.demo || d.midi == null || !e.target.closest?.("piano-app")) return;
@@ -127,8 +153,10 @@ function onNote(e) {
 	if (!rec) {
 		if (e.type !== "noteon") return;
 		rec = fresh(now);
+		recordTransport(rec, 0, transport);
 	}
 	const at = round(now - rec.origin);
+	recordTransport(rec, at, transport);
 	const was = held.get(midi);
 	if (was) {
 		was.off = Math.max(at, was.on + 1);
@@ -164,6 +192,10 @@ export function start() {
 	listening = true;
 	document.addEventListener("noteon", onNote, true);
 	document.addEventListener("noteoff", onNote, true);
+	transport.subscribe((s) => {
+		if (!rec) return;
+		if (recordTransport(rec, performance.now() - rec.origin, s)) later();
+	});
 	const flush = () => save();
 	document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
 	addEventListener("pagehide", flush);

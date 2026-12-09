@@ -105,6 +105,11 @@ export function createTransport({ clock = {}, onClickBeat = null, prepareAudio =
 
 	const stop = (who = null) => {
 		if (who != null && owner !== who) return;
+		if (who != null && who !== "click" && click) {
+			owner = "click";
+			tell();
+			return;
+		}
 		if (timer != null) {
 			clk.clearInterval(timer);
 			timer = null;
