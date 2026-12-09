@@ -2,7 +2,7 @@ import { hintsOn } from "../store/hints.js";
 import { ui, pageLang } from "../i18n/index.js";
 import { moreMenu } from "./more-menu.js";
 import { MIDI_NOTES } from "../piano/midi-gm.js";
-import { listen, hear, check, gateOpen, BEAT_MS, pc } from "./quest-match.js";
+import { listen, hear, check, gateOpen, BEAT_MS, lights } from "./quest-match.js";
 import { deviceParam } from "../store/devices.js";
 import { icon } from "./icons.js";
 
@@ -185,9 +185,10 @@ export default class QuestList extends HTMLElement {
     if (ev.type !== "noteon" || this.waiting || this._shown) return;
     const current = this.current;
     if (!current || !gateOpen(current, deviceParam)) return;
+    const was = this._state[current.id]?.index;
     const { done, progress } = check(current, this._state[current.id], note, this._hands, now);
     this._state[current.id] = progress;
-    if (!done) return;
+    if (!done) return void (progress.index !== was && !this.hasAttribute("no-hints") && this.showHints(current));
     this.finish(current);
   }
 
@@ -370,25 +371,12 @@ export default class QuestList extends HTMLElement {
     document.querySelectorAll("piano-note[quest-hint]").forEach((n) => n.removeAttribute("quest-hint"));
     // nothing lit while a finished step has its beat
     if (!q || this._shown) return;
-    const tokens = q.tokens || (q.midi ? [{ kind: "midi", value: q.midi }] : q.name ? [{ kind: "name", value: q.name }] : []);
-    if (!tokens.length) return;
+    // one voicing near the middle; a sequence only what's still to play (quest-match.js lights)
+    const index = this._state[q.id]?.index || 0;
     document.querySelectorAll("piano-layout").forEach((layout) => {
-      const notes = [...layout.querySelectorAll("piano-note[midi]")].sort((a, b) => a.getAttribute("midi") - b.getAttribute("midi"));
-      if (q.type === "pressNoteName") {
-        notes.filter((n) => pc(n.getAttribute("name")) === pc(tokens[0].value)).forEach((n) => n.setAttribute("quest-hint", ""));
-        return;
-      }
-      // named notes: one voicing, rising from the first fitting root near the middle
-      let floor = 56;
-      if (notes.length && Number(notes.at(-1).getAttribute("midi")) < floor + 12) floor = Number(notes[0].getAttribute("midi"));
-      for (const t of tokens) {
-        const hit = notes.find((n) =>
-          t.kind === "midi" ? Number(n.getAttribute("midi")) === t.value
-            : pc(n.getAttribute("name")) === pc(t.value) && Number(n.getAttribute("midi")) >= floor);
-        if (!hit) continue;
-        hit.setAttribute("quest-hint", "");
-        if (t.kind === "name") floor = Number(hit.getAttribute("midi")) + 1;
-      }
+      const keys = [...layout.querySelectorAll("piano-note[midi]")];
+      const lit = lights(q, keys.map((n) => ({ midi: Number(n.getAttribute("midi")), name: n.getAttribute("name") })), index);
+      keys.forEach((n) => lit.includes(Number(n.getAttribute("midi"))) && n.setAttribute("quest-hint", ""));
     });
   }
 

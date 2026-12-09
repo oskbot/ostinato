@@ -45,6 +45,7 @@ import { riff, pickBars, barOf } from "../music/riffs.js";
 import { encode, MAX_BARS } from "../music/clip.js";
 import { appendToSketch } from "../favourite.js";
 import { NAMES } from "../music/chords.js";
+import { judge } from "./jam-judge.js";
 const SKETCH = "ostinato:sketch";
 /* a bar's chords as shown: "Am7 B♭maj7" */
 const label = (c) => (c.labels ? c.labels.map((l) => named(l)).join(" ") : named(c.symbol));
@@ -811,28 +812,11 @@ export default class JamBand extends HTMLElement {
 		const bars = this.startPerf == null ? 0 : Math.floor((performance.now() - this.startPerf) / ((60000 / this.bpm) * this.beats));
 		const chords = this._chords;
 		const slots = Array.from({ length: bars }, (_, i) => this.slots[i] || { chord: chords[i % chords.length], heard: new Set(), firstMs: null });
-		const played = slots.filter((s) => s.heard.size);
-		this.result = { bars: slots.length, full: 0, passed: false };
-		if (!slots.length) return "";
-		if (!played.length) return ui("band_alone");
-		const lines = [];
-		const full = slots.filter((s) => s.heard.size === s.chord.names.length).length;
-		this.result = { bars: slots.length, full, passed: full === slots.length && slots.length >= chords.length };
-		if (full === slots.length) lines.push(ui(this.riff ? "band_every_note" : "band_every_chord"));
-		else {
-			const misses = {};
-			slots.filter((s) => s.heard.size < s.chord.names.length).forEach((s) => (misses[label(s.chord)] = (misses[label(s.chord)] || 0) + 1));
-			const worst = Object.entries(misses).sort((a, b) => b[1] - a[1])[0][0];
-			lines.push(full ? ui("band_slipping", { chord: worst }) : ui("band_forming"));
-		}
-		// a riff's timing is shown in the rolls, not told
-		if (this.riff) return lines.join(" ");
-		const times = played.map((s) => s.firstMs).filter((x) => x !== null);
-		const avg = times.reduce((a, b) => a + b, 0) / (times.length || 1);
-		const beatMs = 60000 / this.bpm;
-		if (avg > beatMs * 0.35) lines.push(ui("band_late"));
-		else if (avg < -beatMs * 0.1) lines.push(ui("band_rushing"));
-		else if (full) lines.push(ui("band_steady"));
-		return lines.join(" ");
+		const { result, lines } = judge(
+			slots.map((s) => ({ label: label(s.chord), size: s.chord.names.length, heard: s.heard.size, firstMs: s.firstMs })),
+			{ loop: chords.length, beatMs: 60000 / this.bpm, riff: !!this.riff },
+		);
+		this.result = result;
+		return lines.map(([key, vars]) => ui(key, vars)).join(" ");
 	}
 }

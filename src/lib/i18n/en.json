@@ -42,6 +42,7 @@
 	"band_play": "▶ Play with the band",
 	"band_rushing": "You're rushing a little. Let the band land first.",
 	"band_slipping": "Most chords landed; {chord} kept slipping away. Try it alone a few times, slowly.",
+	"band_some": "{full} of {bars} bars had the whole chord; {chord} slipped most. Try it alone a few times, slowly.",
 	"band_sound_on": "sound on",
 	"band_steady": "Right on the beat. Nice and steady. Try it with the keys unlit.",
 	"band_stop": "■ Stop",

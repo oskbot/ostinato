@@ -42,6 +42,7 @@
 	"band_play": "▶ Jouer avec le groupe",
 	"band_rushing": "Tu presses un peu. Laisse d'abord le groupe poser le temps.",
 	"band_slipping": "La plupart des accords sont là ; {chord} t'a échappé. Joue-le seul quelques fois, lentement.",
+	"band_some": "{full} mesures sur {bars} avaient l'accord entier ; {chord} t'a échappé le plus. Joue-le seul quelques fois, lentement.",
 	"band_sound_on": "son actif",
 	"band_steady": "Pile sur le temps. Bien régulier. Essaie sans les touches allumées.",
 	"band_stop": "■ Stop",

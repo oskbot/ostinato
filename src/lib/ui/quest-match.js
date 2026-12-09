@@ -85,6 +85,36 @@ export const check = (q, progress = {}, note, hands, now) => {
 	return { done: false, progress };
 };
 
+/* the keys a quest lights, from the notes on a keyboard ([{ midi, name }], any order).
+   A name means one key near the middle: the first at or above midi 56 (middle C for "C"),
+   each next name the next such key up, a name said twice in a row the same key (A A E E is two keys).
+   A sequence lights only what's still to play from step `index`, so a walk wider than the
+   phone's keys (C to C) frames itself as you go. */
+export const FLOOR = 56;
+export const lights = (q, notes, index = 0) => {
+	const tokens = q.tokens || (q.midi != null ? [{ kind: "midi", value: q.midi }] : q.name ? [{ kind: "name", value: q.name }] : []);
+	if (!tokens.length || !notes.length) return [];
+	const keys = [...notes].sort((a, b) => a.midi - b.midi);
+	let floor = keys.at(-1).midi < FLOOR + 12 ? keys[0].midi : FLOOR;
+	const picked = [];
+	for (const t of tokens) {
+		const last = picked.at(-1);
+		const again = t.kind === "name" && last?.t.kind === "name" && pc(last.t.value) === pc(t.value) && last;
+		if (again) { picked.push({ t, midi: again.midi }); continue; }
+		const hit = keys.find((n) => (t.kind === "midi" ? n.midi === t.value : pc(n.name) === pc(t.value) && n.midi >= floor));
+		picked.push({ t, midi: hit?.midi });
+		if (hit && t.kind === "name") floor = hit.midi + 1;
+	}
+	const from = q.type === "sequence" ? Math.min(index, tokens.length - 1) : 0;
+	return [...new Set(picked.slice(from).map((p) => p.midi).filter((m) => m != null))];
+};
+
+/* white keys from the lowest to the highest of these, both counted */
+export const whiteSpan = (midi) => {
+	const w = (m) => Math.floor(m / 12) * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][m % 12];
+	return midi.length ? w(Math.max(...midi)) - w(Math.min(...midi)) + 1 : 0;
+};
+
 /* notes kept as played (a favourite): any octave counts, but the kept bass
    stays the bass, so C/E needs E lowest. The chord rule above, plus the bass.
    hear() the hands with note names by sharp (C, C#, …), as quests do. */
