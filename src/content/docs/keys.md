@@ -23,7 +23,7 @@ Letters alone always play. Shortcuts use the browser's own modifier with a lette
 | N | next step, in a lesson |
 | Escape | close the settings or the menu |
 
-On the keys themselves (click or tab to them), the arrows move octaves and Shift with the arrows transposes. The piano settings (⚙︎) list this page's shortcuts.
+← and → also move the keys an octave down or up, and **Shift+↑** / **Shift+↓** transpose a half step up or down, from anywhere on the page — no modifier, no need to click or tab to the keys first. Plain ↑ and ↓ are left alone, so the page still scrolls; a field, a select, an open dialog or popover, and anything else using its own arrows (tone-shift, a selected note in a piano roll) keep them too. The piano settings (⚙︎) list this page's shortcuts.
 
 ## For developers
 
