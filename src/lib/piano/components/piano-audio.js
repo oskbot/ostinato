@@ -187,7 +187,8 @@ export default class PianoAudio extends HTMLElement {
 		if (this.getAttribute("sound") !== id) this.setAttribute("sound", id);
 		const $select = this.querySelector("select");
 		if ($select) $select.value = id;
-		if (save) {
+		// a lent sound (a Sketchpad track's) is never saved as the person's own
+		if (save && !this._lent) {
 			setSettings({ sound: id });
 		}
 		if (!quiet) {
@@ -198,6 +199,20 @@ export default class PianoAudio extends HTMLElement {
 				}),
 			);
 		}
+	}
+
+	/* a page lends the dock a sound (a track's) until it gives it back: the person's own setting stays as it was */
+	lend(id, label = "") {
+		this._lent = label || "track";
+		this.setSound(id);
+		document.dispatchEvent(new CustomEvent("sound:lend", { detail: { label } }));
+	}
+	unlend() {
+		if (!this._lent) return;
+		this._lent = "";
+		const own = settings().sound;
+		this.setSound(soundRegistry.has(own) ? own : DEFAULT_SOUND);
+		document.dispatchEvent(new CustomEvent("sound:lend", { detail: { label: "" } }));
 	}
 
 	getMidiNoteInfo(midiNote) {

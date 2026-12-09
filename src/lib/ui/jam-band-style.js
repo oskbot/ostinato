@@ -38,6 +38,7 @@ jam-band details[name="band"] > summary::after { content: "▾"; margin-left: au
 jam-band details[name="band"][open] > summary::after { transform: rotate(180deg); }
 jam-band jam-riff { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; margin: 0.3rem 0 0.6rem; }
 jam-band jam-riff a, jam-band jam-riff button { display: inline-flex; align-items: center; min-height: 2.75rem; }
+jam-band menu button[name="hand"] { min-height: 2.75rem; padding: 0 0.8rem; border: 1px solid var(--color-border, #0003); border-radius: 0.4rem; background: none; color: inherit; font: inherit; }
 jam-band jam-riff button { padding: 0 0.8rem; border: 1px solid var(--color-border, #0003); border-radius: 0.4rem; background: none; color: inherit; font: inherit; }
 jam-band jam-riff output { flex: 1 1 100%; font-size: 0.85rem; }
 jam-band jam-riff output:empty { display: none; }

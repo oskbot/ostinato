@@ -3,6 +3,7 @@ import { tidy } from "../music/clip.js";
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
 import { GM_PROGRAMS } from "../piano/synths/gm-names.js";
+import { gmSoundId, DRUMS_ID } from "../piano/synths/gm.js";
 
 export const tracks = {
 	/* a link came in: this pad edits its first clip and keeps the rest, playing along */
@@ -71,8 +72,26 @@ export const tracks = {
 		const p = GM_PROGRAMS[c.program ?? 0];
 		return short ? ui("tf_" + p.family) : p.name;
 	},
+	/* the dock plays what the edited track is (the clip is the one truth: the dock's sound is lent from it, never kept beside it) */
+	syncDock() {
+		const pa = document.querySelector("piano-audio");
+		if (!pa?.lend || !this.hasAttribute("link")) return;
+		const c = this.clip;
+		pa.lend(c.drums ? DRUMS_ID : c.sound || gmSoundId(c.program ?? 0), this.trackName(this.active));
+	},
+	/* the dock's sound changed (its picker, a MIDI program change): the edited track follows, saved with the project */
+	onDockSound(e) {
+		const id = e.detail?.id;
+		if (!id || !this.hasAttribute("link") || this.recording || this.counting) return;
+		const c = this.clip;
+		const gm = id.match(/^gm-(\d+)$/);
+		if (id === DRUMS_ID) return c.drums ? undefined : this.set({ ...c, drums: true, sound: null });
+		if (gm) return this.set({ ...c, drums: false, sound: null, program: Number(gm[1]) });
+		this.set({ ...c, drums: false, sound: id });
+	},
 	showTracks() {
 		if (!this.$track) return;
+		this.syncDock();
 		const c = this.clip;
 		const label = ui("sketch_track_label", { name: this.trackName(this.active), sound: this.soundName(c) });
 		this.$track.setAttribute("aria-label", label);
