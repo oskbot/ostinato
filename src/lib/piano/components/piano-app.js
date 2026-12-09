@@ -38,8 +38,11 @@
   the rest — ← / → an octave down / up, ⇧↑ / ⇧↓ a half step, from anywhere on
   the page unless a field, a select, an open dialog/popover, or anyone who
   already handled the key (tone-shift, a selected piano-roll note) owns it
-  instead; plain ↑ / ↓ are left alone, so the page still scrolls. The settings
-  are a modal <dialog>: Escape or a tap outside closes them.
+  instead; plain ↑ / ↓ are left alone, so the page still scrolls (a slider
+  in the row is a field, so its arrows are its own). The settings are a
+  device row, not a dialog: a region above the bar, the devices side by side
+  in signal order (Input → Note effect → Instrument → Audio effect), scrolling
+  sideways inside it, the keys playable under it. ⚙ or Escape closes it.
 
   Events: noteon / noteoff bubble up from the keyboard, as everywhere;
   notes:keep { midi, keep } when ☆ is tapped (the page keeps them and sets kept).
@@ -110,8 +113,7 @@ const WORDS = [
 	['section[name="tempo"] [name="slower-bpm"]', "tempo_slower"],
 	['section[name="tempo"] [name="faster-bpm"]', "tempo_faster"],
 	['section[name="tempo"] fieldset[name="beats"] legend', "tempo_beats", true, ""],
-	["#piano-settings-title", "piano_settings", true, ""],
-	['dialog [name="close"]', "close"],
+	['section[name="devices"]', "piano_settings", false, "aria-label"],
 	['section[name="input"] > h3', "chain_input", true, ""],
 	['section[name="note-fx"] > h3', "chain_note_fx", true, ""],
 	['section[name="instrument"] > h3', "chain_instrument", true, ""],
@@ -194,7 +196,7 @@ export default class PianoApp extends HTMLElement {
 				<button name="key" type="button" title="${ui("transposed_open")}" hidden></button>
 				<button name="tempo" type="button" popovertarget="piano-tempo" aria-expanded="false" shortcut="tempo-open"><span name="pulse" aria-hidden="true"></span><span name="bpm"></span></button>
 				<button name="fold" type="button" title="${ui("keys_hide")}" aria-label="${ui("keys_hide")}" shortcut="keys-fold"></button>
-				<button name="sound" type="button" title="${ui("piano_settings")}" aria-label="${ui("piano_settings")}" aria-expanded="false" shortcut="settings-open">${icon("settings")}</button>
+				<button name="sound" type="button" title="${ui("piano_settings")}" aria-label="${ui("piano_settings")}" aria-expanded="false" aria-controls="piano-devices" shortcut="settings-open">${icon("settings")}</button>
 			</menu>
 			<section id="piano-tempo" popover name="tempo" aria-label="${ui("tempo")}">
 				<div name="tempo-top">
@@ -214,14 +216,13 @@ export default class PianoApp extends HTMLElement {
 				</fieldset>
 				<p name="tempo-status" role="status"></p>
 			</section>
-			<dialog name="settings" aria-labelledby="piano-settings-title" closedby="any">
-			<header><h2 id="piano-settings-title">${ui("piano_settings")}</h2><button name="close" type="button" aria-label="${ui("close")}" title="${ui("close")}">${icon("close")}</button></header>
-			<form name="settings" method="dialog">
-				<section name="input">
-					<h3>${ui("chain_input")}</h3>
+			<section name="devices" id="piano-devices" aria-label="${ui("piano_settings")}" hidden>
+			<form name="settings">
+				<section name="input" role="group" aria-labelledby="piano-device-input">
+					<h3 id="piano-device-input">${ui("chain_input")}</h3>
 				</section>
-				<section name="note-fx">
-					<h3>${ui("chain_note_fx")}</h3>
+				<section name="note-fx" role="group" aria-labelledby="piano-device-note-fx">
+					<h3 id="piano-device-note-fx">${ui("chain_note_fx")}</h3>
 					<fieldset name="transpose">
 						<legend>${ui("transpose")}</legend>
 						<button name="lower" type="button" shortcut="transpose-down" title="${ui("transpose_down")}" aria-label="${ui("transpose_down")}">${icon("minus")}</button>
@@ -230,14 +231,14 @@ export default class PianoApp extends HTMLElement {
 						<button name="reset" type="button">C</button>
 					</fieldset>
 				</section>
-				<section name="instrument">
-					<h3>${ui("chain_instrument")}</h3>
+				<section name="instrument" role="group" aria-labelledby="piano-device-instrument">
+					<h3 id="piano-device-instrument">${ui("chain_instrument")}</h3>
 					<fieldset name="quiet"><label><input type="checkbox" name="quiet" /> <span>${ui("silent_keys")}</span></label><small>${ui("silent_keys_about")}</small></fieldset>
 					<piano-midi mode="out"></piano-midi>
 				</section>
-				${listDevices("audio-fx").length ? `<section name="audio-fx"><h3>${ui("chain_audio_fx")}</h3>${listDevices("audio-fx").map((d) => `<device-panel device="${d.id}"></device-panel>`).join("")}</section>` : ""}
+				${listDevices("audio-fx").length ? `<section name="audio-fx" role="group" aria-labelledby="piano-device-audio-fx"><h3 id="piano-device-audio-fx">${ui("chain_audio_fx")}</h3>${listDevices("audio-fx").map((d) => `<device-panel device="${d.id}"></device-panel>`).join("")}</section>` : ""}
 			</form>
-			</dialog>
+			</section>
 			<piano-keys>
 				<button name="down" type="button" shortcut="octave-down" title="${ui("octave_down")}" aria-label="${ui("octave_down")}">${icon("left")}</button>
 				<button name="up" type="button" shortcut="octave-up" title="${ui("octave_up")}" aria-label="${ui("octave_up")}">${icon("right")}</button>
@@ -245,21 +246,19 @@ export default class PianoApp extends HTMLElement {
 		// on the right, first of the buttons, under the thumb
 		this.querySelector("menu > output").after(...own.filter((el) => el.localName === "button"));
 		this.$settings = this.querySelector('form[name="settings"]');
-		this.$dialog = this.querySelector('dialog[name="settings"]');
+		this.$row = this.querySelector('section[name="devices"]');
 		this.$settings.addEventListener("submit", (e) => e.preventDefault());
-		// Escape, or a tap on the backdrop (where closedby isn't known yet), closes it
-		this.$dialog.addEventListener("close", () => this.removeAttribute("settings"));
-		this.$dialog.querySelector('[name="close"]').addEventListener("click", () => this.$dialog.close());
-		this.$dialog.addEventListener("click", (e) => {
-			if (e.target !== this.$dialog) return;
-			const r = this.$dialog.getBoundingClientRect();
-			if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) this.$dialog.close();
-		});
+
 		this.$down = this.querySelector('piano-keys [name="down"]');
 		this.$up = this.querySelector('piano-keys [name="up"]');
 		this.$transpose = this.querySelector('output[name="transpose"]');
 		this.$key = this.querySelector('button[name="key"]');
-		this.$key.addEventListener("click", () => this.setAttribute("settings", ""));
+		// the transposed badge opens the row at its note effect
+		this.$key.addEventListener("click", () => {
+			this.setAttribute("settings", "");
+			this.removeAttribute("folded");
+			requestAnimationFrame(() => this.$row.querySelector('section[name="note-fx"]')?.scrollIntoView({ block: "nearest", inline: "nearest" }));
+		});
 		this.querySelector('[name="lower"]').addEventListener("click", () => this.transposeBy(-1));
 		this.querySelector('[name="raise"]').addEventListener("click", () => this.transposeBy(1));
 		this.querySelector('[name="reset"]').addEventListener("click", () => this.removeAttribute("transpose"));
@@ -376,6 +375,7 @@ export default class PianoApp extends HTMLElement {
 			// asking for the settings of folded keys opens them too
 			if (this.hasAttribute("settings")) this.removeAttribute("folded");
 		});
+		this.showSettings();
 		this._onResize = () => this.fit();
 		this._onLang = () => this.words();
 		this._onPlay = (e) => this.playNotes(e.detail || {});
@@ -497,12 +497,12 @@ export default class PianoApp extends HTMLElement {
 		this.querySelector('[name="reset"]').hidden = !t;
 		this.$layout?.setAttribute("modal-shift", t);
 	}
-	/* the settings attribute and the dialog go together */
+	/* the settings attribute and the device row go together; closing it with focus inside puts focus on ⚙ */
 	showSettings() {
 		const open = this.hasAttribute("settings");
 		this.$gear.setAttribute("aria-expanded", String(open));
-		if (open && !this.$dialog.open && this.isConnected) this.$dialog.showModal();
-		if (!open && this.$dialog.open) this.$dialog.close();
+		if (!open && this.$row.contains(document.activeElement)) this.$gear.focus();
+		this.$row.hidden = !open;
 	}
 	showSounding(releasing = false) {
 		const held = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]);
@@ -681,6 +681,13 @@ export default class PianoApp extends HTMLElement {
 		});
 	}
 	onKey(e) {
+		// the device row is not modal: Escape closes it from anywhere no dialog or popover has it first
+		if (e.key === "Escape" && e.type === "keydown" && this.hasAttribute("settings") && !e.defaultPrevented && !document.querySelector("dialog[open], :popover-open")) {
+			const inside = this.$row.contains(document.activeElement);
+			this.removeAttribute("settings");
+			if (inside) this.$gear.focus();
+			return;
+		}
 		const $l = this.$layout;
 		if (!$l?.keyIsPianoKey || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
 		if ($l.contains(e.target)) return; // focused: it listens itself

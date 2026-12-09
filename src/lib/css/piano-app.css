@@ -58,6 +58,11 @@ piano-app > menu button {
 piano-app > menu button:active {
 	background: rgb(255 255 255 / 0.25);
 }
+/* ⚙ lit while its device row is open */
+piano-app > menu button[name="sound"][aria-expanded="true"] {
+	background: var(--color-note-white);
+	color: var(--color-piano);
+}
 
 piano-app piano-keys {
 	position: relative;
@@ -168,24 +173,62 @@ piano-app[folded] piano-keys {
 	display: none;
 }
 /* ⚙ device chain: Input → Note effect → Instrument */
-/* a modal dialog: the page dims behind it; Escape or a tap outside closes it */
+/* the device row: the devices side by side in signal order, above the bar (the dock grows
+   up, the bar and keys stay put). Not modal: the keys play under it. Only the row scrolls
+   sideways, one device per view on a phone */
+piano-app > section[name="devices"] {
+	order: -1;
+	min-width: 0;
+	color-scheme: dark;
+	border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+piano-app > section[name="devices"][hidden] {
+	display: none;
+}
 piano-app form[name="settings"] {
-	display: grid;
-	gap: 0.6rem;
+	display: flex;
+	align-items: stretch;
+	gap: 0.4rem;
+	max-height: min(14rem, 30dvh);
+	padding: 0.4rem;
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scroll-padding-inline: 0.4rem;
+	scrollbar-width: thin;
 	font-size: 0.9rem;
 	user-select: text;
 	-webkit-user-select: text;
 }
+/* a device: a card of its own, its controls scroll up and down inside it if they must */
 piano-app form[name="settings"] > section {
-	display: grid;
-	gap: 0.2rem;
-	padding-top: 0.5rem;
-	border-top: 1px solid var(--color-bg-2);
+	/* a phone: one device fills the view, the next one peeks in to say there's more */
+	flex: 0 0 calc(100% - 1.6rem);
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+	min-width: 0;
+	padding: 0.4rem 0.7rem;
+	overflow-y: auto;
+	scroll-snap-align: start;
+	border-radius: var(--radius);
+	background: var(--color-piano-2);
 }
-piano-app form[name="settings"] > section:first-child,
-piano-app form[name="settings"] > section[name="input"]:has(piano-midi[state="unsupported"]) + section {
-	padding-top: 0;
-	border-top: 0;
+@media (min-width: 30rem) {
+	piano-app form[name="settings"] > section {
+		flex: 1 0 16rem;
+		max-width: 26rem;
+	}
+}
+/* where there's room for it, the instrument stays at the left while the effects scroll past */
+@media (min-width: 48rem) {
+	piano-app form[name="settings"] > section[name="instrument"] {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		box-shadow: 0.4rem 0 0.6rem -0.2rem rgb(0 0 0 / 0.5);
+	}
 }
 /* no empty slot when Web MIDI isn't there (iPhone/iPad) or no MIDI output is connected */
 piano-app form[name="settings"] > section[name="input"]:has(piano-midi[state="unsupported"]),
@@ -193,6 +236,7 @@ piano-app form[name="settings"] piano-midi[mode="out"]:not([has-output]) {
 	display: none;
 }
 piano-app form[name="settings"] > section > h3 {
+	flex: none;
 	margin: 0;
 	font-size: 0.75rem;
 	font-weight: 700;
@@ -211,18 +255,26 @@ piano-app form[name="settings"] > section > :not(h3) {
 	border: 0;
 	color: inherit;
 }
+/* in a card the label sits on its own line, the controls keep one row under it */
 piano-app form[name="settings"] legend {
-	float: left;
-	min-width: 7.5rem;
+	float: none;
+	width: 100%;
 	padding: 0;
 	opacity: 0.7;
+}
+piano-app form[name="settings"] fieldset {
+	flex-wrap: nowrap;
+}
+piano-app form[name="settings"] fieldset[name="transpose"] output {
+	flex: 1;
+	text-align: center;
 }
 piano-app form[name="settings"] button {
 	min-width: 2.75rem;
 	min-height: 2.75rem;
 	border: 0;
 	border-radius: var(--radius);
-	background: var(--color-bg-2);
+	background: rgb(255 255 255 / 0.1);
 	color: inherit;
 	font: inherit;
 }
@@ -288,6 +340,14 @@ piano-app select {
 	piano-app:not([folded]) > menu output[name="notes"] {
 		display: none;
 	}
+	/* the device row has no room beside the rail: it lies over the page, above the dock */
+	piano-app > section[name="devices"] {
+		position: absolute;
+		bottom: 100%;
+		left: 0;
+		right: 0;
+		background: var(--color-piano);
+	}
 	piano-app:not([folded]) > :not(menu) {
 		flex: 1 1 auto;
 		min-width: 0;
@@ -328,13 +388,6 @@ piano-app output[name="transpose"] {
 piano-app form[name="settings"] button[hidden] { display: none; }
 
 
-/* narrow: the label sits on its own line, the controls keep one row */
-@media (max-width: 30rem) {
-	piano-app form[name="settings"] legend { float: none; width: 100%; }
-	piano-app form[name="settings"] fieldset { flex-wrap: nowrap; }
-	piano-app form[name="settings"] output { flex: 1; text-align: center; }
-}
-
 /* the loop's stop: only while a loop runs, lit */
 piano-app > menu button[name="loop"] {
 	background: var(--color-hint, gold);
@@ -345,7 +398,7 @@ piano-app > menu button[name="loop"] {
 piano-app form[name="settings"] fieldset[name="quiet"] { flex-wrap: wrap; row-gap: 0; }
 piano-app fieldset[name="quiet"] label { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
 piano-app fieldset[name="quiet"] input { width: 1.4rem; height: 1.4rem; margin: 0; }
-piano-app fieldset[name="quiet"] small { flex: 1 0 100%; font-size: 0.8rem; line-height: 1.3; color: var(--color-text-info); }
+piano-app fieldset[name="quiet"] small { flex: 1 0 100%; font-size: 0.8rem; line-height: 1.3; opacity: 0.7; }
 
 /* <device-panel>: parameter controls generated from src/lib/audio/devices.js */
 piano-app form[name="settings"] device-panel {

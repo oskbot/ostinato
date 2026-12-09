@@ -9,7 +9,7 @@ The instrument dock: thumb-sized keys across the full width of the screen with `
 <piano-app></piano-app>
 ```
 
-Buttons you put inside join its bar; anything else joins the end of its settings. The settings are a modal dialog grouped in signal order: **Input** (MIDI keyboard, hidden when Web MIDI is unsupported), **Note effect** (Transpose, shifting screen, computer keys and MIDI keyboards alike), **Instrument** (Sound, Silent keys, and MIDI output when connected), and **Audio effect** ([`<device-panel>`](/docs/components/device-panel) for each registered effect, starting with Reverb on CC91). App-wide settings (Language, Write the notes as, Keyboard shortcuts and help links) live in the site menu (`☰`).
+Buttons you put inside join its bar; anything else joins the end of its settings. The settings are a device row, like Ableton's device view: not a dialog but a region that opens above the bar (the bar and keys stay where they are, and keep playing), with the devices side by side in signal order: **Input** (MIDI keyboard, hidden when Web MIDI is unsupported), **Note effect** (Transpose, shifting screen, computer keys and MIDI keyboards alike), **Instrument** (Sound, Silent keys, and MIDI output when connected), and **Audio effect** ([`<device-panel>`](/docs/components/device-panel) for each registered effect, starting with Reverb on CC91). Only the row scrolls sideways: on a phone one device fills it and the next peeks in; from 48rem wide the Instrument stays at the left while the effects scroll past it. ⚙︎ (`S`) or Escape closes it; the transposed badge in the bar opens it at its Note effect. A slider in the row keeps its arrow keys. App-wide settings (Language, Write the notes as, Keyboard shortcuts and help links) live in the site menu (`☰`).
 
 ## Attributes
 
@@ -26,7 +26,7 @@ Buttons you put inside join its bar; anything else joins the end of its settings
 | `kept` | ☆ shows pressed (filled): what the bar shows is kept already. The page sets it |
 | `favourites` | the id of a popover with your favourites ([`<keep-list>`](/docs/components/keep-list)'s panel): a door to it, a starred square, starts the bar |
 | `chord-library` | path to the chord library, including the site's base path if needed; defaults to `/library/chords` |
-| `settings` | the settings are open |
+| `settings` | the device row is open |
 
 Tap a chord name to open its library page. Chords without a page show as plain text. If you hold three or more notes the dock doesn't recognize as a chord, it shows “no name yet” after the notes.
 
