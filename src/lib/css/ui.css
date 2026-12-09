@@ -1,3 +1,10 @@
+/* <device-params>: generated parameter tables scroll inside themselves on narrow phones */
+device-params {
+	display: block;
+	overflow-x: auto;
+	max-width: 100%;
+}
+
 /* <quest-list>: the "your turn" card. Only the current quest listens;
    its keys light up on the keyboard */
 quest-list {

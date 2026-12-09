@@ -10,7 +10,7 @@
   - playNote({ midi, velocity?, channel? }) / stopNote({ midi, channel? })
   - midiMessage(bytes): any raw MIDI message, on any of the 16 channels:
     note on/off with velocity, program change, channel 10 drums, CC1 modulation,
-    CC7 volume, CC10 pan, CC11 expression, CC64 sustain, CC91 reverb,
+    CC7 volume, CC10 pan, CC11 expression, CC64 sustain, registered audio-fx CCs,
     CC120/123 all off, CC121 reset, RPN 0 bend range, pitch bend
   - sustainOn() / sustainOff(), allNotesOff()
 
@@ -38,8 +38,9 @@ import { registerGeneralMidi, gmSoundId, DRUMS_ID } from "../synths/gm.js";
 import { GM_FAMILIES, DRUM_CHOKE, DRUM_CHANNEL } from "../synths/gm-names.js";
 import { mtof } from "../synths/gm-voice.js";
 import { Synth } from "../../libs/audiosynth.js";
-import { REVERB, valueFromMidi, midiFromValue } from "../../audio/devices.js";
-import { deviceParam, setDeviceParam } from "../../store/devices.js";
+import { listDevices, paramByCc, valueFromMidi } from "../../audio/devices.js";
+import { createFxBus } from "../../audio/fx-bus.js";
+import { deviceState, setDeviceParam } from "../../store/devices.js";
 import { ui } from "../../i18n/index.js";
 import { settings, setSettings } from "../../store/settings.js";
 
@@ -107,9 +108,8 @@ export default class PianoAudio extends HTMLElement {
 		document.addEventListener("sound:select", this._onSelect);
 		this._onDeviceParam = (e) => {
 			const d = e.detail || {};
-			if (d.device !== "reverb" || d.param !== "amount" || d.source === "midi") return;
-			const cc = midiFromValue(REVERB.params[0], d.value);
-			for (const ch of this.channels) if (ch) this.setReverb(ch, cc);
+			if (!d.device || !d.param || d.source === "midi") return;
+			this.fxBus?.setParam(d.device, d.param, d.value);
 		};
 		document.addEventListener("device:param", this._onDeviceParam);
 		if (!this.querySelector("select")) this.render();
@@ -148,27 +148,8 @@ export default class PianoAudio extends HTMLElement {
 		this.mainGainNode = ctx.createGain();
 		this.mainGainNode.gain.value = 0.3;
 		this.mainGainNode.connect(this.limiter);
+		this.fxBus = createFxBus(ctx, this.mainGainNode, listDevices("audio-fx"), deviceState);
 		Synth.setVolume(0.2);
-		this.setupReverb();
-	}
-
-	setupReverb() {
-		const ctx = this.audioContext;
-		const length = Math.floor(ctx.sampleRate * 1.4);
-		const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
-		for (let c = 0; c < 2; c++) {
-			const data = impulse.getChannelData(c);
-			for (let i = 0; i < length; i++) {
-				const t = i / length;
-				data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3) * Math.min(1, i / (ctx.sampleRate * 0.008));
-			}
-		}
-		this.reverb = ctx.createConvolver();
-		this.reverb.buffer = impulse;
-		this.reverbWetGain = ctx.createGain();
-		this.reverbWetGain.gain.value = 0.35;
-		this.reverb.connect(this.reverbWetGain);
-		this.reverbWetGain.connect(this.mainGainNode);
 	}
 
 	/* ---- channels: volume, pan, bend and sustain live here ---- */
@@ -177,14 +158,11 @@ export default class PianoAudio extends HTMLElement {
 		const ctx = this.audioContext;
 		const gain = ctx.createGain();
 		const pan = ctx.createStereoPanner();
-		const send = ctx.createGain();
-		gain.connect(pan).connect(this.mainGainNode);
-		pan.connect(send).connect(this.reverb);
+		gain.connect(pan).connect(this.fxBus.input);
 		const ch = {
 			n,
 			gain,
 			pan,
-			send,
 			bendCents: 0,
 			targets: new Set(), // every sounding source's detune: { param, base }
 			program: 0,
@@ -199,16 +177,12 @@ export default class PianoAudio extends HTMLElement {
 		};
 		this.channels[n] = ch;
 		this.applyLevel(ch);
-		this.setReverb(ch, midiFromValue(REVERB.params[0], deviceParam("reverb", "amount")));
 		return ch;
 	}
 	applyLevel(ch) {
 		// MIDI volume and expression are heard as a square law (GM recommends 40·log10)
 		const v = (ch.volume / 127) ** 2 * (ch.expression / 127) ** 2;
 		ch.gain.gain.setTargetAtTime(v / (100 / 127) ** 2, this.audioContext.currentTime, 0.01);
-	}
-	setReverb(ch, value) {
-		ch.send.gain.setTargetAtTime((value / 127) * 0.5, this.audioContext.currentTime, 0.02);
 	}
 	soundFor(ch) {
 		if (ch.n === DRUM_CHANNEL) return DRUMS_ID;
@@ -280,7 +254,7 @@ export default class PianoAudio extends HTMLElement {
 			mainGainNode: ch.gain,
 			note,
 			adsr: this.adsr,
-			utils: { reverb: this.reverb, reverbWetGain: this.reverbWetGain, channel: ch },
+			utils: { channel: ch },
 		});
 		const track = (voice) => {
 			if (!voice) return;
@@ -448,10 +422,6 @@ export default class PianoAudio extends HTMLElement {
 			case 64:
 				value >= 64 ? this.sustainOn(c) : this.sustainOff(c);
 				break;
-			case 91:
-				this.setReverb(ch, value);
-				if (c === 0) setDeviceParam("reverb", "amount", valueFromMidi(REVERB.params[0], value), { source: "midi" });
-				break;
 			case 100:
 				ch.rpn[1] = value;
 				break;
@@ -476,6 +446,15 @@ export default class PianoAudio extends HTMLElement {
 				}
 				ch.rpn = [127, 127];
 				break;
+			default: {
+				const hit = paramByCc(cc, "audio-fx");
+				if (hit) {
+					const next = valueFromMidi(hit.param, value);
+					this.fxBus?.setParam(hit.device.id, hit.param.id, next);
+					if (c === 0) setDeviceParam(hit.device.id, hit.param.id, next, { source: "midi" });
+				}
+				break;
+			}
 		}
 	}
 

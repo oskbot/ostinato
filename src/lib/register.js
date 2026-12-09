@@ -1,5 +1,7 @@
 // Defines every custom element. Imported from hooks.client.js, so they exist
-// before the page hydrates. quest-list before quest-item, so it hears them.
+// before the page hydrates. Plugins load first so devices are registered before
+// the dock mounts; quest-list before quest-item, so it hears them.
+import "./plugins/index.js";
 import "./piano/index.js";
 import QuestList, { QuestItem } from "./ui/quest-list.js";
 import QuestPractice from "./ui/quest-practice.js";
