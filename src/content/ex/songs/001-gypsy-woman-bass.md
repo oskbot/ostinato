@@ -4,11 +4,11 @@ description: "Crystal Waters' organ riff, starting with one finger on the bass."
 line: false
 ---
 
-<band-intro>Your three bass notes, left hand, one finger. Tap to hear them, then press play: the lit key is your next note.</band-intro>
+<band-intro>Left hand: the lit key.</band-intro>
 
 <jam-band riff="gypsy-woman" bars="1 3" bpm="96" mute="bass"></jam-band>
 
-Only three notes: **A**, then **B♭** right next to it, then **D**. Play
+Tap the notes to hear them, then press play. Only three: **A**, then **B♭** right next to it, then **D**. Play
 each one with the kick drum and hold it until the next. Listen to the
 organ while you do: the same chords sound different over each bass
 note.

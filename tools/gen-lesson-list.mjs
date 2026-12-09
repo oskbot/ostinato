@@ -1,6 +1,6 @@
 // Regenerates the static lesson list inside src/content/ex/index.md: the
-// stages and their steps are fixed at build time (kept in step with
-// src/lib/content.js's STAGES), so <lesson-list> can enhance real,
+// stages and their steps are fixed at build time (from src/lib/stages.js,
+// the same list the app uses; tests/content.js checks they agree), so <lesson-list> can enhance real,
 // already-there markup (fresh-user state: nothing done yet) instead of
 // building it from nothing in the browser, no flash and no shift. Classless,
 // like every page (tests/content.js checks); lesson-list.js styles it by
@@ -10,20 +10,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseFrontmatter } from "../src/lib/md.js";
+import { STAGES } from "../src/lib/stages.js";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const CONTENT = path.join(ROOT, "src/content");
-
-// kept in step with src/lib/content.js's STAGES: folder, title, about
-const STAGES = [
-	{ folder: "ex/intro", title: "Find your way", about: "Make a sound, read the black keys like a map, name every white key." },
-	{ folder: "ex/practice", title: "First chords", about: "One hand shape, four chords, and a band to play them with." },
-	{ folder: "ex/ear", title: "Hear it", about: "Tell major from minor with your eyes shut. Intervals, the bricks chords are made of." },
-	{ folder: "ex/sevenths", title: "Into jazz", about: "Seventh chords, the ii–V–I, and your first swing." },
-	{ title: "Standards", about: "Lead sheets, Autumn Leaves, the blues, left hand shells under a melody." },
-	{ title: "Voicings", about: "Rootless voicings, voice leading, playing with a bass player." },
-	{ title: "Bill Evans", about: "Waltz for Debby, Peace Piece: touch, space and reharmonisation." },
-];
 
 const tidyTitle = (t = "") => t.replace(/^Practice —\s*/, "").replace(/^./, (c) => c.toUpperCase());
 

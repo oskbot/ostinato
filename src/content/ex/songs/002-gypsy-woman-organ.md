@@ -4,11 +4,12 @@ description: "Four right-hand shapes, in the order the riff plays them, then the
 line: false
 ---
 
-<band-intro>Your right hand's four shapes, in order. Tap each to hear it and light it on the keys, try it, then press play: the band takes the bass.</band-intro>
+<band-intro>Right hand: four shapes, then play.</band-intro>
 
 <jam-band riff="gypsy-woman" bars="1 3" bpm="96" mute="piano"></jam-band>
 
-From one shape to the next, most fingers stay put: G C E to A D F moves
+Tap each shape to hear it and light it on the keys, try it, then press
+play: the band takes the bass. From one shape to the next, most fingers stay put: G C E to A D F moves
 every finger one key up, A D F to A C F moves one finger, A C F to
 C D F moves your thumb.
 

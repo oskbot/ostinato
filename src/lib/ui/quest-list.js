@@ -215,7 +215,18 @@ export default class QuestList extends HTMLElement {
       this._beat = setTimeout(() => ((this._shown = null), this.render()), BEAT_MS);
     }
     this.render();
-    if (this.complete) this.dispatchEvent(new CustomEvent("quests:complete", { bubbles: true }));
+    if (this.complete) {
+      this.dispatchEvent(new CustomEvent("quests:complete", { bubbles: true }));
+      this.playThen();
+    }
+  }
+
+  /* a step ends on music: then="57 60 64" (midi, then-gap ms apart) plays on the keys a beat after the last quest */
+  playThen() {
+    const midi = (this.getAttribute("then") || "").split(/[\s,]+/).map(Number).filter((n) => n > 0);
+    if (!midi.length) return;
+    const detail = { midi, gap: Number(this.getAttribute("then-gap")) || 0, duration: 1600 };
+    setTimeout(() => this.isConnected && document.dispatchEvent(new CustomEvent("notes:play", { detail })), BEAT_MS);
   }
 
   /* undo the last step done: it is the current one again */

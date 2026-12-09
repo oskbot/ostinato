@@ -6,7 +6,7 @@ title: "Practice — change a third"
 
 Hold C major, then slide its middle note one key down. Listen to the light go out.
 
-<quest-list title="Your turn">
+<quest-list title="Your turn" then="60 64 67 60 63 67" then-gap="200">
 <quest-item type="chord" quest-id="third-c-major" notes="C E G" window-ms="1200" tip="C, E and G together">C major</quest-item>
 <quest-item type="chord" quest-id="third-c-minor" notes="C Eb G" window-ms="1200" tip="Keep C and G, move E one key down to E♭">C minor</quest-item>
 <quest-practice kind="chord" id="minor" root="C"></quest-practice>

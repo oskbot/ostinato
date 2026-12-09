@@ -76,6 +76,7 @@ quest-list > header {
 /* a small label, like a form legend: what kind of thing this is */
 quest-list > header strong {
 	margin-right: auto;
+	white-space: nowrap; /* "Your turn" on one line, at 320 too; titles stay short */
 	font-size: 0.8rem;
 	font-weight: 600;
 	text-transform: uppercase;

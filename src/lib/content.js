@@ -1,7 +1,8 @@
 // Every page lives in src/content; its path is its url.
-// src/content/ex/practice/005-four-chord-loop.md -> /ex/practice/005-four-chord-loop
+// src/content/ex/practice/004-triad-shape.md -> /ex/practice/004-triad-shape
 import { DEFAULT } from "./i18n/index.js";
 import { parseFrontmatter } from "./md.js";
+import { STAGES } from "./stages.js";
 const modules = import.meta.glob("/src/content/**/*.md");
 // ?raw loads the file as text, so pulling just the frontmatter stays cheap
 const raw = import.meta.glob("/src/content/**/*.md", { eager: true, query: "?raw", import: "default" });
@@ -30,19 +31,8 @@ export const loadPage = async (path) => {
 export const pagesIn = (folder) =>
 	pages.filter((p) => p.path.startsWith(folder + "/") && p.path !== folder).sort((a, b) => a.path.localeCompare(b.path));
 
-/** the path, in order. Stages without a folder yet are where it's going. */
-export const STAGES = [
-	// a song first, so a newcomer can start from it: the path runs back from the music
-	{ folder: "ex/songs", title: "Songs", about: "Start from a song and work back. Gypsy Woman's organ riff, over a house beat." },
-	{ folder: "ex/intro", title: "Find your way", about: "Make a sound, read the black keys like a map, name every white key." },
-	{ folder: "ex/practice", title: "First chords", about: "One hand shape, four chords, and a band to play them with." },
-	{ folder: "ex/studio", title: "Build a groove", about: "Loop a bass line you play, layer chords on it, add drums, keep it: your first track, start to end." },
-	{ folder: "ex/ear", title: "Hear it", about: "Tell major from minor with your eyes shut. Intervals, the bricks chords are made of." },
-	{ folder: "ex/sevenths", title: "Into jazz", about: "Seventh chords, the ii–V–I, and your first swing." },
-	{ title: "Standards", about: "Lead sheets, Autumn Leaves, the blues, left hand shells under a melody." },
-	{ title: "Voicings", about: "Rootless voicings, voice leading, playing with a bass player." },
-	{ title: "Bill Evans", about: "Waltz for Debby, Peace Piece: touch, space and reharmonisation." },
-];
+export { STAGES };
+export { MOVED, movedTo } from "./stages.js";
 export const PATH_SECTIONS = STAGES.filter((s) => s.folder).map((s) => s.folder);
 export const stageOf = (path) => STAGES.find((s) => s.folder && path.startsWith(s.folder + "/"));
 export const pathSteps = () => PATH_SECTIONS.flatMap(pagesIn);
