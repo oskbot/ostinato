@@ -10,9 +10,13 @@
 //                  pipeline: a plain letter types into a focused field or plays the piano;
 //                  modifiers Control (or Ctrl), Meta (or Cmd), Alt, Shift.
 //                  Accesskeys (Alt+letter) do NOT fire over CDP: test those by hand.
+//   FLOW=1         load tools/flow.mjs's tap/playNotes/captureSchedule/compare/readRecording
+//                  into the page before it runs, for bodies that play and check what sounded
+//                  (see flow.mjs's header for a ten-line done-test).
 // Exceptions and console errors print after the result.
 import fs from "node:fs";
 import { chrome } from "./chrome.mjs";
+import { PRELUDE } from "./flow.mjs";
 
 const [given, body, shot] = process.argv.slice(2);
 const url = given.replace("//localhost", "//127.0.0.1"); // as the preview prints it: localhost may be IPv6
@@ -30,6 +34,7 @@ try {
 	});
 	await send("Runtime.enable");
 	await send("Page.enable");
+	if (process.env.FLOW) await send("Page.addScriptToEvaluateOnNewDocument", { source: PRELUDE });
 	await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: MOBILE });
 	await send("Page.navigate", { url });
 	await sleep(2500);
