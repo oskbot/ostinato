@@ -334,6 +334,7 @@
 	"recording_destroy_name": "{name} endgültig löschen",
 	"recording_gone": "Diese Aufnahme ist nicht auf diesem Gerät.",
 	"recording_name_label": "Name",
+	"recording_note": "{n} Note",
 	"recording_notes": "{n} Noten",
 	"recording_remove": "{name} in den Papierkorb",
 	"recording_rename": "{name} benennen",

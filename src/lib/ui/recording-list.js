@@ -63,7 +63,7 @@ export default class RecordingList extends HTMLElement {
 		const binned = this.docs.filter((d) => d.trashedAt);
 		const meta = (d) => {
 			const { ms, n } = summary(d);
-			return [d.title ? when(d.startedAt) : null, duration(ms), ui("recording_notes", { n })].filter(Boolean).join(" · ");
+			return [d.title ? when(d.startedAt) : null, duration(ms), ui(n === 1 ? "recording_note" : "recording_notes", { n })].filter(Boolean).join(" · ");
 		};
 		const row = (d) => {
 			const name = recordingName(d);

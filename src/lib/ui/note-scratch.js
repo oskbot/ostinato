@@ -109,7 +109,7 @@ export default class NoteScratch extends HTMLElement {
 		// on a phone the name gives way; how much stays
 		this.$what.innerHTML = `<span></span><span></span>`;
 		this.$what.firstChild.textContent = recordingName(doc, true);
-		this.$what.lastChild.textContent = ` · ${ui("recording_notes", { n })}`;
+		this.$what.lastChild.textContent = ` · ${ui(n === 1 ? "recording_note" : "recording_notes", { n })}`;
 	}
 	/* falling notes, or the last phrase written down the app's way */
 	showView() {
