@@ -357,6 +357,15 @@ export function start() {
 }
 
 export const current = () => rec;
+/** this tab's recording id, even before a reload has picked it up again (it's in sessionStorage), or null */
+export const currentId = () => {
+	if (rec) return rec.id;
+	try {
+		return sessionStorage.getItem(SESSION);
+	} catch (e) {
+		return null;
+	}
+};
 
 export function subscribe(fn) {
 	subs.add(fn);

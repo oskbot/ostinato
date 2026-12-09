@@ -34,7 +34,7 @@ import { transport } from "../audio/transport.js";
 import { ui } from "../i18n/index.js";
 import "./piano-roll.js";
 import { GM_FAMILIES, GM_PROGRAMS } from "../piano/synths/gm-names.js";
-import { current as currentScratch, get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt, createRecording } from "../store/recordings.js";
+import { currentId as currentScratchId, get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt, createRecording } from "../store/recordings.js";
 import { songProject, jamProject } from "../music/projects.js";
 import { loopClip } from "../music/loop.js";
 import { when } from "./recording-list.js";
@@ -394,7 +394,7 @@ export default class SketchPad extends HTMLElement {
 		// ?r=<id>: a scratch from Projects and scratches (or home's pencil): its loop and layers, as tracks, saved back into it
 		const q = new URLSearchParams(location.search);
 		// scratch: this tab's own scratch (a lesson builds on what you played a step before)
-		const r = (this.hasAttribute("link") && q.get("r")) || (this.hasAttribute("scratch") && currentScratch()?.id);
+		const r = (this.hasAttribute("link") && q.get("r")) || (this.hasAttribute("scratch") && currentScratchId());
 		if (r) return void this.fromRecording(r);
 		if (this.hasAttribute("scratch")) {
 			this.clip = tidy({ bpm: this.bpm, bars: 2 });
