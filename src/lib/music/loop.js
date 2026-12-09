@@ -43,3 +43,27 @@ export function loopClip(notes, { from, to, click = null, bpm = 90, beats = 4 } 
 
 /* onsets in a take, for trimming a loop note by note: the distinct note starts, in order */
 export const onsets = (notes) => [...new Set(notes.map((n) => n.on))].sort((a, b) => a - b);
+
+/*
+  A layer recorded over a loop: the notes you played during one pass, folded onto the loop.
+  layerClip(notes, { from, period, pass0, loop })
+    notes   the take's own notes (ms); those starting in [from, from + period) are the layer
+    period  ms one pass of the loop takes now; pass0: ms in the take when a pass began
+    loop    the loop it lies on (its play, free.len and grid)
+  -> { from, len: period, play, free: { len, notes: [{ at, dur, midi, vel }] }, grid: { …loop.grid, notes } }
+  at is the note's place in the pass, in the loop's own ms (free.len), so it sounds where you played it.
+*/
+export function layerClip(notes, { from, period, pass0, loop }) {
+	const g = loop.grid;
+	const total = g.steps * g.bars;
+	// the loop's own length: its free length, or on the click its bars at its tempo
+	const L = loop.play === "grid" ? (total * 60000) / g.bpm / (g.steps / g.beats) : loop.free.len;
+	const scale = L / period;
+	const phase = (ms) => ((((ms - pass0) % period) + period) % period) * scale;
+	const take = notes.filter((n) => n.on >= from && n.on < from + period).sort((a, b) => phase(a.on) - phase(b.on));
+	const free = take.map((n) => ({ at: Math.round(phase(n.on)), dur: Math.max(30, Math.round(((n.off ?? n.on + 200) - n.on) * scale)), midi: n.midi, vel: n.vel ?? 100 }));
+	// the grid version: on a click loop it's what plays; on a free loop it's kept for the link
+	const stepMs = L / total;
+	const grid = free.map((n) => ({ step: Math.round(n.at / stepMs) % total, len: Math.max(1, Math.round(n.dur / stepMs)), midi: n.midi, vel: n.vel }));
+	return { from, len: Math.round(period), play: loop.play, free: { len: L, notes: free }, grid: { ...g, notes: grid } };
+}

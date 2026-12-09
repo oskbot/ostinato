@@ -1,6 +1,6 @@
 import { resolve } from "$app/paths";
-import { current, subscribe, addLoop, loopOf, clickAt, tempoAt, isOwn, phraseOf } from "../store/recordings.js";
-import { loopClip, onsets } from "../music/loop.js";
+import { current, subscribe, addLoop, loopOf, clickAt, tempoAt, isOwn, phraseOf, layersOf, addLayer, removeLayer } from "../store/recordings.js";
+import { loopClip, onsets, layerClip } from "../music/loop.js";
 import { encode, tidy, fits } from "../music/clip.js";
 import { transport } from "../audio/transport.js";
 import { engine } from "../band/sounds.js";
@@ -16,7 +16,10 @@ import { when } from "./recording-list.js";
   the click was off, snapped to the click's grid when it was on. Tapped while it
   loops, it opens a popover: Start and End a note earlier or later, Last phrase,
   Share (a Sketchpad link of the loop on the grid; said in words when it's too
-  long for a link). Stopping is the piano bar's: its stop, named by the scratch
+  long for a link), and Record a layer: one pass of the loop from now, what you
+  play over it becomes a layer, its own track (role "layer"), that plays with
+  the loop at once; each layer listed with ✕ to drop it (Undo for a few
+  seconds); the link carries the loop and its layers as clips. Stopping is the piano bar's: its stop, named by the scratch
   ("Stop loop: 10:46 AM"), shows while it loops (loop:on / loop:off), and notes:stop stops it. After a reload the kept loop plays again
   on the first tap. Reflects: playing.
 */
@@ -34,6 +37,8 @@ export default class ScratchLoop extends HTMLElement {
 					const what = ui(end === "from" ? "loop_start" : "loop_end");
 					return `<div role="group" name="${end}" aria-label="${what}"><span aria-hidden="true">${what}</span><button type="button" name="${end}-" aria-label="${ui("loop_earlier", { what })}">${icon("left")}</button><output aria-live="polite"></output><button type="button" name="${end}+" aria-label="${ui("loop_later", { what })}">${icon("right")}</button></div>`;
 				}).join("")}
+				<button type="button" name="record">${icon("record")} ${ui("layer_record")}</button>
+				<ul name="layers"></ul>
 				<menu><button type="button" name="last">${ui("loop_last_phrase")}</button><button type="button" name="share">${icon("share")} ${ui("loop_share")}</button></menu>
 				<p name="said" role="status"></p>
 			</section>`;
@@ -67,6 +72,9 @@ export default class ScratchLoop extends HTMLElement {
 			const b = e.target.closest("button");
 			if (!b) return;
 			if (b.name === "share") return this.share();
+			if (b.name === "record") return this.record();
+			if (b.name === "drop") return this.drop(b.value);
+			if (b.name === "undo") return this.undoDrop();
 			if (b.name === "last") return this.start({ fresh: true });
 			const [end, dir] = [b.name.slice(0, -1), b.name.endsWith("+") ? 1 : -1];
 			this.trim(end, dir);
@@ -108,7 +116,20 @@ export default class ScratchLoop extends HTMLElement {
 		if (l) {
 			this.querySelector('[name="from"] output').textContent = mmss(l.from);
 			this.querySelector('[name="to"] output').textContent = mmss(l.to);
+			const rec = this.querySelector('button[name="record"]');
+			rec.disabled = !!this.recording;
+			rec.toggleAttribute("aria-busy", !!this.recording);
+			const layers = layersOf(current(), l.id);
+			const key = layers.map((t) => t.id).join();
+			if (key !== this._layersKey) {
+				this._layersKey = key;
+				const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+				this.querySelector('[name="layers"]').innerHTML = layers
+					.map((t) => `<li><span>${esc(t.name)}</span><button type="button" name="drop" value="${esc(t.id)}" aria-label="${esc(ui("layer_remove", { name: t.name }))}" title="${esc(ui("layer_remove", { name: t.name }))}">${icon("close")}</button></li>`)
+					.join("");
+			}
 		}
+		this.toggleAttribute("recording", !!this.recording);
 	}
 	/* cut a loop: the last phrase, or the kept one when it's from that phrase still */
 	cut({ fresh = false } = {}) {
@@ -160,46 +181,117 @@ export default class ScratchLoop extends HTMLElement {
 			this.sound = engine(ctx, this.out);
 		}
 		ctx.resume?.();
-		const program = pa?.channels?.[0]?.program ?? 0;
-		let total, at;
+		this.program = pa?.channels?.[0]?.program ?? 0;
+		let total;
 		if (loop.play === "free") {
 			// whole beats near the bar's tempo, so the click (if you turn it on) lines up with the loop
 			const L = loop.free.len;
 			let beats = Math.max(1, Math.round(L / (60000 / transport.bpm)));
-			while (60000 * beats / L > 240) beats--;
-			while (60000 * beats / L < 40) beats++;
+			while ((60000 * beats) / L > 240) beats--;
+			while ((60000 * beats) / L < 40) beats++;
 			transport.setBpm(Math.round(((60000 * beats) / L) * 100) / 100);
 			transport.setStepsPerBeat(4);
 			transport.setSwing(0.5);
 			total = beats * 4;
-			const stepMs = L / total;
-			// each note on the step it falls in, at its fraction of that step: the timing as played
-			at = new Map();
-			for (const n of loop.free.notes) {
-				const k = Math.min(total - 1, Math.floor(n.at / stepMs));
-				(at.get(k) || at.set(k, []).get(k)).push({ frac: (n.at - k * stepMs) / stepMs, steps: n.dur / stepMs, midi: n.midi, vel: n.vel });
-			}
 		} else {
 			const g = loop.grid;
 			transport.setBpm(g.bpm);
 			transport.setBeats(g.beats);
 			transport.setStepsPerBeat(Math.max(1, Math.round(g.steps / g.beats)));
 			total = g.steps * g.bars;
-			at = new Map();
-			for (const n of g.notes) (at.get(n.step) || at.set(n.step, []).get(n.step)).push({ frac: 0, steps: n.len, midi: n.midi, vel: n.vel });
 		}
+		this.total = total;
 		this.loop = loop;
+		this.schedule();
 		this.playing = true;
 		this._unStep = transport.onStep((k, t, _dur, info) => {
 			if (k < 0) return;
+			if (k % this.total === 0) this._pass = t; // when a pass begins (for a layer's fold)
 			const sec = 60 / (info?.bpm || transport.bpm) / transport.stepsPerBeat;
-			for (const n of at.get(k % total) || []) this.sound.note(program, n.midi, t + n.frac * sec, Math.max(0.05, n.steps * sec * 0.97), (n.vel ?? 100) / 127);
+			for (const n of this.at.get(k % this.total) || []) this.sound.note(n.program ?? this.program, n.midi, t + n.frac * sec, Math.max(0.05, n.steps * sec * 0.97), (n.vel ?? 100) / 127);
 		});
 		transport.start({ owner: OWNER, lead: 0.08 });
+		this._pass = transport.t0;
 		document.dispatchEvent(new CustomEvent("loop:on", { detail: { label: this.label(loop) } }));
 		this.show();
 	}
+	/* what sounds on each step: the loop and every layer on it, each note at its own place in the step */
+	schedule() {
+		const loop = this.loop;
+		const total = this.total;
+		const at = new Map();
+		const put = (k, x) => (at.get(k) || at.set(k, []).get(k)).push(x);
+		const parts = [{ clip: loop }, ...layersOf(current(), loop.id).map((t) => ({ clip: t.clips[0], program: t.prog?.[0]?.[1] }))];
+		for (const { clip, program } of parts) {
+			if (loop.play === "free") {
+				const stepMs = loop.free.len / total;
+				for (const n of clip.free.notes) {
+					if (n.at >= loop.free.len) continue;
+					const k = Math.min(total - 1, Math.floor(n.at / stepMs));
+					put(k, { frac: (n.at - k * stepMs) / stepMs, steps: n.dur / stepMs, midi: n.midi, vel: n.vel, program });
+				}
+			} else for (const n of clip.grid.notes) put(n.step % total, { frac: 0, steps: n.len, midi: n.midi, vel: n.vel, program });
+		}
+		this.at = at;
+	}
+	/* one pass of the loop, from now: what you play becomes a layer on it, then plays with it at once */
+	record() {
+		if (!this.playing || this.recording) return;
+		const doc = current();
+		const sec = 60 / transport.bpm / transport.stepsPerBeat;
+		const period = this.total * sec * 1000;
+		const from = performance.now() - doc.origin;
+		const pass0 = transport.perfOf(this._pass ?? transport.t0) - doc.origin;
+		this.recording = { from, period, pass0 };
+		this.$said.textContent = ui("layer_recording");
+		this.show();
+		this._recTimer = setTimeout(() => this.endRecord(), period + 150);
+	}
+	endRecord() {
+		const r = this.recording;
+		this.recording = null;
+		const doc = current();
+		if (!r || !doc || !this.loop) return this.show();
+		const own = this.own.map((n) => ({ ...n, off: n.off ?? performance.now() - doc.origin }));
+		const clip = { id: Date.now().toString(36), kind: "layer", of: this.loop.id, ...layerClip(own, { ...r, loop: this.loop }) };
+		if (!clip.free.notes.length) {
+			this.$said.textContent = ui("layer_empty");
+			return this.show();
+		}
+		const count = (doc.tracks || []).filter((t) => t.role === "layer").length + 1;
+		const name = ui("layer_name", { n: count });
+		addLayer({ id: "layer-" + clip.id, name, program: this.program, clip });
+		this.schedule();
+		this.$said.textContent = ui("layer_added", { name });
+		this.show();
+	}
+	drop(id) {
+		this.gone = removeLayer(id);
+		if (!this.gone) return;
+		this.schedule();
+		this.$said.innerHTML = "";
+		this.$said.append(ui("layer_removed", { name: this.gone.name }) + " ");
+		const undo = Object.assign(document.createElement("button"), { type: "button", name: "undo", textContent: ui("sketch_undo") });
+		this.$said.append(undo);
+		clearTimeout(this._undoTimer);
+		this._undoTimer = setTimeout(() => {
+			if (this.$said.contains(undo)) this.$said.textContent = "";
+			this.gone = null;
+		}, 6000);
+		this.show();
+	}
+	undoDrop() {
+		const t = this.gone;
+		if (!t) return;
+		this.gone = null;
+		addLayer({ id: t.id, name: t.name, program: t.prog?.[0]?.[1] ?? 0, clip: t.clips[0] });
+		this.schedule();
+		this.$said.textContent = "";
+		this.show();
+	}
 	stop(quiet = false, keepPopover = false) {
+		clearTimeout(this._recTimer);
+		if (this.recording) this.recording = null;
 		if (!this.playing) return;
 		this.playing = false;
 		this._unStep?.();
@@ -215,9 +307,11 @@ export default class ScratchLoop extends HTMLElement {
 		if (!l) return;
 		const g = l.grid;
 		const pa = document.querySelector("piano-audio");
-		const clip = tidy({ bpm: Math.round(g.bpm), beats: g.beats, steps: g.steps, bars: g.bars, program: pa?.channels?.[0]?.program ?? 0, notes: g.notes });
-		if (!fits([clip])) return void (this.$said.textContent = ui("loop_too_long"));
-		const url = new URL(resolve("/tools/sketchpad") + "#" + encode(clip), location.origin).href;
+		const of = (notes, program) => tidy({ bpm: Math.round(g.bpm), beats: g.beats, steps: g.steps, bars: g.bars, program, notes });
+		// the loop, then each layer on it as its own clip: the Sketchpad plays them together
+		const clips = [of(g.notes, pa?.channels?.[0]?.program ?? 0), ...layersOf(current(), l.id).map((t) => of(t.clips[0].grid.notes, t.prog?.[0]?.[1] ?? 0))];
+		if (!fits(clips)) return void (this.$said.textContent = ui("loop_too_long"));
+		const url = new URL(resolve("/tools/sketchpad") + "#" + encode(clips), location.origin).href;
 		try {
 			if (navigator.share) await navigator.share({ url, title: this.label(l) });
 			else {
