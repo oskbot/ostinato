@@ -27,10 +27,11 @@
 </svelte:head>
 
 <Shell shell="entry" label={ui("one_note")} {title} line={SYSTEMS.map((s) => noteName(note.spellings[0], s)).join(" · ")} nextLabel={ui("nav_notes")} railLabel={ui("nav_notes")}>
-<key-map notes={note.midi} from="C" octaves="1" play="chord"></key-map>
+<key-map notes={note.midi} from="C" octaves="1" play="chord" loop="off"></key-map>
 <menu data-plays>
 	<button type="button" onclick={() => play([note.midi], 0)}>▶ {ui("hear_it")}</button>
 	<button type="button" onclick={() => play([note.midi - 12, note.midi, note.midi + 12], 500)}>{ui("note_octaves")}</button>
+	<loop-toggle notes={note.midi} label={named(note.name)}></loop-toggle>
 </menu>
 
 {#key note.id}

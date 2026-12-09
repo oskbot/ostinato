@@ -23,6 +23,8 @@ chord-view ol li small { font-size: 0.75rem; color: var(--color-text-info, gray)
 chord-view menu { display: flex; gap: 0.6rem; padding: 0; margin: 0 0 1.2rem; }
 chord-view menu button { flex: 1; min-height: 3rem; font-size: 1rem; font-weight: 600; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: var(--color-on-accent, white); }
 chord-view menu button[name="arpeggio"] { background: var(--color-bg-2, #eee); color: inherit; }
+chord-view menu loop-toggle button { flex: none; width: 3rem; height: 3rem; min-height: 0; background: var(--color-bg-2, #eee); color: inherit; }
+chord-view menu loop-toggle[on] button { background: var(--color-hint, gold); color: #000; }
 `;
 
 export default class ChordView extends HTMLElement {
@@ -57,6 +59,7 @@ export default class ChordView extends HTMLElement {
 			<menu>
 				<button name="play" shortcut="play">${ui("hear_it_play")}</button>
 				<button name="arpeggio">${ui("one_by_one")}</button>
+				<loop-toggle notes="${c.voicing.join(" ")}" label="${named(c.symbol)}"></loop-toggle>
 			</menu>`;
 		this.querySelector('[name="play"]').addEventListener("click", () => this.play(0));
 		this.querySelector('[name="arpeggio"]').addEventListener("click", () => this.play(350));

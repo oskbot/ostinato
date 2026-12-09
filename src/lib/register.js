@@ -26,6 +26,7 @@ import NoteFall from "./ui/note-fall.js";
 import NoteScratch from "./ui/note-scratch.js";
 import FavouritesList from "./ui/favourites-list.js";
 import RecordingList from "./ui/recording-list.js";
+import LoopToggle from "./ui/loop-toggle.js";
 import ProgressView from "./ui/progress-view.js";
 import LessonList from "./ui/lesson-list.js";
 import DevicePanel from "./ui/device-panel.js";
@@ -58,6 +59,7 @@ const elements = {
 	"note-scratch": NoteScratch,
 	"favourites-list": FavouritesList,
 	"recording-list": RecordingList,
+	"loop-toggle": LoopToggle,
 	"progress-view": ProgressView,
 	"lesson-list": LessonList,
 	"device-panel": DevicePanel,

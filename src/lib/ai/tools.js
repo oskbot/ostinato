@@ -21,24 +21,24 @@ export const TOOLS = [
 	{
 		name: "play_notes",
 		description: "Play notes on the piano at the bottom of the screen, lighting the keys. Together as a chord (gap 0) or one after another (gap in ms, e.g. 400).",
-		parameters: { type: "object", properties: { notes: { type: "array", items: { type: "string" }, description: 'Note names with standard octaves, middle C is "C4": ["C4","E4","G4"]' }, gap: { type: "number" } }, required: ["notes"] },
-		run: ({ notes, gap = 0 }) => {
+		parameters: { type: "object", properties: { notes: { type: "array", items: { type: "string" }, description: 'Note names with standard octaves, middle C is "C4": ["C4","E4","G4"]' }, gap: { type: "number" }, loop: { type: "boolean", description: "repeat until stopped" } }, required: ["notes"] },
+		run: ({ notes, gap = 0, loop = false }) => {
 			const midi = midiList(notes);
 			if (!midi.length) return "No notes I could read. Use names like C4, Eb4, F#3.";
 			opened();
-			send("notes:play", { midi, gap, duration: 1600 });
+			send("notes:play", { midi, gap, duration: 1600, loop });
 			return `Played ${notes.join(" ")}.`;
 		},
 	},
 	{
 		name: "play_chord",
 		description: "Play and show a chord by its symbol: C, Am, F, G7, Dm7, Cmaj7, Bm7b5…",
-		parameters: { type: "object", properties: { symbol: { type: "string" }, arpeggio: { type: "boolean", description: "one note at a time" } }, required: ["symbol"] },
-		run: ({ symbol, arpeggio = false }) => {
+		parameters: { type: "object", properties: { symbol: { type: "string" }, arpeggio: { type: "boolean", description: "one note at a time" }, loop: { type: "boolean", description: "repeat until stopped" } }, required: ["symbol"] },
+		run: ({ symbol, arpeggio = false, loop = false }) => {
 			const c = parseChord(String(symbol).trim());
 			if (!c?.voicing) return `I don't know the chord ${symbol}.`;
 			opened();
-			send("notes:play", { midi: c.voicing, gap: arpeggio ? 350 : 0, duration: 1800 });
+			send("notes:play", { midi: c.voicing, gap: arpeggio ? 350 : 0, duration: 1800, loop, label: c.label });
 			return `Played ${c.label}: ${c.notes.join(" ")}.`;
 		},
 	},

@@ -17,12 +17,16 @@
              "text": the same, as plain text you can copy into notes
              "names": just the marked notes, in a row
     play     "chord" (default), "notes" one by one, or "none"
+    loop     "off": no ↻ of its own (its page has one beside its Play)
     caption  a name above the keys: "Am7", "Left hand"
     compact  smaller keys, for a set of shapes side by side (<chord-shapes>)
     names    how notes are written: letters, german (H, Cis), solfege (do ré mi);
              default: the page's choice, html[data-names], kept in step on names:change
   Events out: notes:play { midi, gap }, on tap.
+  Every playable one (play not "none", not compact) carries a <loop-toggle> in its
+  top-right corner, over the keys, so the picture is no taller.
 */
+import "./loop-toggle.js";
 import { NAMES, pretty } from "../music/chords.js";
 import { pcOf as pc } from "../music/scales.js";
 import { noteName } from "../music/names.js";
@@ -51,11 +55,13 @@ key-map pre { margin: 0; }
 key-map ol { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; margin: 0; list-style: none; }
 key-map ol li { display: flex; flex-direction: column; align-items: center; min-width: 2.6rem; padding: 0.3rem 0.5rem; border-radius: var(--radius, 0.6rem); background: var(--color-hint, gold); font-weight: 700; }
 key-map ol li small { font-weight: normal; font-size: 0.7rem; }
+key-map:has(> loop-toggle) { position: relative; }
+key-map > loop-toggle { position: absolute; top: 0; right: 0; z-index: 2; }
 `;
 
 export default class KeyMap extends HTMLElement {
 	static get observedAttributes() {
-		return ["notes", "marks", "from", "octaves", "labels", "view", "names", "caption"];
+		return ["notes", "marks", "from", "octaves", "labels", "view", "names", "caption", "loop", "play"];
 	}
 	connectedCallback() {
 		if (!document.getElementById("key-map-style")) {
@@ -65,7 +71,7 @@ export default class KeyMap extends HTMLElement {
 			document.head.append(s);
 		}
 		if (!this._onClick) {
-			this._onClick = () => this.play();
+			this._onClick = (e) => !e.target.closest("loop-toggle") && this.play();
 			this.addEventListener("click", this._onClick);
 		}
 		if (!this._onNames) {
@@ -118,12 +124,32 @@ export default class KeyMap extends HTMLElement {
 		const caption = this.getAttribute("caption");
 		const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 		const head = caption ? `<key-caption>${esc(caption)}</key-caption>` : "";
-		this.setAttribute("aria-label", (caption ? caption + ": " : "") + names.map((n) => noteName(n, system)).join(", "));
-		this.setAttribute("role", "img");
+		const said = (caption ? caption + ": " : "") + names.map((n) => noteName(n, system)).join(", ");
+		// with a loop button inside, the picture itself is the image, not the whole element
+		const how = this.getAttribute("play") || "chord";
+		const loops = how !== "none" && this.getAttribute("loop") !== "off" && !this.hasAttribute("compact") && view !== "text" && midi.length > 0;
+		if (loops) {
+			this.removeAttribute("role");
+			this.removeAttribute("aria-label");
+			this.$loop ??= document.createElement("loop-toggle");
+			this.$loop.setAttribute("notes", midi.join(" "));
+			this.$loop.setAttribute("gap", how === "notes" ? "350" : "0");
+			this.$loop.setAttribute("label", caption || names.map((n) => noteName(n, system)).join(" "));
+		} else {
+			this.setAttribute("aria-label", said);
+			this.setAttribute("role", "img");
+		}
+		const done = () => {
+			if (!loops) return;
+			const pic = this.querySelector("key-row, ol");
+			pic?.setAttribute("role", "img");
+			pic?.setAttribute("aria-label", said);
+			this.append(this.$loop);
+		};
 
 		if (view === "names") {
 			this.innerHTML = `${head}<ol>${midi.map((m) => `<li>${nameOf(m)}${markOf(m) ? `<small>${markOf(m)}</small>` : ""}</li>`).join("")}</ol>`;
-			return;
+			return done();
 		}
 		if (view === "text") {
 			// |C|D|E|: a white key is a letter, a black key sits on the bar after it
@@ -155,6 +181,7 @@ export default class KeyMap extends HTMLElement {
 			else (whites++, caps.push(`<key-cap ${on ? "on" : ""}>${label}${mark}</key-cap>`));
 		}
 		this.innerHTML = `${head}<key-row style="--whites: ${whites}" ${marks.length ? "marks" : ""}>${caps.join("")}</key-row>`;
+		done();
 	}
 	play() {
 		const how = this.getAttribute("play") || "chord";

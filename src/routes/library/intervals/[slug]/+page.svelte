@@ -59,10 +59,11 @@
 			<button type="button" data-ui="box" aria-pressed={r === root} onclick={() => pickRoot(r)}>{named(r)}</button>
 		{/each}
 	</fieldset>
-	<key-map notes={n.names.join(" ")} marks="from {iv.short}" octaves="2" play="notes"></key-map>
+	<key-map notes={n.names.join(" ")} marks="from {iv.short}" octaves="2" play="notes" loop="off"></key-map>
 	<menu class="hear" data-plays>
 		<button type="button" onclick={() => play(n.midi, 450)}>{ui("apart")}</button>
 		<button type="button" onclick={() => play(n.midi, 0)}>{ui("together")}</button>
+		<loop-toggle notes={n.midi.join(" ")} gap="450" label="{named(root)} {iv.name.toLowerCase()}"></loop-toggle>
 	</menu>
 
 	<KeepToggle id="interval:{iv.id}" notes={n.midi} name="{named(root)} {iv.name.toLowerCase()}" extra={{ root }} />

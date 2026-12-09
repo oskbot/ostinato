@@ -1514,3 +1514,35 @@ lesson-list ol a[data-next]::after {
 	font-weight: normal;
 	color: var(--color-hint-deep);
 }
+
+/* <loop-toggle>: ↻ beside a Play, the same everywhere: 44px, lit while its loop runs */
+loop-toggle {
+	display: inline-flex;
+	flex: none;
+	vertical-align: middle;
+}
+loop-toggle:not(:defined) {
+	width: 44px;
+	height: 44px;
+}
+loop-toggle button {
+	display: inline-grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	background: var(--color-bg);
+	color: inherit;
+	cursor: pointer;
+}
+loop-toggle[on] button {
+	background: var(--color-hint, gold);
+	border-color: transparent;
+	color: #000;
+}
+key-map > loop-toggle button {
+	background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+}

@@ -176,6 +176,7 @@
 	"look_dark": "Dark",
 	"look_light": "Light",
 	"loop": "Loop",
+	"loop_name": "Loop: {name}",
 	"loop_speed": "Loop speed",
 	"loop_stop": "Stop loop",
 	"loop_stop_name": "Stop loop: {name}",
