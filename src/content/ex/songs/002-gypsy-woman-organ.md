@@ -1,9 +1,10 @@
 ---
 title: "Gypsy Woman: the organ shapes"
 description: "Four right-hand shapes, in the order the riff plays them, then the band."
+line: false
 ---
 
-Your right hand's four shapes, in order. Tap each to hear it and light it on the keys, try it, then press play: the band takes the bass.
+<band-intro>Your right hand's four shapes, in order. Tap each to hear it and light it on the keys, try it, then press play: the band takes the bass.</band-intro>
 
 <jam-band riff="gypsy-woman" bars="1 3" bpm="96" mute="piano"></jam-band>
 

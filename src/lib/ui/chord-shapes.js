@@ -20,7 +20,7 @@ import { named } from "../i18n/index.js";
 import "./key-map.js";
 
 const STYLE = `
-chord-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr)); gap: 0.3rem 0.6rem; margin: 0.4rem 0 1rem; }
+chord-shapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.8rem, 1fr)); gap: 0.3rem 0.6rem; margin: 0.4rem 0 1rem; }
 chord-shapes:empty { display: none; }
 chord-shapes key-map { cursor: pointer; }
 `;

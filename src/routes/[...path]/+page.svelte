@@ -126,7 +126,7 @@
 	{#if data.metadata.title && data.metadata.heading !== false}<h1 class="title">{data.metadata.title}</h1>{/if}
 	<Page />
 {:else if steps}
-	<Shell shell={shell} label={stepLabel} title={tidyTitle(data.metadata.title)} line={data.metadata.line || data.metadata.description} next={lessonNext} nextLabel={ui("lesson_steps")} rail={stageRail} railLabel={ui("lesson_steps")}>
+	<Shell shell={shell} label={stepLabel} title={tidyTitle(data.metadata.title)} line={data.metadata.line === false ? "" : data.metadata.line || data.metadata.description} next={lessonNext} nextLabel={ui("lesson_steps")} rail={stageRail} railLabel={ui("lesson_steps")}>
 		<Page />
 		{@render related()}
 	</Shell>
