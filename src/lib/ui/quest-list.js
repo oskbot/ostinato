@@ -207,7 +207,7 @@ export default class QuestList extends HTMLElement {
     this._quests = this._quests.map((q) => (q === current ? { ...q, done: true } : q));
     this.dispatchEvent(new CustomEvent("quest:done", { bubbles: true, detail: { id: current.id } }));
     const next = this.current;
-    this.say(next ? ui("quest_yes_next", { next: next.label }) : ui("quest_all_done", { n: this.quests.length }));
+    this.say(next ? ui("quest_yes_next", { next: next.label }) : ui("quest_all_done", { n: this.quests.length }) + (this.getAttribute("after") ? " " + this.getAttribute("after") : ""));
     // the step you just did stays up, ticked, for a beat before the next one comes (and listens)
     if (next) {
       this._shown = current.id;
@@ -334,6 +334,8 @@ export default class QuestList extends HTMLElement {
     this.toggleAttribute("waiting", this.waiting);
     this.reserve();
     this.$list.replaceChildren(...this.items(current));
+    // all done: the card says what that was (after="…"), words that are only true now
+    if (this.complete && !current && this.getAttribute("after")) this.$list.prepend(this.afterItem());
     this.toggleAttribute("complete", this.complete);
     // nothing to light for "any key": no switch for it either
     this.$more.querySelector('[name="hints"]').closest("label").hidden = !this.quests.some((q) => q.type !== "pressAnyNote");
@@ -366,11 +368,19 @@ export default class QuestList extends HTMLElement {
     });
   }
 
+  afterItem() {
+    const li = document.createElement("li");
+    li.textContent = this.getAttribute("after");
+    li.setAttribute("current", "");
+    li.setAttribute("after", "");
+    return li;
+  }
+
   /* room for the tallest step, so the card keeps its size (and Next its place) from step to step:
      each step is laid out once as the current one and measured, again when the width changes */
   reserve() {
     const w = this.$list.clientWidth;
-    const key = this.quests.map((q) => q.id + q.label + q.tip).join();
+    const key = this.quests.map((q) => q.id + q.label + q.tip).join() + (this.getAttribute("after") || "");
     if (!w || (w === this._w && key === this._reserved)) return;
     this._w = w;
     this._reserved = key;
@@ -378,6 +388,10 @@ export default class QuestList extends HTMLElement {
     let h = 0;
     for (const q of this.quests) {
       this.$list.replaceChildren(...this.items(q));
+      h = Math.max(h, this.$list.getBoundingClientRect().height);
+    }
+    if (this.getAttribute("after")) {
+      this.$list.replaceChildren(this.afterItem(), ...this.items(null));
       h = Math.max(h, this.$list.getBoundingClientRect().height);
     }
     this.removeAttribute("measuring");

@@ -43,11 +43,12 @@ The text inside a `<quest-item>` is what it asks, short; `tip` is how, a line sh
 | Attribute | |
 | --- | --- |
 | `title` | its heading (default "Your turn") |
+| `after` | a line the card shows once every step is done: what that was ("That was a C major scale: do re mi."). Words that are only true after playing go here, not in the page |
 | `no-hints` | don't light the keys; follows the app's "Light the keys" switch in ⋯ |
-| `complete` | reflected once every quest is done (the count turns green) |
+| `complete` | reflected once every quest is done |
 | `measuring` | set for a moment while it measures its steps |
 
-A step you finish stays up, ticked, for a beat (0.9 s) before the next one shows; nothing is lit and nothing counts in that beat. Once a step is done, a quiet undo button by the count takes you back one step (before that it keeps its room, unseen). Its ⋯ menu has "Light the keys" and "Start again". A hidden `role="status"` line tells screen readers how it's going: "Yes. Next: …", or "Back to: …".
+A step you finish stays up, ticked, for a beat (0.9 s) before the next one shows; nothing is lit and nothing counts in that beat. The card is the task and nothing over it: the step, its tip, and a dot per step (done, now, to come). Its title and the count are there for screen readers only. Its ⋯ menu has "Light the keys" and, once a step is done, "Back a step" and "Start again"; with nothing to offer, there is no ⋯. A hidden `role="status"` line tells screen readers how it's going: "Yes. Next: …", or "Back to: …".
 
 ## On the page
 

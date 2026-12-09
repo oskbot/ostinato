@@ -38,6 +38,8 @@ Your lead's go (Jamal's) is Oskar's approval to land with deploy.mjs to oskbot; 
 
 ## House rules
 
+- Lesson and interface words follow [Writing a lesson](README.md#writing-a-lesson): read it before you touch `src/content/ex` or a tip, and read your step against it before you report.
+
 - Components are classless custom elements in plain JS, styled by tag, `name` and state attributes: attributes in, events out.
 - Interface words go through `src/lib/i18n` (en, de, fr). Screen readers first, 44px taps, nothing scrolls sideways at 320px.
 - Small changes; update the docs when a documented thing changes.

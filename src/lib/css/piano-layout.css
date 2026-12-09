@@ -176,7 +176,7 @@ piano-note[is-playing] piano-note-key {
 }
 piano-note[color="white"] piano-note-info {
 	bottom: 0.3rem;
-	color: var(--color-text-info);
+	color: var(--color-note-outline); /* the key's own ink: the keys are the same cream in light and dark */
 	pointer-events: none;
 }
 piano-note[color="black"] piano-note-info {

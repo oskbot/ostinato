@@ -2,9 +2,7 @@
 title: "Practice — two hands"
 ---
 
-A band splits the work: the bass plays one low note, the keys play the
-chord above it. Your two hands can do the same. The left hand takes the
-root, the bottom note of each chord. The right hand takes the other two.
+A band splits the work: the bass plays one low note, the keys play the rest. Your two hands can do the same.
 
 <chord-shapes chords="Am F C G"></chord-shapes>
 
@@ -16,5 +14,4 @@ root, the bottom note of each chord. The right hand takes the other two.
 <quest-item type="chord" quest-id="hands-g" notes="G3 B3 D4" window-ms="1200" tip="Left hand G, right hand B and D">G major, two hands</quest-item>
 </quest-list>
 
-Now try the left hand on the beat and the right hand a moment later:
-bass, chord, bass, chord. That's what you'll play with the band next.
+Then the left hand first and the right hand a moment later: bass, chord, bass, chord. That's what you'll play with the band next.

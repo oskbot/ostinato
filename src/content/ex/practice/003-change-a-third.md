@@ -4,7 +4,7 @@ title: "Practice — change a third"
 
 <tone-shift notes="C E G" selected="1" compare="lower" ear base="../.."></tone-shift>
 
-Hold C major, then slide its middle note one key down. Listen to the light go out.
+Hold C major, then slide its middle note one key down. Hear it turn dark.
 
 <quest-list title="Your turn" then="60 64 67 60 63 67" then-gap="200">
 <quest-item type="chord" quest-id="third-c-major" notes="C E G" window-ms="1200" tip="C, E and G together">C major</quest-item>
@@ -12,9 +12,9 @@ Hold C major, then slide its middle note one key down. Listen to the light go ou
 <quest-practice kind="chord" id="minor" root="C"></quest-practice>
 </quest-list>
 
-Next key carries the chord above to a new root: move its middle note down again and play it.
+Next key moves the chord to a new root: do it again there.
 
-Then press Listen. One of the two plays without the keys lighting; choose the middle note you heard.
+Listen plays one of the two with the keys dark. Pick the middle note you heard.
 
 <details>
 <summary>What changed</summary>

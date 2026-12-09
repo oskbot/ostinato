@@ -20,7 +20,6 @@
     loop     "off": no ↻ of its own (its page has one beside its Play)
     caption  a name above the keys: "Am7", "Left hand"
     compact  smaller keys, for a set of shapes side by side (<chord-shapes>)
-    plain    marked keys keep their own colour: for pointing at keys with words, not lighting them
     names    how notes are written: letters, german (H, Cis), solfege (do ré mi);
              default: the page's choice, html[data-names], kept in step on names:change
   Events out: notes:play { midi, gap }, on tap.
@@ -39,12 +38,10 @@ key-map { display: block; margin: 1.2rem 0; max-width: 32rem; }
 key-map[play]:not([play="none"]), key-map:not([play]) { cursor: pointer; }
 key-map key-row { display: flex; position: relative; height: 6rem; }
 key-map key-row[marks] { margin-bottom: 1.4rem; }
-key-map key-cap { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 0.3rem; border: 1px solid #0002; border-radius: 0 0 0.35rem 0.35rem; background: var(--color-note-white, white); color: var(--color-note-black, #222); font-size: 0.75rem; color: var(--color-text-info, gray); }
+key-map key-cap { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 0.3rem; border: 1px solid #0002; border-radius: 0 0 0.35rem 0.35rem; background: var(--color-note-white, white); color: var(--color-note-black, #222); font-size: 0.75rem; color: var(--color-note-outline, #444); }
 key-map key-cap[black] { position: absolute; top: 0; height: 60%; background: var(--color-note-black, #222); color: var(--color-note-white, white); z-index: 1; border: 0; padding-bottom: 0.2rem; }
-key-map key-cap[on] { background: var(--color-hint, gold); color: inherit; font-weight: 700; }
+key-map key-cap[on] { background: var(--color-hint, gold); color: var(--color-note-black, #222); font-weight: 700; }
 key-map key-cap[black][on] { background: var(--color-hint-deep, orange); }
-key-map[plain] key-cap[on] { background: var(--color-note-white, white); font-weight: inherit; }
-key-map[plain] key-cap[black][on] { background: var(--color-note-black, #222); }
 key-map key-cap small { position: absolute; top: calc(100% + 0.2rem); font-weight: 600; color: var(--color-accent, teal); white-space: nowrap; }
 key-map key-cap[black] small { top: calc(100% / 0.6 + 0.2rem); }
 key-map[playing] key-cap[on] { filter: brightness(1.08); }

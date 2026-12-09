@@ -32,10 +32,10 @@ author: "sctlib"
 	<li><a href="/ex/practice/002-the-room">The room</a></li>
 	<li><a href="/ex/practice/003-change-a-third">Change a third</a></li>
 	<li><a href="/ex/practice/004-triad-shape">One shape, four chords</a></li>
-	<li><a href="/ex/practice/005-the-pull-home">The pull home (A minor, G, F, E)</a></li>
+	<li><a href="/ex/practice/005-the-pull-home">The pull home</a></li>
 	<li><a href="/ex/practice/006-two-hands">Two hands</a></li>
 	<li><a href="/ex/practice/007-jam-with-the-band">Jam with the band</a></li>
-	<li><a href="/ex/practice/008-e-minor">E minor, the grunge chord</a></li>
+	<li><a href="/ex/practice/008-e-minor">E minor</a></li>
 </ol>
 </section>
 <section>

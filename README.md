@@ -62,6 +62,22 @@ Plain markdown, with the components dropped in as HTML. No CSS in pages: no `<st
 
 Quest types: `pressNote` (`note="C4"`), `pressNoteName` (`name="C"`), `sequence` and `chord` (`notes="A C E"`, any octave, or with one like `C4`; chords take `window-ms`), `pressAnyNote`, `text`, and `studio` (`do="loop"`, or `layer`, `track` (with `drums` for a kit), `play` (`tracks="3"`: at least that many), `share`, `save-midi`, `save-audio`; several means any of them): done when it happens in the studio, the tools saying so with `studio:do` (`src/lib/studio.js`), never by reading. On a workspace page (the studio lessons) the card is one line over the tool: `<div data-slot="card">` with a sound to hear and `<quest-list compact>`, the tool `data-slot="tool"` under it. Any quest can wait on a knob: `param="reverb.amount" min="100"` (or `max`) counts its notes only while the device's parameter is turned that far; put the `<device-panel>` it names on the page. Gotcha: the octave labels here run one higher than standard (MIDI 60 is `C5`).
 
+## Writing a lesson
+
+A lesson step is for ages 6 to 100, on a phone. Someone taps, hears something, and only then reads what it was. `tests/lessons.js` checks what a test can; the rest is read against this list.
+
+- **One thing per step.** If the step is about pressing a key, the page is the key press.
+- **One line, then the task.** At most one short line before the quest or the band. The quest says what ("Find a D"), its `tip` says how ("Between the two black keys"), and the page never says either again.
+- **Sound before symbol.** Play it, then name it. A name that is only true after playing ("That was a C major scale") goes in `<quest-list after="…">`, which shows when the step is done. The why goes in a `<details>` at the end.
+- **An instruction is a quest.** "Then play them one at a time" is a quest step, not a sentence. Never send someone to a menu or a setting.
+- **One piano.** The keyboard at the bottom is the picture. A step that plays draws at most one more (`<chord-shapes>`, or a `<key-map>` to hear something first), and none that only repeats what the quest lights. `<key-map view="names">` plays without drawing keys.
+- **Yellow means press.** Never "look at this".
+- **Say what it sounds like, not who played it.** "No light, no dark, just raw" works for everyone; "grunge" and "Bill Evans" work for some. No "everyone knows", no "you already", no secrets or tricks.
+- **No reassurance nobody asked for** ("you don't need to memorise…"), no praise that hasn't looked at what was played, nothing shown that says nothing (a count of one, a menu with no entries).
+- **Short.** A step's own words (outside quests, tips and `<details>`) stay under 70.
+
+To judge a step, read it aloud to a child and to a grandparent. A line either of them would skip goes.
+
 ## Code style: web components
 
 The components are the product; the site is one place that uses them. We'll publish them on npm so anyone can use them in any page, with or without a framework.
