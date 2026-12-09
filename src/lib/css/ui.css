@@ -1372,7 +1372,7 @@ progress-view:not(:defined) {
 	min-height: 6.4rem;
 }
 progress-view:not(:defined)::before {
-	content: "0 of " attr(data-total) " steps done, kept on this device.";
+	content: "0 of " attr(data-total) " steps done.";
 	display: block;
 	margin-bottom: 1.4rem;
 }
@@ -1382,13 +1382,13 @@ progress-view:not(:defined)::after {
 	display: block;
 }
 html[lang="de"] progress-view:not(:defined)::before {
-	content: "0 von " attr(data-total) " Schritten geschafft, auf diesem Gerät gespeichert.";
+	content: "0 von " attr(data-total) " Schritten geschafft.";
 }
 html[lang="de"] progress-view:not(:defined)::after {
 	content: "Was du gefunden hast\A Noch nichts. Halte einen Akkord oder zwei Töne auf den Tasten, irgendwo in der App, und er erscheint hier.";
 }
 html[lang="fr"] progress-view:not(:defined)::before {
-	content: "0 étapes sur " attr(data-total) " faites, gardées sur cet appareil.";
+	content: "0 étapes sur " attr(data-total) " faites.";
 }
 html[lang="fr"] progress-view:not(:defined)::after {
 	content: "Ce que tu as trouvé\A Rien encore. Tiens un accord ou deux notes sur les touches, n'importe où dans l'app, et il apparaît ici.";
@@ -1436,14 +1436,19 @@ progress-view a {
 progress-view small {
 	color: var(--color-text-info);
 }
+progress-view [name="clear-lessons-wrap"],
+progress-view [name="clear-found-wrap"] {
+	margin: 0 0 0.6rem;
+}
 progress-view [name="clear-lessons"],
 progress-view [name="clear-found"] {
 	min-height: 2.75rem;
-	padding: 0 0.6rem;
+	padding: 0 0.6rem 0 0;
 	border: 0;
 	background: none;
 	color: var(--color-text-info);
 	font: inherit;
+	font-size: 0.9rem;
 	text-decoration: underline;
 }
 progress-view dialog[name="confirm"] footer {

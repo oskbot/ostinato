@@ -349,7 +349,7 @@
 	"practice_loop_on": "Schleife an.",
 	"practice_next_key": "Nächste",
 	"practice_stop_loop": "Stopp",
-	"progress_done": "{n} von {of} Schritten geschafft, auf diesem Gerät gespeichert.",
+	"progress_done": "{n} von {of} Schritten geschafft.",
 	"quest_all_done": "Ja, geschafft. Alle {n} von {n}.",
 	"quest_back": "Zurück zu: {next}",
 	"quest_chord_named": "Spiel {chord}: {notes}",

@@ -349,7 +349,7 @@
 	"practice_loop_on": "Boucle activée.",
 	"practice_next_key": "Suivante",
 	"practice_stop_loop": "Arrêter",
-	"progress_done": "{n} étapes sur {of} faites, gardées sur cet appareil.",
+	"progress_done": "{n} étapes sur {of} faites.",
 	"quest_all_done": "Oui, fini. Les {n} sur {n}.",
 	"quest_back": "Retour à : {next}",
 	"quest_chord_named": "Joue {chord} : {notes}",

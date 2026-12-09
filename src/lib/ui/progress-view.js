@@ -38,10 +38,12 @@ export default class ProgressView extends HTMLElement {
 		const lang = pageLang();
 		const total = Number(this.getAttribute("data-total") || 0);
 		this.innerHTML = `
-			<p lang="${lang}" data-ui><meter min="0" max="${total}" value="0"></meter> ${esc(ui("progress_done", { n: 0, of: total }))} <button name="clear-lessons" type="button">${esc(ui("clear_lessons"))}</button></p>
-			<h2 lang="${lang}" data-ui>${esc(ui("found_title"))} <button name="clear-found" type="button">${esc(ui("clear_found"))}</button></h2>
+			<p lang="${lang}" data-ui><meter min="0" max="${total}" value="0"></meter> ${esc(ui("progress_done", { n: 0, of: total }))}</p>
+			<p name="clear-lessons-wrap" lang="${lang}" data-ui hidden><button name="clear-lessons" type="button">${esc(ui("clear_lessons"))}</button></p>
+			<h2 lang="${lang}" data-ui>${esc(ui("found_title"))}</h2>
 			<div name="found" lang="${lang}" data-ui><p>${esc(ui("found_empty"))}</p></div>
-			<p name="over" lang="${lang}" data-ui><button name="start-over" type="button">${esc(ui("start_over"))}</button></p>
+			<p name="clear-found-wrap" lang="${lang}" data-ui hidden><button name="clear-found" type="button">${esc(ui("clear_found"))}</button></p>
+			<p name="over" lang="${lang}" data-ui hidden><button name="start-over" type="button">${esc(ui("start_over"))}</button></p>
 			<dialog name="confirm" aria-labelledby="start-over-title" closedby="any">
 				<header><h2 id="start-over-title" lang="${lang}"></h2><button name="close" type="button" aria-label="${esc(ui("close"))}" title="${esc(ui("close"))}">${icon("close")}</button></header>
 				<p name="body" lang="${lang}"></p>
@@ -60,6 +62,8 @@ export default class ProgressView extends HTMLElement {
 		this.$dialog.querySelector('[name="close"]').addEventListener("click", () => this.$dialog.close());
 		this.$dialog.addEventListener("click", (e) => e.target === this.$dialog && this.$dialog.close());
 		this.$dialog.querySelector('[name="go"]').addEventListener("click", () => this.confirmReset());
+		this._done = 0;
+		this._foundCount = 0;
 		this._unsubs = [progressOf((s) => this.renderProgress(s, total)), foundOf((s) => this.renderFound(history(s)))];
 	}
 	disconnectedCallback() {
@@ -101,11 +105,17 @@ export default class ProgressView extends HTMLElement {
 		const done = Object.values(progress.steps || {}).filter((s) => s?.done).length;
 		this.$meter.value = done;
 		this.$text.textContent = " " + ui("progress_done", { n: done, of: total });
+		this._done = done;
+		this.querySelector('[name="clear-lessons-wrap"]').hidden = !done;
+		this.updateOver();
 	}
 	renderFound(days) {
 		const lang = pageLang();
 		const $found = this.querySelector('[name="found"]');
 		if (!$found) return;
+		this._foundCount = days.reduce((n, d) => n + d.items.length, 0);
+		this.querySelector('[name="clear-found-wrap"]').hidden = !this._foundCount;
+		this.updateOver();
 		if (!days.length) {
 			$found.innerHTML = `<p>${esc(ui("found_empty"))}</p>`;
 			return;
@@ -120,6 +130,9 @@ export default class ProgressView extends HTMLElement {
 				.join("")}</ul>`,
 			)
 			.join("");
+	}
+	updateOver() {
+		this.querySelector('[name="over"]').hidden = !this._done && !this._foundCount;
 	}
 	dayName(day) {
 		return new Date(`${day}T12:00:00`).toLocaleDateString(pageLang(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
