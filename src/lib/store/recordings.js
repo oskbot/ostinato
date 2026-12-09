@@ -5,7 +5,9 @@
   with their label. Not the band (its own engine), not hidden notes (an ear
   quiz's answer), not a replay; a loop for its first 2 minutes after the last
   ask. Each opening of the app is one recording, a scratch; a reload carries
-  on with the same one (its id in sessionStorage), a new tab starts another.
+  on with the same one (its id in sessionStorage), a new tab starts another,
+  and so does coming back after a gap (last note over 30 minutes ago or on
+  another day; on load, pageshow or the tab showing again): the old one stays in All.
   Nothing is saved before your first own note: app sounds alone save nothing. Saved on this device in IndexedDB (db "ostinato", store
   "recordings"), never overwritten by another and never deleted but by you:
   delete moves one to the trash, which empties itself after 30 days.
@@ -323,7 +325,33 @@ export function removeLayer(id) {
 	return t;
 }
 
-/* after a reload: carry on with this tab's recording, its clock where it was */
+/* a scratch is over after a gap: its last note more than 30 minutes ago, or on another day */
+const STALE = 30 * 60 * 1000;
+function stale(doc) {
+	const notes = doc.tracks?.[0]?.notes || [];
+	const last = Date.parse(doc.startedAt) + Math.max(0, ...notes.map((n) => n.off ?? n.on));
+	return Date.now() - last > STALE || new Date(last).toDateString() !== new Date().toDateString();
+}
+/* end this tab's scratch: saved, out of the tab; what you play next starts a new one */
+function close() {
+	if (rec) {
+		dirty = true;
+		save();
+	}
+	rec = null;
+	held.clear();
+	try {
+		sessionStorage.removeItem(SESSION);
+	} catch (e) {}
+	tell();
+}
+/* back to the app after a gap (a phone keeps a tab for days): a fresh scratch; the old one stays in All */
+function freshen() {
+	if (rec && !held.size && !running && stale(rec)) close();
+}
+let running = false;
+
+/* after a reload: carry on with this tab's recording, its clock where it was, unless it's over */
 async function pickUp() {
 	let id = null;
 	try {
@@ -332,6 +360,7 @@ async function pickUp() {
 	if (!id) return;
 	const doc = await get(id);
 	if (!doc || rec) return; // gone, or you've already played into a new one
+	if (stale(doc)) return void close();
 	const notes = doc.tracks?.[0]?.notes || [];
 	const end = Math.max(0, ...notes.map((n) => n.off ?? n.on));
 	notes.forEach((n) => n.off == null && (n.off = end)); // held when the page went: ended there
@@ -346,13 +375,15 @@ export function start() {
 	document.addEventListener("noteoff", onNote, true);
 	document.addEventListener("notes:play", onAsk, true);
 	transport.subscribe((s) => {
+		running = s.running;
 		if (!rec) return;
 		if (recordTransport(rec, performance.now() - rec.origin, s)) later();
 		if (logClick(rec, s)) later();
 	});
 	const flush = () => save();
-	document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
+	document.addEventListener("visibilitychange", () => (document.visibilityState === "hidden" ? flush() : freshen()));
 	addEventListener("pagehide", flush);
+	addEventListener("pageshow", freshen);
 	pickUp();
 }
 

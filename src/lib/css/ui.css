@@ -1103,7 +1103,7 @@ note-scratch [name="tools"] view-pick > button {
 	font-weight: 600;
 	white-space: nowrap;
 }
-/* before the first note only "New scratch" shows; the rest keeps its place */
+/* before the first note only "Play any key" shows; the rest keeps its place */
 note-scratch[fresh] :is(a[name="all"], view-pick, scratch-loop, [name="tools"] > button) {
 	visibility: hidden;
 }
