@@ -31,15 +31,15 @@
   Children: buttons you put inside start the bar (a menu button, say);
   anything else joins the end of the settings.
 
-  Shortcuts: native accesskeys, so plain keys only ever play the piano:
-  h shows or hides the keys, s opens the settings, , and . an octave down / up.
-  (The site uses k for search and m for its menu, so leave those free.)
-  The settings are a modal <dialog>: Escape or a tap outside closes them.
-  Anywhere on the page, unless something else is focused and uses them
-  (a field, a select, a range, a radio group, an open dialog/popover, tone-shift,
-  a selected piano-roll note, or anything that calls preventDefault itself):
-  ← / → move the keys an octave down / up, ⇧↑ / ⇧↓ transpose a half step up / down.
-  Plain ↑ / ↓ are left alone, so the page still scrolls.
+  Shortcuts: its buttons name their action (shortcut="keys-fold" and so on); the
+  actual keys live once, in src/lib/ui/shortcuts.js, which <key-shortcuts> reads
+  to set accesskey (h hides/shows the keys, s opens the settings, , and . an
+  octave down / up: plain keys still only ever play the piano) and to dispatch
+  the rest — ← / → an octave down / up, ⇧↑ / ⇧↓ a half step, from anywhere on
+  the page unless a field, a select, an open dialog/popover, or anyone who
+  already handled the key (tone-shift, a selected piano-roll note) owns it
+  instead; plain ↑ / ↓ are left alone, so the page still scrolls. The settings
+  are a modal <dialog>: Escape or a tap outside closes them.
 
   Events: noteon / noteoff bubble up from the keyboard, as everywhere;
   notes:keep { midi, keep } when ☆ is tapped (the page keeps them and sets kept).
@@ -89,18 +89,6 @@ const holdId = (owner) => {
 	if (!holdIds.has(owner)) holdIds.set(owner, ++lastHoldId);
 	return holdIds.get(owner);
 };
-/* what a plain or shifted arrow does, if anything: null when something else owns it
-   (the focused keyboard, a field, a range, a radio, an open dialog/popover, or anyone
-   who already called preventDefault, like tone-shift or a selected piano-roll note) */
-export function arrowDecision(e, $layout, overlayOpen) {
-	if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || overlayOpen) return null;
-	const { key, shiftKey } = e;
-	if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "ArrowUp" && key !== "ArrowDown") return null;
-	if ((key === "ArrowUp" || key === "ArrowDown") && !shiftKey) return null; // left scrolling the page
-	if ($layout?.contains(e.target)) return null; // the focused keyboard handles its own arrows
-	if (e.target.closest?.("input, textarea, select, [contenteditable]")) return null;
-	return key === "ArrowLeft" || key === "ArrowRight" ? { shift: key === "ArrowLeft" ? -1 : 1 } : { transpose: key === "ArrowUp" ? 1 : -1 };
-}
 export function holdNotes($l, holds, owner, midi = []) {
 	const next = new Set(midi.map(Number).filter(Number.isInteger));
 	const id = holdId(owner);
@@ -203,9 +191,9 @@ export default class PianoApp extends HTMLElement {
 				<button name="keep" type="button" aria-pressed="false" hidden>${icon("star")}</button>
 				<button name="loop" type="button" aria-pressed="false" title="${ui("loop_last")}" aria-label="${ui("loop_last")}" hidden>${icon("repeat")}</button>
 				<button name="key" type="button" title="${ui("transposed_open")}" hidden></button>
-				<button name="tempo" type="button" popovertarget="piano-tempo" aria-expanded="false" accesskey="t"><span name="pulse" aria-hidden="true"></span><span name="bpm"></span></button>
-				<button name="fold" type="button" title="${ui("keys_hide")}" aria-label="${ui("keys_hide")}" accesskey="h"></button>
-				<button name="sound" type="button" title="${ui("piano_settings")}" aria-label="${ui("piano_settings")}" aria-expanded="false" accesskey="s">${icon("settings")}</button>
+				<button name="tempo" type="button" popovertarget="piano-tempo" aria-expanded="false" shortcut="tempo-open"><span name="pulse" aria-hidden="true"></span><span name="bpm"></span></button>
+				<button name="fold" type="button" title="${ui("keys_hide")}" aria-label="${ui("keys_hide")}" shortcut="keys-fold"></button>
+				<button name="sound" type="button" title="${ui("piano_settings")}" aria-label="${ui("piano_settings")}" aria-expanded="false" shortcut="settings-open">${icon("settings")}</button>
 			</menu>
 			<section id="piano-tempo" popover name="tempo" aria-label="${ui("tempo")}">
 				<div name="tempo-top">
@@ -235,9 +223,9 @@ export default class PianoApp extends HTMLElement {
 					<h3>${ui("chain_note_fx")}</h3>
 					<fieldset name="transpose">
 						<legend>${ui("transpose")}</legend>
-						<button name="lower" type="button" title="${ui("transpose_down")}" aria-label="${ui("transpose_down")}">${icon("minus")}</button>
+						<button name="lower" type="button" shortcut="transpose-down" title="${ui("transpose_down")}" aria-label="${ui("transpose_down")}">${icon("minus")}</button>
 						<output name="transpose"></output>
-						<button name="raise" type="button" title="${ui("transpose_up")}" aria-label="${ui("transpose_up")}">${icon("plus")}</button>
+						<button name="raise" type="button" shortcut="transpose-up" title="${ui("transpose_up")}" aria-label="${ui("transpose_up")}">${icon("plus")}</button>
 						<button name="reset" type="button">C</button>
 					</fieldset>
 				</section>
@@ -249,8 +237,8 @@ export default class PianoApp extends HTMLElement {
 			</form>
 			</dialog>
 			<piano-keys>
-				<button name="down" type="button" title="${ui("octave_down")}" aria-label="${ui("octave_down")}">${icon("left")}</button>
-				<button name="up" type="button" title="${ui("octave_up")}" aria-label="${ui("octave_up")}">${icon("right")}</button>
+				<button name="down" type="button" shortcut="octave-down" title="${ui("octave_down")}" aria-label="${ui("octave_down")}">${icon("left")}</button>
+				<button name="up" type="button" shortcut="octave-up" title="${ui("octave_up")}" aria-label="${ui("octave_up")}">${icon("right")}</button>
 			</piano-keys>`;
 		// on the right, first of the buttons, under the thumb
 		this.querySelector("menu > output").after(...own.filter((el) => el.localName === "button"));
@@ -680,21 +668,12 @@ export default class PianoApp extends HTMLElement {
 		});
 	}
 	onKey(e) {
-		if (e.type === "keydown" && this.onArrow(e)) return;
 		const $l = this.$layout;
 		if (!$l?.keyIsPianoKey || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
 		if ($l.contains(e.target)) return; // focused: it listens itself
 		if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
 		if (e.type === "keyup") return $l.onKeyup(e); // lets go of whatever that key started
 		if ($l.keyIsPianoKey(e.key)) $l.onKeydown(e);
-	}
-	/* ← / → anywhere: an octave down / up. ⇧↑ / ⇧↓: transpose a half step. Plain ↑ / ↓ keep scrolling. */
-	onArrow(e) {
-		const d = arrowDecision(e, this.$layout, !!document.querySelector("dialog[open], :popover-open"));
-		if (!d) return false;
-		d.shift !== undefined ? this.shift(d.shift) : this.transposeBy(d.transpose);
-		e.preventDefault();
-		return true;
 	}
 	get $layout() {
 		return this.$vst?.querySelector("piano-layout");

@@ -16,15 +16,15 @@ Letters alone always play. Shortcuts use the browser's own modifier with a lette
 | Key | What it does |
 | --- | --- |
 | H | hide or show the keys |
-| S | piano settings: sound, MIDI, octave |
+| S | piano settings: sound, note effects, MIDI |
 | K | search: opens the menu with the search field ready. **Ctrl+K** (**⌘K** on a Mac) does too, without the modifier above, even while typing |
 | , . | the keys an octave down or up |
 | P | play: the band, a chord, a scale, the quiz |
 | N | next step, in a lesson |
 | Escape | close the settings or the menu |
 
-← and → also move the keys an octave down or up, and **Shift+↑** / **Shift+↓** transpose a half step up or down, from anywhere on the page — no modifier, no need to click or tab to the keys first. Plain ↑ and ↓ are left alone, so the page still scrolls; a field, a select, an open dialog or popover, and anything else using its own arrows (tone-shift, a selected note in a piano roll) keep them too. The piano settings (⚙︎) list this page's shortcuts.
+← and → also move the keys an octave down or up, and **Shift+↑** / **Shift+↓** transpose a half step up or down, from anywhere on the page — no modifier, no need to click or tab to the keys first. Plain ↑ and ↓ are left alone, so the page still scrolls; a field, a select, an open dialog or popover, and anything else using its own arrows (tone-shift, a selected note in a piano roll) keep them too. The menu (☰) lists this page's shortcuts, under “Computer keys”.
 
 ## For developers
 
-Shortcuts are plain `accesskey` attributes on the button they press; [`<key-shortcuts list>`](/docs/components/key-shortcuts) shows them.
+An element never carries a key: it names its action with `shortcut="octave-up"`, and [src/lib/ui/shortcuts.js](https://github.com/radio4000/sctlib-piano/blob/main/src/lib/ui/shortcuts.js) is the one list of action → key. [`<key-shortcuts>`](/docs/components/key-shortcuts) reads it, writes `accesskey` or `aria-keyshortcuts` onto the element, and dispatches the ones with no native mechanism (an arrow, Ctrl+K); `list` shows them.

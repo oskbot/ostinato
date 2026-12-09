@@ -100,11 +100,11 @@
 
 {#snippet lessonNext()}
 	{#if steps.next}
-		<a rel="next" class="next" {lang} data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve(`/${steps.next.path}`)}
+		<a rel="next" class="next" {lang} data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} shortcut="lesson-next" href={resolve(`/${steps.next.path}`)}
 			><small>{#if steps.newStage}{justDone ? ui("nice") + " " : ""}{ui("next_stage", { stage: "" })}<span lang="en">{stageOf(steps.next.path)?.title}</span>{:else}{justDone ? ui("nice_next") : ui("next")}{/if}</small><span lang="en">{tidyTitle(steps.next.title)}</span></a
 		>
 	{:else}
-		<a rel="next" class="next" {lang} data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} accesskey="n" href={resolve("/ex")}
+		<a rel="next" class="next" {lang} data-ui="box" data-next={ui("next_stage", { stage: "" })} class:ready={justDone} class:quiet={hasTask && !justDone && !done} onclick={onNext} shortcut="lesson-next" href={resolve("/ex")}
 			><small>{#if justDone}{ui("last_here")}{:else}{ui("end_of", { stage: "" })}<span lang="en">{steps.folder}</span>{/if}</small>{ui("back_to_lessons")}</a
 		>
 	{/if}

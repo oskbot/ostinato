@@ -168,7 +168,7 @@ export default class SketchPad extends HTMLElement {
 					<button type="button" name="delete" aria-label="${ui("sketch_delete")}" title="${ui("sketch_delete")}">${icon("trash")}</button>
 				</span>
 				<span name="end">
-					<button type="button" name="undo" aria-label="${ui("sketch_undo")}" title="${ui("sketch_undo")}" aria-keyshortcuts="Control+Z Meta+Z">${icon("undo")}</button>
+					<button type="button" name="undo" shortcut="undo" aria-label="${ui("sketch_undo")}" title="${ui("sketch_undo")}">${icon("undo")}</button>
 					<label title="${ui("sketch_view")}">${icon("roll")}<select name="view" aria-label="${ui("sketch_view")}"><option value="roll">${ui("sketch_view_roll")}</option><option value="fall">${ui("sketch_view_fall")}</option><option value="list">${ui("sketch_view_list")}</option></select></label>
 				</span>
 			</sketch-bar>

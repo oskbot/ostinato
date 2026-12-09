@@ -338,7 +338,7 @@ export default class JamBand extends HTMLElement {
 			<chord-shapes></chord-shapes>
 			<jam-chords><jam-chord now>${this.resting(chords)}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
 			<menu>
-				<button name="play" accesskey="p">${ui("band_play")}</button>
+				<button name="play" shortcut="play">${ui("band_play")}</button>
 			</menu>
 			<jam-feedback></jam-feedback>
 			<jam-bars role="group" aria-label="${ui("band_bars")}">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="${ui("band_bar", { n: (c.riffBar ?? i) + 1, chord: label(c) })}">${label(c)}</button>`).join("")}</jam-bars>
