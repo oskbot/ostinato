@@ -1740,9 +1740,7 @@ scratch-loop menu {
 scratch-loop menu button[name="last"] {
 	grid-column: 1 / -1;
 }
-scratch-loop menu button[name="share"] {
-	grid-column: 1 / -1;
-}
+
 scratch-loop p[name="said"] {
 	margin: 0;
 	max-width: 18rem;

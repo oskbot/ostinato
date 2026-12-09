@@ -31,6 +31,7 @@ import { icon } from "./icons.js";
 import { transport } from "../audio/transport.js";
 import { ui } from "../i18n/index.js";
 import "./piano-roll.js";
+import { saveMidi, fromGrid } from "./save-midi.js";
 
 const DRAFT = "ostinato:sketch";
 const STAYS = ["sketch_hint", "sketch_opened", "sketch_opened_more", "sketch_count", "sketch_recording"]; // the rest is news, and goes
@@ -79,6 +80,9 @@ sketch-pad sketch-list li { display: flex; flex-wrap: wrap; align-items: center;
 sketch-pad sketch-list li span { flex: 1 1 12rem; }
 sketch-pad sketch-list li button, sketch-pad sketch-list > button { min-width: 2.75rem; min-height: 2.75rem; border: 1px solid var(--color-border, #0002); border-radius: var(--radius, 0.5rem); background: none; color: inherit; }
 sketch-pad sketch-list li[selected] span { font-weight: 600; }
+sketch-pad section[name="share-menu"] { position: fixed; inset: var(--menu-top, 6rem) auto auto var(--menu-left, 0.4rem); margin: 0; padding: 0.4rem; border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-surface, white); color: inherit; box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25); }
+sketch-pad section[name="share-menu"]:popover-open { display: grid; gap: 0.25rem; }
+sketch-pad section[name="share-menu"] button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.8rem; border: 0; border-radius: var(--radius, 0.5rem); background: var(--color-bg-2, #eee); color: inherit; font: inherit; font-weight: 600; text-align: left; }
 `;
 
 /* the dock's view, as a pitch range: from its first key on screen across its white keys */
@@ -162,7 +166,8 @@ export default class SketchPad extends HTMLElement {
 			<sketch-bar>
 				<button type="button" name="play" aria-pressed="false"></button>
 				<button type="button" name="record" aria-pressed="false"></button>
-				<button type="button" name="share" aria-label="${ui("sketch_share")}" title="${ui("sketch_share")}">${icon("share")}</button>
+				<button type="button" name="share" aria-label="${ui("sketch_share")}" title="${ui("sketch_share")}" popovertarget="sketch-share" aria-expanded="false">${icon("share")}</button>
+				<section id="sketch-share" name="share-menu" popover><button type="button" name="share-link">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="save-midi">${icon("down")} ${ui("save_midi")}</button></section>
 				<span name="note" hidden>
 					<button type="button" name="shorter" aria-label="${ui("sketch_shorter")}" title="${ui("sketch_shorter")}">${icon("shorter")}</button>
 					<button type="button" name="longer" aria-label="${ui("sketch_longer")}" title="${ui("sketch_longer")}">${icon("longer")}</button>
@@ -197,7 +202,21 @@ export default class SketchPad extends HTMLElement {
 		this.$list = $("ol");
 		this.$record.addEventListener("click", () => (this.recording || this.counting ? this.stopRecording() : this.record()));
 		this.$play.addEventListener("click", () => (this.playing ? this.stopPlaying() : this.play()));
-		this.$share.addEventListener("click", () => this.share());
+		// share opens two ways out: the link, or a MIDI file of every clip
+		const menu = $('[name="share-menu"]');
+		menu.addEventListener("beforetoggle", (e) => {
+			this.$share.setAttribute("aria-expanded", String(e.newState === "open"));
+			if (e.newState !== "open") return;
+			const r = this.$share.getBoundingClientRect();
+			menu.style.setProperty("--menu-top", `${Math.round(r.bottom + 6)}px`);
+			menu.style.setProperty("--menu-left", `${Math.max(4, Math.round(r.left))}px`);
+		});
+		menu.addEventListener("click", (e) => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			menu.hidePopover();
+			b.name === "save-midi" ? this.saveMidi() : this.share();
+		});
 		$('[name="undo"]').addEventListener("click", () => this.undo());
 		$('[name="shorter"]').addEventListener("click", () => this.editSelected({ len: -1 }));
 		$('[name="longer"]').addEventListener("click", () => this.editSelected({ len: 1 }));
@@ -255,7 +274,10 @@ export default class SketchPad extends HTMLElement {
 		this.show(true);
 		// more clips than this one: they play along, and say so (editing them comes later)
 		const more = this.rest.others.length;
-		this.say(more ? "sketch_opened_more" : "sketch_opened", { bars: this.clip.bars, n: this.clip.notes.length, more });
+		// "1 bar · + Layer 1": the others named as the layers they are (Play says the rest)
+		const bars = this.clip.bars === 1 ? ui("sketch_bars_1") : ui("sketch_bars", { n: this.clip.bars });
+		const others = this.rest.others.map((_, i) => ui("sketch_layer", { n: i + 1 })).join(", ");
+		this.say(more ? "sketch_opened_more" : "sketch_opened", { bars: more ? bars : this.clip.bars, n: this.clip.notes.length, others });
 		return true;
 	}
 	/* one short line over the music: what to do now stays, news (copied, undone) goes after a while */
@@ -399,6 +421,9 @@ export default class SketchPad extends HTMLElement {
 		this.$roll.toggleAttribute("fit", !this.recording && !this.counting);
 		this.selected >= 0 ? this.$roll.setAttribute("selected", this.selected) : this.$roll.removeAttribute("selected");
 		this.$roll.setAttribute("notes", JSON.stringify(c.notes));
+		// the clips that play along (layers in a link): seen as well as heard, hollow
+		const ghosts = (this.rest?.others || []).flatMap((x) => x.notes.map(({ step, len, midi }) => ({ step: step % (c.steps * c.bars), len, midi })));
+		ghosts.length ? this.$roll.setAttribute("ghosts", JSON.stringify(ghosts)) : this.$roll.removeAttribute("ghosts");
 		this.pushTempo();
 		this.toggleAttribute("empty", !c.notes.length);
 		this.showTools();
@@ -679,6 +704,14 @@ export default class SketchPad extends HTMLElement {
 		this.say(full ? "sketch_full" : "sketch_recorded");
 	}
 
+	/* Save as MIDI: every clip in the link a track of its own (the sketch, then the layers), on the sketch's tempo and metre */
+	saveMidi() {
+		if (!this.clip.notes.length) return;
+		const clips = [this.clip, ...(this.rest?.others || [])];
+		const names = clips.map((_, i) => (i ? ui("sketch_layer", { n: i }) : ui("sketch_track")));
+		saveMidi(ui("sketch_track"), { bpm: this.clip.bpm, beats: this.clip.beats, tracks: fromGrid(clips, names) });
+		this.say("midi_saved");
+	}
 	/* share: the native share sheet where there is one, else copy the link */
 	async share() {
 		if (!this.clip.notes.length) return;

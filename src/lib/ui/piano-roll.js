@@ -29,6 +29,8 @@
     fit        when every key from low to high won't fit readably, show only the keys
                that play, one above and one below (reflects folded; dashed lines mark keys left out)
     selected   the index of the selected note
+    ghosts     notes that play along but aren't edited here, as JSON [{ step, len, midi }]:
+               drawn hollow and dashed, untouchable (another clip in the same link)
     rows       what a row is: "pitch" (default, the only one so far; a drum clip would
                show named pads, a guitar clip strings)
   Events (edit): notes:change { notes, note } with every note after a change (note: the
@@ -51,6 +53,8 @@ piano-roll roll-note { z-index: 1; display: flex; align-items: center; min-width
 piano-roll roll-note[now] { background: var(--color-hint-deep, orange); color: black; }
 /* a second voice in the same roll, like what you played against the band: a strip along the row's foot, so both show */
 piano-roll roll-note[mark] { z-index: 2; align-self: end; height: 40%; padding: 0; background: var(--color-link, blue); opacity: 1 !important; }
+/* ghosts: notes that play along, not edited here (another clip in the link): hollow, dashed, like the app's own notes elsewhere */
+piano-roll roll-ghost { z-index: 0; margin: 2px 2px 2px 0; border: 2px dashed var(--color-accent, teal); border-radius: 0.25rem; pointer-events: none; }
 piano-roll roll-head { z-index: 2; grid-row: 1 / -1; width: 2px; margin-left: -1px; background: var(--color-hint-deep, orange); pointer-events: none; }
 piano-roll roll-head[hidden] { display: none; }
 piano-roll roll-empty { grid-column: 1 / -1; padding: 0 0.4rem; align-self: center; color: var(--color-text-info, gray); }
@@ -72,7 +76,7 @@ const nameOf = (m) => pretty(spell(m));
 
 export default class PianoRoll extends HTMLElement {
 	static get observedAttributes() {
-		return ["notes", "steps", "beats", "step", "chord", "view", "edit", "bars", "low", "high", "selected"];
+		return ["notes", "steps", "beats", "step", "chord", "view", "edit", "bars", "low", "high", "selected", "ghosts"];
 	}
 	get notes() {
 		return parseTimed(this.getAttribute("notes"));
@@ -169,7 +173,12 @@ export default class PianoRoll extends HTMLElement {
 		const edit = this.hasAttribute("edit");
 		const steps = this.steps;
 		const cols = this.cols;
-		const pitches = this.pitches(notes);
+		// notes that play along but aren't edited here (a layer in a link): drawn hollow, given rows too
+		let ghosts = [];
+		try {
+			ghosts = JSON.parse(this.getAttribute("ghosts") || "[]");
+		} catch (e) {}
+		const pitches = this.pitches([...notes, ...ghosts]);
 		this._pitches = pitches;
 		const row = (m) => pitches.indexOf(m) + 1;
 		const hadFocus = this.contains(document.activeElement);
@@ -201,6 +210,10 @@ export default class PianoRoll extends HTMLElement {
 					if (n.mark) return `<roll-note n="${i}" mark="${String(n.mark).replace(/\W/g, "")}" style="grid-row: ${row(n.midi)}; grid-column: ${n.step + 2} / span ${span}"></roll-note>`;
 					return `<roll-note n="${i}"${a} style="grid-row: ${row(n.midi)}; grid-column: ${n.step + 2} / span ${span}${n.vel || n.level ? `; opacity: ${0.55 + (n.vel ? n.vel / 127 : n.level) * 0.45}` : ""}">${n.len >= 2 ? this.label(n.midi) : ""}</roll-note>`;
 				})
+				.join("") +
+			ghosts
+				.filter((n) => pitches.includes(n.midi) && n.step < cols)
+				.map((n) => `<roll-ghost aria-hidden="true" style="grid-row: ${row(n.midi)}; grid-column: ${n.step + 2} / span ${Math.max(1, Math.min(n.len, cols - n.step))}"></roll-ghost>`)
 				.join("") +
 			`<roll-head hidden></roll-head>`;
 		this._notes = notes;

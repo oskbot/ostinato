@@ -6,7 +6,8 @@ import { transport } from "../audio/transport.js";
 import { engine } from "../band/sounds.js";
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
-import { when } from "./recording-list.js";
+import { when, recordingName } from "./recording-list.js";
+import { saveMidi, fromLoop } from "./save-midi.js";
 
 /*
   <scratch-loop></scratch-loop>
@@ -39,7 +40,7 @@ export default class ScratchLoop extends HTMLElement {
 				}).join("")}
 				<button type="button" name="record">${icon("record")} ${ui("layer_record")}</button>
 				<ul name="layers"></ul>
-				<menu><button type="button" name="last">${ui("loop_last_phrase")}</button><button type="button" name="share">${icon("share")} ${ui("loop_share")}</button></menu>
+				<menu><button type="button" name="last">${ui("loop_last_phrase")}</button><button type="button" name="share">${icon("share")} ${ui("loop_share")}</button><button type="button" name="midi">${icon("down")} ${ui("save_midi")}</button></menu>
 				<p name="said" role="status"></p>
 			</section>`;
 		this.$b = this.querySelector('button[name="loop"]');
@@ -72,6 +73,7 @@ export default class ScratchLoop extends HTMLElement {
 			const b = e.target.closest("button");
 			if (!b) return;
 			if (b.name === "share") return this.share();
+			if (b.name === "midi") return this.saveMidi();
 			if (b.name === "record") return this.record();
 			if (b.name === "drop") return this.drop(b.value);
 			if (b.name === "undo") return this.undoDrop();
@@ -300,6 +302,21 @@ export default class ScratchLoop extends HTMLElement {
 		if (!keepPopover && this.$pop?.matches(":popover-open")) this.$pop.hidePopover();
 		document.dispatchEvent(new CustomEvent("loop:off"));
 		this.show();
+	}
+	/* Save as MIDI: the loop and its layers, a track each, named after the scratch; a free loop
+	   at its real times on the recording's tempo there, a click loop on its grid */
+	saveMidi() {
+		const doc = current();
+		const l = this.loop || loopOf(doc);
+		if (!doc || !l) return;
+		const pa = document.querySelector("piano-audio");
+		const name = recordingName(doc, false);
+		const bpm = l.play === "free" ? tempoAt(doc, l.from, transport).bpm : l.grid.bpm;
+		const beats = l.play === "free" ? tempoAt(doc, l.from, transport).beats : l.grid.beats;
+		const tracks = fromLoop({ ...l, program: pa?.channels?.[0]?.program ?? 0 }, layersOf(doc, l.id), bpm);
+		tracks[0].name = ui("midi_loop_track");
+		saveMidi(name, { bpm, beats, tracks });
+		this.$said.textContent = ui("midi_saved");
 	}
 	/* a Sketchpad link of the loop (on its grid); too long for a link: said, never cut */
 	async share() {
