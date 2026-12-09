@@ -35,6 +35,11 @@
   h shows or hides the keys, s opens the settings, , and . an octave down / up.
   (The site uses k for search and m for its menu, so leave those free.)
   The settings are a modal <dialog>: Escape or a tap outside closes them.
+  Anywhere on the page, unless something else is focused and uses them
+  (a field, a select, a range, a radio group, an open dialog/popover, tone-shift,
+  a selected piano-roll note, or anything that calls preventDefault itself):
+  ← / → move the keys an octave down / up, ⇧↑ / ⇧↓ transpose a half step up / down.
+  Plain ↑ / ↓ are left alone, so the page still scrolls.
 
   Events: noteon / noteoff bubble up from the keyboard, as everywhere;
   notes:keep { midi, keep } when ☆ is tapped (the page keeps them and sets kept).
@@ -85,6 +90,18 @@ const holdId = (owner) => {
 	if (!holdIds.has(owner)) holdIds.set(owner, ++lastHoldId);
 	return holdIds.get(owner);
 };
+/* what a plain or shifted arrow does, if anything: null when something else owns it
+   (the focused keyboard, a field, a range, a radio, an open dialog/popover, or anyone
+   who already called preventDefault, like tone-shift or a selected piano-roll note) */
+export function arrowDecision(e, $layout, overlayOpen) {
+	if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || overlayOpen) return null;
+	const { key, shiftKey } = e;
+	if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== "ArrowUp" && key !== "ArrowDown") return null;
+	if ((key === "ArrowUp" || key === "ArrowDown") && !shiftKey) return null; // left scrolling the page
+	if ($layout?.contains(e.target)) return null; // the focused keyboard handles its own arrows
+	if (e.target.closest?.("input, textarea, select, [contenteditable]")) return null;
+	return key === "ArrowLeft" || key === "ArrowRight" ? { shift: key === "ArrowLeft" ? -1 : 1 } : { transpose: key === "ArrowUp" ? 1 : -1 };
+}
 export function holdNotes($l, holds, owner, midi = []) {
 	const next = new Set(midi.map(Number).filter(Number.isInteger));
 	const id = holdId(owner);
@@ -697,12 +714,21 @@ export default class PianoApp extends HTMLElement {
 		});
 	}
 	onKey(e) {
+		if (e.type === "keydown" && this.onArrow(e)) return;
 		const $l = this.$layout;
 		if (!$l?.keyIsPianoKey || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
 		if ($l.contains(e.target)) return; // focused: it listens itself
 		if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
 		if (e.type === "keyup") return $l.onKeyup(e); // lets go of whatever that key started
 		if ($l.keyIsPianoKey(e.key)) $l.onKeydown(e);
+	}
+	/* ← / → anywhere: an octave down / up. ⇧↑ / ⇧↓: transpose a half step. Plain ↑ / ↓ keep scrolling. */
+	onArrow(e) {
+		const d = arrowDecision(e, this.$layout, !!document.querySelector("dialog[open], :popover-open"));
+		if (!d) return false;
+		d.shift !== undefined ? this.shift(d.shift) : this.transposeBy(d.transpose);
+		e.preventDefault();
+		return true;
 	}
 	get $layout() {
 		return this.$vst?.querySelector("piano-layout");
