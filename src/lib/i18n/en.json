@@ -495,6 +495,7 @@
 	"velocity": "velocity {n}",
 	"view_chord": "Chords",
 	"view_midi": "MIDI",
+	"view_name": "View: {view}",
 	"view_names": "Names",
 	"view_staff": "Staff",
 	"where_you_meet": "Where you meet it",
