@@ -2,16 +2,11 @@
 title: "Twos and threes"
 ---
 
-Look at the black keys, not the white ones. They come in groups: **two**
-black keys, then **three**, then two, then three, over and over.
+The black keys come in twos and threes.
 
-<key-map notes="C# D# F# G# A# C# D# F# G# A#" marks="two _ three _ _ two _ three _ _" labels="none" play="none"></key-map>
+<key-map plain notes="C# D# F# G# A# C# D# F# G# A#" marks="two _ three _ _ two _ three _ _" labels="none" play="none"></key-map>
 
-That pattern is your map. Every note on the piano is found from it.
-
-The white key just **left of the two** black keys is **C**. Every one of
-them, high or low, is a C. Tap the picture: two Cs, one low, one high.
-They sound like the same note. That distance is an **octave**.
+The white key left of a two is **C**. Tap the picture: a low C, then a high C.
 
 <key-map notes="C C" labels="marked" play="notes"></key-map>
 
@@ -21,4 +16,5 @@ They sound like the same note. That distance is an **octave**.
 <quest-item type="pressNoteName" quest-id="find-f" name="F" tip="Just left of the three black keys">Find an F</quest-item>
 </quest-list>
 
-The piano is the same twelve notes, octave after octave.
+From one C to the next is an **octave**. The piano is the same twelve
+notes, octave after octave.

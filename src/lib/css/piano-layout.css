@@ -184,6 +184,7 @@ piano-note[color="black"] piano-note-info {
 }
 piano-note-info {
 	pointer-events: none;
+	z-index: 1; /* the name stays on top of a hovered key (its filter would paint over it) */
 }
 
 /* the keys to play now: lit by <quest-list> and <jam-band> */
