@@ -351,7 +351,7 @@
 	"practice_loop_on": "Loop on.",
 	"practice_next_key": "Next key",
 	"practice_stop_loop": "Stop loop",
-	"progress_done": "{n} of {of} steps done, kept on this device.",
+	"progress_done": "{n} of {of} steps done.",
 	"quest_all_done": "Yes, done. All {n} of {n}.",
 	"quest_back": "Back to: {next}",
 	"quest_chord_named": "Play {chord}: {notes}",
