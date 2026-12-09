@@ -72,7 +72,7 @@ export default class ScaleView extends HTMLElement {
 			<ol name="notes">${s.notes.map((n, i) => `<li><b>${named(n)}</b><small>${s.degrees[i]}</small></li>`).join("")}</ol>
 			<ol name="pattern">${s.pattern.map((p) => `<li>${p}</li>`).join("")}</ol>
 			<menu>
-				<button name="up" accesskey="p">${ui("scale_up")}</button>
+				<button name="up" shortcut="play">${ui("scale_up")}</button>
 				<button name="down">${ui("scale_up_down")}</button>
 			</menu>`;
 		this.querySelector('[name="up"]').onclick = () => this.play(false);

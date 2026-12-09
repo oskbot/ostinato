@@ -402,6 +402,7 @@
 	"shift_sharp": " sharp",
 	"shift_tritone": "Tritone",
 	"shift_try": "Slide from {from} to {to}, or tap {to}.",
+	"shortcuts_anywhere": "Anywhere on the page:",
 	"shortcuts_with": "With {key}:",
 	"show": "Show",
 	"show_on_keys": "Show on the keys",
