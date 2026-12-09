@@ -1730,9 +1730,6 @@ scratch-loop menu {
 	margin: 0.2rem 0 0;
 	padding: 0;
 }
-scratch-loop menu button[name="last"] {
-	grid-column: 1 / -1;
-}
 
 scratch-loop p[name="said"] {
 	margin: 0;
