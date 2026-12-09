@@ -16,7 +16,9 @@ No attributes. Over the notes, the quiet line on the left and one row of 44px bu
 
 Edit in Sketchpad takes the notes since your last pause (4 s of silence), quantised to the sixteenth, adds them as a new bar in [the sketchpad](/tools/sketchpad)'s clip (its last 8 bars, if it ran long) and opens it. It never says no: when the sketch is full, the phrase starts a new sketch and the full one is kept with the recording, one tap away in the list. Each phrase taken is kept with the recording too.
 
-Screen readers hear "Recording" once, when the first note starts it, never per note.
+The app's own sounds on the dock (a card, a lesson's Play, a loop for its first 2 minutes) land in the scratch too, as `source: "app"` with their label: in the falling view they are hollow, dashed bars, yours filled. The notation views (names, chords, staff, MIDI) show your own notes only, for now. The line's count, Edit in Sketchpad and "New scratch" go by your own notes; a scratch with only the app's sounds isn't saved. Hidden notes (an ear quiz's answer) and a replay are never recorded.
+
+Screen readers hear "Recording" once, when your first note starts it, never per note.
 
 With `?r=<id>` in the address it shows that saved recording instead, with Play: it plays again on the keys, in the time you played it, as demo notes, so it isn't recorded twice.
 

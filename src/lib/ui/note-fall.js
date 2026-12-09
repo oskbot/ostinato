@@ -6,7 +6,8 @@
   a bar as long as the note. A view, like <piano-roll>: it plays nothing
   and stores nothing.
 
-  One input, notes in time: .notes = [{ midi, on, off, vel }], on and off in
+  One input, notes in time: .notes = [{ midi, on, off, vel, source? }] (source "app":
+  a sound the app played, drawn hollow and dashed; yours are filled), on and off in
   ms from the start (no off: still held). That is how a performance is
   kept (free time); a clip (on a grid) comes in through timed(clip) from
   src/lib/music/clip.js.
@@ -44,6 +45,9 @@ note-fall > div { position: absolute; left: 0; top: 0; width: 0; height: 0; will
 note-fall note-bar { position: absolute; display: block; box-sizing: border-box; border-radius: 0.3rem; background: var(--color-hint, #f5cf1f); border: 1px solid var(--color-hint-deep, #e9a90f); }
 note-fall note-bar[black] { background: var(--color-hint-deep, #e9a90f); border-color: var(--color-note-outline, #4a443b); }
 note-fall note-bar[held] { box-shadow: 0 0 0.6rem var(--color-hint, #f5cf1f); }
+/* the app's own sounds (source "app"): hollow, an outline with a dashed edge, so they read apart from yours without colour */
+note-fall note-bar[app] { background: transparent; border: 2px dashed var(--color-hint-deep, #e9a90f); box-shadow: none; }
+note-fall note-bar[app][black] { border-color: var(--color-note-outline, #4a443b); }
 `;
 
 let styled = false;
@@ -219,6 +223,7 @@ export default class NoteFall extends HTMLElement {
 			if (!bar) {
 				bar = document.createElement("note-bar");
 				if (isBlack(n.midi)) bar.setAttribute("black", "");
+				if (n.source === "app") bar.setAttribute("app", "");
 				bar.style.opacity = String(0.55 + (0.45 * (n.vel ?? 100)) / 127);
 				this.$track.append(bar);
 				this.bars.set(n, bar);
