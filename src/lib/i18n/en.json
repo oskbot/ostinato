@@ -32,6 +32,8 @@
 	"band_mute": "Mute {part}",
 	"band_muted": "muted",
 	"band_next": "next {chord}",
+	"band_one_hand_bass": "You play the bass (blue); the band plays the organ.",
+	"band_one_hand_piano": "You play the organ (yellow); the band plays the bass.",
 	"band_part_bass": "Bass",
 	"band_part_drums": "Drums",
 	"band_part_organ": "Organ",

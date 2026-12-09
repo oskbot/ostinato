@@ -32,6 +32,8 @@
 	"band_mute": "Couper {part}",
 	"band_muted": "muet",
 	"band_next": "ensuite {chord}",
+	"band_one_hand_bass": "Tu joues la basse (en bleu) ; le groupe joue l'orgue.",
+	"band_one_hand_piano": "Tu joues l'orgue (en jaune) ; le groupe joue la basse.",
 	"band_part_bass": "Basse",
 	"band_part_drums": "Batterie",
 	"band_part_organ": "Orgue",

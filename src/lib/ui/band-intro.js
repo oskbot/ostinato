@@ -8,10 +8,13 @@
   open; only the picture is clipped for sighted readers, and only when it doesn't fit
   on one line.
 
+  Before a <jam-band> that plays one hand on this screen (hand="piano|bass"), it says
+  which hand is yours instead, in the interface's language.
+
   Attribute: open (reflects whether the full text is showing)
   No events.
 */
-import { ui } from "../i18n/index.js";
+import { ui, pageLang } from "../i18n/index.js";
 
 const STYLE = `
 band-intro { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; margin: 0.3rem 0; }
@@ -35,6 +38,11 @@ export default class BandIntro extends HTMLElement {
 		}
 		// the markup's own text is the whole intro; render replaces the DOM with its parts
 		if (this._text == null) this._text = this.textContent.trim();
+		// the band after it plays one hand on this screen (jam-band hand=): say which, instead
+		const band = this.nextElementSibling?.localName === "jam-band" ? this.nextElementSibling : null;
+		this._band = band;
+		this._mo = band && new MutationObserver(() => this.render());
+		this._mo?.observe(band, { attributeFilter: ["hand"] });
 		this.render();
 		this._ro = new ResizeObserver(() => this.measure());
 		this._ro.observe(this);
@@ -44,11 +52,14 @@ export default class BandIntro extends HTMLElement {
 	}
 	disconnectedCallback() {
 		this._ro?.disconnect();
+		this._mo?.disconnect();
 		document.removeEventListener("lang:change", this._onLang);
 	}
 	render() {
-		this.innerHTML = `<p>${esc(this._text)}</p><button type="button" name="more"></button>`;
+		const hand = this._band?.getAttribute("hand");
+		this.innerHTML = `<p>${esc(hand ? ui("band_one_hand_" + hand) : this._text)}</p><button type="button" name="more"></button>`;
 		this.$p = this.querySelector("p");
+		if (hand) this.$p.lang = pageLang();
 		this.$button = this.querySelector('button[name="more"]');
 		this.$button.addEventListener("click", () => this.toggle());
 		this.updateButton();

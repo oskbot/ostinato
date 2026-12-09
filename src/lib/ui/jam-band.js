@@ -224,6 +224,8 @@ export default class JamBand extends HTMLElement {
 		const asked = new Set((this.getAttribute("mute") ?? "piano").split(/\s+/).filter(Boolean));
 		this._oneHand = this.oneHand(asked);
 		if (this._oneHand) asked.delete(this._hand === "bass" ? "piano" : "bass");
+		// one hand: hand="piano|bass", the part that's yours (band-intro says so)
+		this._oneHand ? this.setAttribute("hand", this._hand === "bass" ? "bass" : "piano") : this.removeAttribute("hand");
 		this.muted = asked;
 		const $hand = this.querySelector('[name="hand"]');
 		if ($hand) {
