@@ -1078,6 +1078,19 @@ note-scratch [name="tools"] > button:disabled {
 		white-space: nowrap;
 	}
 }
+/* the smallest phones: six 44px buttons need the page's side margin too */
+@media (max-width: 22rem) {
+	note-scratch [name="head"] > [name="tools"] {
+		gap: 2px;
+		margin-inline-start: calc(-1 * var(--band-pad-x, 1rem));
+	}
+	note-scratch [name="views"] {
+		gap: 2px;
+	}
+	note-scratch [name="tools"] > button {
+		margin-inline-start: 6px;
+	}
+}
 @media (min-width: 48rem) {
 	note-scratch > output {
 		top: 52px;
