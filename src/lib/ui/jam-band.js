@@ -306,24 +306,35 @@ export default class JamBand extends HTMLElement {
 		const chords = this.chords;
 		const out = [];
 		const names = (midi, c) => midi.map((m) => spell(m, this.speller(c)));
+		// both hands (mute="bass piano"): a bass row per bar, tagged with it, so a phone can
+		// show just the one bar you're on instead of the whole line at once
+		const twoHands = this.muted.has("bass") && this.muted.has("piano");
 		if (this.muted.has("bass")) {
-			const bass = [];
-			for (const c of chords) for (const m of c.bassNotes ? c.bassNotes.map((n) => n.midi) : [c.bass]) if (!bass.includes(m)) bass.push(m);
-			const marks = bass.map((m) => spell(m, this.speller(chords.find((c) => (c.bassNotes ? c.bassNotes.some((n) => n.midi === m) : c.bass === m)))));
-			out.push({ caption: this.partName("bass"), midi: bass, marks, own: true });
+			if (twoHands)
+				chords.forEach((c, i) => {
+					const notes = c.bassNotes ? [...new Set(c.bassNotes.map((n) => n.midi))] : [c.bass];
+					out.push({ caption: this.partName("bass"), midi: notes, marks: notes.map((m) => spell(m, this.speller(c))), own: true, bar: i });
+				});
+			else {
+				// bass alone: one row, every note you'll need, in order (it's short already)
+				const bass = [];
+				for (const c of chords) for (const m of c.bassNotes ? c.bassNotes.map((n) => n.midi) : [c.bass]) if (!bass.includes(m)) bass.push(m);
+				const marks = bass.map((m) => spell(m, this.speller(chords.find((c) => (c.bassNotes ? c.bassNotes.some((n) => n.midi === m) : c.bass === m)))));
+				out.push({ caption: this.partName("bass"), midi: bass, marks, own: true });
+			}
 		}
 		if (this.muted.has("piano"))
-			for (const c of chords) {
+			chords.forEach((c, i) => {
 				if (!c.pianoNotes) {
-					out.push({ caption: named(c.symbol), midi: c.voicing, marks: names(c.voicing, c) });
-					continue;
+					out.push({ caption: named(c.symbol), midi: c.voicing, marks: names(c.voicing, c), bar: i });
+					return;
 				}
 				for (const step of [...new Set(c.pianoNotes.map((n) => n.step))]) {
 					const midi = c.pianoNotes.filter((n) => n.step === step).map((n) => n.midi).sort((a, b) => a - b);
 					const label = c.changes.filter((x) => x.step <= step).at(-1)?.label || "";
-					out.push({ caption: named(label), midi, marks: names(midi, c) });
+					out.push({ caption: named(label), midi, marks: names(midi, c), bar: i, step });
 				}
-			}
+			});
 		return out;
 	}
 	get view() {
@@ -452,6 +463,10 @@ export default class JamBand extends HTMLElement {
 		i = i % this._chords.length;
 		this.bar = i;
 		const { chord, bass, piano } = this.barNotes(i);
+		// a phone's chord-shapes follows: just this bar's shape(s) (its first, when a riff bar has
+		// more than one, the way the bars button does; playing picks up the one really sounding)
+		const firstStep = chord.pianoNotes?.length ? Math.min(...chord.pianoNotes.map((p) => p.step)) : null;
+		this.querySelector("chord-shapes")?.setAttribute("current", firstStep == null ? String(i) : `${i}:${firstStep}`);
 		this.$bars.forEach((b, j) => b.toggleAttribute("now", j === i));
 		const yours = this.yoursIn(i, { bass, piano });
 		// a riff bar is spelled by its chord with flats when it has one (B♭, not A♯, in D minor)
@@ -652,6 +667,11 @@ export default class JamBand extends HTMLElement {
 						const after = chord.changes[k + 1] || next.changes[0];
 						this.$now.innerText = named(chord.changes[k].label);
 						this.$next.innerText = ui("band_next", { chord: named(after.label) });
+					}
+					// a phone's chord-shapes: the one shape actually sounding right now, if the bar has more than one
+					if (chord.pianoNotes) {
+						const steps = [...new Set(chord.pianoNotes.map((p) => p.step))].filter((s) => s <= inBar);
+						if (steps.length) this.querySelector("chord-shapes")?.setAttribute("current", `${bar}:${Math.max(...steps)}`);
 					}
 					this.riffHints(bar, inBar);
 				} else if (inBar === 0) {
