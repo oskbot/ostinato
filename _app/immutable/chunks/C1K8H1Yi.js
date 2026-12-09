@@ -6,4 +6,4 @@ import{H as e,W as t,_t as n}from"./B7kVIEQk.js";import"./DoL8qiRb.js";var r={ti
 			&lt;li&gt;&lt;a href="../../ex/intro/001-make-a-sound"&gt;Make a sound&lt;/a&gt;&lt;/li&gt;
 		&lt;/ol&gt;
 	&lt;/section&gt;
-&lt;/lesson-list&gt;</code></pre> <p>A stage still to come has no <code>&lt;ol&gt;</code> and carries <code>data-soon</code>. Re-run <code>node tools/gen-lesson-list.mjs</code> after adding, removing or renaming a lesson step; it also writes <a href="../../docs/components/progress-view"><code>&lt;progress-view&gt;</code></a>&#39;s <code>data-total</code>.</p>`,1);function a(t){var r=i();n(4),e(t,r)}export{a as default,r as metadata};
+&lt;/lesson-list&gt;</code></pre> <p>A stage still to come has no <code>&lt;ol&gt;</code> and carries <code>data-soon</code>. Re-run <code>node tools/gen-lesson-list.mjs</code> after adding, removing or renaming a lesson step; it writes the same <code>&lt;lesson-list&gt;</code> into <a href="../../progress">Your progress</a> too, right above <a href="../../docs/components/progress-view"><code>&lt;progress-view&gt;</code></a>.</p>`,1);function a(t){var r=i();n(4),e(t,r)}export{a as default,r as metadata};
