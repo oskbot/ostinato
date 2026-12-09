@@ -2,12 +2,18 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 		<meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="ostinato" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<link rel="icon" href="../../favicon.svg" />
+		<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
+		<link rel="manifest" href="../../manifest.webmanifest" />
+		<!-- the screen kept on while you play, the on-screen keyboard, a new deploy: the app around the page -->
+		<script src="../../pwa.js" defer></script>
 		<script>
 			// the language and note names before anything draws (store/settings.js keeps them after,
 			// and the keys from before it until it is first built);
@@ -25,6 +31,9 @@
 			} catch (e) {}
 		</script>
 		<style>
+			/* the paper colour before any stylesheet, so opening or reloading the app never flashes white */
+			html { background: #f4f4f2; }
+			@media (prefers-color-scheme: dark) { html { background: #101012; } }
 			html[data-wait] body { visibility: hidden; }
 			/* what has no words to change shows at once: the bar and its icons, the dock, lessons and theory (lang="en"), symbols (translate="no") */
 			html[data-wait] :is(body > div > header, piano-app, [lang="en"], [translate="no"]) { visibility: visible; }
@@ -46,8 +55,8 @@
 		<link href="../../_app/immutable/chunks/B7kVIEQk.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/Z_jPQx3J.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../../_app/immutable/entry/app.MyKZzKkI.js" rel="modulepreload">
-		<link href="../../_app/immutable/nodes/0.Ci7v3zHD.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.XETDPEEg.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.DOEuwrVC.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/DHuY5PUZ.js" rel="modulepreload">
 		<link href="../../_app/immutable/chunks/BP71UeG9.js" rel="modulepreload">
@@ -68,7 +77,7 @@
 		<link href="../../_app/immutable/chunks/eBhTamkF.js" rel="modulepreload">
 		<!--nbjoz6--><meta property="og:title" content="Major pentatonic scale"/> <meta name="description" content="open, sunny, can't go wrong. The major scale without its two awkward notes. Every note sounds good over the chord, which is why it's the first thing to improvise with. The black keys alone are one."/> <meta name="ostinato:notes" content="C D E G A C"/><!----><title>Major pentatonic scale · ostinato</title>
 		<link href="../../_app/immutable/assets/SearchResult.CJp1V2OT.css" rel="stylesheet">
-		<link href="../../_app/immutable/assets/0.COlYx2Sa.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/0.B3u5P7Ov.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/KeepToggle.CaMeVv87.css" rel="stylesheet">
 		<link href="../../_app/immutable/assets/11.BkDGFwpA.css" rel="stylesheet">
 	</head>
@@ -77,17 +86,17 @@
 			
 			<script>
 				{
-					__sveltekit_d8dk0h = {
+					__sveltekit_1opy2cl = {
 						base: new URL("../..", location).pathname.slice(0, -1),
-						version: "1796823608974",
+						version: "6471a05",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../../_app/immutable/entry/start.DgIqmT30.js").then(async (kit) => {
-						kit.init(__sveltekit_d8dk0h);
-						const app = await import("../../_app/immutable/entry/app.MyKZzKkI.js");
+						kit.init(__sveltekit_1opy2cl);
+						const app = await import("../../_app/immutable/entry/app.XETDPEEg.js");
 						kit.start(app, element, {
 							node_ids: [0, 11],
 							data: [null,null],
@@ -95,6 +104,18 @@
 							error: null
 						});
 					});
+
+					if ('serviceWorker' in navigator) {
+						const script_url = '../../service-worker.js';
+						const policy = globalThis?.window?.trustedTypes?.createPolicy(
+							'sveltekit-trusted-url',
+							{ createScriptURL(url) { return url; } }
+						);
+						const sanitised = policy?.createScriptURL(script_url) ?? script_url;
+						addEventListener('load', function () {
+							navigator.serviceWorker.register(sanitised, { type: 'module' });
+						});
+					}
 				}
 			</script>
 		</div>
