@@ -47,6 +47,8 @@ A note, interval, chord, chord kind, scale, rhythm or new concept is done when a
 7. You can play it again, then play it moved: again, loop, next key, every root. No counters or scores; you stop when you want.
 8. It is tangible: tap a root, widen an interval or move one chord tone. You hear and see it change at once, with nothing to read or submit first.
 
+The same goes for the studio: a device, effect or tool is done only when a lesson step teaches it by having you use it, sound first (`tests/content.js` checks that every registered device is named by a lesson, with a short list of known debts).
+
 ## Writing a page
 
 Plain markdown, with the components dropped in as HTML. No CSS in pages: no `<style>`, `style=` or `class=` (`tests/content.js` checks). Pages look right because the app shell, the page shell and the components style themselves; if a page needs a look, it belongs in a component or the shell. The keyboard at the bottom is the instrument, so a lesson needs no keyboard of its own: the dock opens on pages that play (quests, the band, quizzes) and folds on pages you read.
@@ -57,7 +59,7 @@ Plain markdown, with the components dropped in as HTML. No CSS in pages: no `<st
 <jam-band chords='["Am","F","C","G"]' bpm="70"></jam-band>
 ```
 
-Quest types: `pressNote` (`note="C4"`), `pressNoteName` (`name="C"`), `sequence` and `chord` (`notes="A C E"`, any octave, or with one like `C4`; chords take `window-ms`), `pressAnyNote`, `text`. Gotcha: the octave labels here run one higher than standard (MIDI 60 is `C5`).
+Quest types: `pressNote` (`note="C4"`), `pressNoteName` (`name="C"`), `sequence` and `chord` (`notes="A C E"`, any octave, or with one like `C4`; chords take `window-ms`), `pressAnyNote`, `text`. Any quest can wait on a knob: `param="reverb.amount" min="100"` (or `max`) counts its notes only while the device's parameter is turned that far; put the `<device-panel>` it names on the page. Gotcha: the octave labels here run one higher than standard (MIDI 60 is `C5`).
 
 ## Code style: web components
 

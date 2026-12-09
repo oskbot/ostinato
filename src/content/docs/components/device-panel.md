@@ -12,6 +12,8 @@ Every device (input, note effect, instrument, audio effect) declares its paramet
 <device-params device="reverb"></device-params>
 ```
 
+In a lesson, put the panel on the page and have a quest wait on it with `param="<device>.<param>"` and `min` or `max`: [The room](/ex/practice/002-the-room) does this with reverb. On a phone the panel moves up with the task card, so the knob, the task and the keys are on screen together. Every registered device needs a lesson like that (`tests/content.js`).
+
 ## Reverb parameters (generated from declaration)
 
 <device-params device="reverb"></device-params>

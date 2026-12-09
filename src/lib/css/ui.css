@@ -5,6 +5,57 @@ device-params {
 	max-width: 100%;
 }
 
+/* <device-panel> in a page (the dock styles its own): a knob as wide as the text, big enough to grab */
+device-panel {
+	display: block;
+	margin: 1rem 0;
+}
+/* in a lesson on a phone the task card moves up under the name: a knob the task asks you
+   to turn goes up with it, so knob, task and keys are on screen together */
+@container band (width < 50rem) {
+	[data-shell="entry"] > device-panel {
+		order: -1;
+		margin: 0 0 0.75rem;
+	}
+}
+device-panel > fieldset {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 0.5rem;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+device-panel > fieldset > legend {
+	float: left;
+	padding: 0;
+	font-weight: 600;
+}
+device-panel input[type="range"] {
+	flex: 1 1 0;
+	min-width: 4rem;
+	min-height: 2.75rem;
+	margin: 0;
+	accent-color: var(--color-accent, teal);
+}
+device-panel output {
+	flex: none;
+	min-width: 2.75rem;
+	text-align: right;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+device-panel button[name="reset"] {
+	flex: none;
+	border: 0;
+	background: none;
+	color: var(--color-text-info);
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+}
+
 /* <quest-list>: the "your turn" card. Only the current quest listens;
    its keys light up on the keyboard */
 quest-list {

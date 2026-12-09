@@ -23,6 +23,26 @@ test("every component is documented", (t) => {
 	t.deepEqual(missing, []);
 });
 
+// nothing in the studio is done until a lesson has you use it (README, "When a device is done"):
+// every registered device is named by a lesson, as device="<id>" or param="<id>.<param>"
+// on one of its elements. Known debts go here, by id, and come off when a lesson pays them.
+const LESSON_DEBTS = [];
+
+test("every device is taught by a lesson", async (t) => {
+	const { listDevices } = await import("../src/lib/audio/devices.js");
+	// plugins register themselves on import; vite finds them with a glob, here we walk the folders
+	const root = "src/lib/plugins";
+	for (const role of fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory()))
+		for (const id of fs.readdirSync(path.join(root, role.name)))
+			if (fs.existsSync(path.join(root, role.name, id, "index.js"))) await import("../" + path.join(root, role.name, id, "index.js"));
+	const ids = listDevices().map((d) => d.id);
+	const lessons = walk("src/content/ex").map((f) => fs.readFileSync(f, "utf8")).join("\n");
+	const taught = (id) => new RegExp(`\\s(device="${id}"|param="${id}\\.)`).test(lessons);
+	t.true(ids.length > 0);
+	t.deepEqual(ids.filter((id) => !taught(id) && !LESSON_DEBTS.includes(id)), [], "a device no lesson uses: write the lesson step, or list it in LESSON_DEBTS");
+	t.deepEqual(LESSON_DEBTS.filter((id) => !ids.includes(id) || taught(id)), [], "a debt that's paid or gone: take it off LESSON_DEBTS");
+});
+
 // home is played before anything is asked: without this the layout folds its keys on every note drawn
 test("home's keys are always open", (t) => {
 	t.regex(fs.readFileSync("src/content/index.md", "utf8"), /data-plays="always"/);

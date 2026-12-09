@@ -44,6 +44,16 @@ export const pc = (name) => {
 export const matches = (note, target) =>
 	!!target && (target.kind === "midi" ? note.midi === target.value : target.kind === "name" && pc(note.name) === pc(target.value));
 
+// a quest can wait on a device: param="reverb.amount" min="100" counts the notes only
+// once that knob is turned that far. read(device, param) gives its value now.
+export const gateOpen = (q, read) => {
+	if (!q.param) return true;
+	const [device, param] = String(q.param).split(".");
+	const v = Number(read(device, param));
+	if (!Number.isFinite(v)) return false;
+	return !(q.min != null && v < q.min) && !(q.max != null && v > q.max);
+};
+
 const targetOf = (q) =>
 	q.type === "pressNote" ? { kind: "midi", value: q.midi } : q.type === "pressNoteName" ? { kind: "name", value: (q.name || "").toUpperCase() } : null;
 
