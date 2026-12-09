@@ -1,6 +1,7 @@
 import { resolve } from "$app/paths";
 import { goto } from "$app/navigation";
-import { subscribe as recordingOf, phrase, phraseOf, addClip, get, summary } from "../store/recordings.js";
+import { subscribe as recordingOf, current, tempoAt, phrase, phraseOf, addClip, get, summary } from "../store/recordings.js";
+import { transport } from "../audio/transport.js";
 import { notation, setNotation, VIEWS } from "../store/notation.js";
 import { quantise, encode, tidy, MAX_BARS } from "../music/clip.js";
 import { appendToSketch } from "../favourite.js";
@@ -126,26 +127,30 @@ export default class NoteScratch extends HTMLElement {
 		const last = phraseOf(notes, now);
 		if (!last.length) return void this.$view.setAttribute("notes", "");
 		const t0 = last[0].on;
-		const grid = quantise(last.map((n) => ({ ...n, on: n.on - t0, off: n.off - t0 })), { bpm: 90, steps: 16, beats: 4 });
+		const { bpm, beats } = tempoAt(this._doc || current(), t0, transport);
+		const steps = beats * 4;
+		const grid = quantise(last.map((n) => ({ ...n, on: n.on - t0, off: n.off - t0 })), { bpm, steps, beats });
 		// its last bar
-		const from = Math.floor(Math.max(...grid.map((n) => n.step)) / 16) * 16;
-		const bar = grid.filter((n) => n.step >= from).map((n) => ({ midi: n.midi, step: n.step - from, len: Math.min(n.len, 16 - (n.step - from)) }));
+		const from = Math.floor(Math.max(...grid.map((n) => n.step)) / steps) * steps;
+		const bar = grid.filter((n) => n.step >= from).map((n) => ({ midi: n.midi, step: n.step - from, len: Math.min(n.len, steps - (n.step - from)) }));
 		this.$view.setAttribute("notes", JSON.stringify(bar));
 	}
-	/* Edit in Sketchpad: the last phrase, on the sketch's grid (90 bpm sixteenths), after what's in the sketch */
+	/* Edit in Sketchpad: the last phrase, at the recording's tempo, after what's in the sketch */
 	edit() {
 		const notes = phrase();
 		if (!notes.length) return void (this.$output.textContent = ui("scratch_nothing"));
 		const t0 = notes[0].on;
+		const { bpm, beats } = tempoAt(current(), t0, transport);
+		const steps = beats * 4;
 		const grid = quantise(
 			notes.map((n) => ({ ...n, on: n.on - t0, off: n.off - t0 })),
-			{ bpm: 90, steps: 16, beats: 4 },
+			{ bpm, steps, beats },
 		);
 		// a long phrase: its last 8 bars (all of it stays in the recording)
 		const last = Math.max(...grid.map((n) => n.step));
-		const cut = Math.max(0, Math.floor(last / 16) - (MAX_BARS - 1)) * 16;
+		const cut = Math.max(0, Math.floor(last / steps) - (MAX_BARS - 1)) * steps;
 		const moved = grid.filter((n) => n.step >= cut).map((n) => ({ ...n, step: n.step - cut }));
-		const own = encode(tidy({ bars: Math.ceil((Math.max(...moved.map((n) => n.step + n.len)) || 1) / 16), notes: moved }));
+		const own = encode(tidy({ bpm, beats, steps, bars: Math.ceil((Math.max(...moved.map((n) => n.step + n.len)) || 1) / steps), notes: moved }));
 		addClip(own);
 		let before = null;
 		try {
@@ -174,6 +179,7 @@ export default class NoteScratch extends HTMLElement {
 		this.$fall.removeAttribute("live");
 		const doc = await get(id);
 		if (!doc) return void (this.$what.textContent = ui("recording_gone"));
+		this._doc = doc;
 		const notes = doc.tracks.flatMap((t) => t.notes).map((n) => ({ ...n, off: n.off ?? n.on + 200 })).sort((a, b) => a.on - b.on);
 		this.saved = { notes, end: Math.max(0, ...notes.map((x) => x.off)) };
 		this.$fall.notes = notes;

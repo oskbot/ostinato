@@ -121,10 +121,10 @@ export default class SketchPad extends HTMLElement {
 		transport.setBpm(this.clip.bpm);
 		this._pushing = false;
 	}
-	onTempo({ bpm }) {
+	onTempo({ bpm, running, owner }) {
+		if ((this.playing || this.recording || this.counting) && running && owner !== "sketch") return this.stopAll();
 		if (this._pushing || bpm === this.clip.bpm || this.recording || this.counting) return;
 		this.set({ ...this.clip, bpm });
-		if (this.playing) this.play();
 	}
 	connectedCallback() {
 		if (!document.getElementById("sketch-pad-style")) {
@@ -463,12 +463,6 @@ export default class SketchPad extends HTMLElement {
 		this.out.gain.setValueAtTime(1, ctx.currentTime);
 		return ctx;
 	}
-	/* when audio time t is heard, in performance.now() time */
-	perfOf(t) {
-		const ts = this.ctx.getOutputTimestamp?.();
-		if (ts && ts.performanceTime > 0) return ts.performanceTime + (t - ts.contextTime) * 1000;
-		return performance.now() + (t - this.ctx.currentTime + (this.ctx.outputLatency || this.ctx.baseLatency || 0)) * 1000;
-	}
 	get stepSec() {
 		return (60 / this.clip.bpm) * (this.clip.beats / this.clip.steps);
 	}
@@ -479,9 +473,8 @@ export default class SketchPad extends HTMLElement {
 		const loops = Math.floor(n / total);
 		return (60 / c.bpm) * (loops * c.beats * c.bars + beatOf(n % total, c));
 	}
-	loop(fn) {
-		this.timer = setInterval(fn, 25);
-		fn();
+	startFrame() {
+		cancelAnimationFrame(this.raf);
 		const frame = () => {
 			if (!this.playing && !this.recording && !this.counting) return;
 			this.frame();
@@ -490,7 +483,11 @@ export default class SketchPad extends HTMLElement {
 		this.raf = requestAnimationFrame(frame);
 	}
 	stopAll() {
-		clearInterval(this.timer);
+		this._unStep?.();
+		this._unStep = null;
+		transport.stop("sketch");
+		if (this._restoreClick === false) transport.setClick(false);
+		this._restoreClick = null;
 		cancelAnimationFrame(this.raf);
 		if (this.out && this.ctx) this.out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.03);
 		for (const a of ["playing", "recording", "counting"]) {
@@ -513,44 +510,47 @@ export default class SketchPad extends HTMLElement {
 		$b.title = ui(word);
 	}
 
-	/* play: the clip loops until Stop */
+	/* play: the clip loops on the shared transport until Stop */
 	play() {
 		if (!this.clip.notes.length) return;
 		this.stopAll();
 		this.removeAttribute("fresh");
-		const ctx = this.audio();
+		this.audio();
 		const c = this.clip;
 		const total = c.steps * c.bars;
 		const byStep = Map.groupBy(c.notes, (n) => n.step);
-		this.t0 = ctx.currentTime + 0.08;
-		this.next = 0;
+		this._pushing = true;
+		transport.setBpm(c.bpm);
+		transport.setBeats(c.beats);
+		transport.setStepsPerBeat(Math.max(1, Math.round(c.steps / c.beats)));
+		transport.setSwing(c.swing);
+		this._pushing = false;
 		this.playing = true;
 		this.toggleAttribute("playing", true);
 		this.press(this.$play, true, "stop", "sketch_stop");
 		this.showTools();
-		const sec = this.stepSec;
-		this.loop(() => {
-			while (this.t0 + this.timeOf(this.next) < ctx.currentTime + 0.12) {
-				const t = this.t0 + this.timeOf(this.next);
-				for (const n of byStep.get(this.next % total) || []) {
-					// our own synths (c.sound) play as their GM program here, like on any player without them
-					const level = (n.vel ?? VEL) / 127;
-					if (c.drums) this.sound.drum(n.midi, t, level);
-					else this.sound.note(c.program, n.midi, t, n.len * sec * 0.95, level);
-				}
-				this.next++;
+		this._unStep = transport.onStep((n, t, _dur, info) => {
+			if (n < 0) return;
+			const sec = (60 / info.bpm) * (c.beats / c.steps);
+			for (const note of byStep.get(n % total) || []) {
+				// our own synths (c.sound) play as their GM program here, like on any player without them
+				const level = (note.vel ?? VEL) / 127;
+				if (c.drums) this.sound.drum(note.midi, t, level);
+				else this.sound.note(c.program, note.midi, t, note.len * sec * 0.95, level);
 			}
 		});
+		transport.start({ owner: "sketch", lead: 0.08 });
+		this.startFrame();
 	}
 	stopPlaying() {
 		this.stopAll();
 	}
 
-	/* record: a bar of clicks to count in, then what you play, on a click, until Stop (or MAX_BARS) */
+	/* record: a bar of clicks to count in, then what you play, on the shared transport, until Stop (or MAX_BARS) */
 	record() {
 		this.stopAll();
 		this.removeAttribute("fresh");
-		const ctx = this.audio();
+		this.audio();
 		const pa = document.querySelector("piano-audio");
 		const bpm = this.clip.bpm || this.bpm;
 		this._before = this.clip;
@@ -560,27 +560,24 @@ export default class SketchPad extends HTMLElement {
 		const { beats, steps, swing } = this.clip;
 		this.clip = tidy({ bpm, beats, steps, swing, bars: 1, program: gm ? Number(gm[1]) : 0, drums: id === "gm-drums", sound: !gm && id && id !== "gm-drums" ? id : null });
 		this.selected = -1;
-		const beat = 60 / bpm;
-		this.t0 = ctx.currentTime + 0.12;
-		this.down = this.t0 + beats * beat; // the first downbeat, after a bar of clicks
-		this.downPerf = this.perfOf(this.down);
+		this._pushing = true;
+		transport.setBpm(bpm);
+		transport.setBeats(beats);
+		transport.setStepsPerBeat(Math.max(1, Math.round(steps / beats)));
+		transport.setSwing(swing);
+		this._restoreClick = transport.click;
+		transport.setClick(true);
+		this._pushing = false;
 		this.held = new Map();
 		this.played = [];
-		this.nextBeat = 0;
 		this.counting = true;
 		this.toggleAttribute("counting", true);
 		this.press(this.$record, true, "stop", "sketch_stop");
 		this.say("sketch_count");
 		this.show(true);
-		this.loop(() => {
-			// the count-in, then a soft click on every beat
-			while (this.t0 + this.nextBeat * beat < ctx.currentTime + 0.12) {
-				const k = this.nextBeat;
-				const counting = k < beats;
-				this.sound.drum(COUNT_KEYS[k % beats ? 1 : 0], this.t0 + k * beat, counting ? 0.9 : 0.4);
-				this.nextBeat++;
-			}
-		});
+		transport.start({ owner: "sketch", countIn: beats, lead: 0.12 });
+		this.downPerf = transport.perfOf(transport.t0);
+		this.startFrame();
 	}
 	onNote(e) {
 		if (!this.recording && !this.counting) return;
@@ -650,10 +647,10 @@ export default class SketchPad extends HTMLElement {
 		}
 		if (this.playing) {
 			const total = this.clip.steps * this.clip.bars;
-			const heard = this.ctx.currentTime - (this.ctx.outputLatency || 0);
-			const step = Math.floor((heard - this.t0) / this.stepSec);
+			const heard = transport.audibleAt();
+			const step = Math.floor((heard - transport.t0) / this.stepSec);
 			this.$roll.setAttribute("step", step < 0 ? -1 : step % total);
-			this.showFall(Math.max(0, heard - this.t0) * 1000);
+			this.showFall(Math.max(0, heard - transport.t0) * 1000);
 		}
 	}
 	stopRecording(full = false) {

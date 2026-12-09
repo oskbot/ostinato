@@ -1,7 +1,7 @@
 import test from "ava";
 import { createTransport } from "../src/lib/audio/transport.js";
 import { createPhrasePlayer, scheduleNextBeat, afterBeats, stepsForGap } from "../src/lib/audio/phrase-player.js";
-import { recordTransport } from "../src/lib/store/recordings.js";
+import { recordTransport, tempoAt } from "../src/lib/store/recordings.js";
 
 function fakeEnv(start = 1) {
 	let now = start;
@@ -134,7 +134,7 @@ test("turning click on mid-phrase hands ownership to click when phrase ends", (t
 	tr.setClick(false);
 });
 
-test("recordTransport logs tempo and meter from transport and dedupes repeats", (t) => {
+test("recordTransport and tempoAt log and look up tempo and meter from transport", (t) => {
 	const doc = { tempo: [], meter: [] };
 	t.true(recordTransport(doc, 0, { bpm: 90, beats: 4 }));
 	t.false(recordTransport(doc, 500, { bpm: 90, beats: 4 }));
@@ -142,7 +142,34 @@ test("recordTransport logs tempo and meter from transport and dedupes repeats", 
 	t.true(recordTransport(doc, 2400, { bpm: 120, beats: 3 }));
 	t.deepEqual(doc.tempo, [[0, 90], [1200, 120]]);
 	t.deepEqual(doc.meter, [[0, 4, 4], [2400, 3, 4]]);
+	t.deepEqual(tempoAt(doc, 500), { bpm: 90, beats: 4 });
+	t.deepEqual(tempoAt(doc, 1500), { bpm: 120, beats: 4 });
+	t.deepEqual(tempoAt(doc, 3000), { bpm: 120, beats: 3 });
+	t.deepEqual(tempoAt(null, 0, { bpm: 108, beats: 3 }), { bpm: 108, beats: 3 });
 	t.is(stepsForGap(0), 0);
 	t.is(stepsForGap(120), 1);
 	t.is(stepsForGap(280), 4);
+});
+
+test("countInClick: false skips woodblock during band count-in and clicks in phase on bar 0", (t) => {
+	const env = fakeEnv(1);
+	const clicks = [];
+	const steps = [];
+	const tr = createTransport({ clock: env.clock, onClickBeat: (time, info) => clicks.push({ time, bar: info.bar, beat: info.beat }) });
+	tr.setBpm(120);
+	tr.setClick(true);
+	clicks.length = 0;
+	tr.onStep((n, time, _dur, info) => info.onBeat && steps.push({ n, time, countIn: info.countIn }));
+	tr.start({ owner: "band", countIn: 4, lead: 0.1, countInClick: false });
+	for (let i = 0; i < 120; i++) env.advance(0.025); // 3 s -> 4 count-in beats + 2 bar-0 beats
+	const countInSteps = steps.filter((s) => s.countIn);
+	t.is(countInSteps.length, 4);
+	// woodblock must NOT fire during count-in, and first woodblock matches step 0 (bar 0 beat 0)
+	t.true(clicks.length >= 2);
+	t.is(clicks[0].bar, 0);
+	t.is(clicks[0].beat, 0);
+	const bar0 = steps.find((s) => s.n === 0);
+	t.true(Math.abs(clicks[0].time - bar0.time) < 1e-6);
+	tr.stop("band");
+	tr.setClick(false);
 });

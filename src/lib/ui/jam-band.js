@@ -33,11 +33,12 @@
 import { hintsOn } from "../store/hints.js";
 import { moreMenu } from "./more-menu.js";
 import { parseChord as parse } from "../music/chords.js";
-import { DRUMS, BASS, PIANO, FEELS, find, hitsAt, swungStep, bassNotes, pianoNotes, formatRows } from "../music/patterns.js";
+import { DRUMS, BASS, PIANO, FEELS, find, hitsAt, bassNotes, pianoNotes, formatRows } from "../music/patterns.js";
 import { VIEWS, describe, spell } from "../music/notation.js";
 import "./chord-shapes.js";
 import { notation, setNotation } from "../store/notation.js";
 import { engine } from "../band/sounds.js";
+import { transport } from "../audio/transport.js";
 import { ui, pageLang, named } from "../i18n/index.js";
 import { riff, pickBars, barOf } from "../music/riffs.js";
 import { encode, MAX_BARS } from "../music/clip.js";
@@ -97,11 +98,9 @@ jam-band jam-chord[next] { font-size: 1.3rem; opacity: 0.5; }
 jam-band jam-beats { display: flex; gap: 0.5rem; margin-left: auto; align-self: center; }
 jam-band jam-beat { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid currentColor; opacity: 0.3; }
 jam-band jam-beat[on] { background: var(--color-hint-deep, orange); border-color: var(--color-hint-deep, orange); opacity: 1; }
-jam-band menu { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; padding: 0; margin: 0.4rem 0 0; }
-jam-band menu button[name="play"] { flex: 1 1 100%; font-size: 1.15rem; font-weight: 600; padding: 0.75rem 1rem; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: var(--color-on-accent, white); }
+jam-band menu { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; padding: 0; margin: 0.4rem 0 0; }
+jam-band menu button[name="play"] { flex: 1 1 auto; font-size: 1.15rem; font-weight: 600; padding: 0.75rem 1rem; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: var(--color-on-accent, white); }
 jam-band[playing] menu button[name="play"] { background: var(--color-text, black); color: var(--color-bg, white); }
-jam-band menu label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; }
-jam-band menu input[name="tempo"] { width: 7rem; }
 jam-band jam-feedback { display: block; margin-top: 0.8rem; font-style: italic; }
 jam-band jam-feedback:empty { display: none; }
 jam-band jam-bars, jam-band jam-views { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.9rem 0 0.2rem; }
@@ -217,9 +216,19 @@ export default class JamBand extends HTMLElement {
 			s.textContent = STYLE;
 			document.head.append(s);
 		}
-		this.bpm = Number(this.getAttribute("bpm")) || (this.riff ? 96 : 70);
+		this._defaultBpm = Number(this.getAttribute("bpm")) || (this.riff ? 96 : 70);
+		this._appliedDefault = false;
+		this._userChangedTempo = false;
+		this.bpm = transport.bpm;
 		this.feel = this.getAttribute("feel") || this.riff?.feel || "rock";
 		this.playing = false;
+		this._unTempo = transport.subscribe((s) => {
+			if (this.playing && s.running && s.owner !== "band") this.stop();
+			if (s.bpm !== this.bpm) {
+				if (!this._pushing && !this.playing) this._userChangedTempo = true;
+				this.bpm = s.bpm;
+			}
+		});
 		this.hints = hintsOn();
 		this._onHints = (e) => {
 			this.hints = e.detail.on;
@@ -246,6 +255,8 @@ export default class JamBand extends HTMLElement {
 		document.removeEventListener("noteoff", this._onNoteOff, true);
 		document.removeEventListener("hints:change", this._onHints);
 		document.removeEventListener("notation:change", this._onNotation);
+		this._unTempo?.();
+		this._unTempo = null;
 		this.stop();
 	}
 
@@ -328,7 +339,6 @@ export default class JamBand extends HTMLElement {
 			<jam-chords><jam-chord now>${this.resting(chords)}</jam-chord><jam-chord next></jam-chord><jam-beats>${"<jam-beat></jam-beat>".repeat(this.beats)}</jam-beats></jam-chords>
 			<menu>
 				<button name="play" accesskey="p">${ui("band_play")}</button>
-				<label>${ui("band_tempo")} <input name="tempo" type="range" min="50" max="130" value="${this.bpm}"> <output name="bpm">${this.bpm}</output></label>
 			</menu>
 			<jam-feedback></jam-feedback>
 			<jam-bars role="group" aria-label="${ui("band_bars")}">${chords.map((c, i) => `<button name="bar" value="${i}" aria-label="${ui("band_bar", { n: (c.riffBar ?? i) + 1, chord: label(c) })}">${label(c)}</button>`).join("")}</jam-bars>
@@ -350,17 +360,11 @@ export default class JamBand extends HTMLElement {
 		this.$beats = [...this.querySelectorAll("jam-beat")];
 		this.$feedback = this.querySelector("jam-feedback");
 		this.$play = this.querySelector('[name="play"]');
-		this.$tempo = this.querySelector('[name="tempo"]');
 		this.$bars = [...this.querySelectorAll('button[name="bar"]')];
 		this.$grid = this.querySelector("step-grid");
 		this.$rolls = { bass: this.querySelector('jam-part[name="bass"] piano-roll'), piano: this.querySelector('jam-part[name="piano"] piano-roll') };
 		this.$views = { bass: this.querySelector('jam-part[name="bass"] note-view'), piano: this.querySelector('jam-part[name="piano"] note-view') };
 		this.$play.addEventListener("click", () => (this.playing ? this.stop() : this.start()));
-		this.$tempo.addEventListener("input", (e) => {
-			this.bpm = Number(e.target.value);
-			this.setAttribute("bpm", this.bpm);
-			this.querySelector('[name="bpm"]').value = this.bpm;
-		});
 		this.querySelector("menu").append(moreMenu());
 		this.querySelector("jam-bars").addEventListener("click", (e) => {
 			const b = e.target.closest("button");
@@ -518,14 +522,12 @@ export default class JamBand extends HTMLElement {
 			? chords.flatMap((c) => [...(this.muted.has("piano") || !this.muted.has("bass") ? c.voicing : []), ...(this.muted.has("bass") ? c.bassNotes.map((n) => n.midi) : [])])
 			: chords.flatMap((c) => c.voicing);
 		this.dispatchEvent(new CustomEvent("notes:show", { bubbles: true, detail: { midi: show } }));
-		const ctx = this.audio();
+		this.audio();
 		this._chords = chords;
 		this.played = [];
 		this.yours = null;
 		this.playing = true;
 		this.countSteps = this.stepsPerBar; // count-in: one bar
-		this.step = -this.countSteps;
-		this.t0 = ctx.currentTime + 0.1;
 		this.cues = [];
 		this._drift = [];
 		this._late = 0;
@@ -533,10 +535,19 @@ export default class JamBand extends HTMLElement {
 		this.startPerf = null;
 		this.$feedback.innerText = "";
 		this.$play.innerText = ui("band_stop");
-		this.$tempo.disabled = true;
 		this.toggleAttribute("playing", true);
-		this.timer = setInterval(() => this.schedule(), 25);
-		this.schedule();
+		this._pushing = true;
+		if (this._defaultBpm && !this._appliedDefault && !this._userChangedTempo) {
+			transport.setBpm(this._defaultBpm);
+			this._appliedDefault = true;
+		}
+		this.bpm = transport.bpm;
+		transport.setBeats(this.beats);
+		transport.setStepsPerBeat(4);
+		transport.setSwing(this.parts.drums.swing ?? 0.5);
+		this._pushing = false;
+		this._unStep = transport.onStep((n, t, _dur, info) => this.playStep(n, t, info));
+		transport.start({ owner: "band", countIn: this.beats, lead: 0.1, countInClick: false });
 		const frame = (ts) => {
 			if (!this.playing) return;
 			this.frame(ts);
@@ -547,12 +558,13 @@ export default class JamBand extends HTMLElement {
 	stop() {
 		if (!this.playing) return;
 		this.playing = false;
-		clearInterval(this.timer);
+		this._unStep?.();
+		this._unStep = null;
+		transport.stop("band");
 		cancelAnimationFrame(this.raf);
 		this.cues = [];
 		this.out?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
 		this.$play.innerText = ui("band_play");
-		this.$tempo.disabled = false;
 		this.toggleAttribute("playing", false);
 		this.$beats.forEach((b) => b.removeAttribute("on"));
 		this.showStep(-1);
@@ -565,25 +577,6 @@ export default class JamBand extends HTMLElement {
 		const r = this.result || {};
 		this.dispatchEvent(new CustomEvent("jam:end", { bubbles: true, detail: r }));
 	}
-	/* audio time of a step (0 = the first downbeat after the count-in), swung as the drums say */
-	timeOf(n) {
-		const S = this.stepsPerBar;
-		const stepSec = 60 / this.bpm / 4;
-		const inBar = ((n % S) + S) % S;
-		return this.t0 + (n + this.countSteps - inBar + swungStep(inBar, this.parts.drums.swing)) * stepSec;
-	}
-	schedule() {
-		while (this.timeOf(this.step) < this.ctx.currentTime + 0.12) {
-			this.playStep(this.step, this.timeOf(this.step));
-			this.step++;
-		}
-	}
-	/* what's heard at a moment of performance.now(), on the audio clock */
-	audibleAt(perfMs) {
-		const ts = this.ctx.getOutputTimestamp?.();
-		if (ts && ts.performanceTime > 0) return ts.contextTime + (perfMs - ts.performanceTime) / 1000;
-		return this.ctx.currentTime - (this.ctx.outputLatency || this.ctx.baseLatency || 0) + (perfMs - performance.now()) / 1000;
-	}
 	/*
 		every frame: what will be heard when this frame reaches the screen (one frame
 		after it starts), and every cue due by then, give or take half a frame
@@ -595,7 +588,7 @@ export default class JamBand extends HTMLElement {
 		}
 		this._lastTs = ts;
 		const f = this.frameMs || 1000 / 60;
-		const heard = this.audibleAt(ts + f);
+		const heard = transport.audibleAt(ts + f);
 		while (this.cues.length && this.cues[0].t <= heard + f / 2000) {
 			const cue = this.cues.shift();
 			cue.fn();
@@ -609,11 +602,11 @@ export default class JamBand extends HTMLElement {
 	cue(t, fn, step = false) {
 		this.cues.push({ t, fn, step });
 	}
-	playStep(n, t) {
+	playStep(n, t, info) {
 		const S = this.stepsPerBar;
-		const ctx = this.ctx, sound = this.sound;
+		const sound = this.sound;
 		const chords = this._chords;
-		const perfAt = performance.now() + (t - ctx.currentTime) * 1000;
+		const perfAt = transport.perfOf(t);
 		if (n < 0) {
 			// count-in: sticks on every beat
 			const inBar = n + this.countSteps;
@@ -632,7 +625,7 @@ export default class JamBand extends HTMLElement {
 		const bar = Math.floor(n / S);
 		const inBar = n % S;
 		const { chord, next, bass, piano } = this.barNotes(bar);
-		const stepSec = 60 / this.bpm / 4;
+		const stepSec = 60 / (info?.bpm || this.bpm) / 4;
 		const programs = this.programs;
 		if (!this.muted.has("drums")) for (const h of hitsAt(this.parts.drums.rows, inBar)) sound.drum(h.key, t, h.level);
 		if (!this.muted.has("bass")) for (const b of bass) if (b.step === inBar) sound.note(programs.bass, b.midi, t, b.len * stepSec * 0.92, b.level);

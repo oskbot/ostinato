@@ -145,6 +145,15 @@ export function recordTransport(doc, at, { bpm, beats } = {}) {
 	return changed;
 }
 
+/* active tempo and meter at timestamp ms in a recording, falling back to transport / defaults */
+export function tempoAt(doc, ms = 0, fallback = {}) {
+	let bpm = fallback?.bpm || 90;
+	let beats = fallback?.beats || 4;
+	for (const [at, v] of doc?.tempo || []) if (at <= ms + 0.5 && v > 0) bpm = v;
+	for (const [at, v] of doc?.meter || []) if (at <= ms + 0.5 && v > 0) beats = v;
+	return { bpm, beats };
+}
+
 function onNote(e) {
 	const d = e.detail;
 	if (!d || d.demo || d.midi == null || !e.target.closest?.("piano-app")) return;

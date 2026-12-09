@@ -115,9 +115,6 @@ const WORDS = [
 	['fieldset[name="quiet"] small', "silent_keys_about", true, ""],
 	['fieldset[name="notation"] legend', "band_views", true, ""],
 	...VIEWS.map((v) => [`fieldset[name="notation"] button[value="${v.id}"]`, `view_${v.id}`, true, ""]),
-	['fieldset[name="speed"] legend', "loop_speed", true, ""],
-	['[name="slower"]', "slower"],
-	['[name="faster"]', "faster"],
 	['fieldset[name="transpose"] legend', "transpose", true, ""],
 	['[name="lower"]', "transpose_down"],
 	['[name="raise"]', "transpose_up"],
@@ -157,9 +154,6 @@ export default class PianoApp extends HTMLElement {
 		window.addEventListener("pagehide", this._onPageHide);
 		this._follow.observe(this.$layout, { subtree: true, attributeFilter: ["quest-hint", "jam-hint"] });
 		this._unsubTransport = transport.subscribe(() => this.showTempo());
-		const content = document.getElementById("content") || document.body;
-		if (content) this._extWatch.observe(content, { subtree: true, childList: true, attributes: true, attributeFilter: ["playing", "recording", "counting", "bpm"] });
-		this.syncExternalClock();
 		// piano-vst builds its keyboard on connect
 		queueMicrotask(() => this.fit(true));
 	}
@@ -177,7 +171,6 @@ export default class PianoApp extends HTMLElement {
 		document.removeEventListener("keyup", this._onKey);
 		window.removeEventListener("pagehide", this._onPageHide);
 		this._follow.disconnect();
-		this._extWatch?.disconnect();
 		this._unsubTransport?.();
 		this._unsubTransport = null;
 		this.stopPulse();
@@ -230,12 +223,6 @@ export default class PianoApp extends HTMLElement {
 				<fieldset name="notation" role="group">
 					<legend>${ui("band_views")}</legend>
 					${VIEWS.map((v) => `<button type="button" name="notation" value="${v.id}" aria-pressed="false">${ui(`view_${v.id}`)}</button>`).join("")}
-				</fieldset>
-				<fieldset name="speed">
-					<legend>${ui("loop_speed")}</legend>
-					<button name="slower" type="button" title="${ui("slower")}" aria-label="${ui("slower")}">${icon("minus")}</button>
-					<output name="speed"></output>
-					<button name="faster" type="button" title="${ui("faster")}" aria-label="${ui("faster")}">${icon("plus")}</button>
 				</fieldset>
 				<fieldset name="transpose">
 					<legend>${ui("transpose")}</legend>
@@ -334,7 +321,6 @@ export default class PianoApp extends HTMLElement {
 			if (settings().beats !== v) setSettings({ beats: v });
 		});
 		this._onPageHide = () => transport.setClick(false);
-		this._extWatch = new MutationObserver(() => this.syncExternalClock());
 		this.$notes = this.querySelector('output[name="notes"]');
 		this.querySelector('[name="down"]').addEventListener("click", () => this.shift(-1));
 		this.querySelector('[name="up"]').addEventListener("click", () => this.shift(1));
@@ -352,10 +338,9 @@ export default class PianoApp extends HTMLElement {
 			const midi = (this.getAttribute("held") || "").split(" ").filter(Boolean).map(Number);
 			if (midi.length) this.dispatchEvent(new CustomEvent("notes:keep", { bubbles: true, detail: { midi, keep: !this.hasAttribute("kept") } }));
 		});
-		// ↻ repeats the last sound a page played, at the loop speed, until pressed again
+		// ↻ repeats the last sound a page played, at the bar's tempo, until pressed again
 		this.$loop = this.querySelector('[name="loop"]');
 		this.$loop.addEventListener("click", () => (this.hasAttribute("looping") ? this.stopLoop() : this.startLoop()));
-		this.$speed = this.querySelector('output[name="speed"]');
 		// silent keys: your own playing makes no sound here, kept on this device
 		const $quiet = this.querySelector('input[name="quiet"]');
 		const quiet = (on) => {
@@ -375,9 +360,6 @@ export default class PianoApp extends HTMLElement {
 		this._onNotation = () => this.showNotation();
 		document.addEventListener("notation:change", this._onNotation);
 		this.showNotation();
-		this.querySelector('[name="slower"]').addEventListener("click", () => this.setSpeed(this.speed - 0.25));
-		this.querySelector('[name="faster"]').addEventListener("click", () => this.setSpeed(this.speed + 0.25));
-		this.setSpeed(Number(settings().speed) || 1);
 		this._onStop = () => this.stopLoop();
 		document.addEventListener("notes:stop", this._onStop);
 		this.$gear = this.querySelector('[name="sound"]');
@@ -440,28 +422,20 @@ export default class PianoApp extends HTMLElement {
 		this.$tempoStatus.textContent = "";
 		requestAnimationFrame(() => (this.$tempoStatus.textContent = text));
 	}
-	/* until landing 3, jam-band and sketch-pad keep their own clocks: quiet our click while either plays */
-	syncExternalClock() {
-		const active = document.querySelector("jam-band[playing], sketch-pad[playing], sketch-pad[recording], sketch-pad[counting]");
-		this._extBpm = active ? Number(active.getAttribute("bpm") || active.clip?.bpm) || null : null;
-		transport.setMuted(!!active);
-		this.showTempo();
-	}
 	showTempo() {
 		if (!this.$tempoBtn) return;
-		const shownBpm = this._extBpm || transport.bpm;
+		const shownBpm = transport.bpm;
 		const on = transport.click;
-		const paused = on && transport.muted;
 		this.$tempoBpm.textContent = String(shownBpm);
-		this.$tempoBtn.toggleAttribute("clicking", on && !paused);
-		this.$tempoBtn.toggleAttribute("paused", paused);
-		const label = ui(paused ? "tempo_bar_paused" : on ? "tempo_bar_on" : "tempo_bar_off", { bpm: shownBpm });
+		this.$tempoBtn.toggleAttribute("clicking", on);
+		this.$tempoBtn.removeAttribute("paused");
+		const label = ui(on ? "tempo_bar_on" : "tempo_bar_off", { bpm: shownBpm });
 		this.$tempoBtn.setAttribute("aria-label", label);
 		this.$tempoBtn.title = label;
 		this.$clickBtn.setAttribute("aria-pressed", String(on));
 		this.$bpmValue.innerHTML = `${transport.bpm} <small>bpm</small>`;
 		this.$tempoPop.querySelectorAll('button[name="beats"]').forEach((b) => b.setAttribute("aria-pressed", String(Number(b.value) === transport.beats)));
-		if (on && transport.running && !transport.muted) this.startPulse();
+		if (on && transport.running) this.startPulse();
 		else this.stopPulse();
 	}
 	startPulse() {
@@ -593,11 +567,6 @@ export default class PianoApp extends HTMLElement {
 	}
 
 	/* a demo: played on the keys so you see and hear it; quests ignore notes marked demo */
-	setSpeed(v) {
-		this.speed = Math.min(2, Math.max(0.5, v));
-		if (settings().speed !== this.speed) setSettings({ speed: this.speed });
-		this.$speed.textContent = `${this.speed}×`;
-	}
 	/** play the last sound again and again, locked to the shared transport */
 	startLoop() {
 		if (!this._last) return;

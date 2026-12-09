@@ -56,6 +56,7 @@ export function createTransport({ clock = {}, onClickBeat = null, prepareAudio =
 	let t0 = 0;
 	let step = 0;
 	let countSteps = 0;
+	let countInClick = true;
 	let timer = null;
 	let taps = [];
 
@@ -85,15 +86,16 @@ export function createTransport({ clock = {}, onClickBeat = null, prepareAudio =
 			const bar = Math.floor(n / stepsPerBar);
 			const dur = timeOf(n + 1) - t;
 			const info = { step: n, inBar, beat, bar, onBeat, countIn: n < 0, beats, bpm, swing };
-			if (click && !muted && onBeat) onClickBeat?.(t, info);
+			if (click && !muted && onBeat && (!info.countIn || countInClick)) onClickBeat?.(t, info);
 			for (const fn of stepSubs) fn(n, t, dur, info);
 		}
 	};
 
-	const start = ({ owner: nextOwner = "click", countIn = 0, lead = 0.06 } = {}) => {
+	const start = ({ owner: nextOwner = "click", countIn = 0, lead = 0.06, countInClick: clickCount = true } = {}) => {
 		prepareAudio?.();
 		if (timer != null) clk.clearInterval(timer);
 		owner = nextOwner;
+		countInClick = !!clickCount;
 		countSteps = Math.max(0, Math.round(countIn)) * stepsPerBeat;
 		step = -countSteps;
 		t0 = clk.now() + lead + (countSteps / stepsPerBeat) * (60 / bpm);
@@ -141,6 +143,14 @@ export function createTransport({ clock = {}, onClickBeat = null, prepareAudio =
 		beats = v;
 		tell();
 		return beats;
+	};
+
+	const setStepsPerBeat = (next) => {
+		const v = clamp(Math.round(Number(next)), 1, 12);
+		if (!Number.isFinite(v) || v === stepsPerBeat) return stepsPerBeat;
+		stepsPerBeat = v;
+		tell();
+		return stepsPerBeat;
 	};
 
 	const setSwing = (next) => {
@@ -235,6 +245,7 @@ export function createTransport({ clock = {}, onClickBeat = null, prepareAudio =
 		stop,
 		setBpm,
 		setBeats,
+		setStepsPerBeat,
 		setSwing,
 		setClick,
 		setMuted,
