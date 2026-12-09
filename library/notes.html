@@ -35,6 +35,9 @@
 		</style>
 		<!-- said what you play on: the dock will open its keys on pages that play (piano-app.css keeps their room) -->
 		<script>try { var d = JSON.parse(localStorage.getItem("ostinato:device")) || {}; if (d.$type ? d.input : localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
+		<!-- started a lesson: home's "Start here ›" (prerendered) keeps its place unseen until the layout puts "Continue lesson ›" there -->
+		<script>try { var p = JSON.parse(localStorage.getItem("ostinato:progress") || localStorage.getItem("org.internet4000.ostinato.progress")) || {}; if (p.last || Object.keys(p.steps || {}).length) document.documentElement.setAttribute("data-started", ""); } catch (e) {}</script>
+		<style>html[data-started] header a[data-start] { visibility: hidden; }</style>
 		<link href="../_app/immutable/entry/start.DgIqmT30.js" rel="modulepreload">
 		<link href="../_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
@@ -43,8 +46,8 @@
 		<link href="../_app/immutable/chunks/B7kVIEQk.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Z_jPQx3J.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
-		<link href="../_app/immutable/entry/app.JHI9Z1Xy.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/0.CUXGgZMf.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.MyKZzKkI.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.Ci7v3zHD.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DHuY5PUZ.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BP71UeG9.js" rel="modulepreload">
@@ -71,17 +74,17 @@
 			
 			<script>
 				{
-					__sveltekit_1sboknl = {
+					__sveltekit_d8dk0h = {
 						base: new URL("..", location).pathname.slice(0, -1),
-						version: "1796823556983",
+						version: "1796823608974",
 						assets: "/ostinato"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../_app/immutable/entry/start.DgIqmT30.js").then(async (kit) => {
-						kit.init(__sveltekit_1sboknl);
-						const app = await import("../_app/immutable/entry/app.JHI9Z1Xy.js");
+						kit.init(__sveltekit_d8dk0h);
+						const app = await import("../_app/immutable/entry/app.MyKZzKkI.js");
 						kit.start(app, element, {
 							node_ids: [0, 8],
 							data: [null,null],
