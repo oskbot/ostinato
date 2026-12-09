@@ -271,7 +271,6 @@ input-pick button span { display: flex; flex-direction: column; }
 input-pick button small { color: var(--color-text-info); }
 input-pick button[aria-pressed="true"] { border-color: var(--color-text); }
 input-pick button[aria-pressed="true"] strong::after { content: " ✓"; }
-input-pick[picked] button[aria-pressed="false"] { opacity: 0.6; }
 input-pick > p[name="said"]:empty { display: none; }
 /* <ai-chat>: a key form until there's a key, then a conversation */
 ai-chat { display: flex; flex-direction: column; gap: 0.6rem; }
