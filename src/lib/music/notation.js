@@ -75,6 +75,25 @@ export const detectChord = (midis) => {
 	return null;
 };
 
+/**
+  notes in time ({ on, off?, midi }, ms) up to now -> what sounded, change by change:
+  [{ at, midi: [low..high] }], one for each onset, holding every note still sounding then
+  (so an arpeggio held down becomes its chord); a moment that only repeats the last is dropped.
+  Notes after now aren't there yet: a replay's playhead is now.
+*/
+export const soundingMoments = (notes, now = Infinity) => {
+	const heard = notes.filter((n) => n.on <= now).sort((a, b) => a.on - b.on);
+	const out = [];
+	for (const n of heard) {
+		const at = n.on;
+		const midi = [...new Set(heard.filter((x) => x.on <= at && (x.off ?? now) > at).map((x) => x.midi))].sort((a, b) => a - b);
+		const last = out.at(-1);
+		if (last && at - last.at < 60) last.midi = midi; // struck together: one moment
+		else if (!last || last.midi.join() !== midi.join()) out.push({ at, midi });
+	}
+	return out;
+};
+
 /** timed notes -> sound moments: [{ step, len, midi: [low..high] }] */
 export const groupByStep = (events) => {
 	const by = new Map();

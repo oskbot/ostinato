@@ -23,6 +23,8 @@
                Its piano-note keys give the columns, measured on resize and as it
                scrolls; when it shows no keys, the notes' own range fills the width.
     notes      the notes as JSON, or a clip in its link form ("1/90/4.4/…", see /docs/clips)
+    labels     "names" or "midi": each note's name (or number) over its key, at its start,
+               large while it's what you just played, smaller as it drifts away
   Properties: notes, time, origin.
   Reflects: empty (no notes yet).
   Events: note:select { index, note } when a bar is tapped.
@@ -33,6 +35,7 @@
 import { ui } from "../i18n/index.js";
 import { noteName } from "../music/names.js";
 import { decode, timed } from "../music/clip.js";
+import { spell } from "../music/notation.js";
 
 const NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
@@ -47,13 +50,19 @@ note-fall note-bar[black] { background: var(--color-hint-deep, #e9a90f); border-
 note-fall note-bar[held] { box-shadow: 0 0 0.6rem var(--color-hint, #f5cf1f); }
 /* the app's own sounds (source "app"): hollow, an outline with a dashed edge, so they read apart from yours without colour */
 note-fall note-bar[app] { background: transparent; border: 2px dashed var(--color-hint-deep, #e9a90f); box-shadow: none; }
+/* labels="names|midi": each note's name over its key, at its start; large while it's new */
+note-fall note-name { position: absolute; left: 50%; bottom: 100%; padding-bottom: 0.15rem; transform: translateX(-50%) scale(0.6); transform-origin: 50% 100%; font-size: 1.8rem; font-weight: 700; line-height: 1; white-space: nowrap; color: var(--color-text, #222); opacity: 0.55; transition: transform 0.25s, opacity 0.25s; pointer-events: none; }
+note-fall note-bar[now] note-name { transform: translateX(-50%) scale(1); opacity: 1; }
+note-fall:not([direction="down"]) note-bar note-name { bottom: auto; top: 0; transform: translateX(-50%) translateY(-100%) scale(0.6); }
+note-fall:not([direction="down"]) note-bar[now] note-name { transform: translateX(-50%) translateY(-100%) scale(1); }
+@media (prefers-reduced-motion: reduce) { note-fall note-name { transition: none; } }
 note-fall note-bar[app][black] { border-color: var(--color-note-outline, #4a443b); }
 `;
 
 let styled = false;
 export default class NoteFall extends HTMLElement {
 	static get observedAttributes() {
-		return ["direction", "seconds", "for", "live", "notes"];
+		return ["direction", "seconds", "for", "live", "notes", "labels"];
 	}
 	constructor() {
 		super();
@@ -131,6 +140,11 @@ export default class NoteFall extends HTMLElement {
 				list = clips ? timed(clips[0]) : [];
 			}
 			return void (this.notes = list);
+		}
+		if (name === "labels") {
+			// drawn again with (or without) their names
+			for (const bar of this.bars.values()) bar.remove();
+			this.bars.clear();
 		}
 		if (!this.isConnected) return;
 		if (name === "for") this.follow();
@@ -225,6 +239,13 @@ export default class NoteFall extends HTMLElement {
 				if (isBlack(n.midi)) bar.setAttribute("black", "");
 				if (n.source === "app") bar.setAttribute("app", "");
 				bar.style.opacity = String(0.55 + (0.45 * (n.vel ?? 100)) / 127);
+				const labels = this.getAttribute("labels");
+				if (labels) {
+					const tag = document.createElement("note-name");
+					tag.setAttribute("aria-hidden", "true");
+					tag.textContent = labels === "midi" ? String(n.midi) : noteName(spell(n.midi), document.documentElement.dataset.names || "letters"); // spelled as the other views spell it
+					bar.append(tag);
+				}
 				this.$track.append(bar);
 				this.bars.set(n, bar);
 			}
@@ -236,6 +257,8 @@ export default class NoteFall extends HTMLElement {
 			b.top = `${up ? off * k - height : -off * k}px`;
 			b.height = `${height}px`;
 			bar.toggleAttribute("held", n.off == null);
+			// its name, large while it's what you just played, then smaller as it drifts away
+			if (bar.firstChild) bar.toggleAttribute("now", n.off == null || now - n.on < 1200);
 		}
 		for (const [n, bar] of this.bars) if (!seen.has(n)) (bar.remove(), this.bars.delete(n));
 		// one transform moves every bar: the track's time 'now' sits on our bottom edge

@@ -1,6 +1,6 @@
 import { resolve } from "$app/paths";
-import { goto } from "$app/navigation";
-import { subscribe as recordingOf, current, tempoAt, phrase, phraseOf, addClip, get, summary, isOwn, pause } from "../store/recordings.js";
+import { goto, replaceState } from "$app/navigation";
+import { subscribe as recordingOf, current, tempoAt, phrase, addClip, get, summary, isOwn, pause } from "../store/recordings.js";
 import { transport } from "../audio/transport.js";
 import { notation, setNotation } from "../store/notation.js";
 import { quantise, encode, tidy, MAX_BARS } from "../music/clip.js";
@@ -8,7 +8,7 @@ import { appendToSketch } from "../favourite.js";
 import { icon } from "./icons.js";
 import { ui, pageLang } from "../i18n/index.js";
 import { recordingName } from "./recording-list.js";
-import "./note-view.js";
+import "./note-trail.js";
 import "./view-pick.js";
 
 /*
@@ -28,7 +28,10 @@ import "./view-pick.js";
   starts it, never per note.
 */
 const FALL = "fall";
+const VIEW_IDS = ["fall", "names", "chord", "staff", "midi"];
 let homeView = FALL; // this tab's choice; a notation choice is the app's
+/* each view, drawn by: the falling notes (with names or numbers over their keys), or the trail (chord, staff) */
+const LABELS = { names: "names", midi: "midi" };
 
 export default class NoteScratch extends HTMLElement {
 	connectedCallback() {
@@ -46,20 +49,31 @@ export default class NoteScratch extends HTMLElement {
 			<output aria-live="polite" lang="${lang}"></output>
 			<p name="said" role="status" lang="${lang}"></p>
 			<note-fall live direction="up"></note-fall>
-			<note-view hidden></note-view>`;
+			<note-trail hidden live></note-trail>`;
 		this.$what = this.querySelector('[name="what"]');
 		this.$edit = this.querySelector('[name="edit"]');
 		this.$output = this.querySelector("output");
 		this.$said = this.querySelector('[name="said"]');
 		this.$fall = this.querySelector("note-fall");
-		this.$view = this.querySelector("note-view");
+		this.$trail = this.querySelector("note-trail");
 		this.$pick = this.querySelector("view-pick");
 		this.$pick.addEventListener("view:change", (e) => {
 			const v = e.detail.view;
 			homeView = v;
 			if (v !== FALL) setNotation(v);
 			this.showView();
+			// the view goes in the address, so a link opens it as you see it (no new history entry)
+			const u = new URL(location.href);
+			u.searchParams.set("view", v);
+			try {
+				replaceState(u, {});
+			} catch (e) {
+				history.replaceState(history.state, "", u);
+			}
 		});
+		// a link's view wins for this page; the app-wide setting stays as it is
+		const linked = new URLSearchParams(location.search).get("view");
+		if (VIEW_IDS.includes(linked)) homeView = linked;
 		this._onNotation = () => homeView !== FALL && ((homeView = notation()), this.showView());
 		document.addEventListener("notation:change", this._onNotation);
 		this.showView();
@@ -83,10 +97,8 @@ export default class NoteScratch extends HTMLElement {
 				const notes = rec.tracks[0].notes;
 				if (own) this.what(rec);
 				else this.$what.textContent = ui("scratch_waiting");
-				this.$fall.origin = rec.origin;
-				this.$fall.notes = notes;
+				this.showNotes(notes, { origin: rec.origin });
 				this.$edit.disabled = !own;
-				this.showNotes(notes, performance.now() - rec.origin);
 				if (notes.at(-1)?.off == null) this.$output.textContent = "";
 			}),
 		];
@@ -105,30 +117,22 @@ export default class NoteScratch extends HTMLElement {
 		this.$what.firstChild.textContent = recordingName(doc, true);
 		this.$what.lastChild.textContent = ` · ${ui(n === 1 ? "recording_note" : "recording_notes", { n })}`;
 	}
-	/* falling notes, or the last phrase written down the app's way */
+	/* falling notes (names or numbers over their keys), or the trail: the chord now, or a staff */
 	showView() {
-		const fall = homeView === FALL;
-		this.$fall.hidden = !fall;
-		this.$view.hidden = fall;
-		if (!fall) this.$view.setAttribute("view", homeView);
+		const trail = homeView === "chord" || homeView === "staff";
+		this.$fall.hidden = trail;
+		this.$trail.hidden = !trail;
+		if (trail) this.$trail.setAttribute("view", homeView);
+		LABELS[homeView] ? this.$fall.setAttribute("labels", LABELS[homeView]) : this.$fall.removeAttribute("labels");
 		this.$pick.setAttribute("value", homeView);
-		this.showNotes(this._notes || [], this._now || 0);
 	}
-	showNotes(notes, now) {
-		this._notes = notes;
-		this._now = now;
-		if (this.$view.hidden) return;
+	/* the notes both views draw, on one clock: live (origin) or a replay's playhead (time) */
+	showNotes(notes, { origin, time } = {}) {
+		this.$fall.notes = notes;
 		// the notation views write your own notes; the app's sounds show in the falling view
-		const last = phraseOf(notes.filter(isOwn), now);
-		if (!last.length) return void this.$view.setAttribute("notes", "");
-		const t0 = last[0].on;
-		const { bpm, beats } = tempoAt(this._doc || current(), t0, transport);
-		const steps = beats * 4;
-		const grid = quantise(last.map((n) => ({ ...n, on: n.on - t0, off: n.off - t0 })), { bpm, steps, beats });
-		// its last bar
-		const from = Math.floor(Math.max(...grid.map((n) => n.step)) / steps) * steps;
-		const bar = grid.filter((n) => n.step >= from).map((n) => ({ midi: n.midi, step: n.step - from, len: Math.min(n.len, steps - (n.step - from)) }));
-		this.$view.setAttribute("notes", JSON.stringify(bar));
+		this.$trail.notes = notes.filter(isOwn);
+		if (origin != null) this.$fall.origin = this.$trail.origin = origin;
+		if (time != null) this.$fall.time = this.$trail.time = time;
 	}
 	/* Edit in Sketchpad: the last phrase, at the recording's tempo, after what's in the sketch */
 	edit() {
@@ -173,15 +177,14 @@ export default class NoteScratch extends HTMLElement {
 		this.$edit.setAttribute("name", "play");
 		this.$edit.setAttribute("aria-pressed", "false");
 		this.$fall.removeAttribute("live");
+		this.$trail.removeAttribute("live");
 		const doc = await get(id);
 		if (!doc) return void (this.$what.textContent = ui("recording_gone"));
 		this._doc = doc;
 		const notes = doc.tracks.flatMap((t) => t.notes).map((n) => ({ ...n, off: n.off ?? n.on + 200 })).sort((a, b) => a.on - b.on);
 		this.saved = { notes, end: Math.max(0, ...notes.map((x) => x.off)) };
-		this.$fall.notes = notes;
-		this.$fall.time = this.saved.end;
+		this.showNotes(notes, { time: this.saved.end });
 		this.what(doc);
-		this.showNotes(notes, this.saved.end);
 		this.$edit.disabled = !notes.length;
 		this.$edit.addEventListener("click", () => (this._raf ? this.stop() : this.play()));
 	}
@@ -199,7 +202,8 @@ export default class NoteScratch extends HTMLElement {
 				const x = notes[i++];
 				document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [x.midi], duration: Math.max(80, x.off - x.on), again: true } }));
 			}
-			this.$fall.time = at;
+			// every view follows the playhead, not only the falling notes
+			this.$fall.time = this.$trail.time = at;
 			if (at > end + 500) return this.stop();
 			this._raf = requestAnimationFrame(frame);
 		};
@@ -210,7 +214,7 @@ export default class NoteScratch extends HTMLElement {
 		cancelAnimationFrame(this._raf);
 		this._raf = 0;
 		setTimeout(() => pause(false), 2000); // its last notes still sounding
-		this.$fall.time = this.saved.end;
+		this.$fall.time = this.$trail.time = this.saved.end;
 		this.face("play", "play");
 		this.$edit.setAttribute("aria-pressed", "false");
 	}

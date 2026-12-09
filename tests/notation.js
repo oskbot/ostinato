@@ -78,3 +78,14 @@ test("timed notes read from HTML without braces, and back", (t) => {
 	t.deepEqual(parseTimed("C E G"), [60, 64, 67].map((midi) => ({ step: 0, len: 16, midi })));
 	t.deepEqual(parseTimed(JSON.stringify(walk)), walk);
 });
+
+test("sounding moments follow the playhead: held notes join, later notes aren't there yet", async (t) => {
+	const { soundingMoments } = await import("../src/lib/music/notation.js");
+	const notes = [{ on: 0, off: 2000, midi: 60 }, { on: 300, off: 2000, midi: 64 }, { on: 600, off: 2000, midi: 67 }, { on: 2500, off: 2900, midi: 62 }, { on: 2510, off: 2900, midi: 65 }];
+	t.deepEqual(soundingMoments(notes, 700).map((m) => m.midi), [[60], [60, 64], [60, 64, 67]]);
+	// further on, the next moment arrives: the view follows, not only the first
+	t.deepEqual(soundingMoments(notes, 3000).at(-1).midi, [62, 65]);
+	t.is(soundingMoments(notes, -1).length, 0);
+	// still held (no off) at now
+	t.deepEqual(soundingMoments([{ on: 0, midi: 48 }, { on: 100, midi: 52 }], 200).at(-1).midi, [48, 52]);
+});
