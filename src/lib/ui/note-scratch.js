@@ -25,6 +25,9 @@ import "./note-view.js";
   starts it, never per note.
 */
 const FALL = "fall";
+/* each view's face on its 44px button: a picture of what it shows; its name is the button's label */
+const STAFF = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="10" cy="16" rx="3" ry="2.2" fill="currentColor" transform="rotate(-20 10 16)"/><path d="M12.7 15.2V4" stroke-width="1.8"/></svg>`;
+const FACE = { names: "C E", chord: "C7", midi: "60" };
 let homeView = FALL; // this tab's choice; a notation choice is the app's
 
 export default class NoteScratch extends HTMLElement {
@@ -35,13 +38,17 @@ export default class NoteScratch extends HTMLElement {
 		this.innerHTML = `
 			<div name="line" lang="${lang}" data-ui>
 				<span name="what">${ui("scratch_waiting")}</span>
-				<a name="all" href="${resolve("/recordings")}">${ui("scratch_all")} ›</a>
+				<a name="all" href="${resolve("/recordings")}" aria-label="${ui("scratch_all")}"><span name="long">${ui("scratch_all")}</span><span name="short">${ui("scratch_all_short")}</span>&nbsp;›</a>
 			</div>
 			<div name="tools" lang="${lang}" data-ui>
 				<span role="group" name="views" aria-label="${ui("notes_show_as")}">${views
-					.map((v) => `<button type="button" name="view" value="${v.id}" ${v.id === FALL ? `aria-label="${ui("sketch_view_fall")}" title="${ui("sketch_view_fall")}">${icon("fall")}` : `>${ui("view_" + v.id)}`}</button>`)
+					.map((v) => {
+						const name = ui(v.id === FALL ? "sketch_view_fall" : "view_" + v.id);
+						const face = v.id === FALL ? icon("fall") : v.id === "staff" ? STAFF : `<span aria-hidden="true" translate="no">${FACE[v.id]}</span>`;
+						return `<button type="button" name="view" value="${v.id}" aria-label="${name}" title="${name}">${face}</button>`;
+					})
 					.join("")}</span>
-				<button type="button" name="edit" disabled>${ui("scratch_edit")}</button>
+				<button type="button" name="edit" disabled title="${ui("scratch_edit")}">${icon("edit")}<span>${ui("scratch_edit")}</span></button>
 			</div>
 			<output aria-live="polite" lang="${lang}"></output>
 			<p name="said" role="status" lang="${lang}"></p>
@@ -154,9 +161,14 @@ export default class NoteScratch extends HTMLElement {
 		goto(resolve("/tools/sketchpad"));
 	}
 
+	/* the row's last button: its icon, and its words where there's room */
+	face(name, key) {
+		this.$edit.innerHTML = `${icon(name)}<span>${ui(key)}</span>`;
+		this.$edit.title = ui(key);
+	}
 	/* ?r=<id>: a saved recording, still, with Play */
 	async openSaved(id) {
-		this.$edit.textContent = ui("play");
+		this.face("play", "play");
 		this.$edit.setAttribute("name", "play");
 		this.$edit.setAttribute("aria-pressed", "false");
 		this.$fall.removeAttribute("live");
@@ -176,7 +188,7 @@ export default class NoteScratch extends HTMLElement {
 		const { notes, end } = this.saved;
 		const t0 = performance.now() - (notes[0]?.on ?? 0) + 300;
 		let i = 0;
-		this.$edit.textContent = ui("sketch_stop");
+		this.face("stop", "sketch_stop");
 		this.$edit.setAttribute("aria-pressed", "true");
 		const frame = () => {
 			const at = performance.now() - t0;
@@ -195,7 +207,7 @@ export default class NoteScratch extends HTMLElement {
 		cancelAnimationFrame(this._raf);
 		this._raf = 0;
 		this.$fall.time = this.saved.end;
-		this.$edit.textContent = ui("play");
+		this.face("play", "play");
 		this.$edit.setAttribute("aria-pressed", "false");
 	}
 }

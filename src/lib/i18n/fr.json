@@ -359,6 +359,7 @@
 	"scale_up_down": "Monter et descendre",
 	"scales_intro": "Une gamme, ce sont les notes où vit un morceau. Ici elles commencent toutes sur do pour les comparer ; ouvres-en une pour l'écouter et la déplacer sur n'importe quelle touche.",
 	"scratch_all": "Tous les brouillons",
+	"scratch_all_short": "Tous",
 	"scratch_edit": "Modifier dans le Sketchpad",
 	"scratch_kept": "{n} notes dans ton esquisse.",
 	"scratch_name": "Brouillon, {date}",

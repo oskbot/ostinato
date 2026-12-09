@@ -359,6 +359,7 @@
 	"scale_up_down": "Up and down",
 	"scales_intro": "The notes a piece of music lives in.",
 	"scratch_all": "All scratches",
+	"scratch_all_short": "All",
 	"scratch_edit": "Edit in Sketchpad",
 	"scratch_kept": "{n} notes in your sketch.",
 	"scratch_name": "Scratch, {date}",
