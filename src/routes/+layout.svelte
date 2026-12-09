@@ -104,7 +104,8 @@
 		// home is played before anything is asked: its keys are open from the first frame
 		const always = !!content?.querySelector('[data-plays="always"]');
 		const plays = always || ((chosen || asking) && !!content?.querySelector(PLAYS));
-		app.toggleAttribute("folded", folded ?? !plays);
+		// an open device row (⚙ unfolds the keys for it) keeps them open: a quest ticking is no reason to fold them under it
+		app.toggleAttribute("folded", !app.hasAttribute("settings") && (folded ?? !plays));
 	}
 	onMount(() => {
 		const app = document.querySelector("piano-app");

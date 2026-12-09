@@ -364,6 +364,18 @@ piano-app form[name="settings"] piano-audio,
 piano-app form[name="settings"] piano-midi {
 	padding: 0.35rem 0;
 }
+/* the sound picker is a 44px tap like every control in the row; the room comes from the card's own padding and gaps, so the row stays as tall as it was */
+piano-app form[name="settings"] > section > piano-audio {
+	padding: 0;
+	gap: 0;
+}
+piano-app form[name="settings"] piano-audio select {
+	min-height: 2.75rem;
+	max-width: 100%;
+}
+piano-app form[name="settings"] fieldset[name="quiet"] {
+	padding: 0;
+}
 piano-app form[name="settings"] piano-audio::before,
 piano-app form[name="settings"] piano-midi[mode="in"]::before {
 	min-width: 7.5rem;

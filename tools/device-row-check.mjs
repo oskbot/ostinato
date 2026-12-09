@@ -2,11 +2,11 @@
 // middle (its neighbours peek in where the row scrolls), the same the second time, folded or not;
 // the transposed badge opens it on the Note effect. The page never scrolls sideways.
 // Prints PASS/FAIL lines, exits 1 on any FAIL.
-// Usage: node tools/device-row-check.mjs <base-url> [pages, default ",ex/practice/001-triad-c-major"] [sizes, default 320x568,390x844,1280x800]
+// Usage: node tools/device-row-check.mjs <base-url> [pages, default ",ex/practice/001-triad-c-major,ex/intro/003-the-white-keys"] [sizes, default 320x568,390x844,1280x800]
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const [given, pagesArg = ",ex/practice/001-triad-c-major", sizesArg = "320x568,390x844,1280x800"] = process.argv.slice(2);
+const [given, pagesArg = ",ex/practice/001-triad-c-major,ex/intro/003-the-white-keys", sizesArg = "320x568,390x844,1280x800"] = process.argv.slice(2);
 if (!given) (console.error("usage: node tools/device-row-check.mjs <base-url> [pages] [sizes]"), process.exit(2));
 const base = given.replace(/\/$/, "");
 const check = fileURLToPath(new URL("./check.mjs", import.meta.url));
@@ -24,6 +24,7 @@ const page = () => ({ docW: document.documentElement.scrollWidth, vw: innerWidth
 const out = {};
 gear.click(); await sleep(500);
 out.first = at("instrument");
+out.rowH = Math.round(a.querySelector('section[name="devices"]').getBoundingClientRect().height); // as it opens, before a transposed note effect makes it taller
 gear.click(); await sleep(150);
 f.scrollLeft = 0;
 a.removeAttribute("folded"); await sleep(300);
@@ -34,6 +35,18 @@ a.setAttribute("transpose", "2"); await sleep(150);
 a.querySelector('menu [name="key"]').click(); await sleep(500);
 out.badge = at("note-fx");
 out.page = page();
+// every control in the open row is a 44px tap (a checkbox counts by its label), and the row has an accessible name each
+const row = a.querySelector('section[name="devices"]');
+out.small = [...row.querySelectorAll("button, select, input, a")].filter((e) => e.getBoundingClientRect().width).map((e) => {
+	const r = (e.closest("label") || e).getBoundingClientRect();
+	const name = e.getAttribute("aria-label") || e.labels?.[0]?.textContent.trim() || e.textContent.trim() || e.title;
+	return r.width < 43.5 || r.height < 43.5 || !name ? e.localName + "[" + (e.name || "") + "] " + Math.round(r.width) + "x" + Math.round(r.height) + (name ? "" : " no name") : "";
+}).filter(Boolean);
+// the page changing under the open row (a quest ticking) must leave the keys open and visible
+a.querySelector('menu [name="key"]').click(); await sleep(100);
+document.getElementById("content").append(document.createElement("i")); await sleep(600);
+const k = a.querySelector("piano-keys").getBoundingClientRect();
+out.keys = { folded: a.hasAttribute("folded"), h: Math.round(k.height), bottom: Math.round(k.bottom), vh: innerHeight };
 return out;
 `;
 
@@ -49,6 +62,9 @@ for (const page of pagesArg.split(",")) {
 		say(good(r.first), `${where}: ⚙ opens on the Instrument (${JSON.stringify(r.first)})`);
 		say(good(r.again) && r.again.off === r.first.off, `${where}: and the same the second time (${JSON.stringify(r.again)})`);
 		say(good(r.badge), `${where}: the transposed badge opens on the Note effect (${JSON.stringify(r.badge)})`);
+		say(!r.small.length, `${where}: every control in the row is a 44px tap with a name (${r.small.join("; ") || "ok"})`);
+		say(r.rowH <= 182, `${where}: the row is ${r.rowH}px, no taller than 182`);
+		say(!r.keys.folded && r.keys.h > 0 && r.keys.bottom <= r.keys.vh, `${where}: the keys stay open and visible when the page changes under the open row (${JSON.stringify(r.keys)})`);
 		say(r.page.docW === r.page.vw && r.page.body === 0, `${where}: the page doesn't scroll sideways (${JSON.stringify(r.page)})`);
 	}
 }
