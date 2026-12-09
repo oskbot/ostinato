@@ -10,10 +10,11 @@ Never edit the main checkout (`/home/osk/piano/sctlib-piano`, branch `jamal-chor
 
 ## Checking your work
 
-- `npx ava` and `npx vite build` must pass.
+- Before you report: `node /home/osk/piano/sctlib-piano/tools/done.mjs <topic>`, one block, about 15 s: ava, build, and the pages you changed at 320/390 (overflow, taps, header-to-content px, layout shift, a 390 shot each in shots/<topic>/); it walks your changed lessons too when you touched lessons, the keys, dock, quests, bands or playing (about a minute more). After landing, `done.mjs <topic> live` puts the live numbers beside the preview's. Paste its block in your report.
+- The full sweep and full walk run nightly on jamal-chords (`tools/nightly.mjs`); run them yourself only when something breaks or the change is big.
 - `node /home/osk/piano/sctlib-piano/tools/preview.mjs` serves the `build/` of the checkout you're in, fresh from disk, on your branch's own port, and prints its `127.0.0.1` URL; add `stop` when you're done. It works from any branch (on an older one `npm run preview` is still a stale `vite preview`). Never write your own restart.
 - `node tools/check.mjs <url> "<js body>" [shot.png]` (or a `.js` file as the body): run JS in headless Chrome, screenshot. Size, mobile, taps and real key presses are in the file's header.
-- `node tools/sweep.mjs <url> changed 320,390` while working: sideways scroll, overflow, small taps on the pages you touched. `-` instead of `changed` sweeps every page (about a minute); do that once before you report.
+- `node tools/sweep.mjs <url> changed 320,390` while working: sideways scroll, overflow, small taps on the pages you touched. `-` instead of `changed` sweeps every page (about a minute).
 - `node tools/walk.mjs <your preview url> 320,390 changed [shots-dir]` walks the /ex stages your branch touched by touch alone (lit keys, sliders, bands, quizzes); a step name instead of `changed` walks the steps matching it, `""` every step (about 2 minutes on a preview). Run it after touching lessons, the dock, quests or bands.
 - Screenshots go in `/home/osk/piano/shots/<topic>/`.
 
