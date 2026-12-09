@@ -1,0 +1,3 @@
+import{H as e,W as t,Z as n,_t as r,w as i}from"./B7kVIEQk.js";import"./DoL8qiRb.js";var a={title:`Backbeat`,description:`The kick on 1 and 3, your snare on 2 and 4.`},o=t(`<beat-tap></beat-tap> <p>The kick plays on <strong>1</strong> and <strong>3</strong>. You play the snare in between, on <strong>2</strong> and <strong>4</strong>: tap the pad, or any key.</p> <p>Kick, snare, kick, snare. That&#39;s the <strong>backbeat</strong>, under almost every
+pop and rock song. The marked boxes are yours; your hits show where they
+fell.</p>`,1);function s(t){var a=o(),s=n(a);i(s,`bpm`,`80`),i(s,`bars`,`4`),i(s,`on`,`2 4`),i(s,`rows`,`36:X.......X.......`),i(s,`you`,`38`),r(4),e(t,a)}export{s as default,a as metadata};

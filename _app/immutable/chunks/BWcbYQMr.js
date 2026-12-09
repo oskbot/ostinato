@@ -1,0 +1,3 @@
+import{H as e,W as t,Z as n,_t as r,w as i}from"./B7kVIEQk.js";import"./DoL8qiRb.js";var a={title:`Keep time with the band`,description:`A full drum groove, and you on every beat for four bars.`},o=t(`<beat-tap></beat-tap> <p>Now the whole kit: hats, kick and snare. Tap every beat, on any key.
+Find the snare on 2 and 4 and lean on it; the kick and hats will carry you.</p> <p>Next come chords, and the band will wait for nobody. This is the habit
+that keeps you with it.</p>`,1);function s(t){var a=o(),s=n(a);i(s,`bpm`,`80`),i(s,`bars`,`4`),i(s,`rows`,`rock`),r(4),e(t,a)}export{s as default,a as metadata};
