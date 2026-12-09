@@ -209,8 +209,9 @@
 		});
 		return tool ? [...trail, { label: tidyTitle(tool), en: lang !== "en" ? "en" : undefined, href: null }] : trail;
 	});
-	const openMenu = () => document.getElementById("site-menu").showModal();
 	const closeMenu = () => document.getElementById("site-menu").close();
+	// the one way into the menu now: it opens with the search field ready, since that's
+	// the thing most worth a tap, and the nav below it is still right there to click
 	const openSearch = () => {
 		const menu = document.getElementById("site-menu");
 		if (!menu.open) menu.showModal();
@@ -244,8 +245,7 @@
 			</ol>
 		</nav>
 	{/if}
-	<button name="search" type="button" onclick={openSearch} aria-haspopup="dialog" aria-label={t(lang, "search")} title={t(lang, "search")} shortcut="search">{@html icon("search")}</button>
-	<button name="menu" type="button" onclick={openMenu} aria-haspopup="dialog" aria-label={t(lang, "menu")} title={t(lang, "menu")} shortcut="menu">{@html icon("menu")}</button>
+	<button name="menu" type="button" onclick={openSearch} aria-haspopup="dialog" aria-label={t(lang, "menu")} title={t(lang, "menu")} shortcut="search">{@html icon("menu")}</button>
 </header>
 
 <main id="content" class="content">
