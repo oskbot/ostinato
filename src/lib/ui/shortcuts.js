@@ -19,7 +19,6 @@ export const SHORTCUTS = {
 	play: ["p"],
 	"lesson-next": ["n"],
 	search: ["k", "Control+K", "Meta+K"],
-	menu: ["m"],
 	"octave-down": [",", "ArrowLeft"],
 	"octave-up": [".", "ArrowRight"],
 	"transpose-up": ["Shift+ArrowUp"],

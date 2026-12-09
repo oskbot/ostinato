@@ -3,7 +3,7 @@ title: "Page shells"
 description: "The frame every page shares, and the four layouts a page can be: entry, index, prose, workspace."
 ---
 
-Every page sits in one frame: the bar at the top (where you are, search, menu), the content band, and the dock with the keys. The content band fills everything between the bar and the dock, at every size. It is a size container named `band`, so a page can ask how much room it has with the keys open or folded (`@container band (…)`).
+Every page sits in one frame: the bar at the top (where you are, the menu with search in it), the content band, and the dock with the keys. The content band fills everything between the bar and the dock, at every size. It is a size container named `band`, so a page can ask how much room it has with the keys open or folded (`@container band (…)`).
 
 Every page is one of four shells, from `src/lib/Shell.svelte`, laid out in `src/lib/css/shells.css`. Places are attributes: `data-shell` on the page's `<article>`, `data-slot` on its parts. Pages of one shell put each slot at the same place, so moving between them moves only what's in the slots.
 
