@@ -45,7 +45,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 - `quests:complete` bubbles: from `ui/quest-list`; to `ui/quest-list`, `ui/quest-practice`, `routes/[...path]/+page`.
 - `jam:end` `{ bars, full, passed }` bubbles: from `ui/jam-band-play`; to `routes/[...path]/+page`.
 - `quiz:end` `{ right, total, passed }` bubbles: from `ui/ear-quiz`; to `routes/[...path]/+page`.
-- `root:change` `{ root }` on document, the one root control: from `ChordKind`, `ui/quest-practice`, `routes/library/intervals/[slug]/+page`; to `ChordKind`, `ui/quest-practice`, `ui/tone-shift`, `routes/library/intervals/[slug]/+page`.
+- `root:change` `{ root }` on document, the one root control: from `KeyPicker`, `ui/quest-practice`; to `KeyPicker`, `ui/quest-practice`, `ui/tone-shift`.
 - `scale:root` `{ root }` on document or bubbling: from `ui/quest-practice`, `ui/scale-view`; to `ui/quest-practice`, `ui/scale-chords`, `routes/library/scales/[slug]/+page`.
 - `site:open` `{ path }` on document, the AI moving you: from `ai/tools`; to `routes/+layout`.
 
