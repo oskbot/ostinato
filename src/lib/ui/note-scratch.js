@@ -6,7 +6,7 @@ import { quantise, encode, tidy, MAX_BARS } from "../music/clip.js";
 import { appendToSketch } from "../favourite.js";
 import { icon } from "./icons.js";
 import { ui, pageLang } from "../i18n/index.js";
-import { recordingName, duration } from "./recording-list.js";
+import { recordingName } from "./recording-list.js";
 import "./note-view.js";
 
 /*
@@ -95,13 +95,13 @@ export default class NoteScratch extends HTMLElement {
 		document.removeEventListener("notation:change", this._onNotation);
 		this.stop();
 	}
-	/* "Scratch, 07:35 · 23 notes · 0:42" */
+	/* "Scratch, 07:35 · 23 notes" */
 	what(doc) {
-		const { ms, n } = summary(doc);
+		const { n } = summary(doc);
 		// on a phone the name gives way; how much stays
 		this.$what.innerHTML = `<span></span><span></span>`;
 		this.$what.firstChild.textContent = recordingName(doc, true);
-		this.$what.lastChild.textContent = ` · ${ui("recording_notes", { n })} · ${duration(ms)}`;
+		this.$what.lastChild.textContent = ` · ${ui("recording_notes", { n })}`;
 	}
 	/* falling notes, or the last phrase written down the app's way */
 	showView() {
