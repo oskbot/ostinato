@@ -79,7 +79,8 @@ One instrument for the whole site, mounted once in the layout. Keys about 48px w
 - Events: `noteon` / `noteoff` bubble up from the keys, MIDI keyboards and computer keys alike.
 - Listens on document: `notes:play` `{ midi, gap, duration, hidden }`, `notes:show` `{ midi }`, and computer keys unless you're typing.
 - Sound goes through `piano-audio`'s `midiMessage(bytes)` (16 channels, velocity, sustain, bend). Web MIDI works on Android and desktop; on iPhone and iPad the settings say it isn't there.
-- The layout opens it on pages that play and folds it on pages you read; folding it yourself sticks until you change page.
+- The layout opens it on pages that play (the first lesson too, while it asks what you play on) and folds it on pages you read; folding it yourself sticks until you change page.
+- It frames what to play now: a quest's lit keys (one key near middle C for a name; for a sequence only what's left), or the band's chord, with the bass when both fit. ‹ › move away from them until something new lights. `tests/fit.js` checks every lesson quest's next key fits 7 white keys (a phone at 320px).
 
 ## Sources
 

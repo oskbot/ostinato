@@ -76,14 +76,15 @@
 	function dock() {
 		const app = document.querySelector("piano-app");
 		if (!app) return;
-		// closed until you've said what you play on (the first lesson asks, gently)
+		// closed until you've said what you play on; the first lesson, which asks, has them open:
+		// its first step is a key, and a touch on one is an answer too (the screen)
 		const chosen = !!input();
 		const asking = !!document.querySelector("#content input-pick:not([picked])");
 		const content = document.getElementById("content");
 		// home is played before anything is asked: its keys are open from the first frame
 		const always = !!content?.querySelector('[data-plays="always"]');
-		const plays = always || (chosen && !!content?.querySelector(PLAYS));
-		app.toggleAttribute("folded", folded ?? ((asking && !always) || !plays));
+		const plays = always || ((chosen || asking) && !!content?.querySelector(PLAYS));
+		app.toggleAttribute("folded", folded ?? !plays);
 	}
 	onMount(() => {
 		const app = document.querySelector("piano-app");
@@ -103,7 +104,7 @@
 		// a touch on a key on home is an answer too: the screen
 		const onTouch = (e) => {
 			const d = e.detail;
-			if (!d || d.demo || !document.querySelector('#content [data-plays="always"]')) return;
+			if (!d || d.demo || !document.querySelector('#content [data-plays="always"], #content input-pick:not([picked])')) return;
 			if (d.source === "pointer" && !input()) setInput("screen");
 			// MIDI and computer keys may start outside a phone's visible octave.
 			if (["midi", "keyboard"].includes(d.source) && !app.hasAttribute("folded") && !app.querySelector("piano-layout")?._pointers?.size)

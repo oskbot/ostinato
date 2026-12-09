@@ -698,10 +698,16 @@ export default class PianoApp extends HTMLElement {
 			if (this.$layout?._pointers?.size) return void (this._followPending = true);
 			this._followPending = false;
 			const lit = (sel) => [...this.$layout.querySelectorAll(sel)].map((n) => Number(n.getAttribute("midi")));
-			// a band playing leads: its keys come round again and again, a quest's wait
-			const jam = lit("piano-note[jam-hint]");
+			// what to play now leads (a quest's keys, the band's chord); the bass joins when it fits too
 			const now = lit('piano-note[quest-hint], piano-note[jam-hint="now"]');
-			const midi = jam.length ? jam : now;
+			const bass = lit('piano-note[jam-hint="bass"]');
+			const all = lit("piano-note[quest-hint], piano-note[jam-hint]");
+			// ‹ › moved the keys away from these: leave them there until something new lights
+			const seen = all.sort((a, b) => a - b).join(" ");
+			if (this._moved != null && this._moved === seen) return;
+			this._moved = null;
+			const both = [...now, ...bass];
+			const midi = !now.length ? all : bass.length && whiteIndex(Math.max(...both)) - whiteIndex(Math.min(...both)) < this.keys ? both : now;
 			if (midi.length) this.view(midi, true);
 		});
 	}
@@ -726,6 +732,10 @@ export default class PianoApp extends HTMLElement {
 	/* ‹ ›: an octave down or up, for the view and the computer keys */
 	shift(by) {
 		const root = Math.max(MIN_OCTAVE, Math.min(MAX_OCTAVE, this.rootOctave + by));
+		this._moved = [...(this.$layout?.querySelectorAll("piano-note[quest-hint], piano-note[jam-hint]") || [])]
+			.map((n) => Number(n.getAttribute("midi")))
+			.sort((a, b) => a - b)
+			.join(" ");
 		this.setAttribute("root-octave", root);
 	}
 	get fromIndex() {

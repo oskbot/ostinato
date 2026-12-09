@@ -42,6 +42,7 @@
 	"band_play": "▶ Mit der Band spielen",
 	"band_rushing": "Du bist ein bisschen zu schnell. Lass die Band zuerst landen.",
 	"band_slipping": "Die meisten Akkorde saßen; {chord} ist dir immer wieder entwischt. Übe ihn ein paar Mal allein, langsam.",
+	"band_some": "{full} von {bars} Takten hatten den ganzen Akkord; {chord} ist dir am öftesten entwischt. Übe ihn ein paar Mal allein, langsam.",
 	"band_sound_on": "Ton an",
 	"band_steady": "Genau auf dem Schlag. Schön ruhig. Probier es ohne leuchtende Tasten.",
 	"band_stop": "■ Stopp",
