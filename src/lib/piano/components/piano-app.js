@@ -233,7 +233,7 @@ export default class PianoApp extends HTMLElement {
 				</section>
 				<section name="instrument" role="group" aria-labelledby="piano-device-instrument">
 					<h3 id="piano-device-instrument">${ui("chain_instrument")}</h3>
-					<fieldset name="quiet"><label><input type="checkbox" name="quiet" /> <span>${ui("silent_keys")}</span></label><small>${ui("silent_keys_about")}</small></fieldset>
+					<fieldset name="quiet"><label><input type="checkbox" name="quiet" aria-describedby="piano-quiet-about" /> <span>${ui("silent_keys")}</span></label><small id="piano-quiet-about">${ui("silent_keys_about")}</small></fieldset>
 					<piano-midi mode="out"></piano-midi>
 				</section>
 				${listDevices("audio-fx").length ? `<section name="audio-fx" role="group" aria-labelledby="piano-device-audio-fx"><h3 id="piano-device-audio-fx">${ui("chain_audio_fx")}</h3>${listDevices("audio-fx").map((d) => `<device-panel device="${d.id}"></device-panel>`).join("")}</section>` : ""}
@@ -257,7 +257,11 @@ export default class PianoApp extends HTMLElement {
 		this.$key.addEventListener("click", () => {
 			this.setAttribute("settings", "");
 			this.removeAttribute("folded");
-			requestAnimationFrame(() => this.$row.querySelector('section[name="note-fx"]')?.scrollIntoView({ block: "nearest", inline: "nearest" }));
+			// scroll the row only: scrollIntoView would nudge the page's clipped body sideways too
+			requestAnimationFrame(() => {
+				const $fx = this.$row.querySelector('section[name="note-fx"]');
+				if ($fx) this.$settings.scrollTo({ left: $fx.offsetLeft - this.$settings.offsetLeft - parseFloat(getComputedStyle(this.$settings).paddingLeft) });
+			});
 		});
 		this.querySelector('[name="lower"]').addEventListener("click", () => this.transposeBy(-1));
 		this.querySelector('[name="raise"]').addEventListener("click", () => this.transposeBy(1));
