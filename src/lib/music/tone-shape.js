@@ -3,7 +3,7 @@ import { NAMES } from './chords.js';
 import { chordBySlug } from './library.js';
 import { detectChord, spell, toMidi } from './notation.js';
 import { intervalBySemis } from './intervals.js';
-import { ROOTS } from './scales.js';
+import { ROOTS, pcOf } from './scales.js';
 
 export const tonesOf = text => [...new Set(toMidi(text).filter(m => m >= 0 && m <= 127))].sort((a,b) => a-b);
 export const bounds = (midi, i) => [(midi[i-1] ?? -1) + 1, (midi[i+1] ?? 128) - 1];
@@ -27,6 +27,23 @@ export function identify(midi) {
 	}
 	const sym = detectChord(midi), chord = sym && chordBySlug(sym);
 	return { symbol: chord?.symbol, path: chord && `library/chords/${chord.slug}`, names: midi.map(m => spell(m, chord)) };
+}
+
+// The same shape on another root: the nearest move that puts the lowest tone on it.
+export function transpose(midi, root) {
+	const pc = pcOf(root);
+	if (!midi.length || pc < 0) return [...midi];
+	let by = (pc - midi[0] % 12 + 12) % 12;
+	if (by > 6) by -= 12;
+	const next = midi.map(m => m + by);
+	return next.every(m => m >= 0 && m <= 127) ? next : [...midi];
+}
+
+// In a chord, the interval a tone makes with the lowest one: the moved third, linked.
+export function toneInterval(midi, i) {
+	if (midi.length < 3 || i < 1) return null;
+	const shape = identify([midi[0], midi[i]]);
+	return shape.interval ? shape : null;
 }
 
 // Key centres in white-key widths, with black keys on the boundary. A narrow
