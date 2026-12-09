@@ -58,6 +58,7 @@ import { ui, named } from "../../i18n/index.js";
 import { settings, setSettings } from "../../store/settings.js";
 import { device, setDevice } from "../../store/device.js";
 import { transport } from "../../audio/transport.js";
+import { listDevices } from "../../audio/devices.js";
 import { createPhrasePlayer } from "../../audio/phrase-player.js";
 const LINGER = 3000; // ms what you let go of stays in the bar
 const MIN_OCTAVE = 1;
@@ -115,6 +116,7 @@ const WORDS = [
 	['section[name="input"] > h3', "chain_input", true, ""],
 	['section[name="note-fx"] > h3', "chain_note_fx", true, ""],
 	['section[name="instrument"] > h3', "chain_instrument", true, ""],
+	['section[name="audio-fx"] > h3', "chain_audio_fx", true, ""],
 	['piano-keys [name="down"]', "octave_down"],
 	['piano-keys [name="up"]', "octave_up"],
 	['fieldset[name="quiet"] span', "silent_keys", true, ""],
@@ -234,6 +236,7 @@ export default class PianoApp extends HTMLElement {
 					<fieldset name="quiet"><label><input type="checkbox" name="quiet" /> <span>${ui("silent_keys")}</span></label><small>${ui("silent_keys_about")}</small></fieldset>
 					<piano-midi mode="out"></piano-midi>
 				</section>
+				${listDevices("audio-fx").length ? `<section name="audio-fx"><h3>${ui("chain_audio_fx")}</h3>${listDevices("audio-fx").map((d) => `<device-panel device="${d.id}"></device-panel>`).join("")}</section>` : ""}
 			</form>
 			</dialog>
 			<piano-keys>

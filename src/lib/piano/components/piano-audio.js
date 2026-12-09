@@ -38,6 +38,8 @@ import { registerGeneralMidi, gmSoundId, DRUMS_ID } from "../synths/gm.js";
 import { GM_FAMILIES, DRUM_CHOKE, DRUM_CHANNEL } from "../synths/gm-names.js";
 import { mtof } from "../synths/gm-voice.js";
 import { Synth } from "../../libs/audiosynth.js";
+import { REVERB, valueFromMidi, midiFromValue } from "../../audio/devices.js";
+import { deviceParam, setDeviceParam } from "../../store/devices.js";
 import { ui } from "../../i18n/index.js";
 import { settings, setSettings } from "../../store/settings.js";
 
@@ -103,6 +105,13 @@ export default class PianoAudio extends HTMLElement {
 			if (id) this.setSound(id, { save: true });
 		};
 		document.addEventListener("sound:select", this._onSelect);
+		this._onDeviceParam = (e) => {
+			const d = e.detail || {};
+			if (d.device !== "reverb" || d.param !== "amount" || d.source === "midi") return;
+			const cc = midiFromValue(REVERB.params[0], d.value);
+			for (const ch of this.channels) if (ch) this.setReverb(ch, cc);
+		};
+		document.addEventListener("device:param", this._onDeviceParam);
 		if (!this.querySelector("select")) this.render();
 		// the picker's own words follow the page's language (the sound names are names, and stay)
 		this._onLang ??= () => {
@@ -115,6 +124,7 @@ export default class PianoAudio extends HTMLElement {
 	}
 	disconnectedCallback() {
 		document.removeEventListener("sound:select", this._onSelect);
+		document.removeEventListener("device:param", this._onDeviceParam);
 		document.removeEventListener("lang:change", this._onLang);
 		this.allNotesOff();
 	}
@@ -189,7 +199,7 @@ export default class PianoAudio extends HTMLElement {
 		};
 		this.channels[n] = ch;
 		this.applyLevel(ch);
-		this.setReverb(ch, 40);
+		this.setReverb(ch, midiFromValue(REVERB.params[0], deviceParam("reverb", "amount")));
 		return ch;
 	}
 	applyLevel(ch) {
@@ -440,6 +450,7 @@ export default class PianoAudio extends HTMLElement {
 				break;
 			case 91:
 				this.setReverb(ch, value);
+				if (c === 0) setDeviceParam("reverb", "amount", valueFromMidi(REVERB.params[0], value), { source: "midi" });
 				break;
 			case 100:
 				ch.rpn[1] = value;
