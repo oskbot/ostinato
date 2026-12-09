@@ -211,11 +211,13 @@
 	});
 	const closeMenu = () => document.getElementById("site-menu").close();
 	// the one way into the menu now: it opens with the search field ready, since that's
-	// the thing most worth a tap, and the nav below it is still right there to click
-	const openSearch = () => {
+	// the thing most worth a tap, and the nav below it is still right there to click.
+	// A finger opens it without the field focused, so the phone's keyboard doesn't cover the menu;
+	// Ctrl+K, the accesskey and a mouse click (no pointerType "touch") get the field ready
+	const openSearch = (e) => {
 		const menu = document.getElementById("site-menu");
 		if (!menu.open) menu.showModal();
-		menu.querySelector("input").focus();
+		if (e?.pointerType !== "touch" && e?.pointerType !== "pen") menu.querySelector("input").focus();
 	};
 	// the menu's search: the first few results as you type, all of them on /search
 	let query = $state("");

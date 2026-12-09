@@ -178,6 +178,49 @@ body {
 body {
 	height: 100dvh;
 }
+/* an app, not a page: no pull-to-refresh or bounce, no double-tap zoom (pinch zoom stays);
+   a long press on what you play selects nothing and opens no menu */
+html,
+body {
+	overscroll-behavior: none;
+	touch-action: manipulation;
+}
+:is(button, piano-layout, key-map, step-grid, sketch-pad, tone-shift, piano-roll, jam-band menu, jam-band jam-chords) {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+/* the on-screen keyboard is up (static/pwa.js sets these): the shell and any dialog fit the
+   part you can see, the dock folds away, so the field you type in and its buttons stay above it */
+html[data-keyboard] body {
+	height: var(--vv-h, 100dvh);
+}
+html[data-keyboard] piano-app {
+	display: none;
+}
+html[data-keyboard] :is(form:focus-within, :focus) {
+	scroll-margin: 0.75rem;
+}
+html[data-keyboard] dialog:modal {
+	inset: 0 0 auto;
+	margin: 0.5rem auto !important;
+	max-height: calc(var(--vv-h, 100dvh) - 1rem) !important;
+}
+/* a dialog with little height (a keyboard up, a phone on its side) scrolls as one, its title
+   bar staying on top, rather than squeezing each part into a scroller of its own */
+@media (max-height: 560px) {
+	dialog:modal { overflow-y: auto !important; }
+}
+html[data-keyboard] dialog:modal { overflow-y: auto !important; }
+/* the AI's sheet hangs from the top: all of what shows, the dock being folded away */
+html[data-keyboard] #ai-sheet:popover-open { max-height: calc(var(--vv-h, 100dvh) - 0.5rem) !important; }
+@media (max-height: 560px) {
+	dialog:modal > * { flex: none !important; min-height: auto !important; overflow: visible !important; }
+	dialog:modal > header { position: sticky; top: 0; z-index: 1; background: inherit; }
+}
+html[data-keyboard] dialog:modal > * { flex: none !important; min-height: auto !important; overflow: visible !important; }
+html[data-keyboard] dialog:modal > header { position: sticky; top: 0; z-index: 1; background: inherit; }
 body > div {
 	display: flex !important;
 	flex-direction: column;
