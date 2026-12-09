@@ -87,7 +87,7 @@ One instrument for the whole site, mounted once in the layout. Keys about 48px w
 
 ## Licenses
 
-Code: GPLv3. Content: CC BY-NC-SA 4.0. `src/lib/libs/audiosynth*.js` is from [keithwhor/audiosynth](https://github.com/keithwhor/audiosynth).
+Code: GPLv3. Content: CC BY-NC-SA 4.0.
 
 ## FAQ
 

@@ -19,11 +19,19 @@ You can register new sounds so they appear in the piano sound selector and work 
 #+begin_src js
 import { soundRegistry } from "@sctlib/piano";
 
-// Register a new oscillator-based sound
-soundRegistry.register({ id: "custom-wave", label: "Custom Wave", kind: "oscillator" });
-
-// Register a new AudioSynth instrument (id must be supported by AudioSynth)
-soundRegistry.register({ id: "my-instrument", label: "My Instrument", kind: "audiosynth" });
+// A sound builds one note: createVoice returns { stop(atTime?) } (see synths/wave-sine.js)
+soundRegistry.register({
+  id: "custom-wave",
+  label: "Custom Wave",
+  kind: "synth",
+  createVoice({ ctx, mainGainNode, note }) {
+    const osc = ctx.createOscillator();
+    osc.frequency.value = 440 * 2 ** ((note.midi - 69) / 12);
+    osc.connect(mainGainNode);
+    osc.start();
+    return { stop: (t = ctx.currentTime) => osc.stop(t) };
+  },
+});
 #+end_src
 
 After registration, reload your page. The new entries appear in the sound dropdown of the piano UI.

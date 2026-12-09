@@ -3,7 +3,8 @@
 
   Attributes:
   - sound: the sound id for the keys (a GM program is "gm-0" … "gm-127",
-    "gm-drums" is the channel 10 kit; older ones: "piano", "fm-epiano", "pad", "bell"…)
+    "gm-drums" is the channel 10 kit; older ones: "piano-synth", "fm-epiano", "pad", "bell"…;
+    the retired audiosynth ids piano, organ, organ2, acoustic, edm play their nearest GM program)
   - program: 0..127, the same as sound="gm-<program>"
 
   Methods:
@@ -25,11 +26,6 @@ import { registerWaveSine } from "../synths/wave-sine.js";
 import { registerWaveSquare } from "../synths/wave-square.js";
 import { registerWaveTriangle } from "../synths/wave-triangle.js";
 import { registerWaveSawtooth } from "../synths/wave-sawtooth.js";
-import { registerAudioSynthPiano } from "../synths/as-piano.js";
-import { registerAudioSynthOrgan } from "../synths/as-organ.js";
-import { registerAudioSynthOrgan2 } from "../synths/as-organ2.js";
-import { registerAudioSynthAcoustic } from "../synths/as-acoustic.js";
-import { registerAudioSynthEdm } from "../synths/as-edm.js";
 import { registerFmEpiano } from "../synths/fm-epiano.js";
 import { registerPad } from "../synths/pad.js";
 import { registerBell } from "../synths/bell.js";
@@ -37,7 +33,6 @@ import { registerChipLead } from "../synths/chip-lead.js";
 import { registerGeneralMidi, gmSoundId, DRUMS_ID } from "../synths/gm.js";
 import { GM_FAMILIES, DRUM_CHOKE, DRUM_CHANNEL } from "../synths/gm-names.js";
 import { mtof } from "../synths/gm-voice.js";
-import { Synth } from "../../libs/audiosynth.js";
 import { listDevices, paramByCc, valueFromMidi } from "../../audio/devices.js";
 import { createFxBus } from "../../audio/fx-bus.js";
 import { deviceState, setDeviceParam } from "../../store/devices.js";
@@ -45,6 +40,8 @@ import { ui } from "../../i18n/index.js";
 import { settings, setSettings } from "../../store/settings.js";
 
 const DEFAULT_SOUND = "gm-0";
+// the audiosynth sounds, retired: a saved setting, a sound="…" or sound:select naming one plays its nearest GM program
+const RETIRED = { piano: "gm-0", organ: "gm-20", organ2: "gm-16", acoustic: "gm-24", edm: "gm-81" };
 const MAX_VOICES = 32; // sounding at once, releases included; the oldest go first
 const NOTE_OFF = 0x80, NOTE_ON = 0x90, CC = 0xb0, PROGRAM = 0xc0, BEND = 0xe0;
 
@@ -59,11 +56,6 @@ export function registerAllSounds() {
 	registerWaveSquare();
 	registerWaveTriangle();
 	registerWaveSawtooth();
-	registerAudioSynthPiano();
-	registerAudioSynthOrgan();
-	registerAudioSynthOrgan2();
-	registerAudioSynthAcoustic();
-	registerAudioSynthEdm();
 }
 
 export default class PianoAudio extends HTMLElement {
@@ -99,6 +91,7 @@ export default class PianoAudio extends HTMLElement {
 		if (!initial) {
 			initial = settings().sound;
 		}
+		initial = RETIRED[initial] || initial;
 		this.setSound(soundRegistry.has(initial) ? initial : DEFAULT_SOUND, { quiet: true });
 		this._onSelect = (e) => {
 			const d = e.detail || {};
@@ -149,7 +142,6 @@ export default class PianoAudio extends HTMLElement {
 		this.mainGainNode.gain.value = 0.3;
 		this.mainGainNode.connect(this.limiter);
 		this.fxBus = createFxBus(ctx, this.mainGainNode, listDevices("audio-fx"), deviceState);
-		Synth.setVolume(0.2);
 	}
 
 	/* ---- channels: volume, pan, bend and sustain live here ---- */
@@ -192,6 +184,7 @@ export default class PianoAudio extends HTMLElement {
 
 	/* ---- the sound the keys play ---- */
 	setSound(id, { quiet = false, save = false } = {}) {
+		id = RETIRED[id] || id;
 		if (!soundRegistry.has(id) || id === this._sound) return;
 		this._sound = id;
 		const p = soundRegistry.get(id);

@@ -7,12 +7,6 @@
 // - kind: "synth" (unified type for all sounds)
 // - The provider supplies `createVoice({ ctx, mainGainNode, note, adsr, utils })`
   //   which should return an object `{ stop(atTime?) }`.
-//
-// Notes:
-// - For kind "oscillator", `id` should match a valid OscillatorNode type
-//   (e.g., "sine", "square", "sawtooth", "triangle").
-// - For kind "audiosynth", `id` must match the instrument name accepted by
-//   AudioSynth (e.g., "piano", "organ").
 
 const createRegistry = () => {
   const providers = new Map();
