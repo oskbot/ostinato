@@ -59,6 +59,7 @@ note-fall note-bar[app][black] { border-color: var(--color-note-outline, #4a443b
 `;
 
 let styled = false;
+let reduced = null; // the reduced-motion query, asked once (it was asked every frame)
 export default class NoteFall extends HTMLElement {
 	static get observedAttributes() {
 		return ["direction", "seconds", "for", "live", "notes", "labels"];
@@ -91,7 +92,7 @@ export default class NoteFall extends HTMLElement {
 		return this.getAttribute("direction") !== "down";
 	}
 	get still() {
-		return matchMedia("(prefers-reduced-motion: reduce)").matches;
+		return (reduced ||= matchMedia("(prefers-reduced-motion: reduce)")).matches;
 	}
 	connectedCallback() {
 		if (!styled) {
@@ -199,7 +200,8 @@ export default class NoteFall extends HTMLElement {
 	}
 	/* draw on the next frame; keep drawing while something moves */
 	wake() {
-		if (!this.isConnected || this._raf) return;
+		// hidden (home's other view): no frames; showing it resizes it, and that wakes it
+		if (!this.isConnected || this._raf || this.hidden) return;
 		this._raf = requestAnimationFrame(() => {
 			this._raf = 0;
 			if (this.draw() && this.hasAttribute("live") && !this.still) this.wake();
@@ -249,15 +251,19 @@ export default class NoteFall extends HTMLElement {
 				this.bars.set(n, bar);
 			}
 			// in the track, time t sits at s·t·k: a bar spans its start to its end
-			const b = bar.style;
-			b.left = `${lane.x + 1}px`;
-			b.width = `${Math.max(2, lane.w - 2)}px`;
+			// only what changed: a finished bar stays put in the track, so most frames write nothing but the transform below
 			const height = Math.max(3, (off - n.on) * k);
-			b.top = `${up ? off * k - height : -off * k}px`;
-			b.height = `${height}px`;
-			bar.toggleAttribute("held", n.off == null);
+			const place = [lane.x + 1, Math.max(2, lane.w - 2), up ? off * k - height : -off * k, height].join();
+			if (bar._place !== place) {
+				bar._place = place;
+				const [left, width, top] = place.split(",");
+				Object.assign(bar.style, { left: `${left}px`, width: `${width}px`, top: `${top}px`, height: `${height}px` });
+			}
+			const held = n.off == null;
+			if (bar.hasAttribute("held") !== held) bar.toggleAttribute("held", held);
 			// its name, large while it's what you just played, then smaller as it drifts away
-			if (bar.firstChild) bar.toggleAttribute("now", n.off == null || now - n.on < 1200);
+			const big = !!bar.firstChild && (held || now - n.on < 1200);
+			if (bar.firstChild && bar.hasAttribute("now") !== big) bar.toggleAttribute("now", big);
 		}
 		for (const [n, bar] of this.bars) if (!seen.has(n)) (bar.remove(), this.bars.delete(n));
 		// one transform moves every bar: the track's time 'now' sits on our bottom edge

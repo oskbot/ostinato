@@ -115,6 +115,14 @@ export default class NoteScratch extends HTMLElement {
 	/* "Scratch, 07:35 · 23 notes" */
 	what(doc) {
 		const { n } = summary(doc);
+		// called on every note on and off: write the line only when it says something new
+		const count = ` · ${ui(n === 1 ? "recording_note" : "recording_notes", { n })}`;
+		const said = [doc.id, doc.title, pageLang()].join("|");
+		if (said === this._said && this.$what.childElementCount) {
+			if (this.$what.lastChild.textContent !== count) this.$what.lastChild.textContent = count;
+			return;
+		}
+		this._said = said;
 		// on a phone the name gives way; how much stays
 		this.$what.innerHTML = `<span></span><span></span>`;
 		const name = recordingName(doc, true);
@@ -125,7 +133,7 @@ export default class NoteScratch extends HTMLElement {
 			this.$what.firstChild.firstChild.textContent = name.slice(0, -date.length);
 			this.$what.firstChild.lastChild.textContent = date;
 		} else this.$what.firstChild.textContent = name;
-		this.$what.lastChild.textContent = ` · ${ui(n === 1 ? "recording_note" : "recording_notes", { n })}`;
+		this.$what.lastChild.textContent = count;
 	}
 	/* falling notes (names or numbers over their keys), or the trail: the chord now, or a staff */
 	showView() {

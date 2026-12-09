@@ -24,13 +24,20 @@ export const duration = (ms) => {
 	const hms = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60];
 	return (hms[0] ? `${hms[0]}:${String(hms[1]).padStart(2, "0")}` : `${hms[1]}`) + `:${String(hms[2]).padStart(2, "0")}`;
 };
+// one formatter per language and style: making one costs a few ms on a phone, and home names its scratch on every note
+const formats = new Map();
+const format = (opts) => {
+	const k = pageLang() + JSON.stringify(opts);
+	if (!formats.has(k)) formats.set(k, new Intl.DateTimeFormat(pageLang(), opts));
+	return formats.get(k);
+};
 export const when = (iso, short) => {
 	const d = new Date(iso);
 	const today = short && d.toDateString() === new Date().toDateString();
-	return new Intl.DateTimeFormat(pageLang(), today ? { timeStyle: "short" } : { dateStyle: "medium", timeStyle: "short" }).format(d);
+	return format(today ? { timeStyle: "short" } : { dateStyle: "medium", timeStyle: "short" }).format(d);
 };
 /** the day, only when it isn't today ("Dec 8, 2026"), else nothing */
-const notToday = (iso) => (new Date(iso).toDateString() === new Date().toDateString() ? "" : new Intl.DateTimeFormat(pageLang(), { dateStyle: "medium" }).format(new Date(iso)));
+const notToday = (iso) => (new Date(iso).toDateString() === new Date().toDateString() ? "" : format({ dateStyle: "medium" }).format(new Date(iso)));
 /** its name, or for a scratch "Scratch, 9 Dec 2026, 18:04" (short: today's only "Scratch, 18:04") */
 export const recordingName = (doc, short = false) => doc.title || ui("scratch_name", { date: when(doc.startedAt, short) });
 
