@@ -173,6 +173,7 @@
 	"keep_sketch_short": "Esquisse",
 	"key": "Tonalité",
 	"key_ctrl": "Ctrl",
+	"key_is": "Tonalité : {key}",
 	"keys_hide": "Cacher les touches",
 	"keys_show": "Montrer les touches",
 	"kind_also": "aussi {symbols}",

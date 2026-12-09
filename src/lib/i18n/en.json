@@ -173,6 +173,7 @@
 	"keep_sketch_short": "Sketch",
 	"key": "Key",
 	"key_ctrl": "Ctrl",
+	"key_is": "Key: {key}",
 	"keys_hide": "Hide the keys",
 	"keys_show": "Show the keys",
 	"kind_also": "also {symbols}",

@@ -173,6 +173,7 @@
 	"keep_sketch_short": "Skizze",
 	"key": "Tonart",
 	"key_ctrl": "Strg",
+	"key_is": "Tonart: {key}",
 	"keys_hide": "Tasten ausblenden",
 	"keys_show": "Tasten zeigen",
 	"kind_also": "auch {symbols}",
