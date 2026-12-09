@@ -30,6 +30,7 @@
   subscribe(fn)     fn(current()) now and on every change; returns unsubscribe
   phrase(gap)       the notes since the last silence longer than gap ms (4 s), held ones ended now
   addClip(text)     keep a clip cut from this recording
+  appNote(note)     a note the app played on its own engine (home's loop), as an app note
   list()            every saved recording (a promise)
   get(id), rename(id, title)
   trash(id), untrash(id)   to the trash (trashedAt) and back; list() drops what sat there 30 days
@@ -231,6 +232,16 @@ function onAppNote(e) {
 	if (ask.label) note.label = ask.label;
 	rec.tracks[0].notes.push(note);
 	appHeld.set(midi, note);
+	later();
+	tell();
+}
+
+/** a note the app played on its own engine (home's loop), told when it's heard: on / off in performance.now() ms */
+export function appNote({ midi, on, off, vel = 100, label = null }) {
+	if (paused || !rec) return;
+	const note = { on: round(on - rec.origin), off: round(off - rec.origin), midi: Number(midi), vel, source: "app" };
+	if (label) note.label = label;
+	rec.tracks[0].notes.push(note);
 	later();
 	tell();
 }

@@ -147,8 +147,8 @@ export default class NoteScratch extends HTMLElement {
 	/* the notes both views draw, on one clock: live (origin) or a replay's playhead (time) */
 	showNotes(notes, { origin, time } = {}) {
 		this.$fall.notes = notes;
-		// the notation views write your own notes; the app's sounds show in the falling view
-		this.$trail.notes = notes.filter(isOwn);
+		// every view shows the app's sounds too (a loop's passes): hollow beside yours
+		this.$trail.notes = notes;
 		if (origin != null) this.$fall.origin = this.$trail.origin = origin;
 		if (time != null) this.$fall.time = this.$trail.time = time;
 	}
