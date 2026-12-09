@@ -27,8 +27,10 @@ export const PRELUDE = `(() => {
 	if (window.__flow) return;
 	const log = [];
 	window.__flow = { log };
-	const proto = window.AudioScheduledSourceNode && window.AudioScheduledSourceNode.prototype;
-	if (proto) {
+	// AudioBufferSourceNode has its own start (drums, plucked strings), so hook it as well as the oscillators'
+	for (const C of [window.AudioScheduledSourceNode, window.AudioBufferSourceNode]) {
+		const proto = C && C.prototype;
+		if (!proto || !Object.prototype.hasOwnProperty.call(proto, "start")) continue;
 		const start = proto.start;
 		proto.start = function (t, ...rest) {
 			try { log.push({ t: t ?? this.context.currentTime }); } catch (e) {}
