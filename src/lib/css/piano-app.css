@@ -371,7 +371,9 @@ piano-app form[name="settings"] > section > piano-audio {
 }
 piano-app form[name="settings"] piano-audio select {
 	min-height: 2.75rem;
+	min-width: 0;
 	max-width: 100%;
+	text-overflow: ellipsis;
 }
 piano-app form[name="settings"] fieldset[name="quiet"] {
 	padding: 0;
