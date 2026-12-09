@@ -105,6 +105,8 @@ export default class SketchPad extends HTMLElement {
 		window.addEventListener("hashchange", this._onHash);
 		this._onAdd = (e) => this.addNotes(e.detail || {});
 		document.addEventListener("clip:add", this._onAdd);
+		this._onDockSound = (e) => this.onDockSound(e);
+		document.addEventListener("sound:change", this._onDockSound);
 		this.load();
 		this._unTempo = transport.subscribe((s) => this.onTempo(s));
 	}
@@ -114,6 +116,9 @@ export default class SketchPad extends HTMLElement {
 		document.removeEventListener("noteoff", this._onNote, true);
 		window.removeEventListener("hashchange", this._onHash);
 		document.removeEventListener("clip:add", this._onAdd);
+		document.removeEventListener("sound:change", this._onDockSound);
+		// the dock goes back to the person's own piano
+		if (this.hasAttribute("link")) document.querySelector("piano-audio")?.unlend?.();
 		this._unTempo?.();
 		clearTimeout(this._sayTimer);
 	}
