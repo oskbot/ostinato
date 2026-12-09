@@ -192,7 +192,7 @@ export default class PianoRoll extends HTMLElement {
 		try {
 			ghosts = JSON.parse(this.getAttribute("ghosts") || "[]");
 		} catch (e) {}
-		const pitches = this.pitches([...notes, ...ghosts]);
+		const pitches = this.pitches(this.drums ? notes : [...notes, ...ghosts]); // a kit: its own pads only
 		this._pitches = pitches;
 		const row = (m) => pitches.indexOf(m) + 1;
 		const hadFocus = this.contains(document.activeElement);
@@ -214,7 +214,7 @@ export default class PianoRoll extends HTMLElement {
 		const folded = this.hasAttribute("folded");
 		// folded, every row says its octave, and a row with keys left out under it says so
 		const keyText = (m) => (edit && !this.drums && (folded || m % 12 === 0) ? `${this.label(m)}${Math.floor(m / 12)}` : this.label(m));
-		const gap = (m, i) => (folded && pitches[i + 1] != null && m - pitches[i + 1] > 1 ? " gap" : "");
+		const gap = (m, i) => (folded && !this.drums && pitches[i + 1] != null && m - pitches[i + 1] > 1 ? " gap" : "");
 		this.innerHTML =
 			pitches.map((m, i) => `<roll-key style="grid-row: ${row(m)}" ${edit && !this.drums && m % 12 === 0 ? "c" : ""}${gap(m, i)} aria-hidden="true">${keyText(m)}</roll-key><roll-lane style="grid-row: ${row(m)}" ${!this.drums && BLACK.includes(m % 12) ? "black" : ""}${gap(m, i)}></roll-lane>`).join("") +
 			notes
