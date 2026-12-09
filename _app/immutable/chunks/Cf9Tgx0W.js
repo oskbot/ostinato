@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./Cb4eJLRt.js","./DbV0yl__.js","../entry/payload.DSmR2FwN.js","./BQ3v0usz.js","./B20rPE3z.js","./C3-DIem_.js","./BT5JyE-M.js","./r0ZVsRzF.js","./D00mNoEy.js","./DO9GwMbt.js","./lLGdSnQX.js","./C3hmfCgA.js","./BHPjK4YS.js","./r8uNZtZt.js","./BrjzBQEc.js","./SDDiPAR2.js","./GRSxHRgS.js","./Cv48had0.js","./CpQwIHd1.js","./BF7sIcWK.js","./CQu4vP-O.js","./xihZhYs_.js","./CgRq04Si.js","./2guJpETD.js","./CZKFJz1m.js","./BBJtn-ne.js","./BGQQoZU_.js","./CDxhYj7Y.js","./oHlIqxrt.js","./Db315vz6.js","./D1NV4rsu.js","./CdDEZiYE.js","./CBuvPtb-.js","./CnUQU9mj.js","./CdqZNRzp.js","./BgQOzjiC.js","./BDKsbc3d.js","./CC3K1GM1.js","./BYsaUx1r.js","./fxXwvHqF.js","./CnQ2cInd.js","./ECqpJxej.js","./C8p8lK7U.js","./BqJjTNf6.js","./CWmBZvzL.js","./b9XbV-0O.js","./DdDWszA6.js","./BjS6JcYg.js","./BC5S4sCx.js","./CVUL-6oe.js","./0FQmRHHB.js","./B_kuqSLX.js","./CQJpcGDC.js","./Bj76Ksn9.js","./CE7lv6VH.js","./Da-51QOa.js","./io_WBPGi.js","./BBdh3yvF.js","./DVF7df18.js","./Ceh8Qz44.js","./DjnI8O-f.js","./BluR-d0e.js","./Dn7kg_eu.js","./Crbh15U9.js","./V2RGlEHd.js","./CsnJRQpV.js","./BctcjNjj.js","./D67E7mhN.js","./CizYr2-h.js","./CRMybdaR.js","./DnnwWFfc.js","./D_orQ800.js","./BYwlDpqx.js","./CYRtgHuK.js","./DOf87LR1.js","./BkgJvhs2.js","./BfDJlDux.js","./r-7cw_9M.js","./jpLPSLAe.js","./DGgOxX49.js","./fmCyrphA.js","./qLAR-hVA.js","./g5l0jtQE.js","./BJ5rRnG_.js","./DJQJs76q.js","./DgE152xn.js","./bhTj_SAF.js","./CRziPQTB.js","./BU6gGbIA.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./Cb4eJLRt.js","./DbV0yl__.js","../entry/payload.DSmR2FwN.js","./BQ3v0usz.js","./B20rPE3z.js","./C3-DIem_.js","./BT5JyE-M.js","./r0ZVsRzF.js","./D00mNoEy.js","./DO9GwMbt.js","./lLGdSnQX.js","./C3hmfCgA.js","./BHPjK4YS.js","./r8uNZtZt.js","./BrjzBQEc.js","./SDDiPAR2.js","./GRSxHRgS.js","./Cv48had0.js","./CpQwIHd1.js","./BF7sIcWK.js","./CQu4vP-O.js","./xihZhYs_.js","./CgRq04Si.js","./2guJpETD.js","./CZKFJz1m.js","./BBJtn-ne.js","./BGQQoZU_.js","./CDxhYj7Y.js","./oHlIqxrt.js","./Db315vz6.js","./D1NV4rsu.js","./CdDEZiYE.js","./CBuvPtb-.js","./CnUQU9mj.js","./Dhg_iIKZ.js","./BgQOzjiC.js","./BDKsbc3d.js","./CC3K1GM1.js","./BYsaUx1r.js","./fxXwvHqF.js","./CnQ2cInd.js","./ECqpJxej.js","./C8p8lK7U.js","./BqJjTNf6.js","./CWmBZvzL.js","./b9XbV-0O.js","./DdDWszA6.js","./BjS6JcYg.js","./BC5S4sCx.js","./CVUL-6oe.js","./lRYlBTa0.js","./BkkokFGs.js","./DwIemAhq.js","./BepMZACJ.js","./BLkA7q4D.js","./C686a5qG.js","./BZia5N7o.js","./BBdh3yvF.js","./Cqyl1fas.js","./hMbGcWpW.js","./CLkVrD8z.js","./CpXIYKvj.js","./Dn7kg_eu.js","./DgTtTKbC.js","./BJhtvKB3.js","./DYPclVvB.js","./DTOvWPDC.js","./D67E7mhN.js","./Cibh_Ep-.js","./DoWjpM9n.js","./DnnwWFfc.js","./D_orQ800.js","./BYwlDpqx.js","./CYRtgHuK.js","./DOf87LR1.js","./BkgJvhs2.js","./BfDJlDux.js","./r-7cw_9M.js","./jpLPSLAe.js","./DGgOxX49.js","./fmCyrphA.js","./qLAR-hVA.js","./g5l0jtQE.js","./BJ5rRnG_.js","./zOt--rDJ.js","./DgE152xn.js","./bhTj_SAF.js","./CRziPQTB.js","./BU6gGbIA.js"])))=>i.map(i=>d[i]);
 import{t as e}from"./P3Pd_6ND.js";import"./eBf8fZ35.js";import{t}from"./DUTjbZNf.js";var n="---\ntitle: \"Clips and links\"\ndescription: \"The clip: notes in time and what plays them. How clips are written in a link, so anyone can write another editor or player for them.\"\n---\n\nA clip is a few bars of notes and what plays them. The [sketchpad](/tools/sketchpad) records, edits and shares one. It is plain data, kept in `src/lib/music/clip.js`, with nothing in it about pianos or pages:\n\n```js\n{ bpm: 90, beats: 4, steps: 16, bars: 4, swing: 0.5,\n  program: 0, drums: false, sound: null, muted: false,\n  notes: [{ midi: 57, step: 0, len: 16, vel: 80 }, …] }\n```\n\n| Field | |\n| --- | --- |\n| `bpm` | tempo, beats per minute (20 to 300) |\n| `beats` | beats in a bar: 4 in 4/4, 3 in 3/4 |\n| `steps` | steps in a bar, a whole number in each beat: 16 is sixteenths in 4/4, 12 triplet eighths in 4/4 or sixteenths in 3/4 |\n| `bars` | how many bars (1 to 8) |\n| `swing` | where the off-beat half of each beat lands, as a part of the beat: 0.5 straight, 0.67 a triplet swing (the band's grooves use the same) |\n| `program` | the [General MIDI](https://en.wikipedia.org/wiki/General_MIDI) program: 0 piano, 24 nylon guitar, 33 bass |\n| `drums` | the channel 10 kit instead: `midi` is then the GM drum key (36 kick, 38 snare) |\n| `sound` | one of our own synths by id (`fm-epiano`, `pad`, `bell`), or none. A player without it plays `program` instead; the sketchpad does that today, so a clip recorded on one of them is heard as a piano |\n| `notes` | `midi` (60 is middle C), `step` where it starts and `len` how long, both in steps, and `vel`, MIDI velocity 1 to 127 (100, the keys' own, when left out) |\n\n## In a link\n\nThe link carries clips in its hash, after `#`. Nothing is kept on a server.\n\n```\n#1/<bpm>/<beats>.<steps in a beat>/<bars>[/<header option>…]/<clip>/<clip>…\nclip:   p<program> or d (drums)  [/<clip option>…]  /<group>/<group>…\ngroup:  <step>-<len>-<note>.<note>…    notes that start and end together\nnote:   <midi> or <midi>v<velocity>\n```\n\n| Option | Where | |\n| --- | --- | --- |\n| `s<n>` | header | swing, in hundredths of a beat: `s67`. Left out when straight |\n| `b<n>` | clip | its own bars, when not the header's: a one-bar drum loop under four bars of chords is `d/b1` |\n| `n<id>` | clip | one of our synths by id: `p4/nfm-epiano` |\n| `m` | clip | muted: kept and shown, not heard (a track switched off in the sketchpad): `p33/m` |\n\nAm, F, C and G on the piano, a bar each:\n\n```\n#1/90/4.4/4/p0/0-16-57.60.64/16-16-53.57.60/32-16-48.52.55/48-16-55.59.62\n```\n\nThe same with a one-bar kick and snare, the snare softer, and swing:\n\n```\n#1/90/4.4/4/s67/p0/0-16-57.60.64/…/d/b1/0-1-36/4-1-38v70/8-1-36/12-1-38\n```\n\n## Rules for readers, so links keep working\n\n- The first field is the version. Another version opens nothing (\"this link isn't one this version can open\"), never something wrong.\n- A word `p<n>` or `d` starts a clip. A player that shows one clip, like the sketchpad, keeps the others and writes them back out untouched.\n- Any other word that starts with a letter is an option. One you don't know, skip it and keep it: write it back in the same place (the header's, or its clip's) when you write the link again. That is how later options (a key, a chord name, an effect) can arrive without a new version.\n- Only letters, digits, `-`, `.` and `/`: chat apps and share sheets leave them alone. Anything after the last letter or digit (a `.` or `)` a chat app stuck on) is ignored, and a percent-encoded link reads the same.\n\n## How long\n\nA link is at most 2000 characters after the `#`, and 8 bars: enough for a four-chord loop (about 70 characters) or a busy eight-bar melody (about 1000), not a whole song. The sketchpad stops recording at 8 bars, and says so when a clip is too busy to fit; nothing is cut without telling you.\n",r='---\ntitle: "Colors"\ndescription: "Light or dark as your device is set, and colour that never carries meaning on its own."\n---\n\nostinato is light or dark the way your device is set.\n\nThe interface is ink on paper, kept quiet so the music stands out. Text sits at 7:1 contrast or more, the strictest web standard (WCAG AAA), in the spirit of Protesilaos Stavrou\'s [Modus themes](https://protesilaos.com/emacs/modus-themes).\n\nThe piano has its own colours, the same in light and dark: a warm black body, ivory and black keys, and yellow for the keys to play.\n\nColour never carries meaning on its own here: done steps also get a ✓, the current one a ▸, wrong answers say so in words, and screen readers hear all of it.\n\n## For developers\n\nEverything uses the CSS variables in `src/lib/css/variables.css`: `--color-text`, `--color-bg`, `--color-surface`… for the interface, `--color-piano`, `--color-note-white`, `--color-note-black`, `--color-hint` for the piano. `html[data-theme]` is light or dark; without it the device decides.\n',i=`---
 title: "<ai-chat>"
 description: "Talk with an AI you bring. It plays and lights keys, reads the page and opens lessons."
@@ -449,7 +449,7 @@ description: "What you've found, and the clears, right after the lesson list."
 \`\`\`
 
 No attributes or events: it reads [your progress and finds](/docs/data), kept on this device.
-`,b='---\ntitle: "<quest-list>"\ndescription: "An exercise: things to play, one at a time, that light their keys and know when you\'ve done them."\n---\n\nAn exercise. It shows one task at a time, lights its keys on the dock, listens to what you play, and moves on when you\'ve done it.\n\n```html\n<quest-list title="Find it">\n  <quest-item type="pressNoteName" name="E">Find E</quest-item>\n  <quest-item type="chord" notes="E G B" window-ms="1200">Play E minor</quest-item>\n  <quest-item type="sequence" notes="C D E">C, D, then E</quest-item>\n</quest-list>\n```\n\n<quest-list title="Find it">\n<quest-item type="pressNoteName" quest-id="doc-e" name="E">Find E</quest-item>\n<quest-item type="chord" quest-id="doc-em" notes="E G B" window-ms="1200">Play E minor</quest-item>\n<quest-item type="sequence" quest-id="doc-ced" notes="C D E">C, D, then E</quest-item>\n</quest-list>\n\n## Quests\n\n| `type` | Done when you | Attributes |\n| --- | --- | --- |\n| `pressAnyNote` | play any key | |\n| `pressNoteName` | play that note, any octave, on its own | `name`: "G#" |\n| `pressNote` | play that exact key, on its own | `note`: "C4" |\n| `sequence` | play these in order, starting on its own | `notes`: "C D E" |\n| `studio` | do that in the studio: loop a phrase (`loop`), record a layer (`layer`), give a track notes (`track`), play every track back (`play`), share it (`share`) or save it (`save-midi`, `save-audio`). The tools say so with `studio:do` (`src/lib/studio.js`); reading never does | `do`: one or more, any of them; `drums`: a kit track; `tracks`: at least that many playing |\n| `chord` | play these together, and nothing else | `notes`, `window-ms` (how close in time, 1000) |\n\nIt listens for someone doing the exercise, not someone playing around, so noodling on the keys doesn\'t tick steps by chance (the rules are in `ui/quest-match.js`, tested in `tests/quest-match.js`):\n\n- "On its own": no other key held, and none struck in the 0.4 s before it.\n- A sequence starts over on a wrong note; striking the last right one again is fine.\n- A chord counts when the keys held (plus any struck in the last 0.4 s) are its notes and no others, so you can keep two fingers down and move the third. One key at a time, as with a mouse, the keys played in the last `window-ms` count instead. A doubled note of the chord is fine.\n\nThe text inside a `<quest-item>` is what it asks, short; `tip` is how, a line shown under it while it is the current step; `quest-id` keeps its id steady. Note names climb: in "G B D F" each is the next key up with that name. Notes the app plays itself (a demo) don\'t count.\n\n## The list\n\n| Attribute | |\n| --- | --- |\n| `title` | its heading (default "Your turn") |\n| `no-hints` | don\'t light the keys; follows the app\'s "Light the keys" switch in ⋯ |\n| `complete` | reflected once every quest is done (the count turns green) |\n| `measuring` | set for a moment while it measures its steps |\n\nA step you finish stays up, ticked, for a beat (0.9 s) before the next one shows; nothing is lit and nothing counts in that beat. Once a step is done, a quiet undo button by the count takes you back one step (before that it keeps its room, unseen). Its ⋯ menu has "Light the keys" and "Start again". A hidden `role="status"` line tells screen readers how it\'s going: "Yes. Next: …", or "Back to: …".\n\n## On the page\n\nOn a lesson step or a library entry (the [entry shell](/docs/shells)) the list is the page\'s task. On a phone it comes right under the name and holds to the top of the page as you scroll, with the Next row held above the keys; where the page is short of room (the keys open on a small phone) both simply sit in the page. On a wide screen it takes the side column, level with the name, the Next row under it. Anywhere else (a docs page) it stays in the text.\n\nIt holds still. It lays out each of its steps once, as the current one, and keeps the height of the tallest (`--steps-h`, measured again when its width changes), so the card and the Next row under it don\'t move from step to step: not for a longer tip, the ✓ beat, or all done. On a wide screen a lesson page starts at the top instead of centred, and the card is at least tall enough for a two-line tip, so it sits in the same place from one lesson to the next. Pressing Next, the card and the Next row cross-fade where they are (view transitions `quest` and `steps`, 200 ms, none with reduced motion) while the reading changes beside them.\n\n## Events\n\n`quest:done { id }` for each, then `quests:complete`. A lesson page turns its Next button on with it. With `then="57 60 64"` (midi numbers, `then-gap` ms apart, 0: together) the step ends on music: a beat after the last quest those notes play on the keys (`notes:play`), the chord or loop you just learned. `again()` starts it over; `back()` undoes the last step.\n\n## Compact\n\n`<quest-list compact>` is the one-line card of a lesson on a workspace page (the studio lessons): the step now and the count, its tip folded under it, unfolded with a tap; all done, the last step stays, ticked. Put it in `<div data-slot="card">` with a sound to hear first (a `<loop-toggle>`), the tool under it as `data-slot="tool"`, so the card never takes the tool\'s room: 46 px at 320.\n',x='---\ntitle: "<quest-practice>"\ndescription: "Post-completion practice controls inside a <quest-list>: Again, Loop, Next key, Every root and Up & down."\n---\n\n```html\n<quest-list title="Your turn">\n  <quest-item type="sequence" notes="C D E F G A B C">Play C major up</quest-item>\n  <quest-practice kind="scale" id="major" root="C"></quest-practice>\n</quest-list>\n```\n\n<quest-list title="Your turn">\n  <quest-item type="sequence" notes="C D E F G A B C">Play C major up: C D E F G A B C</quest-item>\n  <quest-practice kind="scale" id="major" root="C"></quest-practice>\n</quest-list>\n\n| Attribute | |\n| --- | --- |\n| `kind` | `scale`, `chord`, or `interval` |\n| `id` | scale id, chord kind id, or interval id |\n| `root` | starting key (`C`, `Eb`, `F#`…) |\n\nSits inside `<quest-list>` and reserves room for its three-button bar (Again, Loop, Next key) so completing an exercise never shifts the card. Adds Every root (circle of fourths, with a 12-dot ring and spoken key readout while on) and Up & down (scales and intervals) to the card\'s `⋯` menu. Events out: `notes:show`, `root:change`, and `scale:root` (for scales).\n',S='---\ntitle: "<recording-list>"\ndescription: "Projects and scratches: everything you played, saved on this device."\n---\n\nEverything you played, as you played it: one scratch each time you open the app, kept in IndexedDB on this device (`src/lib/store/recordings.js`, the `recording` document in [your data](/docs/data)). Named ones, the projects, come first, then the scratches, newest first. Each row shows its date, how long it is and how many notes; it opens on Home, where it plays again, and the sketches cut from it open in [the sketchpad](/tools/sketchpad).\n\n```html\n<recording-list></recording-list>\n```\n\nNo attributes. Under the projects and scratches, **Songs and jams**: the band\'s built-in ones (every riff and every chord loop a lesson plays, `BUILT_INS` in `src/lib/music/projects.js`), each opening in the Sketchpad as tracks, yours at the first change; a song or jam made yours lists as "Song · 3 tracks". Each row opens in the [Sketchpad](/docs/components/sketch-pad) too (its loop and layers as tracks, edits saved back). ✎ names one (a name makes a scratch a project; an empty name makes it a scratch again). 🗑 moves it to the trash, with "Moved to trash · Undo" for a few seconds. The trash is folded at the bottom of the list: restore one, delete one for ever, or empty it; what sits there 30 days is deleted on its own. Nothing else is ever deleted: no expiry, no limit. The page is [Projects and scratches](/recordings).\n',C='---\ntitle: "<scale-chords>"\ndescription: "The chords built on each degree of a scale: seen, heard, playable on the dock, and linked to the chord library."\n---\n\n```html\n<scale-chords scale="tizita-minor" root="G"></scale-chords>\n```\n\n<scale-chords scale="tizita-minor" root="G"></scale-chords>\n\n| Attribute | |\n| --- | --- |\n| `scale` | an id from the [library](/library/scales): major, double-harmonic, tizita-minor, blues… |\n| `root` | the key: C, Eb, G, F#… |\n| `base` | site root for chord links (default `/`) |\n\nReflects `empty` (on scales with no chords, like chromatic) and `practising` while listening on the dock. Events out: `notes:play`, `notes:show`, and `notes:hint { kind: "scale", midi, state, label }`. Derived from `chordsOf()` in `src/lib/music/scales.js`.\n',w='---\ntitle: "<scale-view>"\ndescription: "A scale in any key: its keys, notes, degrees and step pattern, and buttons to hear it."\n---\n\n```html\n<scale-view scale="dorian" root="D"></scale-view>\n```\n\n<scale-view scale="dorian" root="D"></scale-view>\n\n| Attribute | |\n| --- | --- |\n| `scale` | an id from the [library](/library/scales): major, dorian, blues, tizita-minor… |\n| `root` | the key: C, Eb, F#… |\n| `keys` | `1` hides the key picker |\n\nEvents out: `notes:play { midi, gap }`, and `scale:root { root }` when you pick another key (the attribute changes too). Scales are data in `src/lib/music/scales.js`, where a scale is only its steps.\n',T=`---
+`,b='---\ntitle: "<quest-list>"\ndescription: "An exercise: things to play, one at a time, that light their keys and know when you\'ve done them."\n---\n\nAn exercise. It shows one task at a time, lights its keys on the dock, listens to what you play, and moves on when you\'ve done it.\n\n```html\n<quest-list title="Find it">\n  <quest-item type="pressNoteName" name="E">Find E</quest-item>\n  <quest-item type="chord" notes="E G B" window-ms="1200">Play E minor</quest-item>\n  <quest-item type="sequence" notes="C D E">C, D, then E</quest-item>\n</quest-list>\n```\n\n<quest-list title="Find it">\n<quest-item type="pressNoteName" quest-id="doc-e" name="E">Find E</quest-item>\n<quest-item type="chord" quest-id="doc-em" notes="E G B" window-ms="1200">Play E minor</quest-item>\n<quest-item type="sequence" quest-id="doc-ced" notes="C D E">C, D, then E</quest-item>\n</quest-list>\n\n## Quests\n\n| `type` | Done when you | Attributes |\n| --- | --- | --- |\n| `pressAnyNote` | play any key | |\n| `pressNoteName` | play that note, any octave, on its own | `name`: "G#" |\n| `pressNote` | play that exact key, on its own | `note`: "C4" |\n| `sequence` | play these in order, starting on its own | `notes`: "C D E" |\n| `studio` | do that in the studio: loop a phrase (`loop`), record a layer (`layer`), give a track notes (`track`), play every track back (`play`), share it (`share`) or save it (`save-midi`, `save-audio`). The tools say so with `studio:do` (`src/lib/studio.js`); reading never does | `do`: one or more, any of them; `drums`: a kit track; `tracks`: at least that many playing |\n| `chord` | play these together, and nothing else | `notes`, `window-ms` (how close in time, 1000) |\n\nIt listens for someone doing the exercise, not someone playing around, so noodling on the keys doesn\'t tick steps by chance (the rules are in `ui/quest-match.js`, tested in `tests/quest-match.js`):\n\n- "On its own": no other key held, and none struck in the 0.4 s before it.\n- A sequence starts over on a wrong note; striking the last right one again is fine.\n- A chord counts when the keys held (plus any struck in the last 0.4 s) are its notes and no others, so you can keep two fingers down and move the third. One key at a time, as with a mouse, the keys played in the last `window-ms` count instead. A doubled note of the chord is fine.\n\nThe text inside a `<quest-item>` is what it asks, short; `tip` is how, a line shown under it while it is the current step; `quest-id` keeps its id steady. Note names climb: in "G B D F" each is the next key up with that name. Notes the app plays itself (a demo) don\'t count.\n\n## The list\n\n| Attribute | |\n| --- | --- |\n| `title` | its heading (default "Your turn") |\n| `after` | a line the card shows once every step is done: what that was ("That was a C major scale: do re mi."). Words that are only true after playing go here, not in the page |\n| `no-hints` | don\'t light the keys; follows the app\'s "Light the keys" switch in ⋯ |\n| `complete` | reflected once every quest is done |\n| `measuring` | set for a moment while it measures its steps |\n\nA step you finish stays up, ticked, for a beat (0.9 s) before the next one shows; nothing is lit and nothing counts in that beat. The card is the task and nothing over it: the step, its tip, and a dot per step (done, now, to come). Its title and the count are there for screen readers only. Its ⋯ menu has "Light the keys" and, once a step is done, "Back a step" and "Start again"; with nothing to offer, there is no ⋯. A hidden `role="status"` line tells screen readers how it\'s going: "Yes. Next: …", or "Back to: …".\n\n## On the page\n\nOn a lesson step or a library entry (the [entry shell](/docs/shells)) the list is the page\'s task. On a phone it comes right under the name and holds to the top of the page as you scroll, with the Next row held above the keys; where the page is short of room (the keys open on a small phone) both simply sit in the page. On a wide screen it takes the side column, level with the name, the Next row under it. Anywhere else (a docs page) it stays in the text.\n\nIt holds still. It lays out each of its steps once, as the current one, and keeps the height of the tallest (`--steps-h`, measured again when its width changes), so the card and the Next row under it don\'t move from step to step: not for a longer tip, the ✓ beat, or all done. On a wide screen a lesson page starts at the top instead of centred, and the card is at least tall enough for a two-line tip, so it sits in the same place from one lesson to the next. Pressing Next, the card and the Next row cross-fade where they are (view transitions `quest` and `steps`, 200 ms, none with reduced motion) while the reading changes beside them.\n\n## Events\n\n`quest:done { id }` for each, then `quests:complete`. A lesson page turns its Next button on with it. With `then="57 60 64"` (midi numbers, `then-gap` ms apart, 0: together) the step ends on music: a beat after the last quest those notes play on the keys (`notes:play`), the chord or loop you just learned. `again()` starts it over; `back()` undoes the last step.\n\n## Compact\n\n`<quest-list compact>` is the one-line card of a lesson on a workspace page (the studio lessons): the step now and the count, its tip folded under it, unfolded with a tap; all done, the last step stays, ticked. Put it in `<div data-slot="card">` with a sound to hear first (a `<loop-toggle>`), the tool under it as `data-slot="tool"`, so the card never takes the tool\'s room: 46 px at 320.\n',x='---\ntitle: "<quest-practice>"\ndescription: "Post-completion practice controls inside a <quest-list>: Again, Loop, Next key, Every root and Up & down."\n---\n\n```html\n<quest-list title="Your turn">\n  <quest-item type="sequence" notes="C D E F G A B C">Play C major up</quest-item>\n  <quest-practice kind="scale" id="major" root="C"></quest-practice>\n</quest-list>\n```\n\n<quest-list title="Your turn">\n  <quest-item type="sequence" notes="C D E F G A B C">Play C major up: C D E F G A B C</quest-item>\n  <quest-practice kind="scale" id="major" root="C"></quest-practice>\n</quest-list>\n\n| Attribute | |\n| --- | --- |\n| `kind` | `scale`, `chord`, or `interval` |\n| `id` | scale id, chord kind id, or interval id |\n| `root` | starting key (`C`, `Eb`, `F#`…) |\n\nSits inside `<quest-list>` and reserves room for its three-button bar (Again, Loop, Next key) so completing an exercise never shifts the card. Adds Every root (circle of fourths, with a 12-dot ring and spoken key readout while on) and Up & down (scales and intervals) to the card\'s `⋯` menu. Events out: `notes:show`, `root:change`, and `scale:root` (for scales).\n',S='---\ntitle: "<recording-list>"\ndescription: "Projects and scratches: everything you played, saved on this device."\n---\n\nEverything you played, as you played it: one scratch each time you open the app, kept in IndexedDB on this device (`src/lib/store/recordings.js`, the `recording` document in [your data](/docs/data)). Named ones, the projects, come first, then the scratches, newest first. Each row shows its date, how long it is and how many notes; it opens on Home, where it plays again, and the sketches cut from it open in [the sketchpad](/tools/sketchpad).\n\n```html\n<recording-list></recording-list>\n```\n\nNo attributes. Under the projects and scratches, **Songs and jams**: the band\'s built-in ones (every riff and every chord loop a lesson plays, `BUILT_INS` in `src/lib/music/projects.js`), each opening in the Sketchpad as tracks, yours at the first change; a song or jam made yours lists as "Song · 3 tracks". Each row opens in the [Sketchpad](/docs/components/sketch-pad) too (its loop and layers as tracks, edits saved back). ✎ names one (a name makes a scratch a project; an empty name makes it a scratch again). 🗑 moves it to the trash, with "Moved to trash · Undo" for a few seconds. The trash is folded at the bottom of the list: restore one, delete one for ever, or empty it; what sits there 30 days is deleted on its own. Nothing else is ever deleted: no expiry, no limit. The page is [Projects and scratches](/recordings).\n',C='---\ntitle: "<scale-chords>"\ndescription: "The chords built on each degree of a scale: seen, heard, playable on the dock, and linked to the chord library."\n---\n\n```html\n<scale-chords scale="tizita-minor" root="G"></scale-chords>\n```\n\n<scale-chords scale="tizita-minor" root="G"></scale-chords>\n\n| Attribute | |\n| --- | --- |\n| `scale` | an id from the [library](/library/scales): major, double-harmonic, tizita-minor, blues… |\n| `root` | the key: C, Eb, G, F#… |\n| `base` | site root for chord links (default `/`) |\n\nReflects `empty` (on scales with no chords, like chromatic) and `practising` while listening on the dock. Events out: `notes:play`, `notes:show`, and `notes:hint { kind: "scale", midi, state, label }`. Derived from `chordsOf()` in `src/lib/music/scales.js`.\n',w='---\ntitle: "<scale-view>"\ndescription: "A scale in any key: its keys, notes, degrees and step pattern, and buttons to hear it."\n---\n\n```html\n<scale-view scale="dorian" root="D"></scale-view>\n```\n\n<scale-view scale="dorian" root="D"></scale-view>\n\n| Attribute | |\n| --- | --- |\n| `scale` | an id from the [library](/library/scales): major, dorian, blues, tizita-minor… |\n| `root` | the key: C, Eb, F#… |\n| `keys` | `1` hides the key picker |\n\nEvents out: `notes:play { midi, gap }`, and `scale:root { root }` when you pick another key (the attribute changes too). Scales are data in `src/lib/music/scales.js`, where a scale is only its steps.\n',T=`---
 title: "<scratch-loop>"
 description: "Home's ↻: loop a phrase of the scratch at once, keep it, share it."
 ---
@@ -686,58 +686,43 @@ All in rem off the root size: the text column is 38rem, the side 22rem, the rail
 title: "Major or minor?"
 ---
 
-Your ears already know this one, they've been listening to music all
-your life. A **[major](/library/chords/C)** chord sounds bright and settled. A **[minor](/library/chords/Cm)**
-chord sounds darker, more inward. Most of your sad songs live in minor.
-
-The only difference is one note: the middle one, the **third**, sits
-one key lower in minor.
+A **[major](/library/chords/C)** chord sounds bright and settled. A **[minor](/library/chords/Cm)** chord sounds darker. Tap each to hear it.
 
 <key-map notes="C E G" marks="root 3rd 5th"></key-map>
 
 <key-map notes="C Eb G" marks="root 3rd 5th"></key-map>
 
-Tap each picture to hear it: you played both in "change a third".
-
-Now only your ears. Press play, listen, and say what you heard; the
-keys stay dark. Don't think about it, go with the feeling.
+Now only your ears: the keys stay dark.
 
 <ear-quiz kinds="major minor" rounds="8"></ear-quiz>
+
+<details>
+<summary>What's the difference</summary>
+
+One note. The middle one, the **third**, sits one key lower in minor. You played both in "change a third".
+
+</details>
 `,L=`---
 title: "Distances between notes"
 ---
 
-An **[interval](/library/intervals)** is the distance between two notes, counted in keys,
-black and white. Chords are just intervals stacked up, so this is how
-you start hearing what's inside them.
+An **[interval](/library/intervals)** is the distance between two notes. Count every key, black ones too.
 
-Three to start with. Count every key, black ones too:
-
-A **[minor third](/library/intervals/minor-3rd)**, 3 keys up, C to E♭: dark, the minor sound.
-
-<key-map notes="C Eb" marks="0 3" labels="all" play="notes"></key-map>
-
-A **[major third](/library/intervals/major-3rd)**, 4 keys up, C to E: bright, the major sound.
-
-<key-map notes="C E" marks="0 4" labels="all" play="notes"></key-map>
-
-A **[fifth](/library/intervals/perfect-5th)**, 7 keys up, C to G: open and strong, a power chord.
-
-<key-map notes="C G" marks="0 7" labels="all" play="notes"></key-map>
-
-The numbers count keys up from C, black ones too. There are twelve of these distances in an octave; the [intervals](/library/intervals) page has them all, each with a tune you know.
-
-<quest-list title="Listen" then="60 63 60 64 60 67" then-gap="300">
-<quest-item type="sequence" quest-id="major-third" notes="C E" tip="A major third">C, then E</quest-item>
-<quest-item type="sequence" quest-id="minor-third" notes="C D#" tip="A minor third: one key narrower">C, then E♭</quest-item>
-<quest-item type="sequence" quest-id="fifth" notes="C G" tip="A fifth">C, then G</quest-item>
+<quest-list title="Listen" after="Root and fifth with no third: neither major nor minor." then="60 63 60 64 60 67" then-gap="300">
+<quest-item type="sequence" quest-id="major-third" notes="C E" tip="4 keys up, a major third: bright">C, then E</quest-item>
+<quest-item type="sequence" quest-id="minor-third" notes="C D#" tip="3 keys up, a minor third: darker">C, then E♭</quest-item>
+<quest-item type="sequence" quest-id="fifth" notes="C G" tip="7 keys up, a fifth: open and strong">C, then G</quest-item>
 <quest-item type="chord" quest-id="power" notes="C G" window-ms="1200" tip="The fifth at once: a power chord on C">C and G together</quest-item>
 </quest-list>
 
-That last one, root and fifth with no third, is what a grunge guitar
-plays. It's neither major nor minor, which is why it sounds so raw.
-A major chord is a major third with a minor third on top. Minor is the
-other way round.
+<details>
+<summary>What's inside a chord</summary>
+
+A major chord is a [major third](/library/intervals/major-3rd) with a [minor third](/library/intervals/minor-3rd) on top. Minor is the other way round. Both span a [fifth](/library/intervals/perfect-5th).
+
+There are twelve of these distances in an octave. The [intervals](/library/intervals) page has them all, each with a tune you know.
+
+</details>
 `,R=`---
 title: "Lessons"
 description: "In order, at your own pace."
@@ -772,10 +757,10 @@ author: "sctlib"
 	<li><a href="/ex/practice/002-the-room">The room</a></li>
 	<li><a href="/ex/practice/003-change-a-third">Change a third</a></li>
 	<li><a href="/ex/practice/004-triad-shape">One shape, four chords</a></li>
-	<li><a href="/ex/practice/005-the-pull-home">The pull home (A minor, G, F, E)</a></li>
+	<li><a href="/ex/practice/005-the-pull-home">The pull home</a></li>
 	<li><a href="/ex/practice/006-two-hands">Two hands</a></li>
 	<li><a href="/ex/practice/007-jam-with-the-band">Jam with the band</a></li>
-	<li><a href="/ex/practice/008-e-minor">E minor, the grunge chord</a></li>
+	<li><a href="/ex/practice/008-e-minor">E minor</a></li>
 </ol>
 </section>
 <section>
@@ -832,76 +817,54 @@ author: "sctlib"
 title: "Make a sound"
 ---
 
-Everything here works with your fingers on the screen. If you have a keyboard, you can use it too.
-
 <input-pick></input-pick>
 
 <quest-list title="Your turn" then="60 64 67 72" then-gap="160">
-<quest-item type="pressAnyNote" quest-id="first-sound" tip="Any one: there's no wrong note yet">Press any key</quest-item>
+<quest-item type="pressAnyNote" quest-id="first-sound" tip="There's no wrong note">Press any key</quest-item>
 </quest-list>
-
-You're playing. There's no wrong note yet, so play around: left is low,
-right is high, and two or three fingers at once make a chord. The arrows
-on the keyboard's bar reach further down and up.
 `,B=`---
 title: "Twos and threes"
 ---
 
-Look at the black keys, not the white ones. They come in groups: **two**
-black keys, then **three**, then two, then three, over and over.
+The black keys come in twos and threes.
 
-<key-map notes="C# D# F# G# A# C# D# F# G# A#" marks="two _ three _ _ two _ three _ _" labels="none" play="none"></key-map>
-
-That pattern is your map. Every note on the piano is found from it.
-
-The white key just **left of the two** black keys is **C**. Every one of
-them, high or low, is a C. Tap the picture: two Cs, one low, one high.
-They sound like the same note. That distance is an **octave**.
-
-<key-map notes="C C" labels="marked" play="notes"></key-map>
-
-<quest-list title="Find them" then="48 60 72" then-gap="350">
-<quest-item type="pressNoteName" quest-id="find-c" name="C" tip="Just left of the two black keys">Find a C</quest-item>
+<quest-list title="Find them" after="From one C to the next is an octave." then="48 60 72" then-gap="350">
+<quest-item type="sequence" quest-id="two-blacks" notes="C# D#" tip="Two black keys side by side">Play the two black keys</quest-item>
+<quest-item type="sequence" quest-id="three-blacks" notes="F# G# A#" tip="The three right next to them">Play the three</quest-item>
+<quest-item type="pressNoteName" quest-id="find-c" name="C" tip="The white key left of the two">Find a C</quest-item>
 <quest-item type="sequence" quest-id="two-cs" notes="C4 C5" tip="Same note, one low, one high">A low C, then the next C up</quest-item>
-<quest-item type="pressNoteName" quest-id="find-f" name="F" tip="Just left of the three black keys">Find an F</quest-item>
+<quest-item type="pressNoteName" quest-id="find-f" name="F" tip="The white key left of the three">Find an F</quest-item>
 </quest-list>
 
-The piano is the same twelve notes, octave after octave.
+The piano is the same twelve notes, over and over.
 `,V=`---
 title: "The white keys have names"
 ---
 
-Seven names, A to G, then they start again. From C going up:
+Seven names: A B C D E F G. Then they start again.
 
-<key-map notes="C D E F G A B C" labels="all" play="notes"></key-map>
-
-You don't need to memorise them all at once. Use the black keys:
-**D** sits between the two. **E** is just right of them. **G** and **A**
-sit inside the three.
-
-<quest-list title="Find them" then="60 62 64 65 67 69 71 72 67 64 60" then-gap="140">
+<quest-list title="Find them" after="That was a C major scale: do re mi." then="60 62 64 65 67 69 71 72 67 64 60" then-gap="140">
 <quest-item type="pressNoteName" quest-id="find-d" name="D" tip="Between the two black keys">Find a D</quest-item>
-<quest-item type="pressNoteName" quest-id="find-e" name="E" tip="Just right of the two black keys">Find an E</quest-item>
-<quest-item type="pressNoteName" quest-id="find-g" name="G" tip="Inside the three black keys, left of the middle one">Find a G</quest-item>
-<quest-item type="pressNoteName" quest-id="find-a" name="A" tip="Inside the three black keys, right of the middle one">Find an A</quest-item>
+<quest-item type="pressNoteName" quest-id="find-e" name="E" tip="Right of the two black keys">Find an E</quest-item>
+<quest-item type="pressNoteName" quest-id="find-g" name="G" tip="Inside the three, on the left">Find a G</quest-item>
+<quest-item type="pressNoteName" quest-id="find-a" name="A" tip="Inside the three, on the right">Find an A</quest-item>
+<quest-item type="pressNoteName" quest-id="find-b" name="B" tip="Right of the three black keys">Find a B</quest-item>
 <quest-item type="sequence" quest-id="c-to-c" notes="C D E F G A B C" tip="Every white key, one after the other">Walk up from C to C</quest-item>
 </quest-list>
 
-You just played a [C major scale](/library/scales/major), the "do re mi" everyone knows. When it
-feels easy, turn off "light the keys" in the ⋯ menu and find them on your own.
+Every scale has a page: this one is [C major](/library/scales/major).
 `,pe=`---
 title: "Practice — C major triad"
 ---
 
-Three notes at once make a chord. Start with [C major](/library/chords/C): C, E and G. Tap the picture to hear it.
+Three notes at once make a chord. Tap these to hear [C major](/library/chords/C).
 
-<key-map notes="C E G"></key-map>
+<key-map notes="C E G" view="names"></key-map>
 
 <quest-list title="Your turn" then="60 64 67 72" then-gap="220">
 <quest-item type="chord" quest-id="chord-c-major" notes="C4 E4 G4" window-ms="1200" tip="C, E and G together: skip a key between each">C major</quest-item>
+<quest-item type="sequence" quest-id="chord-c-unfold" notes="C4 E4 G4" tip="C, then E, then G, slowly">Now one at a time</quest-item>
 </quest-list>
-
-Then play them one after the other, slowly, and hear the chord unfold.
 `,me=`---
 title: "Practice — the room"
 ---
@@ -936,7 +899,7 @@ title: "Practice — change a third"
 
 <tone-shift notes="C E G" selected="1" compare="lower" ear base="../.."></tone-shift>
 
-Hold C major, then slide its middle note one key down. Listen to the light go out.
+Hold C major, then slide its middle note one key down. Hear it turn dark.
 
 <quest-list title="Your turn" then="60 64 67 60 63 67" then-gap="200">
 <quest-item type="chord" quest-id="third-c-major" notes="C E G" window-ms="1200" tip="C, E and G together">C major</quest-item>
@@ -944,9 +907,9 @@ Hold C major, then slide its middle note one key down. Listen to the light go ou
 <quest-practice kind="chord" id="minor" root="C"></quest-practice>
 </quest-list>
 
-Next key carries the chord above to a new root: move its middle note down again and play it.
+Next key moves the chord to a new root: do it again there.
 
-Then press Listen. One of the two plays without the keys lighting; choose the middle note you heard.
+Listen plays one of the two with the keys dark. Pick the middle note you heard.
 
 <details>
 <summary>What changed</summary>
@@ -958,56 +921,41 @@ The middle note is the chord's **third**. From C up to E is a [major third](/lib
 title: "Practice — one shape, four chords"
 ---
 
-The C major triad is a shape your hand can carry anywhere: thumb on any
-white key, then *play one, skip one, play one, skip one, play one*. Slide
-it around the white keys and you get chords for free.
-
-Chain four of them, **[A minor](/library/chords/Am), [F](/library/chords/F), [C](/library/chords/C), [G](/library/chords/G)**, and you have a loop a huge number of songs live on. Tap each to hear it.
+One hand shape makes all four of these chords: play a key, skip a key, play, skip, play.
 
 <chord-shapes chords="Am F C G"></chord-shapes>
 
 <quest-list title="Play the loop" then="57 60 64 53 57 60 48 52 55 55 59 62" then-gap="160">
-<quest-item type="chord" quest-id="chord-a-minor" notes="A C E" window-ms="1200" tip="A, C, E: the same skip-one shape. Let it ring">A minor</quest-item>
+<quest-item type="chord" quest-id="chord-a-minor" notes="A C E" window-ms="1200" tip="A, C, E. Let it ring">A minor</quest-item>
 <quest-item type="chord" quest-id="chord-f-major" notes="F A C" window-ms="1200" tip="Keep A and C, move one finger down to F">F major</quest-item>
 <quest-item type="chord" quest-id="chord-c-major-any" notes="C E G" window-ms="1200" tip="The same shape, from C">C major</quest-item>
 <quest-item type="chord" quest-id="chord-g-major" notes="G B D" window-ms="1200" tip="The same shape, from G">G major</quest-item>
 </quest-list>
 
-A minor and C major share two notes (C and E), yet one leans sad and one
-feels like home. Don't rush: press the chord, let it ring, listen to it
-fade, then move on. Hum anything over the loop: that is jamming.
+**[A minor](/library/chords/Am), [F](/library/chords/F), [C](/library/chords/C), [G](/library/chords/G)**, round and round: a lot of songs are only this loop. Let each chord ring, and hum something over it.
 `,_e=`---
-title: "Practice — the pull home (A minor, G, F, E)"
+title: "Practice — the pull home"
 ---
 
-Swap one chord and the loop gets sadder: **[A minor](/library/chords/Am), [G](/library/chords/G), [F](/library/chords/F), [E major](/library/chords/E)**.
-
-E major is E–G♯–B. The G♯ is the black key between G and A. It's the
-same triad shape, just with the middle note nudged up.
+Swap one chord and the loop turns sadder: **[A minor](/library/chords/Am), [G](/library/chords/G), [F](/library/chords/F), [E major](/library/chords/E)**.
 
 <chord-shapes chords="Am G F E"></chord-shapes>
 
-<quest-list title="Your turn" then="57 60 64 55 59 62 53 57 60 52 56 59 57 60 64" then-gap="160">
+<quest-list title="Your turn" after="Hear E major lean back toward A minor? That's the pull." then="57 60 64 55 59 62 53 57 60 52 56 59 57 60 64" then-gap="160">
 <quest-item type="chord" quest-id="pull-am" notes="A C E" window-ms="1200" tip="A, C, E: home">A minor</quest-item>
 <quest-item type="chord" quest-id="pull-g" notes="G B D" window-ms="1200" tip="Every finger one step down">G major</quest-item>
 <quest-item type="chord" quest-id="pull-f" notes="F A C" window-ms="1200" tip="One more step down">F major</quest-item>
-<quest-item type="chord" quest-id="pull-e" notes="E G# B" window-ms="1200" tip="E, G♯, B: the black key is the pull. Let it hang">E major</quest-item>
+<quest-item type="chord" quest-id="pull-e" notes="E G# B" window-ms="1200" tip="E, G♯, B: the middle note is the black key between G and A">E major</quest-item>
 </quest-list>
 
-## Listen to the pull
-
-Stop on E major and wait. Hear how it leans back toward A minor? That
-pull is why this descent shows up from flamenco to moody rock. Let it
-hang a moment, then fall home to A minor and go round again.
+Go round again. Stop on E major, let it hang, then fall home to A minor.
 
 Play it slow and soft. Sad music doesn't need to be loud.
 `,ve=`---
 title: "Practice — two hands"
 ---
 
-A band splits the work: the bass plays one low note, the keys play the
-chord above it. Your two hands can do the same. The left hand takes the
-root, the bottom note of each chord. The right hand takes the other two.
+A band splits the work: the bass plays one low note, the keys play the rest. Your two hands can do the same.
 
 <chord-shapes chords="Am F C G"></chord-shapes>
 
@@ -1019,8 +967,7 @@ root, the bottom note of each chord. The right hand takes the other two.
 <quest-item type="chord" quest-id="hands-g" notes="G3 B3 D4" window-ms="1200" tip="Left hand G, right hand B and D">G major, two hands</quest-item>
 </quest-list>
 
-Now try the left hand on the beat and the right hand a moment later:
-bass, chord, bass, chord. That's what you'll play with the band next.
+Then the left hand first and the right hand a moment later: bass, chord, bass, chord. That's what you'll play with the band next.
 `,H=`---
 title: "Jam with the band"
 ---
@@ -1033,28 +980,20 @@ The band counts you in. Start with just the bass note, then add the
 chord on beat one, the way you did with two hands. Miss one? The band
 doesn't stop, so neither do you.
 `,ye=`---
-title: "E minor, the grunge chord"
-description: "The chord under a thousand guitar riffs: Em, then a two-chord jam in its mood."
+title: "E minor"
+description: "E minor and its power chord, then a two-chord jam."
 ---
 
-Play the lowest E you can find and let it ring. A lot of heavy guitar riffs circle around that one note and keep coming home to it.
+Play the lowest E you can find and let it ring. Heavy guitar riffs keep coming home to that note.
 
-Riffs like that sit on top of a chord, even when nobody plays the chord. Around E, it's **[E minor](/library/chords/Em)**: E, G, B. Tap it to hear it. All three are white keys, the same hand shape as A minor, just moved up.
-
-<key-map notes="E G B" marks="root 3rd 5th"></key-map>
-
-The G is what makes it dark. Move it up one key to G♯ and the chord turns bright: that's E major, from "the pull home". Grunge picks the dark one almost every time.
-
-Now drop the G and keep only E and B. Tap it: no light, no dark, just raw. That's what a guitar plays when it plays a **power chord**.
-
-<key-map notes="E B"></key-map>
-
-<quest-list title="Find it" then="40 52 55 59 38 50 54 57 40 52 55 59" then-gap="160">
-<quest-item type="pressNoteName" quest-id="em-root" name="E" tip="The home of the riff, right of the two black keys">Find E</quest-item>
-<quest-item type="chord" quest-id="em-chord" notes="E G B" window-ms="1200" tip="E, G and B together">E minor</quest-item>
-<quest-item type="chord" quest-id="em-power" notes="E B" window-ms="1200" tip="Drop the G: the power chord">E and B</quest-item>
+<quest-list title="Find it" after="E and B with no G: that's a power chord." then="40 52 55 59 38 50 54 57 40 52 55 59" then-gap="160">
+<quest-item type="pressNoteName" quest-id="em-root" name="E" tip="Right of the two black keys">Find E</quest-item>
+<quest-item type="chord" quest-id="em-chord" notes="E G B" window-ms="1200" tip="E, G and B together: the A minor shape, moved">E minor</quest-item>
+<quest-item type="chord" quest-id="em-power" notes="E B" window-ms="1200" tip="Drop the G: no light, no dark, just raw">E and B</quest-item>
 <quest-item type="chord" quest-id="d-chord" notes="D F# A" window-ms="1200" tip="One step down: D, F♯, A">D major</quest-item>
 </quest-list>
+
+The G is what makes **[E minor](/library/chords/Em)** dark.
 
 ## Two chords and a band
 
@@ -1062,77 +1001,46 @@ Now drop the G and keep only E and B. Tap it: no light, no dark, just raw. That'
 
 <jam-band chords='["Em","D"]' bpm="76"></jam-band>
 
-When that sits, play the low E over and over on the E minor bars instead of the chord: that's a riff, with a band underneath it.
+When that sits, play only the low E on the E minor bars, over and over: that's a riff.
 `,be=`---
 title: "Add a fourth note"
 ---
 
-Take a triad, stack one more third on top, and the sound changes
-colour. That fourth note is the **seventh**, and it's the door into
-jazz. Three kinds do most of the work:
+Put one more note on top of a chord and its colour changes. That note is the **seventh**. Tap each to hear it.
 
-**[Cmaj7](/library/chords/Cmaj7)**, soft and dreamy:
-
-<key-map notes="C E G B"></key-map>
-
-**[Dm7](/library/chords/Dm7)**, mellow and smoky:
-
-<key-map notes="D F A C"></key-map>
-
-**[G7](/library/chords/G7)**, restless, it wants to go home. That pull has a name, **dominant**, so the quiz calls it Dominant 7:
-
-<key-map notes="G B D F"></key-map>
-
-Same trick every time: skip a key, play a key, four times.
+<chord-shapes chords="Cmaj7 Dm7 G7"></chord-shapes>
 
 <quest-list title="Your turn" then="60 64 67 71">
-<quest-item type="chord" quest-id="cmaj7" notes="C E G B" window-ms="1500" tip="C, E, G, B: C major plus the note just under the top C">Cmaj7</quest-item>
-<quest-item type="chord" quest-id="dm7" notes="D F A C" window-ms="1500" tip="D, F, A, C">Dm7</quest-item>
-<quest-item type="chord" quest-id="g7" notes="G B D F" window-ms="1500" tip="G, B, D, F">G7</quest-item>
+<quest-item type="chord" quest-id="cmaj7" notes="C E G B" window-ms="1500" tip="C, E, G, B: soft and dreamy">Cmaj7</quest-item>
+<quest-item type="chord" quest-id="dm7" notes="D F A C" window-ms="1500" tip="D, F, A, C: mellow">Dm7</quest-item>
+<quest-item type="chord" quest-id="g7" notes="G B D F" window-ms="1500" tip="G, B, D, F: restless, it wants to go home">G7</quest-item>
 </quest-list>
 
-Now with your ears. These three are hard to tell apart at first; listen
-for the mood, not the notes.
+Now with your ears: **[Cmaj7](/library/chords/Cmaj7)**, **[Dm7](/library/chords/Dm7)** or **[G7](/library/chords/G7)**. Listen for the mood, not the notes. The restless kind is called **dominant**.
 
 <ear-quiz kinds="maj7 m7 7" rounds="9"></ear-quiz>
 `,xe=`---
 title: "The ii–V–I"
 ---
 
-**[Dm7](/library/chords/Dm7) → [G7](/library/chords/G7) → [Cmaj7](/library/chords/Cmaj7).** This little trip is everywhere in jazz. Whole
-standards are made of it, chained in different keys. It's called
-"two–five–one" because D, G and C are the 2nd, 5th and 1st notes of
-[the C major scale](/library/scales/major).
+Two notes of each chord are enough, and they hardly move.
 
-Here's the secret that makes it smooth. Don't jump your hand around.
-Play just two notes of each chord, the **third** and the **seventh**,
-and watch how little they move:
-
-**Dm7**
-
-<key-map notes="F C" marks="3rd 7th" from="C" octaves="2"></key-map>
-
-**G7**
-
-<key-map notes="F B" marks="7th 3rd" from="C" octaves="2"></key-map>
-
-**Cmaj7**
-
-<key-map notes="E B" marks="3rd 7th" from="C" octaves="2"></key-map>
-
-Dm7, then G7: the C slides down to B. Then Cmaj7: the F slides down to E.
-
-One finger moves at a time, one key down. That's **voice leading**,
-and it's most of what makes Bill Evans sound like Bill Evans.
-
-<quest-list title="Guide tones" then="50 53 57 60 55 59 62 65 48 52 55 59" then-gap="140">
+<quest-list title="Guide tones" after="One finger at a time, one key down: that's voice leading." then="50 53 57 60 55 59 62 65 48 52 55 59" then-gap="140">
 <quest-item type="chord" quest-id="ii" notes="F C" window-ms="1200" tip="Just F and C">Dm7</quest-item>
 <quest-item type="chord" quest-id="v" notes="F B" window-ms="1200" tip="Keep F, move C down to B">G7</quest-item>
-<quest-item type="chord" quest-id="i" notes="E B" window-ms="1200" tip="F falls to E, B stays">Cmaj7</quest-item>
+<quest-item type="chord" quest-id="i" notes="E B" window-ms="1200" tip="Keep B, move F down to E">Cmaj7</quest-item>
 </quest-list>
 
-Then add the root in the left hand, low: D, then G, then C. Three
-notes, and it already sounds like a record.
+Then add the root low in the left hand: D, then G, then C.
+
+<details>
+<summary>Why two–five–one</summary>
+
+**[Dm7](/library/chords/Dm7) → [G7](/library/chords/G7) → [Cmaj7](/library/chords/Cmaj7)**: D, G and C are the 2nd, 5th and 1st notes of [the C major scale](/library/scales/major). Jazz tunes are full of this trip, chained in different keys.
+
+The two notes you played are each chord's **third** and **seventh**. They say which chord it is; the bass can take the rest.
+
+</details>
 `,Se=`---
 title: "Swing with the band"
 ---
@@ -1141,22 +1049,18 @@ title: "Swing with the band"
 
 <jam-band chords='["Dm7","G7","Cmaj7","Cmaj7"]' bpm="90" feel="swing" voice-lead></jam-band>
 
-Now the band swings: a ride cymbal, and a bass that walks from chord to
-chord. A bar each of Dm7 and G7, two of Cmaj7, round and round.
+The band swings now: a ride cymbal, and a bass that walks from chord to chord.
 
-Play the whole chord on beat one and let it ring; the band counts a
-round as done when you found every note. Then go round again playing
-just the **third and seventh** from the last lesson, and let the bass
-do the rest. Hear how two notes are enough? Less is more here.
+Play the whole chord on beat one and let it ring. Then go round with only the **third and seventh**, and let the bass do the rest.
 
-Notice the lit keys hardly move from chord to chord? The band shows
-each chord in the shape nearest the last one, the way a jazz pianist
-would play it. Some of them have the root on top instead of at the
-bottom. That's fine: the bass has the root covered.
+When that's easy, play the chord a little **after** the beat. Pianists call that comping.
 
-When that's easy, try playing the chord a little **after** the beat, on
-the "and" of one. Jazz pianists call that comping, and it's where the
-swing starts living in your hands.
+<details>
+<summary>Why the lit keys hardly move</summary>
+
+The band shows each chord in the shape nearest the last one, the way a pianist would play it. Some have the root on top. That's fine: the bass has the root.
+
+</details>
 `,Ce=`---
 title: "Gypsy Woman: bass"
 description: "Crystal Waters' organ riff, starting with one finger on the bass."
@@ -1184,16 +1088,16 @@ line: false
 
 <jam-band riff="gypsy-woman" bars="1 3" bpm="96" mute="piano"></jam-band>
 
-Tap each shape to hear it and light it on the keys, try it, then press
-play: the band takes the bass. From one shape to the next, most fingers stay put: G C E to A D F moves
-every finger one key up, A D F to A C F moves one finger, A C F to
-C D F moves your thumb.
+Tap each shape to hear it, try it, then press play: the band takes the bass.
 
-Hold G C E and watch the name above the keys: **C**. Add an A below it
-with your left hand and it turns into **Am7**. Swap the A for a C and
-it's plain C again. Your right hand didn't move; the bass decided.
-That's the whole trick of this riff, and why the shapes are named for
-the chord they make with the band's bass.
+From one shape to the next, most fingers stay put.
+
+<details>
+<summary>Why the shapes have those names</summary>
+
+Hold G C E and watch the name above the keys: **C**. Add an A below it with your left hand and it turns into **Am7**. Swap the A for a C and it's plain C again. Your right hand didn't move; the bass decided. So each shape is named for the chord it makes with the band's bass.
+
+</details>
 `,Te=`---
 title: "Gypsy Woman: hands"
 description: "Bass, organ, bass, organ: the hands take turns."
@@ -1204,16 +1108,11 @@ line: false
 
 <jam-band riff="gypsy-woman" bars="1 3" bpm="90" mute="bass piano"></jam-band>
 
-Bass and organ, with what you know: three bass notes and four shapes.
-On a phone you play one and the band the other; with room for both, play both.
-Press play, listen once, then join in. The organ comes **just after** each bass note, never with it. Don't
-count it; let your right hand answer your left.
+Press play, listen once, then join in. The organ comes **just after** each bass note, never with it. Let your right hand answer your left.
 
-Too much at once? Tap **you play** next to one part under the band, so
-the band takes it back, and play the other.
+On a phone you play one part and the band the other: tap **you play** next to a part under the band to hand it back.
 
-When you stop, your notes show as blue strips under the band's, bar by
-bar. See where they fell, then go again.
+When you stop, your notes show as blue strips under the band's.
 `,Ee=`---
 title: "Gypsy Woman: riff"
 description: "Eight bars of Crystal Waters' organ riff with both hands."
@@ -1555,10 +1454,10 @@ description: "What you've done, kept on this device."
 	<li><a href="/ex/practice/002-the-room">The room</a></li>
 	<li><a href="/ex/practice/003-change-a-third">Change a third</a></li>
 	<li><a href="/ex/practice/004-triad-shape">One shape, four chords</a></li>
-	<li><a href="/ex/practice/005-the-pull-home">The pull home (A minor, G, F, E)</a></li>
+	<li><a href="/ex/practice/005-the-pull-home">The pull home</a></li>
 	<li><a href="/ex/practice/006-two-hands">Two hands</a></li>
 	<li><a href="/ex/practice/007-jam-with-the-band">Jam with the band</a></li>
-	<li><a href="/ex/practice/008-e-minor">E minor, the grunge chord</a></li>
+	<li><a href="/ex/practice/008-e-minor">E minor</a></li>
 </ol>
 </section>
 <section>
@@ -1687,4 +1586,4 @@ Tap one to hear it. The keyboard at the bottom keeps that sound until you pick a
 
 With a MIDI keyboard or a sequencer plugged in, each of the 16 channels can play its own instrument (program change), and channel 10 plays the drums. Volume, pan, the sustain pedal, the modulation wheel and pitch bend work too.
 `,Ge=e=>{let t=e.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);if(!t)return{metadata:{},body:e};let n={};for(let e of t[1].split(`
-`)){let t=e.match(/^(\w+):\s*(.*)$/);if(!t)continue;let[,r,i]=t,a=i.trim();n[r]=/^".*"$/.test(a)?a.slice(1,-1).replace(/\\"/g,`"`):a===`true`||a!==`false`&&a}return{metadata:n,body:e.slice(t[0].length)}},U={"ex/intro/001-without-a-piano":`ex/intro/001-make-a-sound`,"ex/intro/002-piano-layout-introduction":`ex/intro/002-twos-and-threes`,"ex/intro/003-the-notes-and-the-keys":`ex/intro/003-the-white-keys`,"ex/intro/004-piano-keyboard-note-sound":`ex/intro/001-make-a-sound`,"ex/practice/002-c-major-scale":`ex/intro/003-the-white-keys`,"ex/practice/003-find-every-c":`ex/intro/002-twos-and-threes`,"ex/practice/005-four-chord-loop":`ex/practice/004-triad-shape`,"ex/practice/006-the-pull-home":`ex/practice/005-the-pull-home`,"ex/theory/001-intervals":`ex/ear/002-intervals`},Ke=e=>e&&U[e]||e,W=[{folder:`ex/intro`,title:`Find your way`,about:`Make a sound, read the black keys like a map, name every white key.`},{folder:`ex/time`,title:`Keep time`,about:`Tap along to a click, count a bar, play a backbeat, keep time with the drums.`},{folder:`ex/practice`,title:`First chords`,about:`One hand shape, four chords, and a band to play them with.`},{folder:`ex/studio`,title:`Build a groove`,about:`Loop a bass line you play, layer chords on it, add drums, keep it: your first track, start to end.`},{folder:`ex/ear`,title:`Hear it`,about:`Tell major from minor with your eyes shut. Intervals, the bricks chords are made of.`},{folder:`ex/sevenths`,title:`Into jazz`,about:`Seventh chords, the ii–V–I, and your first swing.`},{folder:`ex/songs`,title:`Songs`,about:`Gypsy Woman's bass and organ riff, over a house beat, with both hands.`},{title:`Standards`,about:`Lead sheets, Autumn Leaves, the blues, left hand shells under a melody.`},{title:`Voicings`,about:`Rootless voicings, voice leading, playing with a bass player.`},{title:`Bill Evans`,about:`Waltz for Debby, Peace Piece: touch, space and reharmonisation.`}],qe=e({pathSteps:()=>Q}),G=Object.assign({"/src/content/docs/clips.md":()=>t(()=>import(`./Cb4eJLRt.js`),__vite__mapDeps([0,1,2,3]),import.meta.url),"/src/content/docs/colors.md":()=>t(()=>import(`./B20rPE3z.js`),__vite__mapDeps([4,1,2,3]),import.meta.url),"/src/content/docs/components/ai-chat.md":()=>t(()=>import(`./C3-DIem_.js`),__vite__mapDeps([5,1,2,3]),import.meta.url),"/src/content/docs/components/band-intro.md":()=>t(()=>import(`./BT5JyE-M.js`),__vite__mapDeps([6,1,2,3]),import.meta.url),"/src/content/docs/components/beat-tap.md":()=>t(()=>import(`./r0ZVsRzF.js`),__vite__mapDeps([7,1,2,3]),import.meta.url),"/src/content/docs/components/chord-shapes.md":()=>t(()=>import(`./D00mNoEy.js`),__vite__mapDeps([8,1,2,3]),import.meta.url),"/src/content/docs/components/chord-view.md":()=>t(()=>import(`./DO9GwMbt.js`),__vite__mapDeps([9,1,2,3]),import.meta.url),"/src/content/docs/components/device-panel.md":()=>t(()=>import(`./lLGdSnQX.js`),__vite__mapDeps([10,1,2,3]),import.meta.url),"/src/content/docs/components/ear-quiz.md":()=>t(()=>import(`./C3hmfCgA.js`),__vite__mapDeps([11,1,2,3]),import.meta.url),"/src/content/docs/components/entry-card.md":()=>t(()=>import(`./BHPjK4YS.js`),__vite__mapDeps([12,1,2,3]),import.meta.url),"/src/content/docs/components/favourites-list.md":()=>t(()=>import(`./r8uNZtZt.js`),__vite__mapDeps([13,1,2,3]),import.meta.url),"/src/content/docs/components/gm-sounds.md":()=>t(()=>import(`./BrjzBQEc.js`),__vite__mapDeps([14,1,2,3]),import.meta.url),"/src/content/docs/components/groovebox.md":()=>t(()=>import(`./SDDiPAR2.js`),__vite__mapDeps([15,1,2,3]),import.meta.url),"/src/content/docs/components/index.md":()=>t(()=>import(`./GRSxHRgS.js`),__vite__mapDeps([16,1,2,3]),import.meta.url),"/src/content/docs/components/input-pick.md":()=>t(()=>import(`./Cv48had0.js`),__vite__mapDeps([17,1,2,3]),import.meta.url),"/src/content/docs/components/jam-band.md":()=>t(()=>import(`./CpQwIHd1.js`),__vite__mapDeps([18,1,2,3]),import.meta.url),"/src/content/docs/components/keep-list.md":()=>t(()=>import(`./BF7sIcWK.js`),__vite__mapDeps([19,1,2,3]),import.meta.url),"/src/content/docs/components/key-map.md":()=>t(()=>import(`./CQu4vP-O.js`),__vite__mapDeps([20,1,2,3]),import.meta.url),"/src/content/docs/components/key-shortcuts.md":()=>t(()=>import(`./xihZhYs_.js`),__vite__mapDeps([21,1,2,3]),import.meta.url),"/src/content/docs/components/lesson-list.md":()=>t(()=>import(`./CgRq04Si.js`),__vite__mapDeps([22,1,2,3]),import.meta.url),"/src/content/docs/components/link-preview.md":()=>t(()=>import(`./2guJpETD.js`),__vite__mapDeps([23,1,2,3]),import.meta.url),"/src/content/docs/components/loop-toggle.md":()=>t(()=>import(`./CZKFJz1m.js`),__vite__mapDeps([24,1,2,3]),import.meta.url),"/src/content/docs/components/note-fall.md":()=>t(()=>import(`./BBJtn-ne.js`),__vite__mapDeps([25,1,2,3]),import.meta.url),"/src/content/docs/components/note-scratch.md":()=>t(()=>import(`./BGQQoZU_.js`),__vite__mapDeps([26,1,2,3]),import.meta.url),"/src/content/docs/components/note-trail.md":()=>t(()=>import(`./CDxhYj7Y.js`),__vite__mapDeps([27,1,2,3]),import.meta.url),"/src/content/docs/components/piano-app.md":()=>t(()=>import(`./oHlIqxrt.js`),__vite__mapDeps([28,1,2,3]),import.meta.url),"/src/content/docs/components/piano-audio.md":()=>t(()=>import(`./Db315vz6.js`),__vite__mapDeps([29,1,2,3]),import.meta.url),"/src/content/docs/components/piano-layout.md":()=>t(()=>import(`./D1NV4rsu.js`),__vite__mapDeps([30,1,2,3]),import.meta.url),"/src/content/docs/components/piano-midi.md":()=>t(()=>import(`./CdDEZiYE.js`),__vite__mapDeps([31,1,2,3]),import.meta.url),"/src/content/docs/components/piano-vst.md":()=>t(()=>import(`./CBuvPtb-.js`),__vite__mapDeps([32,1,2,3]),import.meta.url),"/src/content/docs/components/progress-view.md":()=>t(()=>import(`./CnUQU9mj.js`),__vite__mapDeps([33,1,2,3]),import.meta.url),"/src/content/docs/components/quest-list.md":()=>t(()=>import(`./CdqZNRzp.js`),__vite__mapDeps([34,1,2,3]),import.meta.url),"/src/content/docs/components/quest-practice.md":()=>t(()=>import(`./BgQOzjiC.js`),__vite__mapDeps([35,1,2,3]),import.meta.url),"/src/content/docs/components/recording-list.md":()=>t(()=>import(`./BDKsbc3d.js`),__vite__mapDeps([36,1,2,3]),import.meta.url),"/src/content/docs/components/scale-chords.md":()=>t(()=>import(`./CC3K1GM1.js`),__vite__mapDeps([37,1,2,3]),import.meta.url),"/src/content/docs/components/scale-view.md":()=>t(()=>import(`./BYsaUx1r.js`),__vite__mapDeps([38,1,2,3]),import.meta.url),"/src/content/docs/components/scratch-loop.md":()=>t(()=>import(`./fxXwvHqF.js`),__vite__mapDeps([39,1,2,3]),import.meta.url),"/src/content/docs/components/sketch-pad.md":()=>t(()=>import(`./CnQ2cInd.js`),__vite__mapDeps([40,1,2,3]),import.meta.url),"/src/content/docs/components/tone-shift.md":()=>t(()=>import(`./ECqpJxej.js`),__vite__mapDeps([41,1,2,3]),import.meta.url),"/src/content/docs/components/view-pick.md":()=>t(()=>import(`./C8p8lK7U.js`),__vite__mapDeps([42,1,2,3]),import.meta.url),"/src/content/docs/data.md":()=>t(()=>import(`./BqJjTNf6.js`),__vite__mapDeps([43,1,2,3]),import.meta.url),"/src/content/docs/events.md":()=>t(()=>import(`./CWmBZvzL.js`),__vite__mapDeps([44,1,2,3]),import.meta.url),"/src/content/docs/index.md":()=>t(()=>import(`./b9XbV-0O.js`),__vite__mapDeps([45,1,2,3]),import.meta.url),"/src/content/docs/keys.md":()=>t(()=>import(`./DdDWszA6.js`),__vite__mapDeps([46,1,2,3]),import.meta.url),"/src/content/docs/midi.md":()=>t(()=>import(`./BjS6JcYg.js`),__vite__mapDeps([47,1,2,3]),import.meta.url),"/src/content/docs/plugins.md":()=>t(()=>import(`./BC5S4sCx.js`),__vite__mapDeps([48,1,2,3]),import.meta.url),"/src/content/docs/shells.md":()=>t(()=>import(`./CVUL-6oe.js`),__vite__mapDeps([49,1,2,3]),import.meta.url),"/src/content/ex/ear/001-major-or-minor.md":()=>t(()=>import(`./0FQmRHHB.js`),__vite__mapDeps([50,1,2,3]),import.meta.url),"/src/content/ex/ear/002-intervals.md":()=>t(()=>import(`./B_kuqSLX.js`),__vite__mapDeps([51,1,2,3]),import.meta.url),"/src/content/ex/index.md":()=>t(()=>import(`./CQJpcGDC.js`),__vite__mapDeps([52,1,2,3]),import.meta.url),"/src/content/ex/intro/001-make-a-sound.md":()=>t(()=>import(`./Bj76Ksn9.js`),__vite__mapDeps([53,1,2,3]),import.meta.url),"/src/content/ex/intro/002-twos-and-threes.md":()=>t(()=>import(`./CE7lv6VH.js`),__vite__mapDeps([54,1,2,3]),import.meta.url),"/src/content/ex/intro/003-the-white-keys.md":()=>t(()=>import(`./Da-51QOa.js`),__vite__mapDeps([55,1,2,3]),import.meta.url),"/src/content/ex/practice/001-triad-c-major.md":()=>t(()=>import(`./io_WBPGi.js`),__vite__mapDeps([56,1,2,3]),import.meta.url),"/src/content/ex/practice/002-the-room.md":()=>t(()=>import(`./BBdh3yvF.js`),__vite__mapDeps([57,1,2,3]),import.meta.url),"/src/content/ex/practice/003-change-a-third.md":()=>t(()=>import(`./DVF7df18.js`),__vite__mapDeps([58,1,2,3]),import.meta.url),"/src/content/ex/practice/004-triad-shape.md":()=>t(()=>import(`./Ceh8Qz44.js`),__vite__mapDeps([59,1,2,3]),import.meta.url),"/src/content/ex/practice/005-the-pull-home.md":()=>t(()=>import(`./DjnI8O-f.js`),__vite__mapDeps([60,1,2,3]),import.meta.url),"/src/content/ex/practice/006-two-hands.md":()=>t(()=>import(`./BluR-d0e.js`),__vite__mapDeps([61,1,2,3]),import.meta.url),"/src/content/ex/practice/007-jam-with-the-band.md":()=>t(()=>import(`./Dn7kg_eu.js`),__vite__mapDeps([62,1,2,3]),import.meta.url),"/src/content/ex/practice/008-e-minor.md":()=>t(()=>import(`./Crbh15U9.js`),__vite__mapDeps([63,1,2,3]),import.meta.url),"/src/content/ex/sevenths/001-seventh-chords.md":()=>t(()=>import(`./V2RGlEHd.js`),__vite__mapDeps([64,1,2,3]),import.meta.url),"/src/content/ex/sevenths/002-two-five-one.md":()=>t(()=>import(`./CsnJRQpV.js`),__vite__mapDeps([65,1,2,3]),import.meta.url),"/src/content/ex/sevenths/003-swing-the-two-five-one.md":()=>t(()=>import(`./BctcjNjj.js`),__vite__mapDeps([66,1,2,3]),import.meta.url),"/src/content/ex/songs/001-gypsy-woman-bass.md":()=>t(()=>import(`./D67E7mhN.js`),__vite__mapDeps([67,1,2,3]),import.meta.url),"/src/content/ex/songs/002-gypsy-woman-organ.md":()=>t(()=>import(`./CizYr2-h.js`),__vite__mapDeps([68,1,2,3]),import.meta.url),"/src/content/ex/songs/003-gypsy-woman-take-turns.md":()=>t(()=>import(`./CRMybdaR.js`),__vite__mapDeps([69,1,2,3]),import.meta.url),"/src/content/ex/songs/004-gypsy-woman-the-riff.md":()=>t(()=>import(`./DnnwWFfc.js`),__vite__mapDeps([70,1,2,3]),import.meta.url),"/src/content/ex/studio/001-loop-a-bass-line.md":()=>t(()=>import(`./D_orQ800.js`),__vite__mapDeps([71,1,2,3]),import.meta.url),"/src/content/ex/studio/002-layer-chords.md":()=>t(()=>import(`./BYwlDpqx.js`),__vite__mapDeps([72,1,2,3]),import.meta.url),"/src/content/ex/studio/003-add-drums.md":()=>t(()=>import(`./CYRtgHuK.js`),__vite__mapDeps([73,1,2,3]),import.meta.url),"/src/content/ex/studio/004-keep-it.md":()=>t(()=>import(`./DOf87LR1.js`),__vite__mapDeps([74,1,2,3]),import.meta.url),"/src/content/ex/time/001-tap-along.md":()=>t(()=>import(`./BkgJvhs2.js`),__vite__mapDeps([75,1,2,3]),import.meta.url),"/src/content/ex/time/002-count-to-four.md":()=>t(()=>import(`./BfDJlDux.js`),__vite__mapDeps([76,1,2,3]),import.meta.url),"/src/content/ex/time/003-backbeat.md":()=>t(()=>import(`./r-7cw_9M.js`),__vite__mapDeps([77,1,2,3]),import.meta.url),"/src/content/ex/time/004-with-the-band.md":()=>t(()=>import(`./jpLPSLAe.js`),__vite__mapDeps([78,1,2,3]),import.meta.url),"/src/content/favourites.md":()=>t(()=>import(`./DGgOxX49.js`),__vite__mapDeps([79,1,2,3]),import.meta.url),"/src/content/index.md":()=>t(()=>import(`./fmCyrphA.js`),__vite__mapDeps([80,1,2,3]),import.meta.url),"/src/content/info/index.md":()=>t(()=>import(`./qLAR-hVA.js`),__vite__mapDeps([81,1,2,3]),import.meta.url),"/src/content/info/vision.md":()=>t(()=>import(`./g5l0jtQE.js`),__vite__mapDeps([82,1,2,3]),import.meta.url),"/src/content/info/without-a-piano.md":()=>t(()=>import(`./BJ5rRnG_.js`),__vite__mapDeps([83,1,2,3]),import.meta.url),"/src/content/progress.md":()=>t(()=>import(`./DJQJs76q.js`),__vite__mapDeps([84,1,2,3]),import.meta.url),"/src/content/recordings.md":()=>t(()=>import(`./DgE152xn.js`),__vite__mapDeps([85,1,2,3]),import.meta.url),"/src/content/tools/index.md":()=>t(()=>import(`./bhTj_SAF.js`),__vite__mapDeps([86,1,2,3]),import.meta.url),"/src/content/tools/sketchpad.md":()=>t(()=>import(`./CRziPQTB.js`),__vite__mapDeps([87,1,2,3]),import.meta.url),"/src/content/tools/sounds.md":()=>t(()=>import(`./BU6gGbIA.js`),__vite__mapDeps([88,1,2,3]),import.meta.url)}),K=Object.fromEntries(Object.entries(Object.assign({"/src/content/docs/clips.md":n,"/src/content/docs/colors.md":r,"/src/content/docs/components/ai-chat.md":i,"/src/content/docs/components/band-intro.md":a,"/src/content/docs/components/beat-tap.md":ee,"/src/content/docs/components/chord-shapes.md":te,"/src/content/docs/components/chord-view.md":ne,"/src/content/docs/components/device-panel.md":re,"/src/content/docs/components/ear-quiz.md":ie,"/src/content/docs/components/entry-card.md":ae,"/src/content/docs/components/favourites-list.md":oe,"/src/content/docs/components/gm-sounds.md":se,"/src/content/docs/components/groovebox.md":ce,"/src/content/docs/components/index.md":le,"/src/content/docs/components/input-pick.md":ue,"/src/content/docs/components/jam-band.md":de,"/src/content/docs/components/keep-list.md":fe,"/src/content/docs/components/key-map.md":o,"/src/content/docs/components/key-shortcuts.md":s,"/src/content/docs/components/lesson-list.md":c,"/src/content/docs/components/link-preview.md":l,"/src/content/docs/components/loop-toggle.md":u,"/src/content/docs/components/note-fall.md":d,"/src/content/docs/components/note-scratch.md":f,"/src/content/docs/components/note-trail.md":p,"/src/content/docs/components/piano-app.md":m,"/src/content/docs/components/piano-audio.md":h,"/src/content/docs/components/piano-layout.md":g,"/src/content/docs/components/piano-midi.md":_,"/src/content/docs/components/piano-vst.md":v,"/src/content/docs/components/progress-view.md":y,"/src/content/docs/components/quest-list.md":b,"/src/content/docs/components/quest-practice.md":x,"/src/content/docs/components/recording-list.md":S,"/src/content/docs/components/scale-chords.md":C,"/src/content/docs/components/scale-view.md":w,"/src/content/docs/components/scratch-loop.md":T,"/src/content/docs/components/sketch-pad.md":E,"/src/content/docs/components/tone-shift.md":D,"/src/content/docs/components/view-pick.md":O,"/src/content/docs/data.md":k,"/src/content/docs/events.md":A,"/src/content/docs/index.md":j,"/src/content/docs/keys.md":M,"/src/content/docs/midi.md":N,"/src/content/docs/plugins.md":P,"/src/content/docs/shells.md":F,"/src/content/ex/ear/001-major-or-minor.md":I,"/src/content/ex/ear/002-intervals.md":L,"/src/content/ex/index.md":R,"/src/content/ex/intro/001-make-a-sound.md":z,"/src/content/ex/intro/002-twos-and-threes.md":B,"/src/content/ex/intro/003-the-white-keys.md":V,"/src/content/ex/practice/001-triad-c-major.md":pe,"/src/content/ex/practice/002-the-room.md":me,"/src/content/ex/practice/003-change-a-third.md":he,"/src/content/ex/practice/004-triad-shape.md":ge,"/src/content/ex/practice/005-the-pull-home.md":_e,"/src/content/ex/practice/006-two-hands.md":ve,"/src/content/ex/practice/007-jam-with-the-band.md":H,"/src/content/ex/practice/008-e-minor.md":ye,"/src/content/ex/sevenths/001-seventh-chords.md":be,"/src/content/ex/sevenths/002-two-five-one.md":xe,"/src/content/ex/sevenths/003-swing-the-two-five-one.md":Se,"/src/content/ex/songs/001-gypsy-woman-bass.md":Ce,"/src/content/ex/songs/002-gypsy-woman-organ.md":we,"/src/content/ex/songs/003-gypsy-woman-take-turns.md":Te,"/src/content/ex/songs/004-gypsy-woman-the-riff.md":Ee,"/src/content/ex/studio/001-loop-a-bass-line.md":De,"/src/content/ex/studio/002-layer-chords.md":Oe,"/src/content/ex/studio/003-add-drums.md":ke,"/src/content/ex/studio/004-keep-it.md":Ae,"/src/content/ex/time/001-tap-along.md":je,"/src/content/ex/time/002-count-to-four.md":Me,"/src/content/ex/time/003-backbeat.md":Ne,"/src/content/ex/time/004-with-the-band.md":Pe,"/src/content/favourites.md":Fe,"/src/content/index.md":Ie,"/src/content/info/index.md":Le,"/src/content/info/vision.md":Re,"/src/content/info/without-a-piano.md":ze,"/src/content/progress.md":Be,"/src/content/recordings.md":Ve,"/src/content/tools/index.md":He,"/src/content/tools/sketchpad.md":Ue,"/src/content/tools/sounds.md":We})).map(([e,t])=>[e,Ge(t).metadata])),q=e=>e.replace(/^\/src\/content\//,``).replace(/\.md$/,``).replace(/(^|\/)index$/,``),J=Object.keys(G).map(e=>({path:q(e),file:e,title:K[e]?.title||q(e).split(`/`).at(-1),description:K[e]?.description||``})),Je=async e=>{let t=J.find(t=>t.path===e);return t?G[t.file]():null},Y=e=>J.filter(t=>t.path.startsWith(e+`/`)&&t.path!==e).sort((e,t)=>e.path.localeCompare(t.path)),X=W.filter(e=>e.folder).map(e=>e.folder),Z=e=>W.find(t=>t.folder&&e.startsWith(t.folder+`/`)),Q=()=>X.flatMap(Y),Ye=e=>{let t=Q(),n=t.findIndex(t=>t.path===e?.last);if(n<0)return null;let r=t=>!!e.steps?.[t.path]?.done;return r(t[n])?t.slice(n+1).find(e=>!r(e))||null:t[n]},$=(e=``)=>e.replace(/^Practice —\s*/,``).replace(/^./,e=>e.toUpperCase()),Xe=J.filter(e=>e.path&&!/^(de|fr)\//.test(e.path)).map(e=>{let t=Z(e.path);return{type:t?`lesson`:`page`,title:$(e.title),sub:t?.title||e.description||``,href:`/`+e.path,text:[e.description,e.path.split(`/`).join(` `)].join(` `)}});export{J as a,Xe as c,U as d,W as f,Je as i,Z as l,qe as n,Y as o,Ke as p,Ye as r,Q as s,X as t,$ as u};
+`)){let t=e.match(/^(\w+):\s*(.*)$/);if(!t)continue;let[,r,i]=t,a=i.trim();n[r]=/^".*"$/.test(a)?a.slice(1,-1).replace(/\\"/g,`"`):a===`true`||a!==`false`&&a}return{metadata:n,body:e.slice(t[0].length)}},U={"ex/intro/001-without-a-piano":`ex/intro/001-make-a-sound`,"ex/intro/002-piano-layout-introduction":`ex/intro/002-twos-and-threes`,"ex/intro/003-the-notes-and-the-keys":`ex/intro/003-the-white-keys`,"ex/intro/004-piano-keyboard-note-sound":`ex/intro/001-make-a-sound`,"ex/practice/002-c-major-scale":`ex/intro/003-the-white-keys`,"ex/practice/003-find-every-c":`ex/intro/002-twos-and-threes`,"ex/practice/005-four-chord-loop":`ex/practice/004-triad-shape`,"ex/practice/006-the-pull-home":`ex/practice/005-the-pull-home`,"ex/theory/001-intervals":`ex/ear/002-intervals`},Ke=e=>e&&U[e]||e,W=[{folder:`ex/intro`,title:`Find your way`,about:`Make a sound, read the black keys like a map, name every white key.`},{folder:`ex/time`,title:`Keep time`,about:`Tap along to a click, count a bar, play a backbeat, keep time with the drums.`},{folder:`ex/practice`,title:`First chords`,about:`One hand shape, four chords, and a band to play them with.`},{folder:`ex/studio`,title:`Build a groove`,about:`Loop a bass line you play, layer chords on it, add drums, keep it: your first track, start to end.`},{folder:`ex/ear`,title:`Hear it`,about:`Tell major from minor with your eyes shut. Intervals, the bricks chords are made of.`},{folder:`ex/sevenths`,title:`Into jazz`,about:`Seventh chords, the ii–V–I, and your first swing.`},{folder:`ex/songs`,title:`Songs`,about:`Gypsy Woman's bass and organ riff, over a house beat, with both hands.`},{title:`Standards`,about:`Lead sheets, Autumn Leaves, the blues, left hand shells under a melody.`},{title:`Voicings`,about:`Rootless voicings, voice leading, playing with a bass player.`},{title:`Bill Evans`,about:`Waltz for Debby, Peace Piece: touch, space and reharmonisation.`}],qe=e({pathSteps:()=>Q}),G=Object.assign({"/src/content/docs/clips.md":()=>t(()=>import(`./Cb4eJLRt.js`),__vite__mapDeps([0,1,2,3]),import.meta.url),"/src/content/docs/colors.md":()=>t(()=>import(`./B20rPE3z.js`),__vite__mapDeps([4,1,2,3]),import.meta.url),"/src/content/docs/components/ai-chat.md":()=>t(()=>import(`./C3-DIem_.js`),__vite__mapDeps([5,1,2,3]),import.meta.url),"/src/content/docs/components/band-intro.md":()=>t(()=>import(`./BT5JyE-M.js`),__vite__mapDeps([6,1,2,3]),import.meta.url),"/src/content/docs/components/beat-tap.md":()=>t(()=>import(`./r0ZVsRzF.js`),__vite__mapDeps([7,1,2,3]),import.meta.url),"/src/content/docs/components/chord-shapes.md":()=>t(()=>import(`./D00mNoEy.js`),__vite__mapDeps([8,1,2,3]),import.meta.url),"/src/content/docs/components/chord-view.md":()=>t(()=>import(`./DO9GwMbt.js`),__vite__mapDeps([9,1,2,3]),import.meta.url),"/src/content/docs/components/device-panel.md":()=>t(()=>import(`./lLGdSnQX.js`),__vite__mapDeps([10,1,2,3]),import.meta.url),"/src/content/docs/components/ear-quiz.md":()=>t(()=>import(`./C3hmfCgA.js`),__vite__mapDeps([11,1,2,3]),import.meta.url),"/src/content/docs/components/entry-card.md":()=>t(()=>import(`./BHPjK4YS.js`),__vite__mapDeps([12,1,2,3]),import.meta.url),"/src/content/docs/components/favourites-list.md":()=>t(()=>import(`./r8uNZtZt.js`),__vite__mapDeps([13,1,2,3]),import.meta.url),"/src/content/docs/components/gm-sounds.md":()=>t(()=>import(`./BrjzBQEc.js`),__vite__mapDeps([14,1,2,3]),import.meta.url),"/src/content/docs/components/groovebox.md":()=>t(()=>import(`./SDDiPAR2.js`),__vite__mapDeps([15,1,2,3]),import.meta.url),"/src/content/docs/components/index.md":()=>t(()=>import(`./GRSxHRgS.js`),__vite__mapDeps([16,1,2,3]),import.meta.url),"/src/content/docs/components/input-pick.md":()=>t(()=>import(`./Cv48had0.js`),__vite__mapDeps([17,1,2,3]),import.meta.url),"/src/content/docs/components/jam-band.md":()=>t(()=>import(`./CpQwIHd1.js`),__vite__mapDeps([18,1,2,3]),import.meta.url),"/src/content/docs/components/keep-list.md":()=>t(()=>import(`./BF7sIcWK.js`),__vite__mapDeps([19,1,2,3]),import.meta.url),"/src/content/docs/components/key-map.md":()=>t(()=>import(`./CQu4vP-O.js`),__vite__mapDeps([20,1,2,3]),import.meta.url),"/src/content/docs/components/key-shortcuts.md":()=>t(()=>import(`./xihZhYs_.js`),__vite__mapDeps([21,1,2,3]),import.meta.url),"/src/content/docs/components/lesson-list.md":()=>t(()=>import(`./CgRq04Si.js`),__vite__mapDeps([22,1,2,3]),import.meta.url),"/src/content/docs/components/link-preview.md":()=>t(()=>import(`./2guJpETD.js`),__vite__mapDeps([23,1,2,3]),import.meta.url),"/src/content/docs/components/loop-toggle.md":()=>t(()=>import(`./CZKFJz1m.js`),__vite__mapDeps([24,1,2,3]),import.meta.url),"/src/content/docs/components/note-fall.md":()=>t(()=>import(`./BBJtn-ne.js`),__vite__mapDeps([25,1,2,3]),import.meta.url),"/src/content/docs/components/note-scratch.md":()=>t(()=>import(`./BGQQoZU_.js`),__vite__mapDeps([26,1,2,3]),import.meta.url),"/src/content/docs/components/note-trail.md":()=>t(()=>import(`./CDxhYj7Y.js`),__vite__mapDeps([27,1,2,3]),import.meta.url),"/src/content/docs/components/piano-app.md":()=>t(()=>import(`./oHlIqxrt.js`),__vite__mapDeps([28,1,2,3]),import.meta.url),"/src/content/docs/components/piano-audio.md":()=>t(()=>import(`./Db315vz6.js`),__vite__mapDeps([29,1,2,3]),import.meta.url),"/src/content/docs/components/piano-layout.md":()=>t(()=>import(`./D1NV4rsu.js`),__vite__mapDeps([30,1,2,3]),import.meta.url),"/src/content/docs/components/piano-midi.md":()=>t(()=>import(`./CdDEZiYE.js`),__vite__mapDeps([31,1,2,3]),import.meta.url),"/src/content/docs/components/piano-vst.md":()=>t(()=>import(`./CBuvPtb-.js`),__vite__mapDeps([32,1,2,3]),import.meta.url),"/src/content/docs/components/progress-view.md":()=>t(()=>import(`./CnUQU9mj.js`),__vite__mapDeps([33,1,2,3]),import.meta.url),"/src/content/docs/components/quest-list.md":()=>t(()=>import(`./Dhg_iIKZ.js`),__vite__mapDeps([34,1,2,3]),import.meta.url),"/src/content/docs/components/quest-practice.md":()=>t(()=>import(`./BgQOzjiC.js`),__vite__mapDeps([35,1,2,3]),import.meta.url),"/src/content/docs/components/recording-list.md":()=>t(()=>import(`./BDKsbc3d.js`),__vite__mapDeps([36,1,2,3]),import.meta.url),"/src/content/docs/components/scale-chords.md":()=>t(()=>import(`./CC3K1GM1.js`),__vite__mapDeps([37,1,2,3]),import.meta.url),"/src/content/docs/components/scale-view.md":()=>t(()=>import(`./BYsaUx1r.js`),__vite__mapDeps([38,1,2,3]),import.meta.url),"/src/content/docs/components/scratch-loop.md":()=>t(()=>import(`./fxXwvHqF.js`),__vite__mapDeps([39,1,2,3]),import.meta.url),"/src/content/docs/components/sketch-pad.md":()=>t(()=>import(`./CnQ2cInd.js`),__vite__mapDeps([40,1,2,3]),import.meta.url),"/src/content/docs/components/tone-shift.md":()=>t(()=>import(`./ECqpJxej.js`),__vite__mapDeps([41,1,2,3]),import.meta.url),"/src/content/docs/components/view-pick.md":()=>t(()=>import(`./C8p8lK7U.js`),__vite__mapDeps([42,1,2,3]),import.meta.url),"/src/content/docs/data.md":()=>t(()=>import(`./BqJjTNf6.js`),__vite__mapDeps([43,1,2,3]),import.meta.url),"/src/content/docs/events.md":()=>t(()=>import(`./CWmBZvzL.js`),__vite__mapDeps([44,1,2,3]),import.meta.url),"/src/content/docs/index.md":()=>t(()=>import(`./b9XbV-0O.js`),__vite__mapDeps([45,1,2,3]),import.meta.url),"/src/content/docs/keys.md":()=>t(()=>import(`./DdDWszA6.js`),__vite__mapDeps([46,1,2,3]),import.meta.url),"/src/content/docs/midi.md":()=>t(()=>import(`./BjS6JcYg.js`),__vite__mapDeps([47,1,2,3]),import.meta.url),"/src/content/docs/plugins.md":()=>t(()=>import(`./BC5S4sCx.js`),__vite__mapDeps([48,1,2,3]),import.meta.url),"/src/content/docs/shells.md":()=>t(()=>import(`./CVUL-6oe.js`),__vite__mapDeps([49,1,2,3]),import.meta.url),"/src/content/ex/ear/001-major-or-minor.md":()=>t(()=>import(`./lRYlBTa0.js`),__vite__mapDeps([50,1,2,3]),import.meta.url),"/src/content/ex/ear/002-intervals.md":()=>t(()=>import(`./BkkokFGs.js`),__vite__mapDeps([51,1,2,3]),import.meta.url),"/src/content/ex/index.md":()=>t(()=>import(`./DwIemAhq.js`),__vite__mapDeps([52,1,2,3]),import.meta.url),"/src/content/ex/intro/001-make-a-sound.md":()=>t(()=>import(`./BepMZACJ.js`),__vite__mapDeps([53,1,2,3]),import.meta.url),"/src/content/ex/intro/002-twos-and-threes.md":()=>t(()=>import(`./BLkA7q4D.js`),__vite__mapDeps([54,1,2,3]),import.meta.url),"/src/content/ex/intro/003-the-white-keys.md":()=>t(()=>import(`./C686a5qG.js`),__vite__mapDeps([55,1,2,3]),import.meta.url),"/src/content/ex/practice/001-triad-c-major.md":()=>t(()=>import(`./BZia5N7o.js`),__vite__mapDeps([56,1,2,3]),import.meta.url),"/src/content/ex/practice/002-the-room.md":()=>t(()=>import(`./BBdh3yvF.js`),__vite__mapDeps([57,1,2,3]),import.meta.url),"/src/content/ex/practice/003-change-a-third.md":()=>t(()=>import(`./Cqyl1fas.js`),__vite__mapDeps([58,1,2,3]),import.meta.url),"/src/content/ex/practice/004-triad-shape.md":()=>t(()=>import(`./hMbGcWpW.js`),__vite__mapDeps([59,1,2,3]),import.meta.url),"/src/content/ex/practice/005-the-pull-home.md":()=>t(()=>import(`./CLkVrD8z.js`),__vite__mapDeps([60,1,2,3]),import.meta.url),"/src/content/ex/practice/006-two-hands.md":()=>t(()=>import(`./CpXIYKvj.js`),__vite__mapDeps([61,1,2,3]),import.meta.url),"/src/content/ex/practice/007-jam-with-the-band.md":()=>t(()=>import(`./Dn7kg_eu.js`),__vite__mapDeps([62,1,2,3]),import.meta.url),"/src/content/ex/practice/008-e-minor.md":()=>t(()=>import(`./DgTtTKbC.js`),__vite__mapDeps([63,1,2,3]),import.meta.url),"/src/content/ex/sevenths/001-seventh-chords.md":()=>t(()=>import(`./BJhtvKB3.js`),__vite__mapDeps([64,1,2,3]),import.meta.url),"/src/content/ex/sevenths/002-two-five-one.md":()=>t(()=>import(`./DYPclVvB.js`),__vite__mapDeps([65,1,2,3]),import.meta.url),"/src/content/ex/sevenths/003-swing-the-two-five-one.md":()=>t(()=>import(`./DTOvWPDC.js`),__vite__mapDeps([66,1,2,3]),import.meta.url),"/src/content/ex/songs/001-gypsy-woman-bass.md":()=>t(()=>import(`./D67E7mhN.js`),__vite__mapDeps([67,1,2,3]),import.meta.url),"/src/content/ex/songs/002-gypsy-woman-organ.md":()=>t(()=>import(`./Cibh_Ep-.js`),__vite__mapDeps([68,1,2,3]),import.meta.url),"/src/content/ex/songs/003-gypsy-woman-take-turns.md":()=>t(()=>import(`./DoWjpM9n.js`),__vite__mapDeps([69,1,2,3]),import.meta.url),"/src/content/ex/songs/004-gypsy-woman-the-riff.md":()=>t(()=>import(`./DnnwWFfc.js`),__vite__mapDeps([70,1,2,3]),import.meta.url),"/src/content/ex/studio/001-loop-a-bass-line.md":()=>t(()=>import(`./D_orQ800.js`),__vite__mapDeps([71,1,2,3]),import.meta.url),"/src/content/ex/studio/002-layer-chords.md":()=>t(()=>import(`./BYwlDpqx.js`),__vite__mapDeps([72,1,2,3]),import.meta.url),"/src/content/ex/studio/003-add-drums.md":()=>t(()=>import(`./CYRtgHuK.js`),__vite__mapDeps([73,1,2,3]),import.meta.url),"/src/content/ex/studio/004-keep-it.md":()=>t(()=>import(`./DOf87LR1.js`),__vite__mapDeps([74,1,2,3]),import.meta.url),"/src/content/ex/time/001-tap-along.md":()=>t(()=>import(`./BkgJvhs2.js`),__vite__mapDeps([75,1,2,3]),import.meta.url),"/src/content/ex/time/002-count-to-four.md":()=>t(()=>import(`./BfDJlDux.js`),__vite__mapDeps([76,1,2,3]),import.meta.url),"/src/content/ex/time/003-backbeat.md":()=>t(()=>import(`./r-7cw_9M.js`),__vite__mapDeps([77,1,2,3]),import.meta.url),"/src/content/ex/time/004-with-the-band.md":()=>t(()=>import(`./jpLPSLAe.js`),__vite__mapDeps([78,1,2,3]),import.meta.url),"/src/content/favourites.md":()=>t(()=>import(`./DGgOxX49.js`),__vite__mapDeps([79,1,2,3]),import.meta.url),"/src/content/index.md":()=>t(()=>import(`./fmCyrphA.js`),__vite__mapDeps([80,1,2,3]),import.meta.url),"/src/content/info/index.md":()=>t(()=>import(`./qLAR-hVA.js`),__vite__mapDeps([81,1,2,3]),import.meta.url),"/src/content/info/vision.md":()=>t(()=>import(`./g5l0jtQE.js`),__vite__mapDeps([82,1,2,3]),import.meta.url),"/src/content/info/without-a-piano.md":()=>t(()=>import(`./BJ5rRnG_.js`),__vite__mapDeps([83,1,2,3]),import.meta.url),"/src/content/progress.md":()=>t(()=>import(`./zOt--rDJ.js`),__vite__mapDeps([84,1,2,3]),import.meta.url),"/src/content/recordings.md":()=>t(()=>import(`./DgE152xn.js`),__vite__mapDeps([85,1,2,3]),import.meta.url),"/src/content/tools/index.md":()=>t(()=>import(`./bhTj_SAF.js`),__vite__mapDeps([86,1,2,3]),import.meta.url),"/src/content/tools/sketchpad.md":()=>t(()=>import(`./CRziPQTB.js`),__vite__mapDeps([87,1,2,3]),import.meta.url),"/src/content/tools/sounds.md":()=>t(()=>import(`./BU6gGbIA.js`),__vite__mapDeps([88,1,2,3]),import.meta.url)}),K=Object.fromEntries(Object.entries(Object.assign({"/src/content/docs/clips.md":n,"/src/content/docs/colors.md":r,"/src/content/docs/components/ai-chat.md":i,"/src/content/docs/components/band-intro.md":a,"/src/content/docs/components/beat-tap.md":ee,"/src/content/docs/components/chord-shapes.md":te,"/src/content/docs/components/chord-view.md":ne,"/src/content/docs/components/device-panel.md":re,"/src/content/docs/components/ear-quiz.md":ie,"/src/content/docs/components/entry-card.md":ae,"/src/content/docs/components/favourites-list.md":oe,"/src/content/docs/components/gm-sounds.md":se,"/src/content/docs/components/groovebox.md":ce,"/src/content/docs/components/index.md":le,"/src/content/docs/components/input-pick.md":ue,"/src/content/docs/components/jam-band.md":de,"/src/content/docs/components/keep-list.md":fe,"/src/content/docs/components/key-map.md":o,"/src/content/docs/components/key-shortcuts.md":s,"/src/content/docs/components/lesson-list.md":c,"/src/content/docs/components/link-preview.md":l,"/src/content/docs/components/loop-toggle.md":u,"/src/content/docs/components/note-fall.md":d,"/src/content/docs/components/note-scratch.md":f,"/src/content/docs/components/note-trail.md":p,"/src/content/docs/components/piano-app.md":m,"/src/content/docs/components/piano-audio.md":h,"/src/content/docs/components/piano-layout.md":g,"/src/content/docs/components/piano-midi.md":_,"/src/content/docs/components/piano-vst.md":v,"/src/content/docs/components/progress-view.md":y,"/src/content/docs/components/quest-list.md":b,"/src/content/docs/components/quest-practice.md":x,"/src/content/docs/components/recording-list.md":S,"/src/content/docs/components/scale-chords.md":C,"/src/content/docs/components/scale-view.md":w,"/src/content/docs/components/scratch-loop.md":T,"/src/content/docs/components/sketch-pad.md":E,"/src/content/docs/components/tone-shift.md":D,"/src/content/docs/components/view-pick.md":O,"/src/content/docs/data.md":k,"/src/content/docs/events.md":A,"/src/content/docs/index.md":j,"/src/content/docs/keys.md":M,"/src/content/docs/midi.md":N,"/src/content/docs/plugins.md":P,"/src/content/docs/shells.md":F,"/src/content/ex/ear/001-major-or-minor.md":I,"/src/content/ex/ear/002-intervals.md":L,"/src/content/ex/index.md":R,"/src/content/ex/intro/001-make-a-sound.md":z,"/src/content/ex/intro/002-twos-and-threes.md":B,"/src/content/ex/intro/003-the-white-keys.md":V,"/src/content/ex/practice/001-triad-c-major.md":pe,"/src/content/ex/practice/002-the-room.md":me,"/src/content/ex/practice/003-change-a-third.md":he,"/src/content/ex/practice/004-triad-shape.md":ge,"/src/content/ex/practice/005-the-pull-home.md":_e,"/src/content/ex/practice/006-two-hands.md":ve,"/src/content/ex/practice/007-jam-with-the-band.md":H,"/src/content/ex/practice/008-e-minor.md":ye,"/src/content/ex/sevenths/001-seventh-chords.md":be,"/src/content/ex/sevenths/002-two-five-one.md":xe,"/src/content/ex/sevenths/003-swing-the-two-five-one.md":Se,"/src/content/ex/songs/001-gypsy-woman-bass.md":Ce,"/src/content/ex/songs/002-gypsy-woman-organ.md":we,"/src/content/ex/songs/003-gypsy-woman-take-turns.md":Te,"/src/content/ex/songs/004-gypsy-woman-the-riff.md":Ee,"/src/content/ex/studio/001-loop-a-bass-line.md":De,"/src/content/ex/studio/002-layer-chords.md":Oe,"/src/content/ex/studio/003-add-drums.md":ke,"/src/content/ex/studio/004-keep-it.md":Ae,"/src/content/ex/time/001-tap-along.md":je,"/src/content/ex/time/002-count-to-four.md":Me,"/src/content/ex/time/003-backbeat.md":Ne,"/src/content/ex/time/004-with-the-band.md":Pe,"/src/content/favourites.md":Fe,"/src/content/index.md":Ie,"/src/content/info/index.md":Le,"/src/content/info/vision.md":Re,"/src/content/info/without-a-piano.md":ze,"/src/content/progress.md":Be,"/src/content/recordings.md":Ve,"/src/content/tools/index.md":He,"/src/content/tools/sketchpad.md":Ue,"/src/content/tools/sounds.md":We})).map(([e,t])=>[e,Ge(t).metadata])),q=e=>e.replace(/^\/src\/content\//,``).replace(/\.md$/,``).replace(/(^|\/)index$/,``),J=Object.keys(G).map(e=>({path:q(e),file:e,title:K[e]?.title||q(e).split(`/`).at(-1),description:K[e]?.description||``})),Je=async e=>{let t=J.find(t=>t.path===e);return t?G[t.file]():null},Y=e=>J.filter(t=>t.path.startsWith(e+`/`)&&t.path!==e).sort((e,t)=>e.path.localeCompare(t.path)),X=W.filter(e=>e.folder).map(e=>e.folder),Z=e=>W.find(t=>t.folder&&e.startsWith(t.folder+`/`)),Q=()=>X.flatMap(Y),Ye=e=>{let t=Q(),n=t.findIndex(t=>t.path===e?.last);if(n<0)return null;let r=t=>!!e.steps?.[t.path]?.done;return r(t[n])?t.slice(n+1).find(e=>!r(e))||null:t[n]},$=(e=``)=>e.replace(/^Practice —\s*/,``).replace(/^./,e=>e.toUpperCase()),Xe=J.filter(e=>e.path&&!/^(de|fr)\//.test(e.path)).map(e=>{let t=Z(e.path);return{type:t?`lesson`:`page`,title:$(e.title),sub:t?.title||e.description||``,href:`/`+e.path,text:[e.description,e.path.split(`/`).join(` `)].join(` `)}});export{J as a,Xe as c,U as d,W as f,Je as i,Z as l,qe as n,Y as o,Ke as p,Ye as r,Q as s,X as t,$ as u};
