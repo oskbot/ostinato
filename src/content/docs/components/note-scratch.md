@@ -9,7 +9,7 @@ Home's tool, the whole band's first touch: the piano is already open, and home i
 <note-scratch data-slot="tool"></note-scratch>
 ```
 
-No attributes. Over the notes, a quiet line and one row of 44px buttons (92px in all), each the same height from the first paint, so nothing moves as you play; nothing stretches on a wide screen:
+No attributes. Over the notes, the quiet line on the left and one row of 44px buttons on the right: two rows (92px) on a phone, one (48px) from 48rem. Each keeps its height from the first paint, so nothing moves as you play:
 
 - which scratch and how much ("Scratch, 7:40 · 23 notes"; how long is in the list), and All scratches (All › on a phone), to [Projects and scratches](/recordings);
 - how to show your notes: falling ([`<note-fall>`](/docs/components/note-fall), rising from the keys) or the app-wide notation, names, chords, staff or MIDI (`<note-view>`, the last bar of your last phrase). Picking a notation changes it everywhere; falling is home's own. Each view is an icon button named for what it shows; Edit in Sketchpad ends the row (its words show where there is room).

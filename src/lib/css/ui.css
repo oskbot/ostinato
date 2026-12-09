@@ -948,13 +948,33 @@ note-scratch:not(:defined) {
 	display: block;
 	height: 92px;
 }
+/* the line on the left, the buttons on the right: two rows on a phone, one where both fit */
+note-scratch [name="head"] {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+}
+@media (min-width: 48rem) {
+	note-scratch:not(:defined) {
+		height: 48px;
+	}
+	note-scratch [name="head"] {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	note-scratch [name="head"] > [name="line"] {
+		flex: 1 1 auto;
+	}
+}
 note-scratch {
 	position: relative;
 	display: flex;
 	flex-direction: column;
 	min-height: 0;
 }
-note-scratch > [name="line"] {
+note-scratch [name="head"] > [name="line"] {
 	display: flex;
 	gap: 0.75rem;
 	align-items: center;
@@ -1000,10 +1020,11 @@ note-scratch a[name="all"] span[name="short"] {
 		display: inline;
 	}
 }
-note-scratch > [name="tools"] {
+note-scratch [name="head"] > [name="tools"] {
 	display: flex;
 	gap: 0.25rem;
 	align-items: center;
+	justify-content: flex-end;
 	height: 48px;
 	flex: none;
 	min-width: 0;
@@ -1057,6 +1078,11 @@ note-scratch [name="tools"] > button:disabled {
 		white-space: nowrap;
 	}
 }
+@media (min-width: 48rem) {
+	note-scratch > output {
+		top: 52px;
+	}
+}
 note-scratch output {
 	position: absolute;
 	z-index: 1;
@@ -1105,24 +1131,10 @@ note-scratch note-view svg {
 	margin-inline: auto;
 }
 
-/* <recording-list>: Projects and scratches. Before its JS runs, the intro it
-   starts with, so the list fills in below it and nothing above moves */
-recording-list:not(:defined)::before {
-	content: "Everything you play is saved here, on this device: a new scratch each time you open the app. Name one to make it a project. Nothing is deleted unless you delete it.";
-	display: block;
-	margin: 0 0 1em;
-}
-html[lang="de"] recording-list:not(:defined)::before {
-	content: "Alles, was du spielst, wird hier gespeichert, auf diesem Gerät: ein neuer Entwurf, jedes Mal wenn du die App öffnest. Gib einem einen Namen, dann ist er ein Projekt. Gelöscht wird nur, was du löschst.";
-}
-html[lang="fr"] recording-list:not(:defined)::before {
-	content: "Tout ce que tu joues est gardé ici, sur cet appareil : un nouveau brouillon chaque fois que tu ouvres l'appli. Donne-lui un nom pour en faire un projet. Rien n'est supprimé sauf si tu le supprimes.";
-}
+/* <recording-list>: Projects and scratches, then the trash, folded. It fills in
+   under the page's head, with nothing below it to move */
 recording-list {
 	display: flow-root;
-}
-recording-list p[name="intro"] {
-	margin: 0 0 1em;
 }
 recording-list ul {
 	display: grid;
@@ -1138,12 +1150,12 @@ recording-list li {
 	padding: 0.4rem 0;
 	border-bottom: 1px solid var(--color-border);
 }
-recording-list li > :is(a[name="open"], form) {
+recording-list li > :is([name="open"], form) {
 	flex: 1 1 0;
 	min-width: 0;
 	min-height: 3.25rem;
 }
-recording-list a[name="open"] {
+recording-list [name="open"] {
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -1196,7 +1208,7 @@ recording-list :is(span[name="tools"], form, p[name="said"]) button {
 	color: inherit;
 	cursor: pointer;
 }
-recording-list :is(form, p[name="said"]) button {
+recording-list :is(form, p[name="said"]) button, recording-list details > button {
 	border: 1px solid var(--color-border);
 	padding: 0 0.8rem;
 }
@@ -1205,11 +1217,48 @@ recording-list span[name="tools"] button:is(:hover, :focus-visible) {
 }
 recording-list p[name="said"] {
 	position: sticky;
-	bottom: 0;
+	bottom: 0.5rem;
 	display: flex;
 	align-items: center;
 	gap: 0.6rem;
-	min-height: 0;
+	width: fit-content;
+	margin: 0;
+	border-radius: var(--radius);
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+recording-list p[name="said"]:not(:empty) {
+	padding: 0.2rem 0.3rem 0.2rem 0.9rem;
+}
+recording-list p[name="said"] button {
+	border-color: currentColor;
+}
+recording-list details {
+	margin-top: 2rem;
+}
+recording-list summary {
+	display: flex;
+	align-items: center;
+	min-height: 2.75rem;
+	cursor: pointer;
+	color: var(--color-text-info);
+	font-weight: 600;
+}
+recording-list details > p {
+	margin: 0.2rem 0 0.6rem;
+	font-size: 0.9rem;
+	color: var(--color-text-info);
+}
+recording-list details > button {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	margin-top: 0.6rem;
+	border-radius: var(--radius);
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
 }
 
 /* before its JS runs: the same two lines a fresh visitor sees once it has (the

@@ -5,7 +5,8 @@
   one recording, a scratch; a reload carries on with the same one (its id in
   sessionStorage), a new tab starts another. Nothing is saved before the
   first note. Saved on this device in IndexedDB (db "ostinato", store
-  "recordings"), never overwritten by another and never deleted but by you.
+  "recordings"), never overwritten by another and never deleted but by you:
+  delete moves one to the trash, which empties itself after 30 days.
   A title makes a scratch a project, the same document.
 
   The document (notes/data-models.md §3):
@@ -24,7 +25,9 @@
   phrase(gap)       the notes since the last silence longer than gap ms (4 s), held ones ended now
   addClip(text)     keep a clip cut from this recording
   list()            every saved recording (a promise)
-  get(id), rename(id, title), remove(id) -> the removed doc (for undo), restore(doc)
+  get(id), rename(id, title)
+  trash(id), untrash(id)   to the trash (trashedAt) and back; list() drops what sat there 30 days
+  destroy(id | ids)        delete for ever
   summary(doc)      { ms, n }: how long, how many notes
   order(docs)       projects first (by name), then scratches newest first
 */
@@ -228,8 +231,16 @@ export function addClip(text) {
 	tell();
 }
 
+export const TRASH_DAYS = 30;
 export async function list() {
-	const all = (await tx("readonly", (s) => s.getAll())) || [];
+	let all = (await tx("readonly", (s) => s.getAll())) || [];
+	// the one thing that ever goes on its own: what sat in the trash for 30 days
+	const old = Date.now() - TRASH_DAYS * 864e5;
+	const gone = all.filter((d) => d.trashedAt && Date.parse(d.trashedAt) < old);
+	if (gone.length) {
+		await tx("readwrite", (s) => gone.forEach((d) => s.delete(d.id)));
+		all = all.filter((d) => !gone.includes(d));
+	}
 	// this tab's newest notes may not be on disk yet
 	return rec ? [...all.filter((d) => d.id !== rec.id), stored(rec)] : all;
 }
@@ -246,10 +257,11 @@ export async function rename(id, title) {
 	const doc = await get(id);
 	if (doc) await tx("readwrite", (s) => s.put({ ...doc, title: t }));
 }
-export async function remove(id) {
-	const doc = await get(id);
+/* to the trash: kept, out of the list, for 30 days; this tab's own is saved first and what you play next starts a new one */
+export async function trash(id) {
 	if (rec?.id === id) {
-		// this tab's: what you play next starts a new one
+		dirty = true;
+		save();
 		rec = null;
 		held.clear();
 		dirty = false;
@@ -258,10 +270,16 @@ export async function remove(id) {
 		} catch (e) {}
 		tell();
 	}
-	await tx("readwrite", (s) => s.delete(id));
-	return doc;
+	const doc = await tx("readonly", (s) => s.get(id));
+	if (doc) await tx("readwrite", (s) => s.put({ ...doc, trashedAt: new Date().toISOString() }));
 }
-export const restore = (doc) => doc && tx("readwrite", (s) => s.put(doc));
+/* out of the trash, back in the list */
+export async function untrash(id) {
+	const doc = await tx("readonly", (s) => s.get(id));
+	if (doc) await tx("readwrite", (s) => s.put({ ...doc, trashedAt: null }));
+}
+/* for ever: only from the trash */
+export const destroy = (ids) => tx("readwrite", (s) => [].concat(ids).forEach((id) => s.delete(id)));
 
 export function summary(doc) {
 	const notes = doc?.tracks?.flatMap((t) => t.notes) || [];

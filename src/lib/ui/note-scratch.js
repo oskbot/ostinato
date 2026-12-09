@@ -37,7 +37,7 @@ export default class NoteScratch extends HTMLElement {
 		const lang = pageLang();
 		const views = [{ id: FALL }, ...VIEWS];
 		this.innerHTML = `
-			<div name="line" lang="${lang}" data-ui>
+			<div name="head"><div name="line" lang="${lang}" data-ui>
 				<span name="what">${ui("scratch_waiting")}</span>
 				<a name="all" href="${resolve("/recordings")}" aria-label="${ui("scratch_all")}"><span name="long">${ui("scratch_all")}</span><span name="short">${ui("scratch_all_short")}</span>&nbsp;›</a>
 			</div>
@@ -50,7 +50,7 @@ export default class NoteScratch extends HTMLElement {
 					})
 					.join("")}</span>
 				<button type="button" name="edit" disabled title="${ui("scratch_edit")}">${icon("edit")}<span>${ui("scratch_edit")}</span></button>
-			</div>
+			</div></div>
 			<output aria-live="polite" lang="${lang}"></output>
 			<p name="said" role="status" lang="${lang}"></p>
 			<note-fall live direction="up"></note-fall>

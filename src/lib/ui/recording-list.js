@@ -1,5 +1,5 @@
 import { resolve } from "$app/paths";
-import { list, rename, remove, restore, summary, order, subscribe } from "../store/recordings.js";
+import { list, rename, trash, untrash, destroy, summary, order, subscribe, TRASH_DAYS } from "../store/recordings.js";
 import { icon } from "./icons.js";
 import { ui, pageLang } from "../i18n/index.js";
 
@@ -8,11 +8,14 @@ import { ui, pageLang } from "../i18n/index.js";
   Projects and scratches: everything you played, saved on this device
   (store/recordings.js). Named ones (projects) first, then scratches, newest
   first. A row opens the recording on Home (?r=<id>), where it plays again;
-  its sketches open in the Sketchpad. Name one (that makes it a project;
-  an empty name makes it a scratch again) or delete it, with Undo.
-  No attributes. Nothing is ever deleted but by you.
+  its sketches open in the Sketchpad. ✎ names one (a project; an empty name
+  makes it a scratch again), 🗑 moves it to the trash ("Moved to trash ·
+  Undo" for a few seconds). The trash is folded at the bottom: Restore,
+  Delete for ever, Empty trash; what sits there 30 days goes on its own.
+  Nothing else is ever deleted. No attributes.
 */
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const UNDO_MS = 6000;
 
 /** "3:05", "1:02:09" */
 export const duration = (ms) => {
@@ -32,13 +35,15 @@ export default class RecordingList extends HTMLElement {
 	connectedCallback() {
 		if (this._on) return;
 		this._on = true;
-		this.lang = pageLang();
-		this.innerHTML = `<p name="intro" data-ui>${esc(ui("recordings_intro"))}</p><div name="list"></div><p name="said" role="status"></p>`;
+		this.innerHTML = `<div name="list"></div><p name="said" role="status"></p>`;
 		this.$list = this.querySelector('[name="list"]');
 		this.$said = this.querySelector('[name="said"]');
-		this.addEventListener("click", (e) => this.onClick(e));
-		this.addEventListener("submit", (e) => this.onSubmit(e));
-		this.addEventListener("keydown", (e) => e.key === "Escape" && e.target.closest("form") && (e.preventDefault(), this.render()));
+		this._click = (e) => this.onClick(e);
+		this._submit = (e) => this.onSubmit(e);
+		this._key = (e) => e.key === "Escape" && e.target.closest("form") && (e.preventDefault(), this.render());
+		this.addEventListener("click", this._click);
+		this.addEventListener("submit", this._submit);
+		this.addEventListener("keydown", this._key);
 		// this tab's recording grows while the page is open: refresh at most every few seconds
 		this._unsub = subscribe(() => {
 			if (this._soon || this.querySelector("form")) return;
@@ -49,37 +54,66 @@ export default class RecordingList extends HTMLElement {
 		this._unsub?.();
 		this._on = false;
 		clearTimeout(this._soon);
+		clearTimeout(this._undoTimer);
 	}
 	async render(focus) {
+		if (!this._on) return;
 		this.docs = order(await list());
-		const row = (d) => {
+		const live = this.docs.filter((d) => !d.trashedAt);
+		const binned = this.docs.filter((d) => d.trashedAt);
+		const meta = (d) => {
 			const { ms, n } = summary(d);
+			return [d.title ? when(d.startedAt) : null, duration(ms), ui("recording_notes", { n })].filter(Boolean).join(" · ");
+		};
+		const row = (d) => {
 			const name = recordingName(d);
 			const clips = (d.clips || [])
 				.map((c, i) => `<a name="sketch" href="${esc(resolve("/tools/sketchpad") + "#" + c)}">${esc(ui("recording_sketch", { n: i + 1 }))}</a>`)
 				.join("");
 			return `<li data-id="${esc(d.id)}">
-				<a name="open" href="${esc(resolve("/") + "?r=" + encodeURIComponent(d.id))}"><strong>${esc(name)}</strong><small>${esc([d.title ? when(d.startedAt) : null, duration(ms), ui("recording_notes", { n })].filter(Boolean).join(" · "))}</small></a>
+				<a name="open" href="${esc(resolve("/") + "?r=" + encodeURIComponent(d.id))}"><strong>${esc(name)}</strong><small>${esc(meta(d))}</small></a>
 				${clips ? `<span name="sketches">${clips}</span>` : ""}
 				<span name="tools">
 					<button type="button" name="rename" title="${esc(ui("recording_rename", { name }))}" aria-label="${esc(ui("recording_rename", { name }))}">${icon("edit")}</button>
-					<button type="button" name="remove" title="${esc(ui("recording_remove", { name }))}" aria-label="${esc(ui("recording_remove", { name }))}">${icon("trash")}</button>
+					<button type="button" name="trash" title="${esc(ui("recording_remove", { name }))}" aria-label="${esc(ui("recording_remove", { name }))}">${icon("trash")}</button>
 				</span>
 			</li>`;
 		};
-		const projects = this.docs.filter((d) => d.title);
-		const scratches = this.docs.filter((d) => !d.title);
+		const binRow = (d) => {
+			const name = recordingName(d);
+			return `<li data-id="${esc(d.id)}">
+				<span name="open"><strong>${esc(name)}</strong><small>${esc(meta(d))}</small></span>
+				<span name="tools">
+					<button type="button" name="untrash" title="${esc(ui("recording_restore_name", { name }))}" aria-label="${esc(ui("recording_restore_name", { name }))}">${icon("undo")}</button>
+					<button type="button" name="destroy" title="${esc(ui("recording_destroy_name", { name }))}" aria-label="${esc(ui("recording_destroy_name", { name }))}">${icon("close")}</button>
+				</span>
+			</li>`;
+		};
 		const part = (key, docs) => (docs.length ? `<h2>${esc(ui(key))}</h2><ul>${docs.map(row).join("")}</ul>` : "");
-		this.$list.innerHTML = this.docs.length ? part("recordings_projects", projects) + part("recordings_scratches", scratches) : `<p>${esc(ui("recordings_empty"))}</p>`;
-		if (focus) this.querySelector(`li[data-id="${CSS.escape(focus)}"] a[name="open"]`)?.focus();
+		const open = this.querySelector('details[name="trash"]')?.open;
+		this.$list.innerHTML =
+			(live.length ? part("recordings_projects", live.filter((d) => d.title)) + part("recordings_scratches", live.filter((d) => !d.title)) : `<p>${esc(ui("recordings_empty"))}</p>`) +
+			(binned.length
+				? `<details name="trash"${open ? " open" : ""}><summary>${esc(ui("trash_count", { n: binned.length }))}</summary>
+					<p>${esc(ui("trash_note", { days: TRASH_DAYS }))}</p>
+					<ul>${binned.map(binRow).join("")}</ul>
+					<button type="button" name="empty">${esc(ui("trash_empty"))}</button>
+				</details>`
+				: "");
+		if (focus) this.querySelector(`li[data-id="${CSS.escape(focus)}"] :is(a[name="open"], button)`)?.focus();
 	}
 	onClick(e) {
 		const b = e.target.closest("button");
-		const li = b?.closest("li");
-		if (b?.name === "undo") return this.undo();
+		if (!b) return;
+		if (b.name === "undo") return this.undo();
+		if (b.name === "empty") return this.empty();
+		const li = b.closest("li");
 		if (!li) return;
 		const doc = this.docs.find((d) => d.id === li.dataset.id);
-		if (b.name === "remove") return this.remove(doc);
+		if (!doc) return;
+		if (b.name === "trash") return this.toTrash(doc);
+		if (b.name === "untrash") return untrash(doc.id).then(() => this.render(doc.id));
+		if (b.name === "destroy") return destroy(doc.id).then(() => this.render());
 		if (b.name === "rename") {
 			const open = li.querySelector('a[name="open"]');
 			const form = document.createElement("form");
@@ -91,23 +125,34 @@ export default class RecordingList extends HTMLElement {
 	async onSubmit(e) {
 		e.preventDefault();
 		const id = e.target.closest("li").dataset.id;
-		const title = e.target.querySelector("input").value;
-		await rename(id, title);
+		await rename(id, e.target.querySelector("input").value);
 		await this.render(id);
-		this.$said.textContent = title.trim() ? ui("recording_named", { name: title.trim() }) : "";
 	}
-	async remove(doc) {
-		this.gone = await remove(doc.id);
-		await this.render();
-		this.$said.innerHTML = `${esc(ui("recording_removed", { name: recordingName(doc) }))} <button type="button" name="undo">${esc(ui("sketch_undo"))}</button>`;
-		this.$said.querySelector("button").focus();
+	async toTrash(doc) {
+		const live = this.docs.filter((d) => !d.trashedAt);
+		const next = live[live.indexOf(doc) + 1] || live[live.indexOf(doc) - 1];
+		await trash(doc.id);
+		this.gone = doc.id;
+		await this.render(next?.id);
+		this.$said.innerHTML = `${esc(ui("trash_moved"))} <button type="button" name="undo">${esc(ui("sketch_undo"))}</button>`;
+		clearTimeout(this._undoTimer);
+		this._undoTimer = setTimeout(() => {
+			if (this.$said.contains(document.activeElement)) this.querySelector("h2, p")?.focus?.();
+			this.$said.textContent = "";
+			this.gone = null;
+		}, UNDO_MS);
 	}
 	async undo() {
 		if (!this.gone) return;
-		const id = this.gone.id;
-		await restore(this.gone);
+		const id = this.gone;
 		this.gone = null;
+		clearTimeout(this._undoTimer);
 		this.$said.textContent = "";
+		await untrash(id);
 		await this.render(id);
+	}
+	async empty() {
+		await destroy(this.docs.filter((d) => d.trashedAt).map((d) => d.id));
+		await this.render();
 	}
 }
