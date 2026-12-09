@@ -309,11 +309,9 @@ export default class QuestList extends HTMLElement {
       this.$head = document.createElement("header");
       // the interface in the page's language; the steps themselves are lesson text, English
       this.$head.lang = pageLang();
-      this.$head.innerHTML = `<strong>${this.getAttribute("title") || ui("your_turn")}</strong> <output></output>
-        <button type="button" name="back" title="${ui("back_step")}" aria-label="${ui("back_step")}">${icon("undo")}</button>`;
-      this.$head.querySelector('[name="back"]').addEventListener("click", () => this.back());
+      this.$head.innerHTML = `<strong>${this.getAttribute("title") || ui("your_turn")}</strong> <output></output>`;
       // the settings of this exercise, folded behind ⋯ in its corner
-      this.$more = moreMenu({ again: () => this.again() });
+      this.$more = moreMenu({ again: () => this.again(), back: () => this.back() });
       this.$head.append(this.$more);
       this.$list = document.createElement("ol");
       // compact (a one-line card over a tool): the step's tip unfolds on a tap
@@ -342,14 +340,13 @@ export default class QuestList extends HTMLElement {
     this.$more.querySelector('[name="again"]').hidden = !done;
     // nothing in the menu: no ⋯ to open it
     this.$more.hidden = !done && this.$more.querySelector('[name="hints"]').closest("label").hidden;
-    // nothing to undo yet: there, but unseen, so the count beside it doesn't shift when it comes
-    this.$head.querySelector('[name="back"]').disabled = !done;
+    this.$more.querySelector('[name="back"]').hidden = !done;
     this.showHints(this.hasAttribute("no-hints") ? null : current);
   }
 
   /* the steps as list items, with this one current */
   items(current) {
-    return this.quests.map((q) => {
+    return this.quests.flatMap((q) => {
       const li = document.createElement("li");
       li.textContent = q.label || q.id;
       // the current step says how, in a line under it
@@ -357,6 +354,14 @@ export default class QuestList extends HTMLElement {
       if (q.tip) li.setAttribute("tip", "");
       if (q.done) li.setAttribute("done", "");
       if (q === current) li.setAttribute("current", "");
+      // the step now is the words on top, and a dot in its place in the row: a dot per step
+      if (q === current && this.quests.length > 1) {
+        const dot = document.createElement("li");
+        dot.setAttribute("now", "");
+        dot.setAttribute("aria-hidden", "true");
+        if (q.done) dot.setAttribute("done", "");
+        return [li, dot];
+      }
       return li;
     });
   }

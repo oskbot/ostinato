@@ -6,7 +6,7 @@ import { ui, pageLang } from "../i18n/index.js";
   The ⋯ in an exercise's corner: the few settings that matter while you play,
   out of sight until you want them. A <details name="more"> holding a <menu>:
   - "Light the keys", the one app-wide hint switch (store/hints.js)
-  - "Start again", when the exercise gives an again() (hidden until needed)
+  - "Back a step" and "Start again", when the exercise gives a back() and an again() (hidden until needed)
   Closes when you tap anywhere else, or press Escape.
 */
 /*
@@ -31,7 +31,7 @@ export function place($d) {
 	if (above < h && below > above) $d.setAttribute("down", "");
 }
 
-export function moreMenu({ again } = {}) {
+export function moreMenu({ again, back } = {}) {
 	const $d = document.createElement("details");
 	$d.setAttribute("name", "more");
 	// interface words, in the page's language, even inside an English lesson
@@ -39,6 +39,7 @@ export function moreMenu({ again } = {}) {
 	$d.innerHTML = `<summary aria-label="${ui("exercise_settings")}" title="${ui("exercise_settings")}">${icon("more")}</summary>
 		<menu>
 			<li><label><input type="checkbox" name="hints"${hintsOn() ? " checked" : ""}> ${ui("light_keys")}</label></li>
+			${back ? `<li><button type="button" name="back">${ui("back_step")}</button></li>` : ""}
 			${again ? `<li><button type="button" name="again">${ui("start_again")}</button></li>` : ""}
 		</menu>`;
 	const $box = $d.querySelector('[name="hints"]');
@@ -46,6 +47,10 @@ export function moreMenu({ again } = {}) {
 	$d.querySelector('[name="again"]')?.addEventListener("click", () => {
 		$d.open = false;
 		again();
+	});
+	$d.querySelector('[name="back"]')?.addEventListener("click", () => {
+		$d.open = false;
+		back();
 	});
 	const sync = (e) => ($box.checked = e.detail.on);
 	const away = (e) => {
