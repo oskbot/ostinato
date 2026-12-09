@@ -450,7 +450,7 @@
 	"sketch_nothing": "Nothing played, nothing changed.",
 	"sketch_open": "Open in the sketchpad",
 	"sketch_opened": "Sent to you: {bars} bars. Tap Play.",
-	"sketch_opened_more": "Sent to you: {bars} bars, and {more} more playing along (view only here for now). Tap Play.",
+	"sketch_opened_more": "{bars} bars, + {more} playing along (view only). Tap Play.",
 	"sketch_play": "Play",
 	"sketch_record": "Record",
 	"sketch_recorded": "{n} notes. Tap one to change it.",
