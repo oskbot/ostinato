@@ -235,7 +235,8 @@ export default class JamBand extends HTMLElement {
 		this.feel = this.getAttribute("feel") || this.riff?.feel || "rock";
 		this.playing = false;
 		this._unTempo = transport.subscribe((s) => {
-			if (this.playing && s.running && s.owner !== "band") this.stop();
+			// someone else took the clock: stop. Not while starting, when the band takes it over (from a demo still ringing, say)
+			if (this.playing && !this._pushing && s.running && s.owner !== "band") this.stop();
 			if (s.bpm !== this.bpm) {
 				if (!this._pushing && !this.playing) this._userChangedTempo = true;
 				this.bpm = s.bpm;

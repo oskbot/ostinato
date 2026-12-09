@@ -13,7 +13,7 @@ export const judge = (slots, { loop = 1, beatMs = 500, riff = false } = {}) => {
 	if (!bars) return { result, lines: [] };
 	if (!played.length) return { result, lines: [["band_alone"]] };
 	const lines = [];
-	const most = full * 2 >= bars;
+	const most = full * 2 > bars;
 	if (full === bars) lines.push([riff ? "band_every_note" : "band_every_chord"]);
 	else {
 		const misses = {};

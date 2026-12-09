@@ -3,7 +3,8 @@
 // touches (several fingers for a chord), uses ‹ › when lit keys are off screen, drags a gated
 // slider, plays along with each band for a round, and answers ear quizzes by what they play.
 //   node tools/walk.mjs <url> [320,390] [only-steps-matching] [shots-dir]
-// One line per step and size: ok, or what got stuck. Exits 1 if any step isn't done.
+// One line per step and size: ok, skip (studio tools, not walked), or what got stuck.
+// Exits 1 if any walked step isn't done.
 import fs from "node:fs";
 import { chrome } from "./chrome.mjs";
 
@@ -31,7 +32,7 @@ for (const w of sizes.split(",").map(Number)) {
 	const up = () => send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 	const touch = async (pts, hold = 250) => (await down(pts), await sleep(hold), await up(), await sleep(200));
 	const tap = async (sel) => {
-		const c = await ev(`const e = ${sel}; if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]`);
+		const c = await ev(`const e = ${sel}; if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null`);
 		if (c) await touch([c], 80);
 		return !!c;
 	};
@@ -50,7 +51,11 @@ for (const w of sizes.split(",").map(Number)) {
 		const notes = [];
 		await go(path);
 		await shot(`${slug}-0`);
-		if (await ev(`return !!document.querySelector('#content quest-list, #content jam-band, #content ear-quiz') && document.querySelector('piano-app').hasAttribute('folded')`)) notes.push("keys folded");
+		if (await ev(`return !!document.querySelector('#content quest-list, #content jam-band, #content ear-quiz') && document.querySelector('piano-app').hasAttribute('folded')`)) {
+			notes.push("keys folded");
+			await tap(`document.querySelector('piano-app [name=fold]')`);
+			await sleep(600);
+		}
 
 		// quests: follow the lit keys of the first list not done
 		let same = 0, last = "";
@@ -60,6 +65,8 @@ for (const w of sizes.split(",").map(Number)) {
 				return q && { id: q.id, type: q.type, param: q.param, max: q.max, shown: !!l._shown, next: t?.value, lit: ${LIT("piano-note[quest-hint]")} }`);
 			if (!s) break;
 			if (s.shown) { await sleep(300); continue; }
+			// the studio's tools (loop, layer, tracks, share) are not walked here
+			if (s.type === "studio") { notes.push("studio quests not walked"); break; }
 			const key = s.id + JSON.stringify(s.lit.map((k) => k[0]));
 			same = key === last ? same + 1 : 0;
 			last = key;
@@ -111,12 +118,16 @@ for (const w of sizes.split(",").map(Number)) {
 		const bands = await ev(`return document.querySelectorAll('#content jam-band').length`);
 		for (let b = 0; b < bands; b++) {
 			const band = `document.querySelectorAll('#content jam-band')[${b}]`;
+			// a band of chords asks for the chord; a riff for its parts you play, the bass a part too
+			const want = (await ev(`return !!${band}.riff`)) ? 'piano-note[jam-hint="now"], piano-note[jam-hint="bass"]' : 'piano-note[jam-hint="now"]';
+			await sleep(500); // a list may end on music (then=): the band takes over from it
 			await tap(`${band}.querySelector('[name=play]')`);
 			// in bars since the band's first downbeat; stop halfway into the bar after a round
 			const at = `const j = ${band}; return j.startPerf == null ? -1 : (performance.now() - j.startPerf) / (60000 / j.bpm * j.beats) - j._chords.length - 0.5`;
 			let lit = "", held = false, changes = 0, off = 0, shotDone = false;
 			for (let t0 = Date.now(), pos; Date.now() - t0 < 120000 && (pos = await ev(at)) < 0; ) {
-				const ks = await ev(`return ${LIT('piano-note[jam-hint="now"]')}`);
+				
+				const ks = await ev(`return ${LIT(want)}`);
 				// a new chord, or the same one in a new bar: press again
 				const sig = ks.length && Math.floor(pos + 0.05) + ":" + ks.map((k) => k[0]).join(",");
 				if (sig && sig !== lit) {
@@ -125,7 +136,7 @@ for (const w of sizes.split(",").map(Number)) {
 					changes++;
 					// the keys move to a new chord once no finger is on them: give them that moment
 					let now = ks;
-					for (let i = 0; i < 12 && now.some((k) => !k[3]); i++) (await sleep(50), (now = await ev(`return ${LIT('piano-note[jam-hint="now"]')}`)));
+					for (let i = 0; i < 12 && now.some((k) => !k[3]); i++) (await sleep(50), (now = await ev(`return ${LIT(want)}`)));
 					if (now.some((k) => !k[3])) off++;
 					const on = now.filter((k) => k[3]).slice(0, 5);
 					if (on.length) (await down(on.map((k) => k.slice(1, 3))), (held = true));
@@ -157,9 +168,11 @@ for (const w of sizes.split(",").map(Number)) {
 		await sleep(400);
 		const done = await ev(`return !!JSON.parse(localStorage.getItem('ostinato:progress') || '{}').steps?.[${JSON.stringify(path.replace(/^\//, ""))}]?.doneAt`);
 		await shot(`${slug}-1`);
-		const ok = done && !notes.some((n) => /stuck|nothing|no |bars full/.test(n));
-		if (!ok) failed++;
-		console.log(`${w} ${ok ? "ok  " : "FAIL"} ${path}${notes.length ? "  " + notes.join("; ") : ""}`);
+		const bad = notes.some((n) => /stuck|nothing|no |bars full/.test(n));
+		const ok = done && !bad;
+		const skip = !ok && !bad && notes.includes("studio quests not walked");
+		if (!ok && !skip) failed++;
+		console.log(`${w} ${ok ? "ok  " : skip ? "skip" : "FAIL"} ${path}${notes.length ? "  " + notes.join("; ") : ""}`);
 	}
 	await browser.close();
 }
