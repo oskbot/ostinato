@@ -59,7 +59,7 @@ test.serial("ai: the same key, gaining $type and v when next saved", async (t) =
 });
 test.serial("progress: steps done as doneAt, handed out as done", async (t) => {
 	const p = await import("../src/lib/store/progress.js");
-	t.deepEqual(p.read(), { steps: { "ex/intro/001-make-a-sound": { done: "2026-11-01T10:00:00.000Z" }, "ex/practice/004-triad-shape": { done: "2026-11-20T10:00:00.000Z" } }, last: "ex/practice/005-four-chord-loop" });
+	t.deepEqual(p.read(), { steps: { "ex/intro/001-make-a-sound": { done: "2026-11-01T10:00:00.000Z" }, "ex/practice/004-triad-shape": { done: "2026-11-20T10:00:00.000Z" } }, last: "ex/practice/004-triad-shape" }, "a step that moved (MOVED) reads as the one that took its place");
 	t.like(doc("ostinato:progress"), { $type: NS + "progress", v: 1, last: "ex/practice/005-four-chord-loop", steps: { "ex/intro/001-make-a-sound": { doneAt: "2026-11-01T10:00:00.000Z" } } });
 	p.markDone("ex/intro/002-twos-and-threes");
 	t.truthy(doc("ostinato:progress").steps["ex/intro/002-twos-and-threes"].doneAt);
@@ -101,7 +101,7 @@ test.serial("migration runs once: documents already there win over old keys chan
 	mem.set(NS + "favourites", "{}");
 	t.is(settings().lang, "de");
 	t.is(device().input, "midi");
-	t.is(p.read().last, "ex/practice/005-four-chord-loop");
+	t.is(p.read().last, "ex/practice/004-triad-shape");
 	t.is(Object.keys(f.read()).length, 3);
 	t.is(fav.list().length, 4);
 });

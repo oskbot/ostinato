@@ -72,3 +72,19 @@ test("every lesson step ends on music", (t) => {
 	const bare = walk("src/content/ex").flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/<quest-list(?![^>]*\scompact)(?![^>]*\sthen=)[^>]*>/g)].map(() => f));
 	t.deepEqual(bare, [], "give the <quest-list> a then=\"midi …\" to play when it's done");
 });
+
+// a lesson step git ever removed still has an address: MOVED in src/lib/stages.js sends it to the step that replaced it
+test("no removed lesson step 404s", async (t) => {
+	const { execFileSync } = await import("node:child_process");
+	const { MOVED } = await import("../src/lib/stages.js");
+	let log;
+	try {
+		log = execFileSync("git", ["log", "--no-renames", "--diff-filter=D", "--name-only", "--format=", "--", "src/content/ex"], { encoding: "utf8" });
+	} catch {
+		return t.pass("no git history here");
+	}
+	const gone = [...new Set(log.split("\n").filter((f) => f.endsWith(".md") && !fs.existsSync(f)))].map((f) => f.replace(/^src\/content\//, "").replace(/\.md$/, ""));
+	t.deepEqual(gone.filter((p) => !MOVED[p]), [], "add the old path to MOVED in src/lib/stages.js");
+	const real = (p) => fs.existsSync(`src/content/${p}.md`);
+	t.deepEqual(Object.entries(MOVED).filter(([, to]) => !real(to)), [], "MOVED points at a step that isn't there");
+});

@@ -12,6 +12,7 @@
   also when another tab changes it.
 */
 import { load, save, oldJSON } from "./doc.js";
+import { movedTo } from "../stages.js";
 const KEY = "ostinato:progress";
 const empty = () => ({ steps: {}, last: null });
 const map = (steps, from, to) => Object.fromEntries(Object.entries(steps || {}).map(([p, s]) => [p, s?.[from] ? { [to]: s[from] } : {}]));
@@ -20,9 +21,11 @@ const fromOld = () => {
 	return { steps: map(o.steps, "done", "doneAt"), last: o.last || null };
 };
 
+// a step that moved counts as done (or last) at its new path
+const follow = (steps) => Object.fromEntries(Object.entries(steps).map(([p, s]) => [movedTo(p), s]));
 export const read = () => {
 	const d = load(KEY, "progress", fromOld);
-	return { steps: map(d.steps, "doneAt", "done"), last: d.last || null };
+	return { steps: follow(map(d.steps, "doneAt", "done")), last: movedTo(d.last) || null };
 };
 const write = (state) => {
 	const d = load(KEY, "progress", fromOld);

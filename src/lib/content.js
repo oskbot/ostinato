@@ -32,6 +32,7 @@ export const pagesIn = (folder) =>
 	pages.filter((p) => p.path.startsWith(folder + "/") && p.path !== folder).sort((a, b) => a.path.localeCompare(b.path));
 
 export { STAGES };
+export { MOVED, movedTo } from "./stages.js";
 export const PATH_SECTIONS = STAGES.filter((s) => s.folder).map((s) => s.folder);
 export const stageOf = (path) => STAGES.find((s) => s.folder && path.startsWith(s.folder + "/"));
 export const pathSteps = () => PATH_SECTIONS.flatMap(pagesIn);
