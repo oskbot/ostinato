@@ -17,4 +17,4 @@ description: "The path, by stage: real links from the start, done marks and up n
 </lesson-list>
 ```
 
-A stage still to come has no `<ol>` and carries `data-soon`. Re-run `node tools/gen-lesson-list.mjs` after adding, removing or renaming a lesson step; it also writes [`<progress-view>`](/docs/components/progress-view)'s `data-total`.
+A stage still to come has no `<ol>` and carries `data-soon`. Re-run `node tools/gen-lesson-list.mjs` after adding, removing or renaming a lesson step; it writes the same `<lesson-list>` into [Your progress](/progress) too, right above [`<progress-view>`](/docs/components/progress-view).

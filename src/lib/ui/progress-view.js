@@ -1,138 +1,112 @@
 import { resolve } from "$app/paths";
-import { subscribe as progressOf, read as progressRead, reset as resetProgress, restore as restoreProgress } from "../store/progress.js";
+import { subscribe as progressOf, read as progressSnapshot, reset as resetProgress, restore as restoreProgress } from "../store/progress.js";
 import { subscribe as foundOf, history, snapshot as foundSnapshot, reset as resetFound, restore as restoreFound } from "../store/found.js";
+import { describe } from "../favourite.js";
 import { chordBySlug } from "../music/library.js";
-import { intervalById } from "../music/intervals.js";
-import { scaleById } from "../music/scales.js";
-import { ui, pageLang, named } from "../i18n/index.js";
+import { intervalById, intervalNotes } from "../music/intervals.js";
+import { scaleById, midiOf } from "../music/scales.js";
+import { ui, pageLang } from "../i18n/index.js";
 import { icon } from "./icons.js";
 
 /*
-  <progress-view data-total="14"></progress-view>
-  Steps done (the meter; total is the lesson count, baked in at build time so
-  it shows at once) and what you've found, kept on this device, by day.
-  Starts in the fresh state (0 done, nothing found yet) and fills itself in.
-
-  A "Start over" at the bottom (and a small clear on each section) opens a
-  <dialog> saying what it clears (lesson progress, your last step, what
-  you've found) and what stays (scratches, projects, favourites, settings),
-  then shows an Undo toast until you leave the page.
+  <progress-view></progress-view>
+  Goes right after /progress's <lesson-list> (the same one /ex has, so it
+  already shows done marks and counts: no bare meter here). This adds what
+  you've found, as the same rows <favourites-list> uses (an <entry-card>
+  each, ▶ and its own ⋯), and the clears: a small trash icon under the
+  lessons and found it clears (hidden until there's something to clear),
+  and Start over at the bottom for both. Each is immediate, with the same
+  "moved to trash" wording and Undo as the scratches on /recordings (no
+  confirm dialog: that's the pattern already here, reused, not a new one).
 */
-const NAME = {
-	chord: (id) => chordBySlug(id) && named(chordBySlug(id).symbol),
-	interval: (id) => intervalById(id)?.name,
-	scale: (id) => scaleById(id)?.name,
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const UNDO_MS = 6000;
+// what each clear does, as an entry's { ref, kind } the library already finds notes for
+const notesFor = (x) => {
+	if (x.kind === "chord") return chordBySlug(x.id)?.voicing;
+	if (x.kind === "interval") {
+		const iv = intervalById(x.id);
+		return iv && intervalNotes(iv).midi;
+	}
+	if (x.kind === "scale") {
+		const s = scaleById(x.id);
+		return s && midiOf(s.steps, x.root || "C");
+	}
 };
-const nameOf = (x) => NAME[x.kind]?.(x.id);
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-// what each scope does, as i18n keys: button label, dialog body, toast
-const SCOPE = {
-	all: { button: "start_over", body: "start_over_clears", done: "start_over_done" },
-	lessons: { button: "clear_lessons", body: "clear_lessons_clears", done: "start_over_done" },
-	found: { button: "clear_found", body: "clear_found_clears", done: "start_over_done" },
-};
+const row = (f) => `
+	<li>
+		<entry-card notes="${f.notes.join(" ")}" gap="${f.gap}" label="${esc(f.title)}">
+			${f.href ? `<a href="${esc(resolve(f.href) + (f.query || ""))}"><strong>${esc(f.title)}</strong><small>${esc(f.sub)}</small></a>` : `<div><strong>${esc(f.title)}</strong><small>${esc(f.sub)}</small></div>`}
+		</entry-card>
+	</li>`;
 
 export default class ProgressView extends HTMLElement {
 	connectedCallback() {
 		if (this._unsub) return;
 		const lang = pageLang();
-		const total = Number(this.getAttribute("data-total") || 0);
 		this.innerHTML = `
-			<p lang="${lang}" data-ui><meter min="0" max="${total}" value="0"></meter> ${esc(ui("progress_done", { n: 0, of: total }))}</p>
-			<p name="clear-lessons-wrap" lang="${lang}" data-ui hidden><button name="clear-lessons" type="button">${esc(ui("clear_lessons"))}</button></p>
+			<p name="clear-lessons-wrap" lang="${lang}" data-ui hidden><button name="clear-lessons" type="button">${icon("trash")} ${esc(ui("clear_lessons"))}</button></p>
 			<h2 lang="${lang}" data-ui>${esc(ui("found_title"))}</h2>
 			<div name="found" lang="${lang}" data-ui><p>${esc(ui("found_empty"))}</p></div>
-			<p name="clear-found-wrap" lang="${lang}" data-ui hidden><button name="clear-found" type="button">${esc(ui("clear_found"))}</button></p>
-			<p name="over" lang="${lang}" data-ui hidden><button name="start-over" type="button">${esc(ui("start_over"))}</button></p>
-			<dialog name="confirm" aria-labelledby="start-over-title" closedby="any">
-				<header><h2 id="start-over-title" lang="${lang}"></h2><button name="close" type="button" aria-label="${esc(ui("close"))}" title="${esc(ui("close"))}">${icon("close")}</button></header>
-				<p name="body" lang="${lang}"></p>
-				<p lang="${lang}">${esc(ui("start_over_keeps"))}</p>
-				<footer><button name="cancel" type="button" lang="${lang}">${esc(ui("cancel"))}</button><button name="go" type="button" lang="${lang}"></button></footer>
-			</dialog>
-			<p name="toast" role="status" lang="${lang}" hidden></p>`;
-		this.$meter = this.querySelector("meter");
-		this.$text = this.$meter.nextSibling;
-		this.$dialog = this.querySelector('dialog[name="confirm"]');
-		this.$toast = this.querySelector('[name="toast"]');
-		this.querySelector('[name="start-over"]').addEventListener("click", () => this.openConfirm("all"));
-		this.querySelector('[name="clear-lessons"]').addEventListener("click", () => this.openConfirm("lessons"));
-		this.querySelector('[name="clear-found"]').addEventListener("click", () => this.openConfirm("found"));
-		this.$dialog.querySelector('[name="cancel"]').addEventListener("click", () => this.$dialog.close());
-		this.$dialog.querySelector('[name="close"]').addEventListener("click", () => this.$dialog.close());
-		this.$dialog.addEventListener("click", (e) => e.target === this.$dialog && this.$dialog.close());
-		this.$dialog.querySelector('[name="go"]').addEventListener("click", () => this.confirmReset());
+			<p name="clear-found-wrap" lang="${lang}" data-ui hidden><button name="clear-found" type="button">${icon("trash")} ${esc(ui("clear_found"))}</button></p>
+			<p name="over" lang="${lang}" data-ui hidden><button name="start-over" type="button">${icon("trash")} ${esc(ui("start_over"))}</button></p>
+			<p name="said" role="status" lang="${lang}"></p>`;
+		this.querySelector('[name="clear-lessons"]').addEventListener("click", () => this.clear("lessons"));
+		this.querySelector('[name="clear-found"]').addEventListener("click", () => this.clear("found"));
+		this.querySelector('[name="start-over"]').addEventListener("click", () => this.clear("all"));
+		this.$said = this.querySelector('[name="said"]');
 		this._done = 0;
 		this._foundCount = 0;
-		this._unsubs = [progressOf((s) => this.renderProgress(s, total)), foundOf((s) => this.renderFound(history(s)))];
+		this._unsubs = [progressOf((s) => this.renderProgress(s)), foundOf((s) => this.renderFound(history(s)))];
 	}
 	disconnectedCallback() {
 		this._unsubs?.forEach((u) => u());
 		this._unsubs = null;
+		clearTimeout(this._undoTimer);
 	}
-	openConfirm(scope) {
-		this._scope = scope;
-		const s = SCOPE[scope];
-		this.$dialog.querySelector("h2").textContent = ui(s.button);
-		this.$dialog.querySelector('[name="body"]').textContent = ui(s.body);
-		this.$dialog.querySelector('[name="go"]').textContent = ui(s.button);
-		this.$dialog.showModal();
-	}
-	confirmReset() {
-		const scope = this._scope;
-		this.$dialog.close();
-		const beforeProgress = scope !== "found" ? progressRead() : null;
-		const beforeFound = scope !== "lessons" ? foundSnapshot() : null;
-		if (scope !== "found") resetProgress();
-		if (scope !== "lessons") resetFound();
-		this.showToast(SCOPE[scope].done, () => {
-			if (beforeProgress) restoreProgress(beforeProgress);
-			if (beforeFound) restoreFound(beforeFound);
-		});
-	}
-	showToast(key, undo) {
-		this.$toast.textContent = "";
-		this.$toast.append(document.createTextNode(ui(key) + " "));
-		const btn = Object.assign(document.createElement("button"), { type: "button", textContent: ui("undo") });
-		btn.addEventListener("click", () => {
-			undo();
-			this.$toast.hidden = true;
-		});
-		this.$toast.append(btn);
-		this.$toast.hidden = false;
-	}
-	renderProgress(progress, total) {
-		const done = Object.values(progress.steps || {}).filter((s) => s?.done).length;
-		this.$meter.value = done;
-		this.$text.textContent = " " + ui("progress_done", { n: done, of: total });
-		this._done = done;
-		this.querySelector('[name="clear-lessons-wrap"]').hidden = !done;
+	renderProgress(progress) {
+		this._done = Object.values(progress.steps || {}).filter((s) => s?.done).length;
+		this.querySelector('[name="clear-lessons-wrap"]').hidden = !this._done;
 		this.updateOver();
 	}
 	renderFound(days) {
-		const lang = pageLang();
 		const $found = this.querySelector('[name="found"]');
 		if (!$found) return;
 		this._foundCount = days.reduce((n, d) => n + d.items.length, 0);
 		this.querySelector('[name="clear-found-wrap"]').hidden = !this._foundCount;
 		this.updateOver();
-		if (!days.length) {
-			$found.innerHTML = `<p>${esc(ui("found_empty"))}</p>`;
-			return;
-		}
-		$found.innerHTML = days
-			.map(
-				(d) => `
+		const lang = pageLang();
+		$found.innerHTML = !days.length
+			? `<p>${esc(ui("found_empty"))}</p>`
+			: days
+					.map(
+						(d) => `
 			<h3 lang="${lang}" data-ui><time datetime="${d.day}">${esc(this.dayName(d.day))}</time></h3>
 			<ul lang="${lang}" data-ui>${d.items
-				.filter(nameOf)
-				.map((x) => `<li><a href="${esc(resolve(`/library/${x.kind}s/${x.id}`))}">${esc(nameOf(x))}</a> <small>${esc(ui(`kind_${x.kind}`))}</small></li>`)
+				.map((x) => describe({ kind: x.kind, ref: x.id, root: x.root, notes: notesFor(x) }))
+				.filter((f) => f.notes.length)
+				.map(row)
 				.join("")}</ul>`,
-			)
-			.join("");
+					)
+					.join("");
 	}
 	updateOver() {
 		this.querySelector('[name="over"]').hidden = !this._done && !this._foundCount;
+	}
+	clear(scope) {
+		const beforeProgress = scope !== "found" ? progressSnapshot() : null;
+		const beforeFound = scope !== "lessons" ? foundSnapshot() : null;
+		if (scope !== "found") resetProgress();
+		if (scope !== "lessons") resetFound();
+		this.$said.innerHTML = `${esc(ui("progress_cleared"))} <button type="button" name="undo">${esc(ui("undo"))}</button>`;
+		this.$said.querySelector('[name="undo"]').addEventListener("click", () => {
+			clearTimeout(this._undoTimer);
+			this.$said.textContent = "";
+			if (beforeProgress) restoreProgress(beforeProgress);
+			if (beforeFound) restoreFound(beforeFound);
+		});
+		clearTimeout(this._undoTimer);
+		this._undoTimer = setTimeout(() => (this.$said.textContent = ""), UNDO_MS);
 	}
 	dayName(day) {
 		return new Date(`${day}T12:00:00`).toLocaleDateString(pageLang(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
