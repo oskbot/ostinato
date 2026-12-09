@@ -28,7 +28,7 @@ Dm7, then G7: the C slides down to B. Then Cmaj7: the F slides down to E.
 One finger moves at a time, one key down. That's **voice leading**,
 and it's most of what makes Bill Evans sound like Bill Evans.
 
-<quest-list title="Guide tones">
+<quest-list title="Guide tones" then="50 53 57 60 55 59 62 65 48 52 55 59" then-gap="140">
 <quest-item type="chord" quest-id="ii" notes="F C" window-ms="1200" tip="Just F and C">Dm7</quest-item>
 <quest-item type="chord" quest-id="v" notes="F B" window-ms="1200" tip="Keep F, move C down to B">G7</quest-item>
 <quest-item type="chord" quest-id="i" notes="E B" window-ms="1200" tip="F falls to E, B stays">Cmaj7</quest-item>

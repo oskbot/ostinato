@@ -633,13 +633,13 @@ export default class PianoApp extends HTMLElement {
 		for (const owner of this._holds?.keys() || []) holdIds.delete(owner);
 		this._holds?.clear();
 	}
-	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold, label } = {}) {
+	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold, label, program } = {}) {
 		const $l = this.$layout;
 		if (hold != null) return this.hold(hold, midi);
 		if (!$l || !midi.length) return;
 		// a new sound is the one a loop repeats; asking for a loop starts it, a loop going on takes it over
 		if (!again && !hidden) {
-			this._last = { midi, gap, duration, label };
+			this._last = { midi, gap, duration, label, program };
 			if (loop || this.hasAttribute("looping")) return this.startLoop();
 		}
 		this._phrase ??= createPhrasePlayer(transport);
@@ -657,11 +657,14 @@ export default class PianoApp extends HTMLElement {
 		}
 		this.show(midi);
 		const run = (this._demoRun = (this._demoRun || 0) + 1);
+		// program: a GM sound of its own (33, a bass) on channel 1, not the keys' sound
+		const channel = Number.isInteger(program) ? 1 : 0;
+		if (channel) this.$vst?.$pianoAudio?.midiMessage?.(new Uint8Array([0xc0 | channel, program]));
 		this._phrase.play(
 			{ midi, gap, duration, loop: !!loop },
 			{
-				onNoteOn: (m, i) => $l.playNote({ midi: m, source: `demo:${run}:${i}`, demo: true }),
-				onNoteOff: (m, i) => $l.stopNote({ midi: m, source: `demo:${run}:${i}` }),
+				onNoteOn: (m, i) => $l.playNote({ midi: m, source: `demo:${run}:${i}`, demo: true, channel }),
+				onNoteOff: (m, i) => $l.stopNote({ midi: m, source: `demo:${run}:${i}`, channel }),
 			},
 		);
 	}

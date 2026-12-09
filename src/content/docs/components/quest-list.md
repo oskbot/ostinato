@@ -57,7 +57,7 @@ It holds still. It lays out each of its steps once, as the current one, and keep
 
 ## Events
 
-`quest:done { id }` for each, then `quests:complete`. A lesson page turns its Next button on with it. `again()` starts it over; `back()` undoes the last step.
+`quest:done { id }` for each, then `quests:complete`. A lesson page turns its Next button on with it. With `then="57 60 64"` (midi numbers, `then-gap` ms apart, 0: together) the step ends on music: a beat after the last quest those notes play on the keys (`notes:play`), the chord or loop you just learned. `again()` starts it over; `back()` undoes the last step.
 
 ## Compact
 

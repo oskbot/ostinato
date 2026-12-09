@@ -9,15 +9,15 @@ import { KINDS, rootsOf, kindBySymbol } from "./kinds.js";
 import { pcOf } from "./scales.js";
 
 const entries = [
-	{ symbol: "C", lessons: ["ex/practice/001-triad-c-major", "ex/ear/001-major-or-minor", "ex/practice/004-triad-shape", "ex/practice/005-four-chord-loop", "ex/practice/007-jam-with-the-band"], about: "The first chord most people learn: all white keys, C–E–G. Skip a key, play a key, skip a key, play a key." },
-	{ symbol: "Am", lessons: ["ex/practice/005-four-chord-loop", "ex/practice/006-the-pull-home", "ex/practice/007-jam-with-the-band"], about: "C major's sad sibling. Same white keys, one step down: A–C–E. It shares two notes with C, which is why they sit so well together." },
-	{ symbol: "F", lessons: ["ex/practice/005-four-chord-loop", "ex/practice/006-the-pull-home", "ex/practice/007-jam-with-the-band"], about: "F–A–C, all white keys again. In a loop it's the lift, the chord that opens the door." },
-	{ symbol: "G", lessons: ["ex/practice/005-four-chord-loop", "ex/practice/006-the-pull-home", "ex/practice/007-jam-with-the-band"], about: "G–B–D. After it, your ear wants C or Am. That pull is half of all the music you love." },
-	{ symbol: "E", lessons: ["ex/practice/006-the-pull-home"], about: "E–G♯–B: your first black key. In A minor it's the dramatic one, it makes Am sound like home when it comes back." },
+	{ symbol: "C", lessons: ["ex/practice/001-triad-c-major", "ex/ear/001-major-or-minor", "ex/practice/004-triad-shape", "ex/practice/006-two-hands", "ex/practice/007-jam-with-the-band"], about: "The first chord most people learn: all white keys, C–E–G. Skip a key, play a key, skip a key, play a key." },
+	{ symbol: "Am", lessons: ["ex/practice/004-triad-shape", "ex/practice/005-the-pull-home", "ex/practice/006-two-hands", "ex/practice/007-jam-with-the-band"], about: "C major's sad sibling. Same white keys, one step down: A–C–E. It shares two notes with C, which is why they sit so well together." },
+	{ symbol: "F", lessons: ["ex/practice/004-triad-shape", "ex/practice/005-the-pull-home", "ex/practice/006-two-hands", "ex/practice/007-jam-with-the-band"], about: "F–A–C, all white keys again. In a loop it's the lift, the chord that opens the door." },
+	{ symbol: "G", lessons: ["ex/practice/004-triad-shape", "ex/practice/005-the-pull-home", "ex/practice/006-two-hands", "ex/practice/007-jam-with-the-band"], about: "G–B–D. After it, your ear wants C or Am. That pull is half of all the music you love." },
+	{ symbol: "E", lessons: ["ex/practice/005-the-pull-home"], about: "E–G♯–B, one black key in the middle. In A minor it's the dramatic one, it makes Am sound like home when it comes back." },
 	{ symbol: "Em", lessons: ["ex/practice/008-e-minor"], about: "E–G–B, all white keys. Dark and open, a favourite of grunge and of anything played on a guitar." },
 	{ symbol: "Dm", lessons: [], about: "D–F–A. The gentle minor chord; in C major it leads nicely to G." },
 	{ symbol: "D", lessons: ["ex/practice/008-e-minor"], about: "D–F♯–A, one black key in the middle. Bright, a guitar favourite." },
-	{ symbol: "Cm", lessons: ["ex/ear/001-major-or-minor"], about: "C–E♭–G. C major with the light switched off: only the middle note moves, one key down." },
+	{ symbol: "Cm", lessons: ["ex/practice/003-change-a-third", "ex/ear/001-major-or-minor"], about: "C–E♭–G. C major with the light switched off: only the middle note moves, one key down." },
 	{ symbol: "Cmaj7", lessons: ["ex/sevenths/001-seventh-chords", "ex/sevenths/002-two-five-one", "ex/sevenths/003-swing-the-two-five-one"], about: "C major plus B on top. Soft and a bit wistful, the sound of a jazz ballad ending. The B rubs gently against the C, and that rub is the point." },
 	{ symbol: "Dm7", lessons: ["ex/sevenths/001-seventh-chords", "ex/sevenths/002-two-five-one", "ex/sevenths/003-swing-the-two-five-one"], about: "D–F–A–C, all white keys. The ii of C major: the chord that starts the journey home." },
 	{ symbol: "G7", lessons: ["ex/sevenths/001-seventh-chords", "ex/sevenths/002-two-five-one", "ex/sevenths/003-swing-the-two-five-one"], about: "G–B–D–F. B and F are a tritone apart, the most restless interval there is, and they both want to slide one key to C major. That's the pull of the blues and of every ii–V–I." },

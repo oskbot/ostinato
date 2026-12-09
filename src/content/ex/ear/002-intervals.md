@@ -22,11 +22,11 @@ A **[fifth](/library/intervals/perfect-5th)**, 7 keys up, C to G: open and stron
 
 The numbers count keys up from C, black ones too. There are twelve of these distances in an octave; the [intervals](/library/intervals) page has them all, each with a tune you know.
 
-<quest-list title="Play and listen">
+<quest-list title="Listen" then="60 63 60 64 60 67" then-gap="300">
 <quest-item type="sequence" quest-id="major-third" notes="C E" tip="A major third">C, then E</quest-item>
 <quest-item type="sequence" quest-id="minor-third" notes="C D#" tip="A minor third: one key narrower">C, then E♭</quest-item>
 <quest-item type="sequence" quest-id="fifth" notes="C G" tip="A fifth">C, then G</quest-item>
-<quest-item type="chord" quest-id="power" notes="E B" window-ms="1200" tip="The power chord">E and B together</quest-item>
+<quest-item type="chord" quest-id="power" notes="C G" window-ms="1200" tip="The fifth at once: a power chord on C">C and G together</quest-item>
 </quest-list>
 
 That last one, root and fifth with no third, is what a grunge guitar

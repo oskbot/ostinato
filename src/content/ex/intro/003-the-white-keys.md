@@ -10,7 +10,7 @@ You don't need to memorise them all at once. Use the black keys:
 **D** sits between the two. **E** is just right of them. **G** and **A**
 sit inside the three.
 
-<quest-list title="Find them">
+<quest-list title="Find them" then="60 62 64 65 67 69 71 72 67 64 60" then-gap="140">
 <quest-item type="pressNoteName" quest-id="find-d" name="D" tip="Between the two black keys">Find a D</quest-item>
 <quest-item type="pressNoteName" quest-id="find-e" name="E" tip="Just right of the two black keys">Find an E</quest-item>
 <quest-item type="pressNoteName" quest-id="find-g" name="G" tip="Inside the three black keys, left of the middle one">Find a G</quest-item>

@@ -35,8 +35,9 @@ tone-shift[quiz] [name=result] a { font-size: 1rem; }
 /* The moved tone over the bottom one, linked. A chord keeps the line's room. */
 tone-shift p[name=interval] { display: none; margin: -.45rem 0 -.2rem; font-size: .88rem; line-height: 1.3; height: 44px; }
 tone-shift[spans] p[name=interval] { display: flex; }
-tone-shift p[name=interval] a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
-tone-shift p[name=interval] a[href]::after { content: ' ›' / ''; color: var(--color-text-info); }
+tone-shift p[name=interval] a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: inherit; }
+/* a flex item: a leading space would collapse, so the gap spaces it */
+tone-shift p[name=interval] a[href]::after { content: '›' / ''; color: var(--color-text-info); font-size: 1.1em; line-height: 1; }
 tone-shift p[name=instruction] span { grid-area: 1 / 1; }
 tone-shift p[name=instruction] [aria-hidden] { visibility: hidden; }
 tone-shift p[name=instruction] { display: grid; margin: 0 0 .6rem; color: var(--color-text-info); font-size: .88rem; line-height: 1.3; }

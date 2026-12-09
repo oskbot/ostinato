@@ -14,6 +14,7 @@ import { ui } from "../i18n/index.js";
     gap       ms between notes (0: together, the default)
     duration  ms each sounds (default 1400)
     label     what loops, for its name and the bar's stop
+    program   a General MIDI sound for it (33: a bass), instead of the keys' own
   Reflects: on (looping).
   Properties: notes (the midi array), for an element that builds it itself.
 */
@@ -60,7 +61,8 @@ export default class LoopToggle extends HTMLElement {
 		if (!midi.length) return;
 		starting = this;
 		const label = this.getAttribute("label") || undefined;
-		document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap: Number(this.getAttribute("gap")) || 0, duration: Number(this.getAttribute("duration")) || 1400, loop: true, label } }));
+		const program = this.hasAttribute("program") ? Number(this.getAttribute("program")) : undefined;
+		document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap: Number(this.getAttribute("gap")) || 0, duration: Number(this.getAttribute("duration")) || 1400, loop: true, label, program } }));
 		if (starting === this) starting = null; // no keys to loop on
 	}
 	show() {
