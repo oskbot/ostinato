@@ -23,6 +23,10 @@
     the first time owner sounds (the band's 0.15).
     onPass(t, n): a pass begins at audio time t; onNote(note, track, t, dur): a note was scheduled;
     onStep(n, t, info): every step from the downbeat on, after its notes (a view's cues)
+    ride: a clock already running is joined where it is (steps counted from there), never set,
+    started or stopped; else the project starts it. sink(note, track, at, dur, level): the notes go
+    there instead of the GM engine (the dock's keys). onEnd(t): a once project has played through
+    (it lets go of the clock it started)
   hit(owner, { drum | note: [program, midi], level, dur, delay, reverb }) one sound now (delay s from
     now), on owner's output (a pad, a drum step tapped)
   update(owner, project)  what plays changes, mid-play, without a restart (a layer added)
@@ -76,14 +80,19 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		if (p) p.parts = lanes(project);
 	};
 
-	const play = (project, { owner = "player", countIn = 0, countInClick, lead = 0.08, quiet = false, fade = true, reverb = 0, onPass = null, onNote = null, onCount = null, onStep = null } = {}) => {
+	const play = (project, { owner = "player", countIn = 0, countInClick, lead = 0.08, quiet = false, fade = true, reverb = 0, ride = false, sink = null, onPass = null, onNote = null, onCount = null, onStep = null, onEnd = null } = {}) => {
 		playing.get(owner)?.un();
 		playing.delete(owner);
-		const out = chain(owner, { reverb });
-		out.open();
-		opened.add(owner);
+		// a sink takes the notes instead of the GM engine (the dock's keys); else owner's own output
+		const out = sink ? null : chain(owner, { reverb });
+		if (out) {
+			out.open();
+			opened.add(owner);
+		}
 		fades.set(owner, fade === true ? 0.03 : fade);
-		if (!quiet) {
+		// ride: a clock already running is joined, never started or stopped (its tempo is the project's)
+		const riding = ride && transport.running;
+		if (!quiet && !riding) {
 			transport.setBpm(project.bpm);
 			transport.setBeats(project.beats);
 			transport.setStepsPerBeat(Math.max(1, Math.round(project.stepsPerBeat)));
@@ -92,17 +101,30 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		const perBeat = project.stepsPerBeat;
 		const whole = project.len;
 		const p = { parts: lanes(project) };
-		p.un = transport.onStep((n, t, _dur, info) => {
+		let base = riding ? null : 0; // the transport's step that is this project's first
+		p.un = transport.onStep((step, t, _dur, info) => {
+			if (base == null) base = step;
+			const n = step - base;
 			if (n < 0) {
 				// a count-in beat: the step that starts it
 				if (!project.count || !countIn || (n + countIn * perBeat) % perBeat) return;
 				const beat = (n + countIn * perBeat) / perBeat;
 				const [key, level] = beat ? project.count.rest : project.count.first;
-				out.sound.drum(key, t, level);
+				out?.sound.drum(key, t, level);
 				onCount?.(beat, t);
 				return;
 			}
-			if (project.once && whole && n >= whole) return;
+			if (project.once && whole && n >= whole) {
+				// played once through: let go (of the clock too, if it was ours) and say so
+				if (onEnd && !p.ended) {
+					p.ended = true;
+					p.un();
+					playing.delete(owner);
+					if (!riding) transport.stop(owner);
+					onEnd(t);
+				}
+				return;
+			}
 			if (whole && (project.once ? n === 0 : n % whole === 0)) onPass?.(t, n);
 			const sec = 60 / info.bpm / perBeat;
 			for (const { t: track, len, byStep } of p.parts)
@@ -110,14 +132,15 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 					const at = t + (note.step - Math.floor(note.step)) * sec;
 					const level = ((note.vel ?? VEL) / 127) * (track.level ?? 1);
 					const dur = Math.max(track.min ?? 0, note.len * sec * (track.gate ?? 0.95));
-					if (track.drums) out.sound.drum(note.midi, at, level);
+					if (sink) sink(note, track, at, dur, level);
+					else if (track.drums) out.sound.drum(note.midi, at, level);
 					else out.sound.note(track.program ?? 0, note.midi, at, dur, level);
 					onNote?.(note, track, at, dur);
 				}
 			onStep?.(n, t, info);
 		});
 		playing.set(owner, p);
-		transport.start({ owner, countIn, lead, ...(countInClick === undefined ? {} : { countInClick }) });
+		if (!riding) transport.start({ owner, countIn, lead, ...(countInClick === undefined ? {} : { countInClick }) });
 		return () => stop(owner);
 	};
 
