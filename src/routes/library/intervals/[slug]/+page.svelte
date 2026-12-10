@@ -16,7 +16,15 @@
 	const otherRoot = $derived(nextFourth(root));
 	const other = $derived(intervalNotes(iv, otherRoot));
 	const chords = $derived((iv.inChords || []).map((s) => chordBySlug(s)).filter(Boolean));
-	const play = (midi, gap) => document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1400 } }));
+	// a loop one of these buttons took over follows the page: another key, another notes, from its next pass
+	const by = {};
+	let last = null; // [what it plays now, gap], not state: only a change of notes sends
+	const send = (midi, gap, follow) => document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1400, by, follow } }));
+	const play = (what, gap) => ((last = [what, gap]), send(what(), gap, false));
+	$effect(() => {
+		n.midi;
+		if (last) send(last[0](), last[1], true);
+	});
 	const names = (x) => x.names.map((n) => named(n)).join(" ");
 	const keyed = (x) => resolve(`/library/intervals/${x.id}`) + (root === "C" ? "" : `?key=${encodeURIComponent(root)}`);
 </script>
@@ -32,8 +40,8 @@
 	<KeyPicker bind:root />
 	<key-map notes={n.names.join(" ")} marks="from {iv.short}" octaves="2" play="notes" loop="off"></key-map>
 	<menu class="hear" data-plays>
-		<button type="button" onclick={() => play(n.midi, 450)}>{ui("apart")}</button>
-		<button type="button" onclick={() => play(n.midi, 0)}>{ui("together")}</button>
+		<button type="button" onclick={() => play(() => n.midi, 450)}>{ui("apart")}</button>
+		<button type="button" onclick={() => play(() => n.midi, 0)}>{ui("together")}</button>
 		<loop-toggle notes={n.midi.join(" ")} gap="450" label="{named(root)} {iv.name.toLowerCase()}"></loop-toggle>
 	</menu>
 

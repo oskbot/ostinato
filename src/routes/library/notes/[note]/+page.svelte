@@ -15,7 +15,15 @@
 	const everyday = $derived(SCALES.filter((s) => s.family === "Everyday" && s.id !== "chromatic"));
 	const rest = $derived(SCALES.filter((s) => !everyday.includes(s)));
 	const scaleHref = (s) => resolve(`/library/scales/${s.id}`) + `?key=${encodeURIComponent(note.name)}`;
-	const play = (midi, gap) => document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1400 } }));
+	// a loop one of these buttons took over follows the page: another key, another notes, from its next pass
+	const by = {};
+	let last = null; // [what it plays now, gap], not state: only a change of notes sends
+	const send = (midi, gap, follow) => document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1400, by, follow } }));
+	const play = (what, gap) => ((last = [what, gap]), send(what(), gap, false));
+	$effect(() => {
+		note.midi;
+		if (last) send(last[0](), last[1], true);
+	});
 	const i = $derived(NOTES.indexOf(note));
 </script>
 
@@ -29,8 +37,8 @@
 <Shell shell="entry" label={ui("one_note")} {title} line={SYSTEMS.map((s) => noteName(note.spellings[0], s)).join(" · ")} nextLabel={ui("nav_notes")} railLabel={ui("nav_notes")}>
 <key-map notes={note.midi} from="C" octaves="1" play="chord" loop="off"></key-map>
 <menu data-plays>
-	<button type="button" onclick={() => play([note.midi], 0)}>▶ {ui("hear_it")}</button>
-	<button type="button" onclick={() => play([note.midi - 12, note.midi, note.midi + 12], 500)}>{ui("note_octaves")}</button>
+	<button type="button" onclick={() => play(() => [note.midi], 0)}>▶ {ui("hear_it")}</button>
+	<button type="button" onclick={() => play(() => [note.midi - 12, note.midi, note.midi + 12], 500)}>{ui("note_octaves")}</button>
 	<loop-toggle notes={note.midi} label={named(note.name)}></loop-toggle>
 </menu>
 
