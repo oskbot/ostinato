@@ -64,7 +64,7 @@ export const sources = {
 		const asClip = (c, program = 0) => {
 			const e = c.edited;
 			const g = e?.grid || c.grid;
-			return tidy({ bpm: g.bpm, beats: g.beats, steps: g.steps, bars: g.bars, swing: 0.5, notes: g.notes, program: e?.program ?? program, drums: !!e?.drums, muted: !!e?.muted });
+			return tidy({ bpm: g.bpm, beats: g.beats, steps: g.steps, bars: g.bars, swing: 0.5, notes: g.notes, program: e?.program ?? program, drums: !!(e ? e.drums : c.drums), muted: !!e?.muted });
 		};
 		const clips = [asClip(loop, loop.program ?? 0), ...layers.map((t) => asClip(t.clips[0], t.prog?.[0]?.[1] ?? 0))];
 		this.project = { id, loop, cut, ids: [loop.id, ...layers.map((t) => t.id)] };

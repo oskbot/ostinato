@@ -5,6 +5,7 @@ import { encode, tidy, fits } from "../music/clip.js";
 import { transport } from "../audio/transport.js";
 import { engine } from "../band/sounds.js";
 import { icon } from "./icons.js";
+import { soundRegistry } from "../piano/sound-registry.js";
 import { ui } from "../i18n/index.js";
 import { when, recordingName } from "./recording-list.js";
 import { studio } from "../studio.js";
@@ -47,6 +48,13 @@ flow-strip button { height: 44px; min-width: 44px; display: inline-flex; align-i
 const LOOP_SHOWN = 120000; // its notes land in the scratch for 2 minutes from each start, as the dock's loop does (store/recordings.js)
 const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}.${Math.floor((ms % 1000) / 100)}`;
 let n = 0;
+
+/* the sound the dock plays on now: its program (the keys' channel may not exist yet, so ask the sound itself) and whether it is the drum kit */
+const dockSound = () => {
+	const id = document.querySelector("piano-audio")?.selectedSoundId;
+	const program = soundRegistry.get(id)?.program;
+	return { program: Number.isInteger(program) ? program : 0, drums: id === "gm-drums" };
+};
 
 export default class ScratchLoop extends HTMLElement {
 	connectedCallback() {
@@ -203,7 +211,7 @@ export default class ScratchLoop extends HTMLElement {
 		const own = this.own.map((n) => ({ ...n, off: n.off ?? performance.now() - doc.origin }));
 		const click = clickAt(doc, from);
 		const { bpm, beats } = tempoAt(doc, from, transport);
-		const loop = { id: id || Date.now().toString(36), kind: "loop", ...loopClip(own, { from, to, click, bpm, beats }) };
+		const loop = { id: id || Date.now().toString(36), kind: "loop", ...loopClip(own, { from, to, click, bpm, beats }), ...dockSound() };
 		addLoop(loop);
 		return loop;
 	}
@@ -239,8 +247,8 @@ export default class ScratchLoop extends HTMLElement {
 		ctx.resume?.();
 		// edited in the Sketchpad and chosen: that version, its own sound; else as played, on the dock's sound
 		const eff = effective(loop);
-		this.program = eff !== loop ? eff.program : pa?.channels?.[0]?.program ?? 0;
-		this.drums = eff !== loop && eff.drums;
+		this.program = eff !== loop ? eff.program : loop.program ?? dockSound().program;
+		this.drums = eff !== loop ? eff.drums : loop.drums ?? dockSound().drums;
 		let total;
 		if (eff.play === "free") {
 			// whole beats near the bar's tempo, so the click (if you turn it on) lines up with the loop
@@ -557,7 +565,7 @@ export default class ScratchLoop extends HTMLElement {
 			const c = effective(t.clips[0]);
 			return { ...t, prog: c !== t.clips[0] ? [[0, c.program]] : t.prog, clips: [c] };
 		});
-		const tracks = fromLoop({ ...e, program: e !== l ? e.program : pa?.channels?.[0]?.program ?? 0, drums: e !== l && e.drums }, layers.filter((t) => !t.clips[0].muted), bpm);
+		const tracks = fromLoop({ ...e, program: e !== l ? e.program : l.program ?? dockSound().program, drums: e !== l ? e.drums : !!l.drums }, layers.filter((t) => !t.clips[0].muted), bpm);
 		tracks[0].name = ui("midi_loop_track");
 		// one pass: a free loop's own length, or its bars
 		const lengthTicks = e.play === "free" ? ticks(e.free.len, bpm) : Math.round(e.grid.steps * e.grid.bars * (PPQ / (e.grid.steps / e.grid.beats)));
@@ -571,7 +579,7 @@ export default class ScratchLoop extends HTMLElement {
 		const pa = document.querySelector("piano-audio");
 		const of = (notes, program) => tidy({ bpm: Math.round(g.bpm), beats: g.beats, steps: g.steps, bars: g.bars, program, notes });
 		// the loop, then each layer on it as its own clip: the Sketchpad plays them together
-		const clips = [of(g.notes, pa?.channels?.[0]?.program ?? 0), ...layersOf(current(), l.id).map((t) => { const c = effective(t.clips[0]); return of(c.grid.notes, c !== t.clips[0] ? c.program : t.prog?.[0]?.[1] ?? 0); })];
+		const clips = [of(g.notes, effective(l) !== l ? effective(l).program : l.program ?? dockSound().program), ...layersOf(current(), l.id).map((t) => { const c = effective(t.clips[0]); return of(c.grid.notes, c !== t.clips[0] ? c.program : t.prog?.[0]?.[1] ?? 0); })];
 		if (!fits(clips)) return void (this.$said.textContent = ui("loop_too_long"));
 		const url = new URL(resolve("/tools/sketchpad") + "#" + encode(clips), location.origin).href;
 		studio("share");
