@@ -5,6 +5,7 @@
 // In the body (plain functions, nothing to import):
 //   tap(selector)            synthetic pointer tap: down, up, click
 //   playNotes(midis, gap)    document.dispatchEvent("notes:play"), hidden by default
+//   await captureNotes(ms)   -> [{ at, p, dur }]: the same starts with their pitch and length
 //   await captureSchedule(ms)  -> [onsetMs, …] every AudioScheduledSourceNode.start() in
 //                              the next ms, as ms from the call (this is where a note or
 //                              drum hit actually lands on the audio clock, not when the
@@ -27,14 +28,43 @@ export const PRELUDE = `(() => {
 	if (window.__flow) return;
 	const log = [];
 	window.__flow = { log };
+	// what each param was last set to, so a start can say its pitch (frequency, or a buffer's rate)
+	const set = new WeakMap();
+	const AP = window.AudioParam && AudioParam.prototype;
+	if (AP) {
+		const d = Object.getOwnPropertyDescriptor(AP, "value");
+		if (d?.set) Object.defineProperty(AP, "value", { ...d, set(v) { set.set(this, v); return d.set.call(this, v); } });
+		const sv = AP.setValueAtTime;
+		AP.setValueAtTime = function (v, t) { if (!set.has(this)) set.set(this, v); return sv.call(this, v, t); };
+	}
+	const val = (p) => (p ? (set.has(p) ? set.get(p) : p.value) : null);
+	const pitch = (n) => {
+		if (n.frequency) return "f" + Math.round(val(n.frequency) * 10) / 10;
+		if (n.playbackRate) return "b" + (n.buffer?.length ?? 0) + "x" + Math.round(val(n.playbackRate) * 1000) / 1000;
+		if (n.offset) return "c";
+		return "?";
+	};
+	const byNode = new WeakMap();
 	// AudioBufferSourceNode has its own start (drums, plucked strings), so hook it as well as the oscillators'
 	for (const C of [window.AudioScheduledSourceNode, window.AudioBufferSourceNode]) {
 		const proto = C && C.prototype;
 		if (!proto || !Object.prototype.hasOwnProperty.call(proto, "start")) continue;
 		const start = proto.start;
 		proto.start = function (t, ...rest) {
-			try { log.push({ t: t ?? this.context.currentTime }); } catch (e) {}
+			try {
+				const e = { t: t ?? this.context.currentTime, p: pitch(this), end: null };
+				log.push(e);
+				byNode.set(this, e);
+			} catch (e) {}
 			return start.call(this, t, ...rest);
+		};
+		const stop = proto.stop;
+		proto.stop = function (t, ...rest) {
+			try {
+				const e = byNode.get(this);
+				if (e && e.end == null) e.end = t ?? this.context.currentTime;
+			} catch (e) {}
+			return stop.call(this, t, ...rest);
 		};
 	}
 	window.tap = (selector) => {
@@ -57,6 +87,14 @@ export const PRELUDE = `(() => {
 		const from = log.length;
 		await new Promise((r) => setTimeout(r, ms));
 		return log.slice(from).map((e) => Math.round((e.t - ref) * 1000)).sort((a, b) => a - b);
+	};
+	// the same, as notes: { at, p (pitch: f<Hz> for an oscillator, b<length>x<rate> for a buffer, c a constant), dur (ms, null if not stopped yet) }
+	window.captureNotes = async (ms) => {
+		const ctx = document.querySelector("piano-audio")?.audioContext;
+		const ref = ctx ? ctx.currentTime : performance.now() / 1000;
+		const from = log.length;
+		await new Promise((r) => setTimeout(r, ms));
+		return log.slice(from).map((e) => ({ at: Math.round((e.t - ref) * 1000), p: e.p, dur: e.end == null ? null : Math.round((e.end - e.t) * 1000) })).sort((a, b) => a.at - b.at);
 	};
 	window.compare = (want, got, tolMs = 30) => {
 		const left = got.slice();
