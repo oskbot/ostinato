@@ -476,7 +476,7 @@ piano-app > menu button[name="instrument"] {
 	gap: 0;
 	flex: 0 1 auto;
 	min-width: 2.75rem;
-	max-width: 6.5rem;
+	max-width: 12rem;
 	padding: 0 var(--space-2);
 	font-size: 0.85rem;
 	font-weight: 600;

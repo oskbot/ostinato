@@ -103,18 +103,16 @@ export const bar = {
 		const dr = $d.getBoundingClientRect();
 		f.scrollTo({ left: f.scrollLeft + dr.left - fr.left - (f.clientWidth - dr.width) / 2, behavior: "instant" });
 	},
-	/* the sound the keys play, by name (its family for a General MIDI program: "Piano", "Bass"), as a button that opens the picker */
+	/* the sound the keys play, by name ("Piano", "Marimba", "Electric Bass (finger)"; the button shrinks and ellipses it only when the bar can't hold it), as a button that opens the picker */
 	showInstrument() {
 		const pa = this.querySelector("piano-audio");
 		const $n = this.$instrument?.querySelector('[name="instrument-name"]');
 		if (!pa || !$n) return;
 		const id = pa.selectedSoundId || "";
 		const p = pa.soundInfo?.(id);
-		const fam = p?.family;
-		const key = fam === "drums" ? "tf_drums_short" : fam ? "tf_" + fam : null;
-		const short = key && ui(key) !== key ? ui(key) : p?.label || id;
-		$n.textContent = short;
-		const label = ui("bar_sound", { name: p?.label || short });
+		const name = p?.label || id;
+		$n.textContent = name.replace(/\s*\(.*\)$/, ""); // "Electric Bass (finger)" reads "Electric Bass"; the label keeps the whole
+		const label = ui("bar_sound", { name });
 		this.$instrument.setAttribute("aria-label", label);
 		this.$instrument.title = label;
 	},
