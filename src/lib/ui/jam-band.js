@@ -35,7 +35,7 @@ import { hintsOn } from "../store/hints.js";
 import { moreMenu } from "./more-menu.js";
 import { parseChord as parse } from "../music/chords.js";
 import { DRUMS, BASS, PIANO, FEELS, find, formatRows } from "../music/patterns.js";
-import { bandBar } from "../music/projects.js";
+import { bandBar, makeRef, queryOf } from "../music/projects.js";
 import { VIEWS, spell } from "../music/notation.js";
 import "./chord-shapes.js";
 import { notation, setNotation } from "../store/notation.js";
@@ -311,18 +311,16 @@ export default class JamBand extends HTMLElement {
 	   ?song=<riff>&bars=… or ?jam=Am.F.C.G&feel=…, built in until you change it (music/projects.js) */
 	sketchpadHref() {
 		const r = this.riff;
-		const q = new URLSearchParams();
+		const p = [];
 		if (r) {
-			q.set("song", r.id);
-			if (this.getAttribute("bars")) q.set("bars", this.getAttribute("bars"));
+			if (this.getAttribute("bars")) p.push(["bars", this.getAttribute("bars")]);
 		} else {
-			q.set("jam", this.chords.map((c) => c.symbol).join("."));
-			q.set("feel", this.feel || "rock");
-			if (this.hasAttribute("voice-lead")) q.set("vl", "1");
+			p.push(["feel", this.feel || "rock"]);
+			if (this.hasAttribute("voice-lead")) p.push(["vl", "1"]);
 		}
-		if (this.getAttribute("bpm")) q.set("bpm", this.getAttribute("bpm"));
-		q.set("mute", [...(this.muted || [])].join(" "));
-		return `${this.sketchpad}?${q}`;
+		if (this.getAttribute("bpm")) p.push(["bpm", this.getAttribute("bpm")]);
+		p.push(["mute", [...(this.muted || [])].join(" ")]);
+		return `${this.sketchpad}?${queryOf(r ? makeRef("song", r.id, p) : makeRef("jam", this.chords.map((c) => c.symbol).join("."), p))}`;
 	}
 	/* the Sketchpad, from this page: the site's root is what comes before /ex/ */
 	get sketchpad() {

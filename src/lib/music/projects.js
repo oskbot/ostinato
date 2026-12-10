@@ -16,7 +16,7 @@
 import { DRUMS, BASS, PIANO, FEELS, find, drumHits, hitsAt, bassNotes, pianoNotes } from "./patterns.js";
 import { riff, pickBars, barOf } from "./riffs.js";
 import { parseChord } from "./chords.js";
-import { tidy, MAX_BARS } from "./clip.js";
+import { tidy, decode, MAX_BARS } from "./clip.js";
 
 const STEPS = 16;
 const vel = (level) => Math.max(1, Math.min(127, Math.round(level * 127)));
@@ -139,6 +139,55 @@ export function jamProject({ chords = ["Am", "F", "C", "G"], feel = "rock", bpm 
 }
 
 /*
+  A project's address, one way. A ref is a string:
+    song:<riff>?bars=1+3&bpm=90&feel=rock    jam:Am.F.C.G?feel=rock&bpm=70&vl=1    take:<recording id>    link:<#1/… hash>
+  refOf(query, hash) reads it from an address (the query first: r, song, jam; then the hash), null for none;
+  queryOf(ref) writes it back as the app's own query (song=…&bars=…, jam=…, r=<id>; link is the hash, no query);
+  makeRef(kind, id, params) builds one, params in the order they are written ([[key, value], …]);
+  projectOf(ref) is what it opens: { id, kind, … } (the built song or jam, with .params; null if it isn't one),
+  a take is { kind: "take", id }, a link { kind: "link", id: the hash, clips }.
+  Params keep their order and their empties, so a url made from a ref is character for character the one it came from.
+*/
+export const makeRef = (kind, id, params = []) => {
+	const rest = new URLSearchParams(params).toString();
+	return `${kind}:${id}${rest ? "?" + rest : ""}`;
+};
+export function refOf(query, hash = "") {
+	const q = query instanceof URLSearchParams ? query : new URLSearchParams(query);
+	if (q.get("r")) return makeRef("take", q.get("r"));
+	for (const kind of ["song", "jam"])
+		if (q.get(kind)) return makeRef(kind, q.get(kind), [...q].filter(([k]) => k !== kind));
+	return hash && hash.length > 1 ? "link:" + hash : null;
+}
+const split = (ref) => {
+	const at = ref.indexOf(":");
+	const rest = ref.slice(at + 1);
+	// a link's hash may hold ? or &: it is taken whole
+	if (ref.startsWith("link:")) return { kind: "link", id: rest, params: new URLSearchParams() };
+	const q = rest.indexOf("?");
+	return { kind: ref.slice(0, at), id: q < 0 ? rest : rest.slice(0, q), params: new URLSearchParams(q < 0 ? "" : rest.slice(q + 1)) };
+};
+export function queryOf(ref) {
+	const { kind, id, params } = split(ref);
+	if (kind === "take") return `r=${encodeURIComponent(id)}`;
+	if (kind === "link") return "";
+	return new URLSearchParams([[kind, id], ...params]).toString();
+}
+export function projectOf(ref) {
+	if (!ref) return null;
+	const { kind, id, params: q } = split(ref);
+	if (kind === "take") return { kind, id, ref };
+	if (kind === "link") return { kind, id, ref, clips: decode(id) };
+	const num = (k) => Number(q.get(k)) || undefined;
+	const p = kind === "song"
+		? songProject(id, { bars: q.get("bars"), bpm: num("bpm"), feel: q.get("feel") })
+		: kind === "jam"
+			? jamProject({ chords: id.split(/[.\s]+/).filter(Boolean), feel: q.get("feel") || "rock", bpm: num("bpm") || 70, voiceLead: q.has("vl") })
+			: null;
+	return p && { ...p, ref, params: q };
+}
+
+/*
   The built-in songs and jams, for Projects and scratches: every riff, and each chord loop
   a lesson plays (tests/projects.js checks that none is missing). query: the Sketchpad's address.
 */
@@ -149,6 +198,6 @@ export const BUILT_INS = [
 	{ kind: "jam", chords: ["Dm7", "G7", "Cmaj7", "Cmaj7"], feel: "swing", bpm: 90, voiceLead: true },
 ].map((b) => {
 	const r = b.song && riff(b.song);
-	const q = new URLSearchParams(b.song ? { song: b.song } : { jam: b.chords.join("."), feel: b.feel, bpm: String(b.bpm), ...(b.voiceLead ? { vl: "1" } : {}) });
-	return { ...b, title: r ? r.title : b.chords.join(" "), artist: r?.artist || null, bpm: b.bpm || r?.bpm, bars: r ? r.clips.piano.bars : b.chords.length, query: q.toString() };
+	const ref = b.song ? makeRef("song", b.song) : makeRef("jam", b.chords.join("."), [["feel", b.feel], ["bpm", String(b.bpm)], ...(b.voiceLead ? [["vl", "1"]] : [])]);
+	return { ...b, title: r ? r.title : b.chords.join(" "), artist: r?.artist || null, bpm: b.bpm || r?.bpm, bars: r ? r.clips.piano.bars : b.chords.length, query: queryOf(ref) };
 });

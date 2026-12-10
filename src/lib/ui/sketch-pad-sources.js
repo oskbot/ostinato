@@ -3,7 +3,7 @@ import { decode, tidy } from "../music/clip.js";
 import { transport } from "../audio/transport.js";
 import { ui } from "../i18n/index.js";
 import { currentId as currentScratchId, programAt, get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt, createRecording } from "../store/recordings.js";
-import { songProject, jamProject } from "../music/projects.js";
+import { refOf, projectOf, queryOf } from "../music/projects.js";
 import { when } from "./recording-list.js";
 
 export const DRAFT = "ostinato:sketch";
@@ -12,9 +12,9 @@ export const sources = {
 	/* where the clip comes from: the address, the attribute, your last sketch, or nothing yet */
 	load() {
 		// ?r=<id>: a scratch from Projects and scratches (or home's pencil): its loop and layers, as tracks, saved back into it
-		const q = new URLSearchParams(location.search);
+		const ref = this.hasAttribute("link") ? refOf(location.search, location.hash) : null;
 		// scratch: this tab's own scratch (a lesson builds on what you played a step before)
-		const r = (this.hasAttribute("link") && q.get("r")) || (this.hasAttribute("scratch") && currentScratchId());
+		const r = (ref?.startsWith("take:") && projectOf(ref).id) || (this.hasAttribute("scratch") && currentScratchId());
 		if (r) return void this.fromRecording(r);
 		if (this.hasAttribute("scratch")) {
 			this.clip = tidy({ bpm: this.bpm, bars: 2 });
@@ -22,7 +22,7 @@ export const sources = {
 			return this.say("sketch_no_scratch");
 		}
 		// ?song=<riff>&bars=1+3 or ?jam=Am.F.C.G&feel=rock: the band's music as tracks, built in until you change it
-		if (this.hasAttribute("link") && (q.get("song") || q.get("jam"))) return void this.fromBuiltIn(q);
+		if (ref?.startsWith("song:") || ref?.startsWith("jam:")) return void this.fromBuiltIn(ref);
 		if (this.hasAttribute("link") && this.fromAddress()) return;
 		const own = decode(this.getAttribute("clip"));
 		let draft = null;
@@ -82,18 +82,15 @@ export const sources = {
 		const head = `${doc.title || when(doc.startedAt, true)} · ${bars}`;
 		this.say(clips.length > 1 ? "sketch_opened_more" : "sketch_opened_own", { bars: head, others: clips.slice(1).map((_, i) => ui("sketch_layer", { n: i + 1 })).join(", ") });
 	},
-	fromBuiltIn(q) {
-		const num = (k) => Number(q.get(k)) || undefined;
-		const p = q.get("song")
-			? songProject(q.get("song"), { bars: q.get("bars"), bpm: num("bpm"), feel: q.get("feel") })
-			: jamProject({ chords: q.get("jam").split(/[.\s]+/).filter(Boolean), feel: q.get("feel") || "rock", bpm: num("bpm") || 70, voiceLead: q.has("vl") });
+	fromBuiltIn(ref) {
+		const p = projectOf(ref);
 		if (!p) {
 			this.clip = tidy({ bpm: this.bpm, bars: 2 });
 			this.show(true);
 			return this.say("sketch_bad_link");
 		}
 		// a lesson's "you play": that track muted, so you play it over the rest
-		const mute = (q.get("mute") || "").split(/[\s,+]+/).map((m) => (m === "piano" ? p.names[0] : m));
+		const mute = (p.params.get("mute") || "").split(/[\s,+]+/).map((m) => (m === "piano" ? p.names[0] : m));
 		const clips = p.clips.map((c, i) => tidy({ ...c, muted: mute.includes(p.names[i]) }));
 		this.builtin = p;
 		this.names = p.names.map((n) => ui("band_part_" + n));
@@ -130,7 +127,7 @@ export const sources = {
 		// the address is this project's now: a reload opens it, not the built-in
 		const u = new URL(location.href);
 		for (const k of ["song", "jam", "bars", "feel", "bpm", "mute", "vl"]) u.searchParams.delete(k);
-		u.searchParams.set("r", id);
+		for (const [k, v] of new URLSearchParams(queryOf(`take:${id}`))) u.searchParams.set(k, v);
 		history.replaceState(history.state, "", u.pathname + u.search + u.hash);
 		this.say("sketch_forked", { name: `${p.title}, ${when(at, true)}` });
 	},
@@ -171,7 +168,7 @@ export const sources = {
 		const h = location.hash;
 		if (!h || h.length < 2) return false;
 		if (this.hasAttribute("link") && decodeURIComponent(h.slice(1)) === this._written) return true;
-		const clips = decode(h);
+		const clips = projectOf(refOf("", h)).clips;
 		this.stopAll();
 		if (!clips) {
 			this.clip = tidy({ bpm: this.bpm, bars: 2 });
