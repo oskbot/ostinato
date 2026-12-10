@@ -19,10 +19,10 @@ const drumName = (key) => (ui(`drum_${key}`) === `drum_${key}` ? ownName(key) : 
 
 const STYLE = `
 step-grid { display: block; container-type: inline-size; }
-step-grid step-row { display: grid; grid-template-columns: 3.4rem 1fr; gap: 0.35rem; align-items: center; padding: 0.3rem 0; border-top: 1px solid #0001; }
+step-grid step-row { display: grid; grid-template-columns: 3.4rem 1fr; gap: var(--space-1); align-items: center; padding: var(--space-1) 0; border-top: 1px solid #0001; }
 step-grid step-row:first-child { border-top: 0; }
 step-grid step-row > b { font-size: 0.75rem; font-weight: 600; line-height: 1.1; color: var(--color-text-info, gray); overflow-wrap: anywhere; }
-step-grid step-cells { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.2rem; }
+step-grid step-cells { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-1); }
 step-grid button[name="step"] { min-width: 0; height: 2.4rem; padding: 0; border: 0; border-radius: 0.35rem; background: var(--color-bg, #f4f4f4); box-shadow: inset 0 0 0 1px #0001; touch-action: manipulation; }
 step-grid button[name="step"][beat-odd] { background: var(--color-bg-2, #e8e8e8); }
 step-grid button[name="step"][aria-pressed="true"] { background: var(--color-accent, teal); }

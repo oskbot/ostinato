@@ -15,22 +15,24 @@ import { ui, named } from "../i18n/index.js";
 
 const STYLE = `
 scale-view { display: block; }
-scale-view header { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+scale-view header { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
 scale-view header strong { font-size: 2.2rem; line-height: 1.1; }
 scale-view header span { color: var(--color-text-info, gray); }
-scale-view key-map { margin: 1rem 0 0.4rem; }
-scale-view ol { display: flex; gap: 0.25rem; padding: 0; margin: 0.6rem 0; list-style: none; }
-scale-view ol li { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 0.4rem 0.1rem; border-radius: var(--radius, 0.6rem); background: var(--color-bg-2, #eee); }
+scale-view key-map { margin: var(--space-4) 0 var(--space-2); }
+scale-view ol { display: flex; gap: var(--space-1); padding: 0; margin: var(--space-2) 0; list-style: none; }
+scale-view ol li { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: var(--space-2) 0; border-radius: var(--radius, 0.6rem); background: var(--color-bg-2, #eee); }
 scale-view ol li b { font-size: 1.1rem; }
 scale-view ol li small { font-size: 0.7rem; color: var(--color-text-info, gray); }
 scale-view ol[name="pattern"] li { background: none; padding: 0; font-size: 0.75rem; font-weight: 600; color: var(--color-accent, teal); }
-scale-view menu { display: flex; gap: 0.6rem; padding: 0; margin: 0.8rem 0; }
+scale-view menu { display: flex; gap: var(--space-2); padding: 0; margin: var(--space-3) 0; }
 scale-view menu button { flex: 1; min-height: 3rem; font-size: 1rem; font-weight: 600; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: var(--color-on-accent, white); }
 scale-view menu button[name="down"] { background: var(--color-bg-2, #eee); color: inherit; }
 /* all twelve keys in sight: two rows of six, nothing hidden off the edge */
-scale-view fieldset { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); min-inline-size: 0; gap: 0.35rem; padding: 0; margin: 0.4rem 0 0; border: 0; }
+scale-view fieldset { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); min-inline-size: 0; gap: var(--space-1); padding: 0; margin: var(--space-2) 0 0; border: 0; }
+/* At 320 the band is 280px: six full taps fit, six taps plus five gaps don't. */
+@container band (width < 16rem) { scale-view fieldset { column-gap: 0; } }
 @media (min-width: 40rem) { scale-view fieldset { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
-scale-view fieldset legend { padding: 0; margin-bottom: 0.3rem; font-size: 0.8rem; color: var(--color-text-info, gray); }
+scale-view fieldset legend { padding: 0; margin-bottom: var(--space-1); font-size: 0.8rem; color: var(--color-text-info, gray); }
 scale-view fieldset button { min-width: 0; min-height: 2.6rem; border: 0; border-radius: 99rem; background: var(--color-bg-2, #eee); font-weight: 600; color: inherit; }
 scale-view fieldset button[aria-pressed="true"] { background: var(--color-text, #222); color: var(--color-bg, white); }
 `;

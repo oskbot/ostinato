@@ -39,12 +39,12 @@ body-menu menu {
 }
 body-menu menu a {
 	display: inline-flex;
-	padding: calc(var(--size) / 2);
+	padding: var(--space-3);
 }
 
 /* emacs generator content */
 #content {
-	padding: 1rem;
+	padding: var(--space-4);
 	flex-grow: 1;
 	max-width: 100vw;
 }
@@ -71,7 +71,7 @@ p {
 }
 /* elements */
 blockquote {
-	padding: 0.5rem;
+	padding: var(--space-2);
 	margin: 0;
 	font-style: italic;
 }
@@ -79,22 +79,22 @@ blockquote {
 /* code block */
 pre {
 	background-color: var(--color-code);
-	margin: 1rem 0;
-	padding: 0.8rem 0.9rem;
+	margin: var(--space-4) 0;
+	padding: var(--space-3) var(--space-4);
 	border-radius: var(--radius, 0.6rem);
 	font-size: 0.8rem;
 	line-height: 1.35;
 	overflow-x: auto;
 }
 .org-src-container {
-	margin-bottom: var(--size);
+	margin-bottom: var(--space-5);
 }
 
 /* outlines */
 .outline-2,
 .outline-3,
 .outline-4 {
-	margin-bottom: var(--size);
+	margin-bottom: var(--space-5);
 }
 
 /* mobile first: nothing makes the page scroll sideways */
@@ -118,33 +118,37 @@ html {
 	width: 100%;
 	max-width: 40rem;
 	margin: 0 auto;
-	padding: 0.5rem 1.1rem calc(var(--dock-height) + 2rem);
+	padding: var(--space-2) var(--space-4) calc(var(--dock-height) + 2rem); /* geometry: room under the dock */
 }
 h1 {
 	font-size: 1.9rem;
 	line-height: 1.15;
 	letter-spacing: -0.01em;
-	margin: 0.5rem 0 1rem;
+	margin: var(--space-2) 0 var(--space-4);
 	text-wrap: balance;
 }
 h2 {
 	font-size: 1.3rem;
-	margin-top: 2rem;
+	margin-top: var(--space-5);
 }
 h3 {
 	font-size: 1.05rem;
 }
 ul,
 ol {
-	padding-left: 1.3rem;
+	padding-left: var(--space-5);
 }
 li {
-	margin: 0.3rem 0;
+	margin: var(--space-1) 0;
 }
 button,
 input,
 select {
 	font: inherit;
+}
+::placeholder {
+	color: var(--color-text-info);
+	opacity: 1;
 }
 input[type="checkbox"] {
 	width: 1.2rem;
@@ -157,8 +161,8 @@ input[type="range"] {
 }
 a.start {
 	display: block;
-	margin: 1.5rem 0 1rem;
-	padding: 0.9rem 1.1rem;
+	margin: var(--space-5) 0 var(--space-4);
+	padding: var(--space-4) var(--space-4);
 	border-radius: var(--radius);
 	background: var(--color-accent);
 	color: var(--color-on-accent, white);
@@ -204,7 +208,7 @@ html[data-keyboard] :is(form:focus-within, :focus) {
 }
 html[data-keyboard] dialog:modal {
 	inset: 0 0 auto;
-	margin: 0.5rem auto !important;
+	margin: var(--space-2) auto !important;
 	max-height: calc(var(--vv-h, 100dvh) - 1rem) !important;
 }
 /* a dialog with little height (a keyboard up, a phone on its side) scrolls as one, its title
@@ -235,7 +239,7 @@ body > div {
 	max-width: none;
 	margin: 0;
 	/* #content is the scroller: a sticky child's top/bottom count from inside this padding */
-	padding: 1rem var(--band-pad-x) var(--band-pad-bottom);
+	padding: var(--space-4) var(--band-pad-x) var(--band-pad-bottom);
 }
 
 /* the page is centered across and starts at the same top edge on every page,
@@ -254,12 +258,15 @@ body > div {
 	margin-block: auto;
 }
 
+/* a summary is a control: a 44px tap like every other (its text centred in it, the marker kept) */
+summary { min-height: 2.75rem; align-content: center; }
+
 /* icons (src/lib/ui/icons.js): line drawings in the text colour, centred in their button */
 svg[data-icon] { display: inline-block; vertical-align: middle; flex: none; }
 button:has(> svg[data-icon]:only-child), summary:has(> svg[data-icon]:only-child) { display: inline-flex; align-items: center; justify-content: center; }
 
 /* a table breathes like a paragraph, and fits a phone: long code in it breaks */
-#content table { margin-block: 0 1.2rem; }
+#content table { margin-block: 0 var(--space-5); }
 #content :is(td, th) code { overflow-wrap: anywhere; }
 /* a form field never sticks out past the page (a file input is wide by itself) */
 #content input { max-width: 100%; }

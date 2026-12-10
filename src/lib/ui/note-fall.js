@@ -50,7 +50,7 @@ note-fall note-bar[held] { box-shadow: 0 0 0.6rem var(--color-hint, #f5cf1f); }
 /* the app's own sounds (source "app"): hollow, an outline with a dashed edge, so they read apart from yours without colour */
 note-fall note-bar[app] { background: transparent; border: 2px dashed var(--color-hint-deep, #e9a90f); box-shadow: none; }
 /* labels="names|midi": each note's name over its key, at its start; large while it's new */
-note-fall note-name { position: absolute; left: 50%; bottom: 100%; padding-bottom: 0.15rem; transform: translateX(-50%) scale(0.6); transform-origin: 50% 100%; font-size: 1.8rem; font-weight: 700; line-height: 1; white-space: nowrap; color: var(--color-text, #222); opacity: 0.55; transition: transform 0.25s, opacity 0.25s; pointer-events: none; }
+note-fall note-name { position: absolute; left: 50%; bottom: 100%; padding-bottom: var(--space-1); transform: translateX(-50%) scale(0.6); transform-origin: 50% 100%; font-size: 1.8rem; font-weight: 700; line-height: 1; white-space: nowrap; color: var(--color-text, #222); opacity: 0.55; transition: transform 0.25s, opacity 0.25s; pointer-events: none; }
 note-fall note-bar[now] note-name { transform: translateX(-50%) scale(1); opacity: 1; }
 note-fall:not([direction="down"]) note-bar note-name { bottom: auto; top: 0; transform: translateX(-50%) translateY(-100%) scale(0.6); }
 note-fall:not([direction="down"]) note-bar[now] note-name { transform: translateX(-50%) translateY(-100%) scale(1); }

@@ -8,21 +8,21 @@ device-params {
 /* <device-panel> in a page (the dock styles its own): a knob as wide as the text, big enough to grab */
 device-panel {
 	display: block;
-	margin: 1rem 0;
+	margin: var(--space-4) 0;
 }
 /* in a lesson on a phone the task card moves up under the name: a knob the task asks you
    to turn goes up with it, so knob, task and keys are on screen together */
 @container band (width < 50rem) {
 	[data-shell="entry"] > device-panel {
 		order: -1;
-		margin: 0 0 0.75rem;
+		margin: 0 0 var(--space-3);
 	}
 }
 device-panel > fieldset {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	min-width: 0;
 	margin: 0;
 	padding: 0;
@@ -61,17 +61,17 @@ device-panel button[name="reset"] {
 quest-list {
 	position: relative;
 	display: block;
-	margin: 1.5rem 0;
-	padding: 1rem 1.1rem;
+	margin: var(--space-5) 0;
+	padding: var(--space-4) var(--space-4);
 	border-radius: var(--radius);
 	background: var(--color-surface, white);
 	border: 1px solid var(--color-border);
 }
 quest-list > header {
 	display: flex;
-	gap: 0.8rem;
+	gap: var(--space-3);
 	align-items: baseline;
-	margin-bottom: 0.5rem;
+	margin-bottom: var(--space-2);
 }
 /* a small label, like a form legend: what kind of thing this is. The count and both
    icon buttons never shrink (nothing to tap shrinks under a thumb), so at 320, with
@@ -99,7 +99,7 @@ quest-list > header button[name="back"] {
 	flex: none; /* a longer title or count (Du bist dran · 0 von 2) never squeezes it under a thumb */
 	width: 2.75rem;
 	height: 2.75rem;
-	margin: -0.6rem -0.6rem -0.6rem 0;
+	margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
 	border: 0;
 	border-radius: 99rem;
 	background: none;
@@ -118,16 +118,16 @@ quest-list > header button[name="back"]:disabled { visibility: hidden; }
    enough that their own bleeds already keep them tap-safe apart — the row's usual
    gap between items was one icon's worth more than a title, a count and both buttons
    fit in at 320, so this pair alone sits without it */
-quest-list > header button[name="back"] + details[name="more"] { margin-left: -0.8rem; }
+quest-list > header button[name="back"] + details[name="more"] { margin-left: calc(-1 * var(--space-3)); }
 /* one thing at a time: the current step, big; the rest a row of dots */
 quest-list > ol {
 	list-style: none;
 	padding: 0;
-	margin: 0 0 0.4rem;
+	margin: 0 0 var(--space-2);
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.4rem;
+	gap: var(--space-2);
 	/* as tall as its tallest step (measured by quest-list.js), so nothing under it moves;
 	   the step on top, the dots at the bottom */
 	min-height: var(--steps-h, auto);
@@ -153,7 +153,7 @@ quest-list > ol li[current] {
 quest-list[complete] > ol li { width: 1.1rem; height: 1.1rem; }
 quest-list > ol li {
 	display: flex;
-	gap: 0.6rem;
+	gap: var(--space-2);
 	align-items: baseline;
 	color: var(--color-text-info);
 }
@@ -175,7 +175,7 @@ quest-list > ol li[done] {
 quest-list > ol li[current][done] {
 	border-radius: calc(var(--radius) * 0.7);
 	background: color-mix(in srgb, var(--color-done) 12%, transparent);
-	padding-left: 0.4rem;
+	padding-left: var(--space-2);
 }
 quest-list > ol li[done]::before {
 	content: "✓";
@@ -197,7 +197,7 @@ details[name="more"] > summary {
 	place-items: center;
 	width: 2.75rem;
 	height: 2.75rem;
-	margin: -0.6rem -0.6rem -0.6rem 0;
+	margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
 	border-radius: 99rem;
 	font-size: 1.3rem;
 	line-height: 1;
@@ -214,7 +214,7 @@ details[name="more"] > menu {
 	bottom: calc(100% + 0.4rem);
 	min-width: 12rem;
 	margin: 0;
-	padding: 0.3rem;
+	padding: var(--space-1);
 	list-style: none;
 	border-radius: var(--radius);
 	background: var(--color-surface);
@@ -230,11 +230,11 @@ details[name="more"] > menu label,
 details[name="more"] > menu button {
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: var(--space-2);
 	box-sizing: border-box;
 	width: 100%;
 	min-height: 2.75rem;
-	padding: 0 0.7rem;
+	padding: 0 var(--space-3);
 	border: 0;
 	border-radius: calc(var(--radius) * 0.7);
 	background: none;
@@ -257,12 +257,12 @@ quest-list > p[name="say"] {
 	margin: 0;
 }
 /* <input-pick>: big, calm choices, the screen first */
-input-pick { display: block; margin: 1.5rem 0; }
-input-pick > p[name="ask"] { font-size: 1.3rem; font-weight: 700; margin: 0 0 0.6rem; }
-input-pick > menu { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+input-pick { display: block; margin: var(--space-5) 0; }
+input-pick > p[name="ask"] { font-size: 1.3rem; font-weight: 700; margin: 0 0 var(--space-2); }
+input-pick > menu { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 input-pick button {
-	display: flex; align-items: center; gap: 0.9rem; width: 100%; min-height: 4rem;
-	padding: 0.8rem 1rem; border: 2px solid transparent; border-radius: var(--radius);
+	display: flex; align-items: center; gap: var(--space-4); width: 100%; min-height: 4rem;
+	padding: var(--space-3) var(--space-4); border: 2px solid transparent; border-radius: var(--radius);
 	background: var(--color-surface); color: inherit; font: inherit; text-align: left;
 	box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
 }
@@ -273,33 +273,33 @@ input-pick button[aria-pressed="true"] { border-color: var(--color-text); }
 input-pick button[aria-pressed="true"] strong::after { content: " ✓"; }
 input-pick > p[name="said"]:empty { display: none; }
 /* <ai-chat>: a key form until there's a key, then a conversation */
-ai-chat { display: flex; flex-direction: column; gap: 0.6rem; }
+ai-chat { display: flex; flex-direction: column; gap: var(--space-2); }
 ai-chat[ready] > form[name="key"],
 ai-chat:not([ready]) > form[name="ask"],
 ai-chat:not([ready]) > details[name="ai-settings"] { display: none; }
-ai-chat form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; margin: 0; }
+ai-chat form { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; margin: 0; }
 ai-chat form p { margin: 0; flex-basis: 100%; }
-ai-chat label { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 10rem; }
+ai-chat label { display: flex; flex-direction: column; gap: var(--space-1); flex: 1; min-width: 10rem; }
 ai-chat form[name="ask"] label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 ai-chat input, ai-chat textarea, ai-chat select {
-	font: inherit; padding: 0.6rem 0.7rem; min-height: 2.75rem; width: 100%; box-sizing: border-box;
+	font: inherit; padding: var(--space-2) var(--space-3); min-height: 2.75rem; width: 100%; box-sizing: border-box;
 	border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg); color: inherit; resize: none;
 }
 ai-chat button {
-	font: inherit; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: var(--radius);
+	font: inherit; min-height: 2.75rem; padding: 0 var(--space-4); border: 0; border-radius: var(--radius);
 	background: var(--color-accent); color: var(--color-on-accent);
 }
 ai-chat[busy] form[name="ask"] button { opacity: 0.5; }
-ai-chat > ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+ai-chat > ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 ai-chat > ol:empty { display: none; }
-ai-chat > ol li { padding: 0.5rem 0.8rem; border-radius: var(--radius); max-width: 85%; }
+ai-chat > ol li { padding: var(--space-2) var(--space-3); border-radius: var(--radius); max-width: 85%; }
 ai-chat > ol li[role="user"] { align-self: flex-end; background: var(--color-bg-2); }
 ai-chat > ol li[role="assistant"] { align-self: flex-start; background: var(--color-bg); }
-ai-chat > ol li[role="tool"] { align-self: flex-start; font-size: 0.8rem; color: var(--color-text-info); padding: 0 0.8rem; }
+ai-chat > ol li[role="tool"] { align-self: flex-start; font-size: 0.8rem; color: var(--color-text-info); padding: 0 var(--space-3); }
 ai-chat > ol li[role="tool"]::before { content: "♪ "; }
 ai-chat > ol li[role="alert"] { color: var(--color-wrong); }
 ai-chat details { font-size: 0.9rem; }
-ai-chat details[open] { display: flex; flex-direction: column; gap: 0.5rem; }
+ai-chat details[open] { display: flex; flex-direction: column; gap: var(--space-2); }
 ai-chat details summary { color: var(--color-text-info); cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; }
 ai-chat details label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; }
 ai-chat details input[type="checkbox"] { width: auto; min-height: 0; }
@@ -318,14 +318,14 @@ quest-list {
 quest-list > ol li[current] {
 	flex-direction: column;
 	align-items: flex-start;
-	gap: 0.15rem;
+	gap: var(--space-1);
 }
 
 /* the step just done, for its beat: ✓ and its name on one line */
 quest-list > ol li[current][done] {
 	flex-direction: row;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-2);
 }
 
 quest-list > ol li[current] small {
@@ -334,12 +334,12 @@ quest-list > ol li[current] small {
 	color: var(--color-text-info);
 }
 @media (max-width: 59.99rem) {
-	quest-list { padding: 0.7rem 0.9rem; margin: 1rem 0; }
-	quest-list > header { margin-bottom: 0.2rem; }
+	quest-list { padding: var(--space-3) var(--space-4); margin: var(--space-4) 0; }
+	quest-list > header { margin-bottom: var(--space-1); }
 	quest-list > ol li[current] { min-height: 0; }
 	/* and the same before it is defined (the card drawn from its steps, below) */
-	quest-list:not(:defined)::before { margin-bottom: 0.2rem; }
-	quest-list:not(:defined) { padding-bottom: calc(0.7rem + 0.4rem + 1px); }
+	quest-list:not(:defined)::before { margin-bottom: var(--space-1); }
+	quest-list:not(:defined) { padding-bottom: calc(var(--space-3) + var(--space-2) + 1px); } /* geometry: +1px is the border */
 }
 /* the card is the task and nothing over it: the step, its tip, a dot per step. Its name
    and the count are for screen readers; ⋯ sits in the corner. A card is a surface, with no
@@ -349,7 +349,7 @@ quest-list:not([compact]) > header { position: absolute; top: 0.9rem; right: 1re
 quest-list:not([compact]) > header :is(strong, output) {
 	position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
-quest-list:not([compact]) > ol li[current] { padding-right: 2.6rem; box-sizing: border-box; }
+quest-list:not([compact]) > ol li[current] { padding-right: 2.6rem; /* geometry: room for ⋯ */ box-sizing: border-box; }
 quest-list:not([compact]) > ol li[now] { background: none; box-shadow: inset 0 0 0 0.16rem var(--color-text); }
 quest-list:not([compact]) > ol li[now][done] { background: var(--color-done); box-shadow: none; }
 quest-list[compact] > ol li[now] { display: none; }
@@ -377,14 +377,15 @@ entry-card:has(key-map) {
 }
 entry-card > a {
 	flex: 1;
+	min-height: 2.75rem;
 	background: none !important;
 	box-shadow: none !important;
-	padding-bottom: 0.2rem !important;
+	padding-bottom: var(--space-1) !important;
 }
 entry-card > [name="actions"] {
 	display: flex;
 	justify-content: space-between;
-	padding: 0 0.15rem 0.15rem;
+	padding: 0 var(--space-1) var(--space-1);
 }
 entry-card > [name="actions"] > button {
 	display: inline-flex;
@@ -406,7 +407,7 @@ entry-card menu[popover] {
 	inset: auto;
 	min-width: 12rem;
 	margin: 0;
-	padding: 0.3rem;
+	padding: var(--space-1);
 	list-style: none;
 	border: 0;
 	border-radius: var(--radius);
@@ -417,10 +418,10 @@ entry-card menu[popover] {
 entry-card menu[popover] button {
 	display: flex;
 	align-items: center;
-	gap: 0.7rem;
+	gap: var(--space-3);
 	width: 100%;
 	min-height: 2.75rem;
-	padding: 0 0.7rem;
+	padding: 0 var(--space-3);
 	border: 0;
 	border-radius: calc(var(--radius) * 0.7);
 	background: none;
@@ -456,8 +457,8 @@ dialog:modal > header {
 	flex: none;
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+	gap: var(--space-2);
+	padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
 	border-bottom: 1px solid var(--color-bg-2);
 }
 dialog:modal > header > h2 {
@@ -478,11 +479,11 @@ dialog:modal > :not(header, footer) {
 	min-height: 0;
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	padding: 0.5rem 1.1rem;
+	padding: var(--space-2) var(--space-4);
 }
 dialog:modal > footer {
 	flex: none;
-	padding: 0.6rem 1.1rem;
+	padding: var(--space-2) var(--space-4);
 	border-top: 1px solid var(--color-bg-2);
 	font-size: 0.9rem;
 }
@@ -498,22 +499,23 @@ dialog:modal > footer p {
 body > div > header {
 	flex: none;
 	box-sizing: border-box;
-	height: calc(3.35rem + 1px + env(safe-area-inset-top));
+	height: calc(3.25rem + env(safe-area-inset-top));
 	display: flex;
 	align-items: center;
-	gap: 0.3rem;
+	gap: var(--space-1);
 	min-width: 0;
-	padding: calc(0.3rem + env(safe-area-inset-top)) calc(0.4rem + env(safe-area-inset-right)) 0.3rem calc(0.5rem + env(safe-area-inset-left));
-	border-bottom: 1px solid var(--color-bg-2);
-	background: var(--color-bg);
+	padding: env(safe-area-inset-top) var(--frame-edge) 0;
+	font-size: 1rem;
+	white-space: nowrap;
 }
 body > div > header > a {
 	flex: none;
 	display: inline-flex;
 	align-items: center;
-	gap: 0.4rem;
+	gap: var(--space-1);
 	min-height: 2.75rem;
-	padding: 0 0.4rem;
+	min-width: 44px;
+	padding: 0;
 	color: inherit;
 	font-weight: 700;
 	text-decoration: none;
@@ -545,9 +547,11 @@ body > div > header li:last-child {
 body > div > header li::before {
 	content: "/";
 	flex: none; /* the slash stays when the place names give way */
-	margin: 0 0.4rem;
+	margin: 0 var(--space-2);
 	opacity: 0.6;
 }
+/* On home this is the lesson action, not a path segment. */
+body > div > header > a[aria-current="page"] + nav li::before { content: none; }
 body > div > header li > * {
 	display: block;
 	min-width: 2.75rem; /* a short place name (Töne) is still a full tap */
@@ -560,14 +564,18 @@ body > div > header li > * {
 }
 /* the menu, last on the right: the one way in, search included */
 body > div > header > button[name="menu"] {
+	/* Line the visible icon up with the page, keeping its whole tap on screen. */
+	justify-content: flex-end;
+	padding: 0;
 	flex: none;
 	margin-left: auto;
 	min-width: 2.75rem;
 	min-height: 2.75rem;
 	border: 0;
 	border-radius: var(--radius);
-	background: var(--color-bg-2);
+	background: transparent;
 	color: inherit;
+	font: inherit;
 }
 /* two slots before the menu, there on every page so nothing moves: the loop (home's ↻, moved in by
    <note-scratch>; else a stop while anything loops) and Project (this take, once it has a note of yours) */
@@ -592,17 +600,17 @@ body > div > header > [name="project"] > a {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.35rem;
+	gap: var(--space-1);
 	box-sizing: border-box;
 	min-width: 2.75rem;
 	height: 2.75rem;
-	padding: 0 0.6rem;
+	padding: 0 var(--space-2);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
 	background: var(--color-bg);
 	color: inherit;
 	font-weight: 600;
-	font-size: 0.9rem;
+	font-size: inherit;
 	text-decoration: none;
 	animation: slot-in 0.2s ease-out;
 }
@@ -621,6 +629,10 @@ body > div > header scratch-loop > button {
 	width: 2.75rem;
 	height: 2.75rem;
 }
+body > div > header > [name="project"] > a {
+	border: 0;
+	background: transparent;
+}
 body > div > header > [name="project"] > a[aria-current] {
 	border-color: var(--color-accent);
 	box-shadow: inset 0 0 0 1px var(--color-accent);
@@ -638,16 +650,11 @@ body > div > header > button[name="menu"] {
 body:has(> div > header > [name="loop"]) piano-app menu > button[name="loop"] {
 	display: none;
 }
-/* a phone: the word goes, the mark stays; Project is its icon alone */
-@media (max-width: 30rem) {
+/* On a narrow screen, keep the full taps for home and Project and give their text's space to the nearest place. */
+@media (max-width: 38rem) {
 	body > div > header > a span { display: none; }
-}
-@media (max-width: 24rem) {
 	body > div > header > [name="project"] > a { padding: 0; }
 	body > div > header > [name="project"] > a > span { display: none; }
-}
-/* a small phone: only the nearest place, so it can be read */
-@media (max-width: 24rem) {
 	body > div > header li:not(:last-child) { display: none; }
 }
 
@@ -671,7 +678,7 @@ body:has(> div > header > [name="loop"]) piano-app menu > button[name="loop"] {
 		display: flex;
 		align-items: center;
 		min-height: var(--quest-head-h, 2.09rem);
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--space-2);
 		font-size: 0.8rem;
 		font-weight: 600;
 		text-transform: uppercase;
@@ -687,7 +694,7 @@ body:has(> div > header > [name="loop"]) piano-app menu > button[name="loop"] {
 		grid-column: 1;
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
+		gap: var(--space-1);
 		visibility: hidden;
 		font-size: 1.1rem;
 		font-weight: 600;
@@ -707,19 +714,19 @@ body:has(> div > header > [name="loop"]) piano-app menu > button[name="loop"] {
 		grid-row: 3;
 		width: 4.4rem;
 		height: 0.7rem;
-		margin: calc(0.4rem + 0.3rem) 0 0.3rem;
+		margin: calc(var(--space-2) + var(--space-1)) 0 var(--space-1);
 		background: radial-gradient(circle closest-side, var(--color-bg-2) 98%, transparent) 0 0 / 1.1rem 0.7rem repeat-x;
 	}
 	/* and the room under them the list keeps (its ol's margin, the reader's status line) */
 	quest-list:not(:defined) {
-		padding-bottom: calc(1rem + 0.4rem + 1px);
+		padding-bottom: calc(var(--space-4) + var(--space-2) + 1px); /* geometry: +1px is the border */
 	}
 	/* keys: the row of keys, and the line of marks under it */
 	key-map:not(:defined):is(:not([view]), [view="keys"]) {
 		display: block;
 		max-width: 32rem;
 		height: 6rem;
-		margin: 1.2rem 0;
+		margin: var(--space-5) 0;
 	}
 	key-map:not(:defined)[marks]:is(:not([view]), [view="keys"]) { height: 7.4rem; }
 	entry-card key-map:not(:defined) { height: 2.6rem; }
@@ -742,7 +749,7 @@ body:has(> div > header > [name="loop"]) piano-app menu > button[name="loop"] {
 	jam-band:not(:defined),
 	ear-quiz:not(:defined) {
 		display: block;
-		margin: 1.5rem 0;
+		margin: var(--space-5) 0;
 		border-radius: var(--radius);
 		background: var(--color-surface);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
@@ -763,7 +770,7 @@ keep-list > section[popover] {
 	max-width: 26rem;
 	max-height: min(60dvh, 30rem);
 	margin: 0;
-	padding: 0.2rem 0.4rem 0.4rem;
+	padding: var(--space-1) var(--space-2) var(--space-2);
 	overflow: auto;
 	border: 0;
 	border-radius: var(--radius);
@@ -775,18 +782,18 @@ keep-list > section > header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding-left: 0.4rem;
+	padding-left: var(--space-2);
 }
 keep-list > section > header h2 { margin: 0; font-size: 1.05rem; }
 keep-list > section button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.2rem;
+	gap: var(--space-1);
 	flex: none;
 	min-width: 2.75rem;
 	height: 2.75rem;
-	padding: 0 0.4rem;
+	padding: 0 var(--space-2);
 	border: 0;
 	border-radius: 99rem;
 	background: none;
@@ -799,7 +806,7 @@ keep-list > section li {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.3rem;
+	gap: var(--space-1);
 	border-top: 1px solid var(--color-bg-2);
 }
 keep-list > section li > button[name="practise"] { width: 2.75rem; padding: 0; background: var(--color-bg-2); }
@@ -815,9 +822,9 @@ keep-list > section li > :is(a, span) {
 }
 keep-list > section li small { color: var(--color-text-info); }
 keep-list > section li > button small { color: inherit; }
-keep-list > section li > p[name="added"] { flex: 1 0 100%; margin: -0.3rem 0 0.3rem 3.05rem; font-size: 0.9rem; color: var(--color-text-info); }
+keep-list > section li > p[name="added"] { flex: 1 0 100%; margin: calc(-1 * var(--space-1)) 0 var(--space-1) 3.05rem; /* geometry: lines up under the name */ font-size: 0.9rem; color: var(--color-text-info); }
 keep-list > section li > p[name="added"] a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-keep-list > section > p[name="empty"] { margin: 0.4rem; }
+keep-list > section > p[name="empty"] { margin: var(--space-2); }
 keep-list > section > p[name="empty"]:empty { display: none; }
 /* heard, not seen */
 keep-list > p[name="say"],
@@ -836,13 +843,13 @@ quest-practice > p[name="say"] {
    Always reserves its bar height so completing never shifts the card or Next row */
 quest-practice {
 	display: block;
-	margin-top: 0.5rem;
+	margin-top: var(--space-2);
 	min-height: 2.75rem;
 }
 quest-practice > footer[name="bar"] {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 0.35rem;
+	gap: var(--space-1);
 	min-height: 2.75rem;
 	visibility: hidden;
 	pointer-events: none;
@@ -857,7 +864,7 @@ quest-practice > footer[name="bar"] button {
 	justify-content: center;
 	min-width: 0;
 	min-height: 2.75rem;
-	padding: 0 0.4rem;
+	padding: 0 var(--space-2);
 	border: 0;
 	border-radius: var(--radius);
 	background: var(--color-bg-2);
@@ -877,8 +884,8 @@ quest-practice > footer[name="bar"] button[name="loop"][aria-pressed="true"] {
 quest-practice > [name="ring"] {
 	display: flex;
 	flex-direction: column;
-	gap: 0.3rem;
-	margin-bottom: 0.5rem;
+	gap: var(--space-1);
+	margin-bottom: var(--space-2);
 }
 quest-practice > [name="ring"][hidden] {
 	display: none;
@@ -891,7 +898,7 @@ quest-practice [name="ring-text"] {
 quest-practice ol[name="dots"] {
 	display: flex;
 	align-items: center;
-	gap: 0.3rem;
+	gap: var(--space-1);
 	padding: 0;
 	margin: 0;
 	list-style: none;
@@ -927,7 +934,7 @@ quest-practice ol[name="dots"] li[data-state="done"]::before {
    Reserves height before upgrade and across key changes so the page never jumps */
 scale-chords {
 	display: block;
-	margin: 1.5rem 0;
+	margin: var(--space-5) 0;
 	min-height: 23rem;
 }
 scale-chords[empty] {
@@ -939,8 +946,8 @@ scale-chords > header {
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.5rem;
-	margin-bottom: 0.7rem;
+	gap: var(--space-2);
+	margin-bottom: var(--space-3);
 	min-height: 2.75rem;
 }
 scale-chords > header h2 {
@@ -948,7 +955,7 @@ scale-chords > header h2 {
 }
 scale-chords > header [name="mode"] {
 	display: flex;
-	gap: 0.25rem;
+	gap: var(--space-1);
 }
 scale-chords > header [name="mode"][hidden] {
 	display: none;
@@ -958,7 +965,7 @@ scale-chords > header button[name="mode"] {
 	align-items: center;
 	justify-content: center;
 	min-height: 2.75rem;
-	padding: 0 0.85rem;
+	padding: 0 var(--space-4);
 	border: 0;
 	border-radius: 99rem;
 	background: var(--color-bg-2);
@@ -975,16 +982,16 @@ scale-chords > header button[name="mode"][aria-pressed="true"] {
 scale-chords > ol[name="degrees"] {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(3.9rem, 1fr));
-	gap: 0.35rem;
+	gap: var(--space-1);
 	padding: 0;
-	margin: 0 0 0.8rem;
+	margin: 0 0 var(--space-3);
 	list-style: none;
 }
 scale-chords > ol[name="degrees"] button {
 	width: 100%;
 	min-width: 0;
 	min-height: 3.2rem;
-	padding: 0.3rem 0.2rem;
+	padding: var(--space-1) var(--space-1);
 	border: 0;
 	border-radius: var(--radius);
 	background: var(--color-bg-2);
@@ -994,7 +1001,7 @@ scale-chords > ol[name="degrees"] button {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 0.1rem;
+	gap: 0;
 	cursor: pointer;
 }
 scale-chords > ol[name="degrees"] button[aria-pressed="true"] {
@@ -1024,7 +1031,7 @@ scale-chords > ol[name="degrees"] [name="unnamed"] {
 	white-space: nowrap;
 }
 scale-chords > section[name="stage"] {
-	padding: 0.9rem 1rem;
+	padding: var(--space-4) var(--space-4);
 	border-radius: var(--radius);
 	background: var(--color-surface, white);
 	border: 1px solid var(--color-border);
@@ -1034,7 +1041,7 @@ scale-chords [name="head"] {
 	grid-template-columns: minmax(0, 1fr) auto;
 	grid-template-rows: minmax(2.75rem, auto) minmax(1.4rem, auto);
 	align-items: center;
-	column-gap: 0.5rem;
+	column-gap: var(--space-2);
 }
 scale-chords [name="head"] strong {
 	grid-column: 1;
@@ -1064,11 +1071,11 @@ scale-chords [name="head"] a[name="chord"][hidden] {
 	display: none;
 }
 scale-chords key-map {
-	margin: 0.6rem 0 0.8rem;
+	margin: var(--space-2) 0 var(--space-3);
 }
 scale-chords menu {
 	display: flex;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	padding: 0;
 	margin: 0;
 }
@@ -1118,7 +1125,7 @@ note-scratch [name="head"] {
 		flex-direction: row;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--space-4);
 	}
 	note-scratch [name="head"] > [name="line"] {
 		flex: 1 1 auto;
@@ -1132,7 +1139,7 @@ note-scratch {
 }
 note-scratch [name="head"] > [name="line"] {
 	display: flex;
-	gap: 0.75rem;
+	gap: var(--space-3);
 	align-items: center;
 	height: 44px;
 	flex: 0 1 auto; /* in one row it gives way to the buttons (its name ellipsises) */
@@ -1179,7 +1186,7 @@ note-scratch a[name="all"] span[name="short"] {
 }
 note-scratch [name="head"] > [name="tools"] {
 	display: flex;
-	gap: 0.25rem;
+	gap: var(--space-1);
 	align-items: center;
 	justify-content: flex-end;
 	height: 48px;
@@ -1196,7 +1203,7 @@ note-scratch [name="tools"] view-pick > button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.4rem;
+	gap: var(--space-2);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
 	background: var(--color-bg);
@@ -1267,8 +1274,8 @@ note-scratch > p[name="said"] {
 }
 note-scratch note-fall {
 	flex: 1 1 0;
-	margin-inline: calc(-1 * var(--band-pad-x, 1rem));
-	margin-bottom: -0.75rem;
+	margin-inline: calc(-1 * var(--band-pad-x, var(--space-4)));
+	margin-bottom: calc(-1 * var(--space-3));
 }
 note-scratch note-fall[hidden] {
 	display: block;
@@ -1279,7 +1286,7 @@ note-scratch note-fall[hidden] {
 note-scratch note-trail {
 	flex: 1 1 0;
 	min-height: 0;
-	margin-inline: calc(-1 * var(--band-pad-x, 1rem));
+	margin-inline: calc(-1 * var(--band-pad-x, var(--space-4)));
 }
 note-scratch note-trail[hidden] {
 	display: none;
@@ -1292,7 +1299,7 @@ recording-list {
 }
 recording-list ul {
 	display: grid;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	padding: 0;
 	list-style: none;
 }
@@ -1300,8 +1307,8 @@ recording-list li {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: flex-start;
-	gap: 0 0.5rem;
-	padding: 0.4rem 0;
+	gap: 0 var(--space-2);
+	padding: var(--space-2) 0;
 	border-bottom: 1px solid var(--color-border);
 }
 recording-list li > :is([name="open"], form) {
@@ -1325,7 +1332,7 @@ recording-list small {
 }
 recording-list form {
 	display: flex;
-	gap: 0.4rem;
+	gap: var(--space-2);
 	align-items: center;
 }
 recording-list input {
@@ -1337,7 +1344,7 @@ recording-list input {
 recording-list span[name="sketches"] {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0 0.8rem;
+	gap: 0 var(--space-3);
 	order: 3;
 	flex-basis: 100%;
 }
@@ -1364,7 +1371,7 @@ recording-list :is(span[name="tools"], form, p[name="said"]) button {
 }
 recording-list :is(form, p[name="said"]) button, recording-list details > button {
 	border: 1px solid var(--color-border);
-	padding: 0 0.8rem;
+	padding: 0 var(--space-3);
 }
 recording-list span[name="tools"] button:is(:hover, :focus-visible) {
 	background: var(--color-bg-2);
@@ -1374,7 +1381,7 @@ recording-list p[name="said"] {
 	bottom: 0.5rem;
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: var(--space-2);
 	width: fit-content;
 	margin: 0;
 	border-radius: var(--radius);
@@ -1382,13 +1389,13 @@ recording-list p[name="said"] {
 	color: var(--color-bg);
 }
 recording-list p[name="said"]:not(:empty) {
-	padding: 0.2rem 0.3rem 0.2rem 0.9rem;
+	padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
 }
 recording-list p[name="said"] button {
 	border-color: currentColor;
 }
 recording-list details {
-	margin-top: 2rem;
+	margin-top: var(--space-5);
 }
 recording-list summary {
 	display: flex;
@@ -1399,7 +1406,7 @@ recording-list summary {
 	font-weight: 600;
 }
 recording-list details > p {
-	margin: 0.2rem 0 0.6rem;
+	margin: var(--space-1) 0 var(--space-2);
 	font-size: 0.9rem;
 	color: var(--color-text-info);
 }
@@ -1407,7 +1414,7 @@ recording-list details > button {
 	display: inline-flex;
 	align-items: center;
 	min-height: 2.75rem;
-	margin-top: 0.6rem;
+	margin-top: var(--space-2);
 	border-radius: var(--radius);
 	background: none;
 	color: inherit;
@@ -1425,7 +1432,7 @@ favourites-list:not(:defined) {
 favourites-list:not(:defined)::before {
 	content: "Tap ☆ above the keys while notes sound, or Keep on a library page.";
 	display: block;
-	margin-bottom: 1rem;
+	margin-bottom: var(--space-4);
 }
 favourites-list:not(:defined)::after {
 	content: "Nothing kept yet.";
@@ -1447,7 +1454,7 @@ html[lang="fr"] favourites-list:not(:defined)::after {
 favourites-list ul,
 progress-view [name="found"] ul {
 	display: grid;
-	gap: 0.8rem;
+	gap: var(--space-3);
 	padding: 0;
 	list-style: none;
 }
@@ -1459,8 +1466,8 @@ favourites-list li :is(a, div),
 progress-view [name="found"] li :is(a, div) {
 	display: flex;
 	flex-direction: column;
-	gap: 0.15rem;
-	padding: 0.8rem 3.4rem 0 1rem;
+	gap: var(--space-1);
+	padding: var(--space-3) 3.4rem 0 var(--space-4); /* geometry: room for the button */
 	color: inherit;
 	text-decoration: none;
 }
@@ -1474,7 +1481,7 @@ progress-view [name="found"] li :is(a, div) > small {
 }
 favourites-list key-map,
 progress-view [name="found"] entry-card {
-	margin: 0.6rem 0 0;
+	margin: var(--space-2) 0 0;
 }
 favourites-list button[name="remove"] {
 	position: absolute;
@@ -1521,25 +1528,25 @@ html[lang="fr"] progress-view:not(:defined)::after {
    there's something to, Start over at the bottom for both. Immediate, with
    an inline "Cleared · Undo" (the scratches' trash wording and timing). */
 progress-view h3 {
-	margin: 1.4rem 0 0.3rem;
+	margin: var(--space-5) 0 var(--space-1);
 	font-size: 1rem;
 	color: var(--color-text-info);
 }
 progress-view [name="clear-lessons-wrap"],
 progress-view [name="clear-found-wrap"] {
-	margin: 0.6rem 0;
+	margin: var(--space-2) 0;
 }
 progress-view [name="over"] {
-	margin-top: 2rem;
+	margin-top: var(--space-5);
 }
 progress-view [name="clear-lessons"],
 progress-view [name="clear-found"],
 progress-view [name="start-over"] {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.4rem;
+	gap: var(--space-2);
 	min-height: 2.75rem;
-	padding: 0 0.8rem;
+	padding: 0 var(--space-3);
 	border: 0;
 	border-radius: var(--radius);
 	background: none;
@@ -1554,12 +1561,12 @@ progress-view [name="start-over"] {
 progress-view [name="said"]:not(:empty) {
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
-	margin-top: 0.6rem;
+	gap: var(--space-2);
+	margin-top: var(--space-2);
 }
 progress-view [name="said"] button {
 	min-height: 2.75rem;
-	padding: 0 0.8rem;
+	padding: 0 var(--space-3);
 	border: 0;
 	border-radius: var(--radius);
 	background: var(--color-bg-2);
@@ -1574,16 +1581,16 @@ progress-view [name="said"] button {
 lesson-list {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-	column-gap: 3rem;
+	column-gap: var(--space-5);
 	align-items: start;
 }
 lesson-list > section {
-	margin: 2rem 0;
+	margin: var(--space-5) 0;
 }
 lesson-list h2 {
 	display: flex;
 	align-items: baseline;
-	gap: 0.6rem;
+	gap: var(--space-2);
 	margin: 0;
 	font-size: 1.25rem;
 }
@@ -1600,12 +1607,16 @@ lesson-list h2 span {
 lesson-list > section[data-complete] h2 span {
 	color: var(--color-done);
 }
+/* still to come: quieter ink, never faded below readable */
+lesson-list > section[data-soon],
+lesson-list > section[data-soon] h2 :is(small, span) {
+	color: var(--color-text-info);
+}
 lesson-list > section[data-soon] {
-	opacity: 0.55;
-	margin: 1rem 0;
+	margin: var(--space-4) 0;
 }
 lesson-list > section > p {
-	margin: 0.2rem 0 0.4rem;
+	margin: var(--space-1) 0 var(--space-2);
 	color: var(--color-text-info);
 }
 lesson-list ol {
@@ -1619,10 +1630,10 @@ lesson-list ol li {
 }
 lesson-list ol a {
 	display: flex;
-	gap: 0.9rem;
+	gap: var(--space-4);
 	align-items: center;
 	min-height: 3rem;
-	padding: 0.6rem 0.2rem;
+	padding: var(--space-2) var(--space-1);
 	border-bottom: 1px solid var(--color-bg-2);
 	color: inherit;
 	text-decoration: none;
@@ -1711,7 +1722,7 @@ view-pick > section[popover] {
 	position: fixed;
 	inset: var(--pick-top, 6rem) var(--pick-right, 0.4rem) auto auto;
 	margin: 0;
-	padding: 0.65rem;
+	padding: var(--space-3);
 	width: max-content;
 	max-width: calc(100vw - 0.8rem);
 	box-sizing: border-box;
@@ -1727,20 +1738,20 @@ view-pick fieldset {
 	border: 0;
 }
 view-pick legend {
-	padding: 0 0 0.4rem;
+	padding: 0 0 var(--space-2);
 	font-size: 0.85rem;
 	color: var(--color-text-info);
 }
 view-pick [name="choices"] {
 	display: grid;
-	gap: 0.25rem;
+	gap: var(--space-1);
 }
 view-pick label {
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: var(--space-2);
 	min-height: 44px;
-	padding: 0 0.8rem 0 0.4rem;
+	padding: 0 var(--space-3) 0 var(--space-2);
 	border-radius: var(--radius);
 	cursor: pointer;
 	font-weight: 600;
@@ -1771,7 +1782,7 @@ view-pick > button {
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	padding: 0 0.4rem;
+	padding: 0 var(--space-2);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
 	background: var(--color-bg);
@@ -1808,7 +1819,7 @@ scratch-loop > section[popover] {
 	position: fixed;
 	inset: var(--pick-top, 6rem) var(--pick-right, 0.4rem) auto auto;
 	margin: 0;
-	padding: 0.65rem;
+	padding: var(--space-3);
 	width: min(18rem, calc(100vw - 0.8rem));
 	box-sizing: border-box;
 	border: 1px solid var(--color-border);
@@ -1819,14 +1830,14 @@ scratch-loop > section[popover] {
 }
 scratch-loop > section[popover]:popover-open {
 	display: grid;
-	gap: 0.4rem;
+	gap: var(--space-2);
 }
 /* Start and End: a label, ‹, the time, › on one line each */
 scratch-loop [role="group"] {
 	display: grid;
 	grid-template-columns: 1fr 44px 4.6rem 44px;
 	align-items: center;
-	gap: 0.3rem;
+	gap: var(--space-1);
 }
 scratch-loop [role="group"] > span {
 	font-size: 0.85rem;
@@ -1841,10 +1852,10 @@ scratch-loop section button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.4rem;
+	gap: var(--space-2);
 	min-width: 44px;
 	min-height: 44px;
-	padding: 0 0.6rem;
+	padding: 0 var(--space-2);
 	border: 0;
 	border-radius: var(--radius);
 	background: var(--color-bg-2);
@@ -1859,8 +1870,8 @@ scratch-loop [role="group"] button {
 scratch-loop menu {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 0.3rem;
-	margin: 0.2rem 0 0;
+	gap: var(--space-1);
+	margin: var(--space-1) 0 0;
 	padding: 0;
 }
 
@@ -1877,10 +1888,10 @@ scratch-loop p[name="said"]:empty {
 /* one row on a phone: the word "Scratch" gives way to the buttons (still read out); the time stays */
 @media (min-width: 23rem) and (max-width: 30rem) {
 	note-scratch [name="head"] {
-		gap: 0.5rem;
+		gap: var(--space-2);
 	}
 	note-scratch [name="head"] > [name="line"] {
-		gap: 0.5rem;
+		gap: var(--space-2);
 	}
 	note-scratch [name="head"] > [name="tools"] {
 		gap: 2px;
@@ -1905,7 +1916,7 @@ scratch-loop section > button[name="record"][aria-busy] {
 }
 scratch-loop ul[name="layers"] {
 	display: grid;
-	gap: 0.25rem;
+	gap: var(--space-1);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -1917,18 +1928,18 @@ scratch-loop ul[name="layers"] li {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.4rem;
-	padding-left: 0.4rem;
+	gap: var(--space-2);
+	padding-left: var(--space-2);
 	font-weight: 600;
 }
 scratch-loop p[name="said"] button {
 	min-height: 44px;
-	margin-left: 0.3rem;
+	margin-left: var(--space-1);
 }
 scratch-loop [name="version"]:not([hidden]) {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 0.3rem;
+	gap: var(--space-1);
 }
 scratch-loop [name="version"] button[aria-pressed="true"] {
 	background: var(--color-text);
@@ -1945,7 +1956,7 @@ recording-list span[name="tools"] a[name="sketchpad"] {
 }
 scratch-loop [name="share-menu"]:not([hidden]) {
 	display: grid;
-	gap: 0.3rem;
+	gap: var(--space-1);
 }
 scratch-loop [name="share-menu"] button {
 	justify-content: flex-start;
@@ -1954,7 +1965,7 @@ scratch-loop > section menu button {
 	white-space: normal;
 	text-align: center;
 	line-height: 1.2;
-	padding: 0 0.4rem;
+	padding: 0 var(--space-2);
 }
 
 /* quest-list[compact]: a lesson's card on a workspace page (the studio lessons), one line over
@@ -1963,13 +1974,13 @@ quest-list[compact] {
 	position: static;
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	flex: 1 1 auto;
 	min-width: 0;
 	min-height: 44px;
 	box-sizing: border-box;
 	margin: 0;
-	padding: 0.2rem 0.6rem;
+	padding: var(--space-1) var(--space-2);
 	box-shadow: none;
 }
 quest-list[compact] > header {
@@ -2025,7 +2036,7 @@ quest-list[compact][open] > ol li[current] {
 }
 quest-list[compact][open] > ol li[current] small {
 	display: block;
-	margin-top: 0.15rem;
+	margin-top: var(--space-1);
 	font-size: 0.85rem;
 }
 @media (scripting: enabled) {

@@ -1,5 +1,6 @@
 // Every night: jamal-chords as it is, built in a throwaway worktree, served on its own port, then the
-// full walk (both sizes) and the full sweep (every page at 320,390). Prints only what failed; silent
+// full walk (both sizes), the full sweep (every page at 320,390) and text contrast (WCAG AA, every page
+// in light and dark, the dock's lit keys too; its self-test first). Prints only what failed; silent
 // and exit 0 when all is well. node tools/nightly.mjs
 import fs from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -22,6 +23,10 @@ try {
 		if (walk.status) out.push(...walk.stdout.split("\n").filter((l) => / FAIL /.test(l)).map((l) => "walk " + l), walk.stdout.trim().split("\n").at(-1));
 		const sweep = run("node", [`${tools}sweep.mjs`, url, "-", "320,390"]);
 		if (sweep.status) out.push("sweep:", sweep.stdout.trim());
+		const selftest = run("node", [`${tools}contrast.mjs`, "test"]);
+		if (selftest.status) out.push("contrast self-test:", (selftest.stdout + selftest.stderr).trim());
+		const contrast = run("node", [`${tools}contrast.mjs`, url, "-"]);
+		if (contrast.status) out.push("contrast:", (contrast.stdout + contrast.stderr).trim());
 		run("node", [`${tools}preview.mjs`, "stop", PORT]);
 	}
 	if (out.length) console.log(`nightly jamal-chords ${sha}:\n${out.join("\n")}`);

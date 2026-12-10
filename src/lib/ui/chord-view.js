@@ -13,14 +13,14 @@ import { ui, named } from "../i18n/index.js";
 
 const STYLE = `
 chord-view { display: block; }
-chord-view header { display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; }
+chord-view header { display: flex; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
 chord-view header strong { font-size: 3rem; line-height: 1; }
 chord-view header span { color: var(--color-text-info, gray); }
-chord-view ol { display: flex; gap: 0.5rem; padding: 0; margin: 1rem 0; list-style: none; }
-chord-view ol li { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0.5rem 0.3rem; border-radius: var(--radius, 0.6rem); background: var(--color-bg-2, #eee); }
+chord-view ol { display: flex; gap: var(--space-2); padding: 0; margin: var(--space-4) 0; list-style: none; }
+chord-view ol li { flex: 1; display: flex; flex-direction: column; align-items: center; padding: var(--space-2) var(--space-1); border-radius: var(--radius, 0.6rem); background: var(--color-bg-2, #eee); }
 chord-view ol li b { font-size: 1.5rem; }
 chord-view ol li small { font-size: 0.75rem; color: var(--color-text-info, gray); text-align: center; }
-chord-view menu { display: flex; gap: 0.6rem; padding: 0; margin: 0 0 1.2rem; }
+chord-view menu { display: flex; gap: var(--space-2); padding: 0; margin: 0 0 var(--space-5); }
 chord-view menu button { flex: 1; min-height: 3rem; font-size: 1rem; font-weight: 600; border: 0; border-radius: var(--radius, 0.6rem); background: var(--color-accent, teal); color: var(--color-on-accent, white); }
 chord-view menu button[name="arpeggio"] { background: var(--color-bg-2, #eee); color: inherit; }
 chord-view menu loop-toggle button { flex: none; width: 3rem; height: 3rem; min-height: 0; background: var(--color-bg-2, #eee); color: inherit; }

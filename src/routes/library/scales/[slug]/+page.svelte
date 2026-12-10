@@ -94,13 +94,13 @@
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: var(--space-2);
 		padding: 0;
 		list-style: none;
 	}
 	.chips a {
 		display: block;
-		padding: 0.45rem 0.7rem;
+		padding: var(--space-2) var(--space-3);
 		border-radius: 99rem;
 		background: var(--color-bg-2);
 		color: inherit;

@@ -26,14 +26,14 @@ import { tempoJudge } from "./jam-judge.js";
 import { ui } from "../i18n/index.js";
 
 const STYLE = `
-beat-tap { display: grid; gap: 0.6rem; scroll-margin-top: 0.5rem; }
-beat-tap beat-head { display: flex; align-items: center; gap: 0.6rem; }
-beat-tap button { min-height: 2.75rem; min-width: 2.75rem; padding: 0 0.9rem; font: inherit; font-weight: 600; touch-action: manipulation; }
+beat-tap { display: grid; gap: var(--space-2); scroll-margin-top: 0.5rem; }
+beat-tap beat-head { display: flex; align-items: center; gap: var(--space-2); }
+beat-tap button { min-height: 2.75rem; min-width: 2.75rem; padding: 0 var(--space-4); font: inherit; font-weight: 600; touch-action: manipulation; }
 beat-tap button[name="play"] { flex: none; min-width: 6.6rem; }
 beat-tap beat-say { flex: 1 1 0; min-height: 3.9em; font-size: 0.95rem; display: flex; align-items: center; line-height: 1.3; }
-beat-tap beat-bars { display: grid; gap: 0.3rem; }
+beat-tap beat-bars { display: grid; gap: var(--space-1); }
 beat-tap beat-bar { position: relative; display: grid; grid-template-columns: repeat(var(--beats, 4), 1fr); gap: 2px; height: 2rem; }
-beat-tap beat-cell { position: relative; border-radius: 0.3rem; background: transparent; box-shadow: inset 0 0 0 1px #0002; padding: 0.1rem 0.3rem; font-size: 0.7rem; line-height: 1; color: var(--color-text-info, gray); font-variant-numeric: tabular-nums; }
+beat-tap beat-cell { position: relative; border-radius: 0.3rem; background: transparent; box-shadow: inset 0 0 0 1px #0002; padding: 0 var(--space-1); font-size: 0.7rem; line-height: 1; color: var(--color-text-info, gray); font-variant-numeric: tabular-nums; }
 beat-tap beat-cell[target] { background: var(--color-bg-2, #e6e6e6); color: var(--color-text, #222); }
 beat-tap beat-cell[target]::after { content: ""; position: absolute; left: 50%; top: 15%; bottom: 15%; width: 2px; margin-left: -1px; background: var(--color-text, #222); opacity: 0.35; }
 beat-tap beat-cell[one] { box-shadow: inset 2px 0 0 var(--color-text, #222); }

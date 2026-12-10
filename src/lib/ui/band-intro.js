@@ -17,7 +17,7 @@
 import { ui, pageLang } from "../i18n/index.js";
 
 const STYLE = `
-band-intro { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; margin: 0.3rem 0; }
+band-intro { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); margin: var(--space-1) 0; }
 band-intro p { flex: 1 1 6rem; min-width: 0; margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
 band-intro[open] p { flex-basis: 100%; -webkit-line-clamp: unset; }
 /* the button reads small (one line, beside the text) but its tap target is still 44px: a

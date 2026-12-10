@@ -74,4 +74,10 @@
 		min-height: 2.75rem;
 		font-weight: 600;
 	}
+	/* a list of links: each one a 44px tap */
+	ul:not([name]) > li[lang] > a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
 </style>

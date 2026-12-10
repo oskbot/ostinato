@@ -54,21 +54,21 @@ const BLACK = [1, 3, 6, 8, 10];
 
 const STYLE = `
 piano-roll { display: grid; grid-template-columns: 2.6rem repeat(var(--steps, 16), minmax(0, 1fr)); grid-auto-rows: 1.5rem; row-gap: 1px; position: relative; padding: 2px 0; border-radius: 0.35rem; background: var(--color-bg, #f4f4f4); font-size: 0.75rem; }
-piano-roll roll-key { grid-column: 1; display: flex; align-items: center; padding-left: 0.3rem; color: var(--color-text-info, gray); font-variant-numeric: tabular-nums; }
+piano-roll roll-key { grid-column: 1; display: flex; align-items: center; padding-left: var(--space-1); color: var(--color-text-info, gray); font-variant-numeric: tabular-nums; }
 piano-roll roll-lane { grid-column: 2 / -1; background: repeating-linear-gradient(to right, #0000 0, #0000 calc(400% / var(--steps, 16) - 1px), #0002 calc(400% / var(--steps, 16) - 1px), #0002 calc(400% / var(--steps, 16))); }
 piano-roll roll-lane[black] { background-color: #0000000a; }
-piano-roll roll-note { z-index: 1; display: flex; align-items: center; min-width: 0; overflow: hidden; margin-right: 2px; padding: 0 0.25rem; border-radius: 0.25rem; background: var(--color-accent, teal); color: var(--color-on-accent, white); font-weight: 600; white-space: nowrap; }
+piano-roll roll-note { z-index: 1; display: flex; align-items: center; min-width: 0; overflow: hidden; margin-right: 2px; padding: 0 var(--space-1); border-radius: 0.25rem; background: var(--color-accent, teal); color: var(--color-on-accent, white); font-weight: 600; white-space: nowrap; }
 piano-roll roll-note[now] { background: var(--color-hint-deep, orange); color: black; }
 /* a second voice in the same roll, like what you played against the band: a strip along the row's foot, so both show */
 piano-roll roll-note[mark] { z-index: 2; align-self: end; height: 40%; padding: 0; background: var(--color-link, blue); opacity: 1 !important; }
 /* chords over the bars: a row at the top that stays as the roll scrolls */
-piano-roll roll-chord { z-index: 3; position: sticky; top: 0; align-self: stretch; display: flex; align-items: center; padding: 0 0.3rem; overflow: hidden; white-space: nowrap; font-weight: 700; font-size: 0.8rem; background: var(--color-bg, #f4f4f4); border-left: 2px solid var(--color-text, #222); border-bottom: 1px solid #0002; }
+piano-roll roll-chord { z-index: 3; position: sticky; top: 0; align-self: stretch; display: flex; align-items: center; padding: 0 var(--space-1); overflow: hidden; white-space: nowrap; font-weight: 700; font-size: 0.8rem; background: var(--color-bg, #f4f4f4); border-left: 2px solid var(--color-text, #222); border-bottom: 1px solid #0002; }
 piano-roll roll-key[chords] { position: sticky; top: 0; z-index: 4; }
 /* ghosts: notes that play along, not edited here (another clip in the link): hollow, dashed, like the app's own notes elsewhere */
 piano-roll roll-ghost { z-index: 0; margin: 2px 2px 2px 0; border: 2px dashed var(--color-accent, teal); border-radius: 0.25rem; pointer-events: none; }
 piano-roll roll-head { z-index: 2; grid-row: 1 / -1; width: 2px; margin-left: -1px; background: var(--color-hint-deep, orange); pointer-events: none; }
 piano-roll roll-head[hidden] { display: none; }
-piano-roll roll-empty { grid-column: 1 / -1; padding: 0 0.4rem; align-self: center; color: var(--color-text-info, gray); }
+piano-roll roll-empty { grid-column: 1 / -1; padding: 0 var(--space-2); align-self: center; color: var(--color-text-info, gray); }
 piano-roll[edit] { --row-h: 1.15rem; --step-w: 0.25rem; grid-template-columns: 2.6rem repeat(var(--cols), minmax(var(--step-w), 1fr)); grid-template-rows: repeat(var(--rows), minmax(var(--row-h), 1fr)); grid-auto-rows: unset; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; padding: 0; row-gap: 0; user-select: none; -webkit-user-select: none; }
 piano-roll[edit] roll-key { position: sticky; left: 0; z-index: 3; background: var(--color-bg, #f4f4f4); border-bottom: 1px solid #0001; }
 piano-roll[edit][rows="drums"] { grid-template-columns: 5.2rem repeat(var(--cols), minmax(var(--step-w), 1fr)); }

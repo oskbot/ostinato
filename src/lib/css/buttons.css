@@ -1,0 +1,137 @@
+/* One look per meaning, the same everywhere. A component styles a button's size and layout;
+   its paint (background, border, ink, ring) is said here, by what it means:
+   - control: outlined, no fill. The default for every button: a second way to hear, a choice,
+     a toggle, a neighbour, an item in a popover.
+   - primary: solid. The one thing to do next: Next, Play, Hear it, Start.
+   - on: a control that is on (pressed, picked, looping, muted) keeps its outline and gets a
+     2px ring and a tint, so it shows by shape and weight, not by colour alone.
+   - bare: no box. Getting around (the menu, ⋯, back, close) and the rows of a menu.
+   A card (the quest card, an entry) is a surface with no outline; nothing you tap looks like one.
+   The instruments paint themselves: the keys, the step grid, the band's bars.
+   Paint here is !important inside :where() on purpose, so no component's selector outweighs
+   it and no selector here outweighs another (states go inside :where too, :hover included):
+   among these the later group wins, in this order: control, primary, bare, on. */
+:root {
+	--color-line: #7a7a74; /* a control's outline: 3:1 or more on the page */
+}
+@media (prefers-color-scheme: dark) {
+	:root { --color-line: #808086; }
+}
+/* the dock's bar is chrome on the piano's black, the same in light and dark */
+piano-app > menu {
+	--color-line: color-mix(in srgb, var(--color-note-white) 45%, transparent);
+	--button-ink: var(--color-note-white);
+}
+
+/* control: every button, but the instruments' (the keys, the step grid, the band's bars, the
+   tap pad), which light in time with the music and keep their own shapes. One radius, no drop
+   shadow; the rings that mean something (on, done, recording) come back in later groups, and
+   focus stays an outline. */
+:where(
+	button:not(step-grid *, jam-bars *, piano-keys *, beat-tap button[name="pad"]),
+	[data-slot="next"] > a[rel]
+) {
+	background: transparent !important;
+	color: var(--button-ink, var(--color-text)) !important;
+	border: 1px solid var(--color-line) !important;
+	border-radius: var(--radius) !important;
+	box-shadow: none !important;
+}
+:where(button:not(step-grid *, jam-bars *, piano-keys *, beat-tap button[name="pad"]), [data-slot="next"] > a[rel]):where(:hover) {
+	background: color-mix(in srgb, var(--button-ink, var(--color-text)) 8%, transparent) !important;
+}
+/* a key-map's ↻ floats over its keys: it keeps a backing so the keys don't show through */
+:where(key-map > loop-toggle button) {
+	background: color-mix(in srgb, var(--color-bg) 85%, transparent) !important;
+}
+
+/* primary */
+:where(
+	a.start,
+	[data-slot="next"] > a.next:not(.quiet, .ready),
+	chord-view menu button[name="play"],
+	scale-view menu button[name="up"],
+	ear-quiz button[name="listen"],
+	jam-band menu button[name="play"],
+	scale-chords menu button[name="hear"],
+	menu[data-plays] > button:first-of-type,
+	ai-chat form button[type="submit"],
+	beat-tap button[name="play"],
+	/* the Sketchpad's button that matters now: Record on an empty pad and while it records, else Play */
+	sketch-pad[empty] sketch-bar button[name="record"],
+	sketch-pad:is([recording], [counting]) sketch-bar button[name="record"],
+	sketch-pad:not([empty], [recording], [counting]) sketch-bar button[name="play"]
+) {
+	background: var(--color-accent) !important;
+	color: var(--color-on-accent) !important;
+	border-color: transparent !important;
+	border-radius: var(--radius) !important;
+	box-shadow: none !important;
+}
+/* done: Next in the done colour, its glow as the page has it */
+:where([data-slot="next"] > a.next.ready) {
+	background: var(--color-done) !important;
+	color: var(--color-on-accent) !important;
+	border-color: transparent !important;
+	box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--color-done) 25%, transparent) !important;
+}
+/* a quiz answer says right or wrong in its own colours, as before */
+:where(ear-quiz menu button[right]) { background: var(--color-done) !important; color: var(--color-on-accent) !important; border-color: transparent !important; }
+:where(ear-quiz menu button[wrong]) { background: var(--color-wrong) !important; color: var(--color-on-accent) !important; border-color: transparent !important; }
+
+/* bare */
+:where(
+	body > div > header > button[name="menu"],
+	details[name="more"] > summary,
+	details[name="more"] > menu button,
+	quest-list > header button[name="back"],
+	dialog > header > button[name="close"],
+	link-preview button[name="close"],
+	band-intro button[name="more"],
+	device-panel button[name="reset"],
+	entry-card > [name="actions"] > button,
+	entry-card menu[popover] button,
+	favourites-list button[name="remove"],
+	recording-list span[name="tools"] button
+) {
+	background: transparent !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+}
+:where(
+	body > div > header > button[name="menu"],
+	details[name="more"] > summary,
+	details[name="more"] > menu button,
+	quest-list > header button[name="back"],
+	dialog > header > button[name="close"],
+	link-preview button[name="close"],
+	entry-card > [name="actions"] > button,
+	entry-card menu[popover] button,
+	favourites-list button[name="remove"],
+	recording-list span[name="tools"] button
+):where(:hover) {
+	background: var(--color-bg-2) !important;
+}
+
+/* on: last, so it shows on any look, bare ones too (⋯ while its menu is open) */
+:where(
+	button[aria-pressed="true"],
+	button[aria-expanded="true"],
+	details[name="more"][open] > summary,
+	piano-app > menu button[name="tempo"][clicking],
+	loop-toggle[on] button,
+	scratch-loop[playing] > button,
+	gm-sounds button[selected],
+	view-pick label:has(input:checked),
+	sketch-pad section[name="tracks"] [name="list"] label:has(input:checked)
+):where(:not(step-grid *, jam-bars *, piano-keys *, beat-tap *)) {
+	background: color-mix(in srgb, var(--button-ink, var(--color-text)) 14%, transparent) !important;
+	color: var(--button-ink, var(--color-text)) !important;
+	border: 1px solid var(--button-ink, var(--color-text)) !important;
+	box-shadow: inset 0 0 0 2px var(--button-ink, var(--color-text)) !important;
+	font-weight: 600;
+}
+/* ☆ kept stays filled in its gold: what it marks, not that it's pressed */
+:where(piano-app > menu button[name="keep"][aria-pressed="true"]) { color: var(--color-hint) !important; }
+/* recording shows over on: scratch-loop's red ring stays while it records */
+:where(scratch-loop[recording] > button) { box-shadow: 0 0 0 3px #d22, inset 0 0 0 2px currentColor !important; }

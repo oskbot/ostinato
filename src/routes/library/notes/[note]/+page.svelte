@@ -90,9 +90,9 @@
 	}
 	menu {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--space-2);
 		padding: 0;
-		margin: 0 0 1rem;
+		margin: 0 0 var(--space-4);
 	}
 	menu button {
 		flex: 1;
@@ -113,7 +113,7 @@
 	}
 	th,
 	td {
-		padding: 0.4rem 1rem 0.4rem 0;
+		padding: var(--space-2) var(--space-4) var(--space-2) 0;
 		text-align: left;
 	}
 	th {
@@ -127,17 +127,17 @@
 	[name="chips"] {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: var(--space-2);
 		padding: 0;
 		list-style: none;
 	}
 	[name="chips"] a {
 		display: flex;
 		align-items: baseline;
-		gap: 0.35rem;
+		gap: var(--space-1);
 		min-height: 2.75rem;
 		box-sizing: border-box;
-		padding: 0.7rem 0.9rem 0;
+		padding: var(--space-3) var(--space-4) 0;
 		border-radius: 99rem;
 		background: var(--color-bg-2);
 		color: inherit;
@@ -149,10 +149,10 @@
 		color: var(--color-text-info);
 	}
 	details {
-		margin-top: 0.6rem;
+		margin-top: var(--space-2);
 	}
 	summary {
-		padding: 0.7rem 0;
+		padding: var(--space-3) 0;
 		font-weight: 600;
 		cursor: pointer;
 	}

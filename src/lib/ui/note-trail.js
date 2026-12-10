@@ -32,7 +32,7 @@ const STYLE = `
 note-trail { display: block; position: relative; overflow: hidden; contain: strict; min-height: 6rem; }
 note-trail[view="chord"] > div { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 note-trail chord-now { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: clamp(2.6rem, 12vw, 5rem); font-weight: 700; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
-note-trail chord-was { position: absolute; top: 50%; right: 50%; transform: translateY(-50%); display: flex; gap: 1.2rem; align-items: baseline; padding-right: clamp(4.5rem, 22vw, 9rem); font-size: clamp(1rem, 4.5vw, 1.6rem); font-weight: 600; white-space: nowrap; color: var(--color-text-info, gray); }
+note-trail chord-was { position: absolute; top: 50%; right: 50%; transform: translateY(-50%); display: flex; gap: var(--space-5); align-items: baseline; padding-right: clamp(4.5rem, 22vw, 9rem); font-size: clamp(1rem, 4.5vw, 1.6rem); font-weight: 600; white-space: nowrap; color: var(--color-text-info, gray); }
 note-trail chord-was > span { opacity: var(--o, 1); }
 note-trail svg { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 100%; overflow: visible; color: var(--color-text, #222); }
 `;

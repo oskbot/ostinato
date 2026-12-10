@@ -32,14 +32,14 @@
 	ul {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-		gap: 0.6rem;
+		gap: var(--space-2);
 		padding: 0;
 		list-style: none;
 	}
 	a {
 		display: flex;
 		flex-direction: column;
-		padding: 0.8rem 0.8rem 2.6rem;
+		padding: var(--space-3) var(--space-3) 2.6rem; /* geometry: room for the play button */
 		border-radius: var(--radius);
 		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);

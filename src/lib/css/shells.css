@@ -20,8 +20,8 @@
 #content {
 	/* its paddings, by name (defaults.css uses them), for what reaches the band's edges */
 	/* never under a phone's notch or rounded corner, on its side */
-	--band-pad-x: max(clamp(1.1rem, 5vw, 4rem), env(safe-area-inset-left), env(safe-area-inset-right));
-	--band-pad-bottom: 2rem;
+	--band-pad-x: var(--frame-edge);
+	--band-pad-bottom: var(--space-5);
 	container: band / size;
 	/* the same width with or without a scrollbar, so nothing shifts sideways between pages */
 	scrollbar-gutter: stable;
@@ -35,32 +35,32 @@
 	   together fit the band of a 1280 screen, so the page is the same from 1280 up */
 	--shell-main: 38rem;
 	--shell-side: 22rem;
-	--shell-gap: 3rem;
+	--shell-gap: var(--space-5);
 	--shell-rail: 14rem;
 }
 
 /* the head: a small label (what kind of page), the big name, one line */
 [data-shell] > [data-slot="head"] {
-	margin: 0 0 1.2rem;
+	margin: 0 0 var(--space-5);
 }
 /* a phone: the head as small as it can be while it still says where you are.
    The name is sized so nearly every title fits one line at 390 without
    getting small; an empty line takes no room */
 @container band (width < 50rem) {
 	[data-shell] > [data-slot="head"] {
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--space-1);
 	}
 	[data-shell] > [data-slot="head"] > [data-slot="label"] {
 		min-height: 0;
 	}
 	[data-shell] > [data-slot="head"] > h1 {
-		margin: 0.1rem 0 0;
+		margin: 0;
 		font-size: clamp(1.4rem, 7.2cqw, 1.7rem);
 		line-height: 1.05;
 	}
 	[data-shell] > [data-slot="head"] > [data-slot="line"] {
 		min-height: 0;
-		margin-top: 0.15rem;
+		margin-top: var(--space-1);
 	}
 	[data-shell] > [data-slot="head"] > [data-slot="line"]:empty {
 		display: none;
@@ -103,11 +103,11 @@
 	color: var(--color-text-info);
 }
 [data-shell] > [data-slot="head"] > h1 {
-	margin: 0.3rem 0 0;
+	margin: var(--space-1) 0 0;
 }
 [data-slot="line"] {
 	min-height: 1.5em;
-	margin: 0.3rem 0 0;
+	margin: var(--space-1) 0 0;
 	font-size: 1.1rem;
 	color: var(--color-text-info);
 }
@@ -119,8 +119,8 @@
 	display: flex;
 	flex-direction: row-reverse;
 	align-items: stretch;
-	gap: 0.5rem;
-	margin-top: 2.5rem;
+	gap: var(--space-2);
+	margin-top: var(--space-5);
 	/* it and the card read as one block: nothing shows through between them */
 	background: var(--color-bg);
 	box-shadow: 0 0 0 0.6rem var(--color-bg);
@@ -131,7 +131,7 @@
 	min-height: 3rem;
 	display: block;
 	align-content: center;
-	padding: 0.4rem 1rem;
+	padding: var(--space-2) var(--space-4);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
 	background: var(--color-surface);
@@ -174,9 +174,9 @@
 [data-slot="rail"] a {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	min-height: 2.75rem;
-	padding: 0 0.7rem;
+	padding: 0 var(--space-3);
 	border-radius: calc(var(--radius) * 0.7);
 	color: var(--color-text-info);
 	text-decoration: none;
@@ -193,8 +193,8 @@
 	box-shadow: inset 0.25rem 0 0 var(--color-accent);
 }
 [data-slot="rail"] h2 {
-	margin: 0 0 0.4rem;
-	padding: 0 0.7rem;
+	margin: 0 0 var(--space-2);
+	padding: 0 var(--space-3);
 	font-size: 0.8rem;
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
@@ -212,12 +212,15 @@
 	}
 	[data-shell="entry"] > [data-slot="head"] {
 		order: -2;
+		/* The header carries its own space after the last line, whatever comes next. */
+		margin-bottom: 0;
+		padding-bottom: var(--space-1);
 	}
 	[data-shell="entry"] > quest-list:only-of-type {
 		order: -1;
 		top: 0.5rem;
 		bottom: auto;
-		margin: 0 0 1.2rem;
+		margin: 0 0 var(--space-5);
 	}
 	/* the Next row is part of the frame: a band the full width, flush on the dock,
 	   opaque, nothing showing under or below it. It reaches over the band's own
@@ -227,9 +230,9 @@
 		position: sticky;
 		bottom: calc(-1 * var(--band-pad-bottom));
 		z-index: 2;
-		margin: 1rem calc(-1 * var(--band-pad-x)) calc(-1 * var(--band-pad-bottom));
+		margin: var(--space-4) calc(-1 * var(--band-pad-x)) calc(-1 * var(--band-pad-bottom));
 		max-width: none;
-		padding: 0.35rem var(--band-pad-x);
+		padding: var(--space-1) var(--band-pad-x);
 		box-shadow: none;
 	}
 }
@@ -264,7 +267,7 @@
 	}
 	[data-shell="entry"] > [data-slot="next"] {
 		top: calc(0.9rem + var(--quest-h, 0px));
-		margin-top: calc(0.9rem + var(--quest-h, 0px));
+		margin-top: calc(var(--space-4) + var(--quest-h, 0px));
 	}
 	/* room for a step with a two-line tip at least, so most cards match */
 	[data-shell="entry"] > quest-list:only-of-type > ol {
@@ -308,14 +311,14 @@
 }
 [data-shell="index"] > [data-slot="body"] > :is(ul, ol):not([class]) > li > a:first-child {
 	display: inline-block;
-	padding-block: 0.55rem;
+	padding-block: var(--space-2);
 }
 /* wider, its lists use the width: as many columns as fit */
 @container band (width >= 40rem) {
 	[data-shell="index"] > [data-slot="body"] > :is(ul, ol):not([class]) {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-		column-gap: 2rem;
+		column-gap: var(--space-5);
 	}
 }
 
@@ -376,8 +379,8 @@
 }
 /* and the band keeps only a little room around it */
 #content:has(> .page > [data-shell="workspace"]) {
-	padding-top: 0.5rem;
-	padding-bottom: 0.75rem;
+	padding-top: var(--space-2);
+	padding-bottom: var(--space-3);
 }
 
 /* an entry names its thing in its own head: a chord or scale view in it doesn't again */
@@ -416,9 +419,9 @@
 [data-shell="workspace"] > [data-slot="body"] > [data-slot="card"] {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	flex: none;
 	min-width: 0;
 	min-height: 44px;
-	margin-bottom: 0.4rem;
+	margin-bottom: var(--space-2);
 }

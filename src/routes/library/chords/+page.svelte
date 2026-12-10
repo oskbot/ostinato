@@ -40,7 +40,7 @@
 
 <style>
 	section {
-		margin-top: 1.6rem;
+		margin-top: var(--space-5);
 	}
 	h2 {
 		margin: 0;
@@ -48,7 +48,7 @@
 	h2 a {
 		display: inline-flex;
 		align-items: baseline;
-		gap: 0.5rem;
+		gap: var(--space-2);
 		min-height: 2.75rem;
 		color: inherit;
 	}
@@ -56,14 +56,14 @@
 		color: var(--color-accent);
 	}
 	section p {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--space-2);
 		color: var(--color-text-info);
 		font-size: 0.9rem;
 	}
 	ul {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr));
-		gap: 0.35rem;
+		gap: var(--space-1);
 		padding: 0;
 		list-style: none;
 	}

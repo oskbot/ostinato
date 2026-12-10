@@ -72,7 +72,7 @@
 
 <style>
 	.finder {
-		padding: 0.8rem 1rem;
+		padding: var(--space-3) var(--space-4);
 		border-radius: var(--radius);
 		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
@@ -83,20 +83,20 @@
 	.finder button {
 		border: 0;
 		border-radius: 99rem;
-		padding: 0.3rem 0.8rem;
+		padding: var(--space-1) var(--space-3);
 		background: var(--color-bg-2);
 		font: inherit;
 	}
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: var(--space-2);
 		padding: 0;
 		list-style: none;
 	}
 	.chips a {
 		display: block;
-		padding: 0.45rem 0.7rem;
+		padding: var(--space-2) var(--space-3);
 		border-radius: 99rem;
 		background: var(--color-bg-2);
 		color: inherit;
@@ -106,14 +106,14 @@
 	.scales {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-		gap: 0.6rem;
+		gap: var(--space-2);
 		padding: 0;
 		list-style: none;
 	}
 	.scales a {
 		display: flex;
 		flex-direction: column;
-		padding: 0.7rem 0.8rem 0.2rem;
+		padding: var(--space-3) var(--space-3) var(--space-1);
 		border-radius: var(--radius);
 		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
@@ -128,7 +128,7 @@
 		color: var(--color-text-info);
 	}
 	.scales :global(key-map) {
-		margin: 0.5rem 0;
+		margin: var(--space-2) 0;
 		pointer-events: none;
 	}
 	.scales :global(key-row) {

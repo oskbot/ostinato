@@ -42,7 +42,7 @@
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-		gap: 0.6rem;
+		gap: var(--space-2);
 		padding: 0;
 		list-style: none;
 	}
@@ -50,7 +50,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding: 0.8rem 0.4rem;
+		padding: var(--space-3) var(--space-2);
 		border-radius: var(--radius);
 		background: var(--color-bg-2);
 		color: var(--color-text-info);

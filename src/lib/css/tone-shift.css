@@ -3,8 +3,8 @@
 tone-shift {
 	display: block;
 	max-width: 24rem;
-	margin-block: .6rem 1.15rem;
-	padding: .55rem .65rem .65rem;
+	margin-block: var(--space-2) var(--space-5);
+	padding: var(--space-2) var(--space-3) var(--space-3);
 	background: var(--color-surface);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
@@ -19,28 +19,28 @@ tone-shift[hidden] { display: none; }
 }
 tone-shift [name=result] { height: 2.6rem; display: flex; align-items: center; }
 tone-shift [name=result] a {
-	display: inline-flex; align-items: center; gap: .45rem; height: 100%; min-width: 44px;
+	display: inline-flex; align-items: center; gap: var(--space-2); height: 100%; min-width: 44px;
 	font-size: 1.25rem; font-weight: 720; line-height: 1.1; color: inherit;
 	text-decoration: none;
 }
 tone-shift [name=result] a[href]::after { content: '›' / ''; color: var(--color-text-info); }
 tone-shift [name=result] a[href]:hover { text-decoration: underline; }
 tone-shift [name=result] button[name=listen] {
-	margin-inline-start: auto; flex: none; white-space: nowrap; min-width: 44px; min-height: 44px; padding: 0 .8rem;
+	margin-inline-start: auto; flex: none; white-space: nowrap; min-width: 44px; min-height: 44px; padding: 0 var(--space-3);
 	font: inherit; font-size: .88rem; font-weight: 650; color: inherit;
 	border: 1px solid var(--color-border); border-radius: .35rem; background: var(--color-bg-2);
 }
 tone-shift[quiz] [name=result] button[name=listen] { border: 2px solid currentColor; }
 tone-shift[quiz] [name=result] a { font-size: 1rem; }
 /* The moved tone over the bottom one, linked. A chord keeps the line's room. */
-tone-shift p[name=interval] { display: none; margin: -.45rem 0 -.2rem; font-size: .88rem; line-height: 1.3; height: 44px; }
+tone-shift p[name=interval] { display: none; margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-1)); font-size: .88rem; line-height: 1.3; height: 44px; }
 tone-shift[spans] p[name=interval] { display: flex; }
-tone-shift p[name=interval] a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: inherit; }
+tone-shift p[name=interval] a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; color: inherit; }
 /* a flex item: a leading space would collapse, so the gap spaces it */
 tone-shift p[name=interval] a[href]::after { content: '›' / ''; color: var(--color-text-info); font-size: 1.1em; line-height: 1; }
 tone-shift p[name=instruction] span { grid-area: 1 / 1; }
 tone-shift p[name=instruction] [aria-hidden] { visibility: hidden; }
-tone-shift p[name=instruction] { display: grid; margin: 0 0 .6rem; color: var(--color-text-info); font-size: .88rem; line-height: 1.3; }
+tone-shift p[name=instruction] { display: grid; margin: 0 0 var(--space-2); color: var(--color-text-info); font-size: .88rem; line-height: 1.3; }
 tone-shift [name=keys] {
 	position: relative; height: 6rem; border-radius: .35rem; overflow: hidden;
 	background: var(--color-piano); touch-action: none; user-select: none;
@@ -49,7 +49,7 @@ tone-shift [data-midi] {
 	position: absolute; display: flex; justify-content: center; align-items: end;
 	top: 0; height: 100%; width: calc(100% / var(--count));
 	left: calc(100% * var(--pos) / var(--count)); transform: translateX(-50%);
-	padding: 0 0 .35rem; color: var(--color-note-black); background: var(--color-note-white);
+	padding: 0 0 var(--space-1); color: var(--color-note-black); background: var(--color-note-white);
 	border: 1px solid var(--color-note-outline); border-radius: 0 0 .25rem .25rem;
 }
 tone-shift [data-midi][black] {
@@ -57,16 +57,16 @@ tone-shift [data-midi][black] {
 	width: max(44px, calc(62% / var(--count))); height: 55%; border-color: var(--color-piano);
 }
 tone-shift [data-midi] i {
-	display: grid; place-items: center; min-width: 1.7rem; height: 1.7rem; padding-inline: .12rem;
+	display: grid; place-items: center; min-width: 1.7rem; height: 1.7rem; padding-inline: 0;
 	border-radius: 2rem; font-size: .83rem; font-style: normal; font-weight: 650; line-height: 1;
 }
 tone-shift [data-midi][adjacent] i { border: 1px dashed currentColor; }
 tone-shift [data-midi][marked] i { color: var(--color-piano); background: var(--color-hint); }
 tone-shift [data-midi][selected] i { outline: 2px solid currentColor; outline-offset: -4px; }
 tone-shift [data-midi]:is([marked],[adjacent]) { cursor: pointer; }
-tone-shift [name=controls] { margin-top: .55rem; display: flex; flex-wrap: wrap; gap: .16rem; }
+tone-shift [name=controls] { margin-top: var(--space-2); display: flex; flex-wrap: wrap; gap: var(--space-1); }
 tone-shift [name=controls] button {
-	flex: 1 1 44px; min-width: 44px; min-height: 44px; padding: 0 .1rem; margin: 0;
+	flex: 1 1 44px; min-width: 44px; min-height: 44px; padding: 0; margin: 0;
 	font: inherit; font-size: .88rem; font-weight: 650; line-height: 1.1; color: inherit;
 	border: 1px solid transparent; border-radius: .35rem; background: var(--color-bg-2);
 }

@@ -1,5 +1,5 @@
 piano-audio {
-	padding: calc(var(--size) / 3);
+	padding: var(--space-2);
 }
 
 piano-audio form {
@@ -11,7 +11,7 @@ piano-audio form {
 piano-audio form fieldset {
 	border: none;
 	margin: 0;
-	padding: calc(var(--size) / 3);
+	padding: var(--space-2);
 }
 
 piano-audio form input {

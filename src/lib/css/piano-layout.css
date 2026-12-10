@@ -32,10 +32,11 @@ piano-octave:hover piano-octave-info {
 	font-weight: bold;
 }
 piano-octave-info {
-	margin: 0.3em;
-	padding: 0.3em;
-	border-top: 1px solid var(--color-text-info);
-	color: var(--color-text-info);
+	margin: var(--space-1);
+	padding: var(--space-1);
+	/* on the piano's own black, in both modes */
+	border-top: 1px solid color-mix(in srgb, var(--color-note-white) 70%, var(--color-piano));
+	color: color-mix(in srgb, var(--color-note-white) 70%, var(--color-piano));
 	text-align: center;
 	font-size: var(--font-size-info);
 }
@@ -92,10 +93,10 @@ piano-note[is-playing] piano-note-info {
 	z-index: 2;
 }
 piano-note[is-playing][color="white"] piano-note-info {
-	color: var(--color-note-white);
+	color: var(--color-on-accent); /* a pressed key is the accent */
 }
 piano-note[show-info="true"] {
-	padding-top: 1em;
+	padding-top: var(--space-3);
 }
 piano-note-info {
 	position: absolute;
@@ -140,7 +141,7 @@ piano-settings {
 	flex-direction: column;
 	justify-content: center;
 	align-items: flex-start;
-	padding: calc(var(--size) / 2);
+	padding: var(--space-3);
 }
 piano-settings select {
 	max-width: var(--piano-height);
@@ -229,4 +230,8 @@ piano-note[scale-hint] piano-note-key {
 piano-note[scale-hint="done"] piano-note-key {
 	background-color: var(--color-done) !important;
 	box-shadow: none;
+}
+piano-note[scale-hint="done"] piano-note-info,
+piano-layout:not(:has(piano-note[quest-hint], piano-note[jam-hint], piano-note[scale-hint])) piano-note[keep-hint="done"] piano-note-info {
+	color: var(--color-on-accent);
 }

@@ -345,7 +345,7 @@
 		flex-direction: column;
 		align-items: center;
 		min-width: 11rem;
-		padding: 0.5rem 1.2rem;
+		padding: var(--space-2) var(--space-5);
 		border-radius: 1rem;
 		background: var(--color-text, #222);
 		color: var(--color-bg, #fff);
@@ -367,24 +367,24 @@
 	}
 	/* the menu: the shared dialog look (ui.css) */
 	/* results scroll first; the menu keeps a row in sight, and scrolls too */
-	#site-menu > form { flex: 0 1 auto; padding-bottom: 0.2rem; }
+	#site-menu > form { flex: 0 1 auto; padding-bottom: var(--space-1); }
 	#site-menu > form p { margin: 0; color: var(--color-text-info); }
-	#site-menu > form p:not(:empty) { padding-top: 0.4rem; }
+	#site-menu > form p:not(:empty) { padding-top: var(--space-2); }
 	#site-menu > form ul {
 		display: flex;
 		flex-direction: column;
-		gap: 0.4rem;
-		margin: 0.4rem 0 0;
+		gap: var(--space-2);
+		margin: var(--space-2) 0 0;
 		padding: 0;
 		list-style: none;
 	}
 	/* the results a little tighter than on /search, so the menu still shows under them */
-	#site-menu > form ul :global(a) { padding: 0.4rem 0.8rem !important; gap: 0; }
+	#site-menu > form ul :global(a) { padding: var(--space-2) var(--space-3) !important; gap: 0; }
 	#site-menu > form ul :global(strong) { font-size: 1.05rem; }
 	#site-menu > form input {
 		width: 100%;
 		min-height: 3rem;
-		padding: 0 1rem;
+		padding: 0 var(--space-4);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius);
 		background: var(--color-surface);
@@ -397,25 +397,25 @@
 		min-height: 3.5rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
+		gap: var(--space-1);
 	}
 	/* app settings at the foot of the menu: language, notation, shortcuts, help */
 	#site-menu > footer {
 		display: grid;
-		gap: 0.7rem;
+		gap: var(--space-3);
 		font-size: 0.9rem;
 	}
 	#site-menu > footer label {
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 0.3rem 0.8rem;
+		gap: var(--space-1) var(--space-3);
 	}
 	#site-menu > footer select {
 		flex: 1 1 10rem;
 		min-width: 0;
 		min-height: 2.75rem;
-		padding: 0 0.6rem;
+		padding: 0 var(--space-2);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius);
 		background: var(--color-surface);
@@ -425,14 +425,14 @@
 	#site-menu > footer fieldset[name="notation"] {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: var(--space-1);
 		margin: 0;
 		padding: 0;
 		border: 0;
 	}
 	#site-menu > footer fieldset[name="notation"] legend {
 		width: 100%;
-		margin-bottom: 0.3rem;
+		margin-bottom: var(--space-1);
 		padding: 0;
 		opacity: 0.75;
 	}
@@ -440,7 +440,7 @@
 		flex: 1 1 0;
 		min-width: 0;
 		min-height: 2.75rem;
-		padding: 0 0.4rem;
+		padding: 0 var(--space-2);
 		border: 0;
 		border-radius: var(--radius);
 		background: var(--color-bg-2);
@@ -459,21 +459,21 @@
 		font-weight: 600;
 	}
 	#site-menu > footer details[name="shortcuts"] p {
-		margin: 0.2rem 0 0.4rem;
+		margin: var(--space-1) 0 var(--space-2);
 		opacity: 0.85;
 	}
-	#site-menu > footer :global(key-shortcuts p) { margin: 0 0 0.3rem; opacity: 0.7; }
+	#site-menu > footer :global(key-shortcuts p) { margin: 0 0 var(--space-1); opacity: 0.7; }
 	#site-menu > footer :global(key-shortcuts dl) {
 		display: grid;
 		grid-template-columns: auto 1fr;
-		gap: 0.3rem 0.8rem;
+		gap: var(--space-1) var(--space-3);
 		margin: 0;
 	}
 	#site-menu > footer :global(key-shortcuts dd) { margin: 0; opacity: 0.85; }
 	#site-menu > footer :global(kbd) {
 		display: inline-block;
 		min-width: 1.6em;
-		padding: 0.05rem 0.4rem;
+		padding: 0 var(--space-2);
 		border-radius: 0.3rem;
 		background: var(--color-bg-2);
 		font: 600 0.85rem ui-monospace, monospace;
@@ -496,7 +496,7 @@
 	}
 	#site-menu button[name="ask"] {
 		min-height: 3rem;
-		padding: 0 1rem;
+		padding: 0 var(--space-4);
 		border: 0;
 		border-radius: var(--radius);
 		background: var(--color-bg-2);
@@ -511,7 +511,7 @@
 		max-width: 36rem;
 		max-height: calc(100dvh - var(--dock-height) - 4rem);
 		margin: 0 auto;
-		padding: calc(0.6rem + env(safe-area-inset-top)) 0.8rem 0.8rem;
+		padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-3) var(--space-3);
 		border: 0;
 		border-radius: 0 0 1rem 1rem;
 		background: var(--color-surface);
@@ -533,7 +533,7 @@
 		display: flex;
 		align-items: center;
 		min-height: 3rem;
-		padding: 0 1rem;
+		padding: 0 var(--space-4);
 		border-radius: var(--radius);
 		color: inherit;
 		text-decoration: none;

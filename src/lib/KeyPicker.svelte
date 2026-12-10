@@ -61,7 +61,7 @@
 	[name="open"] {
 		/* a 44px tap, no taller: it sits above the content */
 		min-height: 2.5rem;
-		padding: 0 1rem;
+		padding: 0 var(--space-4);
 		line-height: 1.2;
 		border: 0;
 		border-radius: 99rem;
@@ -76,7 +76,7 @@
 		position: fixed;
 		inset: var(--key-top, 4rem) auto auto clamp(0.4rem, var(--key-left, 0.4rem), calc(100vw - min(19rem, 100vw - 0.8rem) - 0.4rem));
 		margin: 0;
-		padding: 0.65rem;
+		padding: var(--space-3);
 		width: min(19rem, calc(100vw - 0.8rem));
 		box-sizing: border-box;
 		border: 1px solid var(--color-border);
@@ -88,7 +88,7 @@
 	fieldset:popover-open {
 		display: grid;
 		grid-template-columns: repeat(6, minmax(0, 1fr));
-		gap: 0.35rem;
+		gap: var(--space-1);
 	}
 	legend {
 		float: left;

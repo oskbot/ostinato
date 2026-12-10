@@ -51,14 +51,14 @@
 	.sections {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-		gap: 0.7rem;
+		gap: var(--space-3);
 		padding: 0;
 		list-style: none;
 	}
 	.sections a {
 		display: grid;
-		gap: 0.25rem;
-		padding: 0.9rem 1rem;
+		gap: var(--space-1);
+		padding: var(--space-4) var(--space-4);
 		border-radius: var(--radius);
 		background: var(--color-surface, white);
 		box-shadow: 0 0.1rem 0.4rem rgb(0 0 0 / 0.08);
@@ -74,7 +74,7 @@
 	.sections meter {
 		width: 100%;
 		height: 0.5rem;
-		margin-top: 0.3rem;
+		margin-top: var(--space-1);
 	}
 	.sections small {
 		color: var(--color-text-info);

@@ -38,11 +38,11 @@ piano-app:not(:defined)::before {
 piano-app > menu {
 	display: flex;
 	align-items: center;
-	gap: 0.25rem;
+	gap: var(--space-1);
 	box-sizing: border-box;
 	height: calc(2.75rem + 0.4rem);
 	margin: 0;
-	padding: 0.2rem 0.4rem;
+	padding: 0 calc(var(--frame-edge) - env(safe-area-inset-right)) 0 calc(var(--frame-edge) - env(safe-area-inset-left));
 }
 piano-app > menu button {
 	font: inherit;
@@ -67,7 +67,7 @@ piano-app > menu button[name="sound"][aria-expanded="true"] {
 piano-app piano-keys {
 	position: relative;
 	display: block;
-	padding: 0 0.25rem 0.25rem;
+	padding: 0 var(--space-1) var(--space-1);
 	min-width: 0;
 }
 piano-app piano-keys > button {
@@ -135,7 +135,7 @@ piano-app > menu output[name="notes"] {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.3rem;
+	gap: var(--space-1);
 	overflow: hidden;
 	white-space: nowrap;
 	text-align: center;
@@ -188,8 +188,8 @@ piano-app > section[name="devices"][hidden] {
 piano-app form[name="settings"] {
 	display: flex;
 	align-items: stretch;
-	gap: 0.4rem;
-	padding: 0.4rem;
+	gap: var(--space-2);
+	padding: var(--space-2);
 	overflow-x: auto;
 	overflow-y: hidden;
 	overscroll-behavior-x: contain;
@@ -206,9 +206,9 @@ piano-app form[name="settings"] > section {
 	flex: 0 0 calc(100% - 1.6rem);
 	display: flex;
 	flex-direction: column;
-	gap: 0.1rem;
+	gap: 0;
 	min-width: 0;
-	padding: 0.4rem 0.7rem;
+	padding: var(--space-2) var(--space-3);
 	overflow-y: auto;
 	scroll-snap-align: center;
 	border-radius: var(--radius);
@@ -247,10 +247,10 @@ piano-app form[name="settings"] > section > :not(h3) {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	min-width: 0;
 	margin: 0;
-	padding: 0.35rem 0;
+	padding: var(--space-1) 0;
 	border: 0;
 	color: inherit;
 }
@@ -293,7 +293,7 @@ piano-midi[state="unsupported"] p[name="status"] {
 piano-midi label {
 	display: flex;
 	align-items: center;
-	gap: 0.3rem;
+	gap: var(--space-1);
 	min-width: 0;
 }
 piano-midi [hidden] {
@@ -331,7 +331,7 @@ piano-midi select {
 		height: auto;
 		flex-direction: column;
 		justify-content: flex-start;
-		padding: 0.2rem;
+		padding: var(--space-1);
 	}
 	piano-app:not([folded]) > menu > * {
 		margin: 0 !important;
@@ -362,15 +362,17 @@ piano-app piano-note[show-info="true"] {
 
 piano-app form[name="settings"] piano-audio,
 piano-app form[name="settings"] piano-midi {
-	padding: 0.35rem 0;
+	padding: var(--space-1) 0;
 }
 /* the sound picker is a 44px tap like every control in the row; the room comes from the card's own padding and gaps, so the row stays as tall as it was */
 piano-app form[name="settings"] > section > piano-audio {
 	padding: 0;
 	gap: 0;
 }
-piano-app form[name="settings"] piano-audio select {
+piano-audio select {
 	min-height: 2.75rem;
+}
+piano-app form[name="settings"] piano-audio select {
 	min-width: 0;
 	max-width: 100%;
 	text-overflow: ellipsis;
@@ -387,7 +389,7 @@ piano-app form[name="settings"] piano-midi[mode="in"]::before {
 piano-app form[name="settings"] piano-midi p[name="status"] { flex: 1 1 12rem; }
 /* transposed: the bar says so, a tap opens the settings to change it back */
 piano-app > menu button[name="key"] {
-	padding: 0 0.7rem;
+	padding: 0 var(--space-3);
 	font-size: 0.9rem;
 	font-weight: 600;
 	background: var(--color-hint, gold);
@@ -409,7 +411,7 @@ piano-app > menu button[name="loop"] {
 
 /* silent keys: a checkbox row, its reason under it */
 piano-app form[name="settings"] fieldset[name="quiet"] { flex-wrap: wrap; row-gap: 0; }
-piano-app fieldset[name="quiet"] label { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
+piano-app fieldset[name="quiet"] label { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; }
 piano-app fieldset[name="quiet"] input { width: 1.4rem; height: 1.4rem; margin: 0; }
 /* its reason is the checkbox's description, for screen readers: the card stays short */
 piano-app fieldset[name="quiet"] small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -422,17 +424,17 @@ piano-app form[name="settings"] piano-midi[mode="in"][state="idle"]::before { di
    and a bare demo on a docs page both get a 44px+ slider) */
 device-panel {
 	display: grid;
-	gap: 0.2rem;
+	gap: var(--space-1);
 	padding: 0;
 }
 device-panel > fieldset {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	min-width: 0;
 	margin: 0;
-	padding: 0.35rem 0;
+	padding: var(--space-1) 0;
 	border: 0;
 }
 device-panel input[type="range"] {
@@ -471,9 +473,9 @@ piano-app > menu button[name="tempo"] {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.25rem;
+	gap: var(--space-1);
 	min-width: 3.1rem;
-	padding: 0 0.4rem;
+	padding: 0 var(--space-2);
 	font-size: 0.85rem;
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
@@ -513,7 +515,7 @@ piano-app section[name="tempo"] {
 	position: fixed;
 	inset: auto 0.4rem var(--tempo-bottom, 4rem) auto;
 	margin: 0;
-	padding: 0.65rem;
+	padding: var(--space-3);
 	width: min(19rem, calc(100vw - 0.8rem));
 	box-sizing: border-box;
 	border: 1px solid var(--color-border);
@@ -524,7 +526,7 @@ piano-app section[name="tempo"] {
 }
 piano-app section[name="tempo"]:popover-open {
 	display: grid;
-	gap: 0.5rem;
+	gap: var(--space-2);
 }
 piano-app section[name="tempo"] button {
 	min-width: 2.75rem;
@@ -543,18 +545,18 @@ piano-app section[name="tempo"] button[aria-pressed="true"] {
 piano-app section[name="tempo"] [name="tempo-top"] {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 0.4rem;
+	gap: var(--space-2);
 }
 piano-app section[name="tempo"] button[name="click"] {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.4rem;
+	gap: var(--space-2);
 }
 piano-app section[name="tempo"] [name="tempo-bpm"] {
 	display: flex;
 	align-items: center;
-	gap: 0.4rem;
+	gap: var(--space-2);
 }
 piano-app section[name="tempo"] output[name="bpm-value"] {
 	flex: 1;
@@ -571,7 +573,7 @@ piano-app section[name="tempo"] output[name="bpm-value"] small {
 piano-app section[name="tempo"] fieldset[name="beats"] {
 	display: flex;
 	align-items: center;
-	gap: 0.35rem;
+	gap: var(--space-1);
 	border: 0;
 	margin: 0;
 	padding: 0;
@@ -580,7 +582,7 @@ piano-app section[name="tempo"] fieldset[name="beats"] legend {
 	float: left;
 	font-size: 0.85rem;
 	opacity: 0.7;
-	margin-right: 0.35rem;
+	margin-right: var(--space-1);
 	padding: 0;
 }
 piano-app section[name="tempo"] fieldset[name="beats"] button {
@@ -600,40 +602,48 @@ piano-app section[name="tempo"] p[name="tempo-status"] {
    comes first and the notes after it shorten with …, so nothing grows or moves */
 @media (max-width: 30rem) {
 	piano-app > menu output[name="notes"] {
-		gap: 0.2rem;
+		gap: var(--space-1);
 		font-size: 0.85rem;
 	}
 	piano-app > menu output[name="notes"] :is(strong, a) {
 		font-size: 1.25rem;
 	}
 	piano-app > menu {
-		padding: 3px 2px;
-		gap: 2px;
+		gap: var(--space-1);
 	}
 	piano-app > menu button {
-		flex: 0 1 44px;
-		min-width: 40px;
+		flex: 0 0 44px;
+		min-width: 44px;
 		height: 44px;
-		padding: 0 2px;
+		padding: 0;
 	}
 	piano-app > menu button[name="tempo"] {
 		flex: 0 0 48px;
 		min-width: 48px;
-		padding: 0 4px;
+		padding: 0 var(--space-1);
 	}
 	piano-app > menu button[name="key"] {
-		padding: 0 4px;
+		padding: 0 var(--space-1);
 		font-size: 0.85rem;
 	}
 }
-@media (max-width: 340px) {
-	piano-app > menu button {
-		flex: 0 1 41px;
-		min-width: 39px;
+/* Five taps leave room for the name at 320px. With transposition there are six:
+   lift the readout instead of clipping the chord link or shrinking a tap. */
+@media (max-width: 380px) {
+	piano-app[held] > menu { gap: 0; }
+	piano-app[held][transpose] > menu {
+		position: relative;
+		justify-content: space-between;
 	}
-	piano-app > menu button[name="tempo"] {
-		flex: 0 0 48px;
-		min-width: 48px;
+	piano-app[held][transpose] > menu output[name="notes"] {
+		position: absolute;
+		bottom: 100%;
+		left: var(--frame-edge);
+		max-width: calc(100% - 2 * var(--frame-edge));
+		padding-inline: var(--space-2);
+		border-radius: var(--radius) var(--radius) 0 0;
+		background: var(--color-piano);
+		opacity: 1;
 	}
 }
 @media (orientation: landscape) and (max-height: 500px) {

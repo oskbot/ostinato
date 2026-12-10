@@ -17,9 +17,9 @@
 	button {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: var(--space-2);
 		min-height: 2.75rem;
-		padding: 0 1rem 0 0.8rem;
+		padding: 0 var(--space-4) 0 var(--space-3);
 		border: 0;
 		border-radius: 99rem;
 		background: var(--color-bg-2);

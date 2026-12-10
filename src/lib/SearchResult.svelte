@@ -25,14 +25,14 @@
 		border: 1px solid var(--color-bg-2);
 	}
 	entry-card > :global([name="actions"]) {
-		padding: 0 0.3rem 0 0;
+		padding: 0 var(--space-1) 0 0;
 	}
 	a {
 		display: grid;
-		gap: 0.1rem;
+		gap: 0;
 		min-width: 0;
 		min-height: 2.75rem;
-		padding: 0.7rem 0.9rem !important;
+		padding: var(--space-3) var(--space-4) !important;
 		border-radius: var(--radius);
 		color: inherit;
 		text-decoration: none;

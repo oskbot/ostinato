@@ -71,9 +71,9 @@
 <style>
 	.hear {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--space-2);
 		padding: 0;
-		margin: 0 0 1rem;
+		margin: 0 0 var(--space-4);
 	}
 	.hear button {
 		flex: 1;
@@ -92,7 +92,7 @@
 	.chips {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: var(--space-2);
 		padding: 0;
 		list-style: none;
 	}
@@ -100,7 +100,7 @@
 		display: flex;
 		align-items: center;
 		min-height: 2.75rem;
-		padding: 0 0.9rem;
+		padding: 0 var(--space-4);
 		border-radius: 99rem;
 		background: var(--color-bg-2);
 		color: inherit;

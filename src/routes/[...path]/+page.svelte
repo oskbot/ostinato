@@ -142,8 +142,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
-		margin-top: 2rem;
+		gap: var(--space-2);
+		margin-top: var(--space-5);
 	}
 	.chords small {
 		width: 100%;
@@ -151,7 +151,7 @@
 	}
 	.chords a {
 		min-width: 3rem;
-		padding: 0.5rem 0.8rem;
+		padding: var(--space-2) var(--space-3);
 		text-align: center;
 		border-radius: var(--radius);
 		background: var(--color-surface, white);
@@ -161,7 +161,7 @@
 		font-weight: 600;
 	}
 	[data-done] {
-		margin-left: 0.5rem;
+		margin-left: var(--space-2);
 		color: var(--color-done);
 	}
 	/* the Next row's look is shells.css; here its states: ready (done), quiet (a task first) */
@@ -220,7 +220,7 @@
 		font-size: 0.8rem;
 	}
 	li[data-depth="3"] a {
-		padding-left: 1.6rem;
+		padding-left: 1.6rem; /* geometry: past the 1.5rem marker */
 		font-size: 0.9rem;
 	}
 </style>

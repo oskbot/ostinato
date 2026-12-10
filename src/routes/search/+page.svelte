@@ -69,12 +69,12 @@
 	form {
 		display: flex;
 		flex-direction: column;
-		gap: 0.6rem;
+		gap: var(--space-2);
 	}
 	input {
 		width: 100%;
 		min-height: 3rem;
-		padding: 0 1rem;
+		padding: 0 var(--space-4);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius);
 		background: var(--color-surface);
@@ -85,7 +85,7 @@
 	fieldset {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: var(--space-2);
 		margin: 0;
 		padding: 0;
 		border: 0;
@@ -96,7 +96,7 @@
 	}
 	fieldset button {
 		min-height: 2.75rem;
-		padding: 0 0.9rem;
+		padding: 0 var(--space-4);
 		border: 1px solid var(--color-border);
 		border-radius: 2rem;
 		background: transparent;
@@ -111,7 +111,7 @@
 	ul {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--space-2);
 		padding: 0;
 		list-style: none;
 	}

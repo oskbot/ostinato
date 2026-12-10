@@ -117,7 +117,7 @@
 	}
 	[name="recipe"] {
 		display: flex;
-		gap: 0.4rem;
+		gap: var(--space-2);
 		padding: 0;
 		list-style: none;
 	}
@@ -127,8 +127,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.1rem;
-		padding: 0.5rem 0.2rem;
+		gap: 0;
+		padding: var(--space-2) var(--space-1);
 		border-radius: var(--radius);
 		background: var(--color-surface, white);
 		text-align: center;
@@ -149,13 +149,13 @@
 	}
 	[name="near"] {
 		display: grid;
-		gap: 0.4rem;
+		gap: var(--space-2);
 		padding: 0;
 		list-style: none;
 	}
 	[name="near"] a {
 		display: block;
-		padding: 0.7rem 0.9rem;
+		padding: var(--space-3) var(--space-4);
 		border-radius: var(--radius);
 		background: var(--color-bg-2);
 		color: inherit;
@@ -164,7 +164,7 @@
 	[name="roots"] {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr));
-		gap: 0.35rem;
+		gap: var(--space-1);
 		padding: 0;
 		list-style: none;
 	}
@@ -188,11 +188,17 @@
 		outline: 2px solid var(--color-accent);
 	}
 	details {
-		margin: 1.5rem 0;
+		margin: var(--space-5) 0;
 	}
 	summary {
-		padding: 0.7rem 0;
+		padding: var(--space-3) 0;
 		font-weight: 600;
 		cursor: pointer;
+	}
+	/* a list of links: each one a 44px tap */
+	ul:not([name]) > li[lang] > a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
 	}
 </style>
