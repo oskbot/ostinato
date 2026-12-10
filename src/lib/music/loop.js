@@ -53,19 +53,24 @@ export const onsets = (notes) => [...new Set(notes.map((n) => n.on))].sort((a, b
   -> { from, len: period, play, free: { len, notes: [{ at, dur, midi, vel }] }, grid: { …loop.grid, notes } }
   at is the note's place in the pass, in the loop's own ms (free.len), so it sounds where you played it.
 */
-export function layerClip(notes, { from, period, pass0, loop }) {
+export function layerClip(notes, { from, period, pass0, loop, passes = 1, shift = 0 }) {
 	const g = loop.grid;
 	const total = g.steps * g.bars;
+	const k = Math.max(1, Math.round(passes));
 	// the loop's own length: its free length, or on the click its bars at its tempo
 	const L = loop.play === "grid" ? (total * 60000) / g.bpm / (g.steps / g.beats) : loop.free.len;
 	const scale = L / period;
-	const phase = (ms) => ((((ms - pass0) % period) + period) % period) * scale;
-	const take = notes.filter((n) => n.on >= from && n.on < from + period).sort((a, b) => phase(a.on) - phase(b.on));
+	const span = period * k;
+	// shift: which pass of k the window starts on, so the layer lines up with the loop's own passes
+	const phase = (ms) => ((((ms - pass0 + shift * period) % span) + span) % span) * scale;
+	const take = notes.filter((n) => n.on >= from && n.on < from + span).sort((a, b) => phase(a.on) - phase(b.on));
 	const free = take.map((n) => ({ at: Math.round(phase(n.on)), dur: Math.max(30, Math.round(((n.off ?? n.on + 200) - n.on) * scale)), midi: n.midi, vel: n.vel ?? 100 }));
 	// the grid version: on a click loop it's what plays; on a free loop it's kept for the link
 	const stepMs = L / total;
-	const grid = free.map((n) => ({ step: Math.round(n.at / stepMs) % total, len: Math.max(1, Math.round(n.dur / stepMs)), midi: n.midi, vel: n.vel }));
-	return { from, len: Math.round(period), play: loop.play, free: { len: L, notes: free }, grid: { ...g, notes: grid } };
+	const grid = free.map((n) => ({ step: Math.round(n.at / stepMs) % (total * k), len: Math.max(1, Math.round(n.dur / stepMs)), midi: n.midi, vel: n.vel }));
+	const out = { from, len: Math.round(span), play: loop.play, free: { len: L * k, notes: free }, grid: { ...g, bars: g.bars * k, notes: grid } };
+	if (k > 1) out.passes = k;
+	return out;
 }
 
 /*
@@ -77,15 +82,19 @@ export function layerClip(notes, { from, period, pass0, loop }) {
   -> [{ program, drums, gate: 0.97, min: 0.05, clips: [{ len: total, notes: [{ step, len, midi, vel }] }] }]
 */
 export function loopTracks(parts, { loop, free, total, program, drums }) {
-	const notesOf = (clip) => {
-		if (!(free && clip.free)) return clip.grid.notes.map((n) => ({ step: n.step % total, len: n.len, midi: n.midi, vel: n.vel }));
+	const notesOf = (clip, steps) => {
+		if (!(free && clip.free)) return clip.grid.notes.map((n) => ({ step: n.step % steps, len: n.len, midi: n.midi, vel: n.vel }));
 		const stepMs = loop.free.len / total;
 		return clip.free.notes
-			.filter((n) => n.at < loop.free.len)
+			.filter((n) => n.at < stepMs * steps)
 			.map((n) => {
-				const k = Math.min(total - 1, Math.floor(n.at / stepMs));
+				const k = Math.min(steps - 1, Math.floor(n.at / stepMs));
 				return { step: k + (n.at - k * stepMs) / stepMs, len: n.dur / stepMs, midi: n.midi, vel: n.vel };
 			});
 	};
-	return parts.map((x) => ({ program: x.program ?? program, drums: x.drums ?? drums, gate: 0.97, min: 0.05, clips: [{ len: total, notes: notesOf(x.clip) }] }));
+	// a layer as long as several passes (passes) loops on its own length, in step with the loop
+	return parts.map((x) => {
+		const steps = total * (x.clip.passes || 1);
+		return { program: x.program ?? program, drums: x.drums ?? drums, gate: 0.97, min: 0.05, clips: [{ len: steps, notes: notesOf(x.clip, steps) }] };
+	});
 }

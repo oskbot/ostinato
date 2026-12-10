@@ -53,3 +53,18 @@ test("a layer is one pass of what you played over the loop, folded onto it where
 	const s = layerClip(played, { from: 10700, period: 2330 * 1.01, pass0: 10000, loop });
 	t.true(Math.abs(s.free.notes.find((n) => n.midi === 72).at - 800 / 1.01) < 2);
 });
+
+test("a solo over several passes keeps its own length, a whole number of base loops, in phase with the loop", async (t) => {
+	const { layerClip, loopTracks } = await import("../src/lib/music/loop.js");
+	const loop = loopClip(take, { from: 1000, to: 2810 }); // free, 2330 ms
+	// the loop's first pass began at 10000; a solo from the second pass (12330) through the third
+	const played = [{ on: 12400, off: 12500, midi: 72 }, { on: 14700, off: 14800, midi: 74 }, { on: 15000, off: 15100, midi: 76 }];
+	const l = layerClip(played, { from: 12330, period: 2330, pass0: 10000, loop, passes: 2 });
+	t.is(l.passes, 2);
+	t.is(l.free.len, 4660);
+	// 12400 is 2400 into a two-pass span from 10000; 14700 and 15000 wrap to 40 and 340
+	t.deepEqual(l.free.notes.map((n) => [n.midi, n.at]), [[74, 40], [76, 340], [72, 2400]]); // counted from the loop's first pass, in a two-pass span
+	const tracks = loopTracks([{ clip: loop }, { clip: l }], { loop, free: true, total: 16 });
+	t.is(tracks[0].clips[0].len, 16);
+	t.is(tracks[1].clips[0].len, 32);
+});

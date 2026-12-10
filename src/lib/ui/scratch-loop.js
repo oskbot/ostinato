@@ -38,6 +38,7 @@ flow-strip { position: absolute; z-index: 2; top: 0; left: 0; right: 52px; displ
 flow-strip[playing] { visibility: visible; opacity: 1; }
 flow-strip [name="span"] { position: relative; flex: 1; height: 38px; border-radius: 6px; background: color-mix(in srgb, var(--color-hint-deep, #e9a90f) 14%, transparent); overflow: hidden; }
 flow-strip [name="span"] b { position: absolute; height: 4px; border-radius: 2px; background: var(--color-text, #222); }
+flow-strip [name="span"] b[pass] { top: 0 !important; bottom: 0; height: auto; border-radius: 0; opacity: 0.35; }
 flow-strip [name="span"] b[layer] { background: var(--color-hint-deep, #e9a90f); }
 flow-strip [name="head"] { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-accent, teal); }
 flow-strip [name="what"] { position: absolute; left: 0.3rem; top: 100%; font-size: 0.8rem; white-space: nowrap; color: var(--color-text-info, gray); }
@@ -430,6 +431,7 @@ export default class ScratchLoop extends HTMLElement {
 		// the band (or a lesson) keeps the clock: no answer over it
 		if (transport.running && transport.owner != null && transport.owner !== OWNER) return;
 		this._passAt = null;
+		this._pass0 = null;
 		this._silent = 0;
 		this._quietFrom = null;
 		this._solo = null;
@@ -441,6 +443,7 @@ export default class ScratchLoop extends HTMLElement {
 		const at = transport.perfOf(t);
 		const prev = this._passAt;
 		this._passAt = at;
+		this._pass0 ??= at; // the base loop's first pass: every layer's passes count from it
 		if (prev == null) return;
 		setTimeout(() => this.flowLayer(prev, at), Math.max(0, at - performance.now()) + 150);
 	}
@@ -458,13 +461,18 @@ export default class ScratchLoop extends HTMLElement {
 		}
 		this._silent = 0;
 		this._quietFrom = null;
-		const clip = { id: Date.now().toString(36), kind: "layer", of: this.loop.id, ...layerClip(own, { from: f, period, pass0: f, loop: this.loop }) };
-		// back-to-back passes are one solo: its latest pass replaces the layer it started
-		const was = this._solo && removeLayer(this._solo.id);
-		const id = was ? this._solo.id : "layer-" + clip.id;
-		const name = was ? this._solo.name : ui("layer_name", { n: layersOf(doc, this.loop.id).length + 1 });
-		addLayer({ id, name, program: this.program, clip });
-		this._solo = { id, name };
+		// back-to-back passes are one solo, as long as you keep playing: a whole number of base loops
+		// from the pass it started on, so it stays in phase (it loops on its own length, the base on its)
+		const solo = this._solo || { from: f, passes: 0 };
+		solo.passes++;
+		const notes = this.own.filter((n) => n.on >= solo.from && n.on < f + period).map((n) => ({ ...n, off: n.off ?? performance.now() - doc.origin }));
+		const clip = { id: Date.now().toString(36), kind: "layer", of: this.loop.id, ...layerClip(notes, { from: solo.from, period, pass0: this._pass0 - doc.origin, loop: this.loop, passes: solo.passes }) };
+		// its latest pass replaces the layer it started
+		const was = solo.id && removeLayer(solo.id);
+		solo.id = was ? solo.id : "layer-" + clip.id;
+		solo.name = was ? solo.name : ui("layer_name", { n: layersOf(doc, this.loop.id).length + 1 });
+		addLayer({ id: solo.id, name: solo.name, program: this.program, clip });
+		this._solo = solo;
 		this.schedule();
 		this.flowDraw();
 	}
@@ -495,20 +503,27 @@ export default class ScratchLoop extends HTMLElement {
 		const len = Number.isInteger(bars) ? ui(bars === 1 ? "flow_bar" : "flow_bars", { n: bars }) : ui(beats === 1 ? "flow_beat" : "flow_beats", { n: beats });
 		what.textContent = layers.length ? `${len} · ${ui(layers.length === 1 ? "flow_layer" : "flow_layers", { n: layers.length })}` : len;
 		const rows = [effective(this.loop), ...layers.map((t) => effective(t.clips[0]))].slice(0, 6);
-		const L = this.loop.free?.len || 1;
+		// as wide as the longest layer; the base loop drawn again in each of its passes, a line between them
+		const K = Math.max(1, ...layers.map((t) => t.clips[0].passes || 1));
+		this._span = K;
+		const L = (this.loop.free?.len || 1) * K;
+		const bar = (left, width, top, attr) => {
+			const b = document.createElement("b");
+			b.style.cssText = `left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;top:${top}px`;
+			if (attr) b.setAttribute(attr, "");
+			span.append(b);
+		};
+		const base = this.loop.free?.len || 1;
+		for (let k = 1; k < K; k++) bar((k / K) * 100, 0.4, 0, "pass");
 		rows.forEach((c, r) => {
-			for (const n of c.free?.notes || []) {
-				const b = document.createElement("b");
-				b.style.cssText = `left:${((n.at / L) * 100).toFixed(2)}%;width:${Math.max(1, (n.dur / L) * 100).toFixed(2)}%;top:${2 + r * 6}px`;
-				if (r) b.setAttribute("layer", "");
-				span.append(b);
-			}
+			for (let k = 0; k < (r ? 1 : K); k++)
+				for (const n of c.free?.notes || []) bar(((n.at + k * base) / L) * 100, Math.max(1, (n.dur / L) * 100), 2 + r * 6, r ? "layer" : "");
 		});
 		const head = span.querySelector('[name="head"]');
 		const tick = () => {
 			if (!this.playing || !this.$strip) return;
-			const period = this.total * (60000 / transport.bpm / transport.stepsPerBeat);
-			const p = this._passAt == null ? 0 : (((performance.now() - this._passAt) % period) + period) % period;
+			const period = this.total * (60000 / transport.bpm / transport.stepsPerBeat) * (this._span || 1);
+			const p = this._pass0 == null ? 0 : (((performance.now() - this._pass0) % period) + period) % period;
 			head.style.left = `${((p / period) * 100).toFixed(2)}%`;
 			requestAnimationFrame(tick);
 		};
