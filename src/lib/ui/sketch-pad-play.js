@@ -1,5 +1,5 @@
 /* <sketch-pad> playing and recording on the shared transport, and saving or sharing what it holds. Methods mixed into SketchPad. */
-import { encode, tidy, quantise, MAX_BARS, MAX_LINK, VEL } from "../music/clip.js";
+import { encode, tidy, quantise, MAX_BARS, MAX_LINK } from "../music/clip.js";
 import { icon } from "./icons.js";
 import { transport } from "../audio/transport.js";
 import { player } from "../audio/player.js";
@@ -7,6 +7,8 @@ import { ui } from "../i18n/index.js";
 import { saveMidi, saveAudio, fromGrid } from "./save-midi.js";
 import { PPQ } from "../music/midi-file.js";
 import { studio } from "../studio.js";
+import { openWindow, dropWindow, heard } from "../audio/session.js";
+import { current } from "../store/recordings.js";
 
 export const playing = {
 	get stepSec() {
@@ -34,6 +36,7 @@ export const playing = {
 	},
 	stopAll() {
 		player.stop("sketch");
+		dropWindow("sketch");
 		if (this._restoreClick === false) transport.setClick(false);
 		this._restoreClick = null;
 		cancelAnimationFrame(this.raf);
@@ -103,8 +106,8 @@ export const playing = {
 		this._restoreClick = transport.click;
 		transport.setClick(true);
 		this._pushing = false;
-		this.held = new Map();
-		this.played = [];
+		// what you play from now is the take's (store/recordings.js): the session keeps the window on it
+		openWindow({ owner: "sketch" });
 		this.counting = true;
 		this.toggleAttribute("counting", true);
 		this.press(this.$record, true, "stop", "sketch_stop");
@@ -115,24 +118,29 @@ export const playing = {
 		this.downPerf = transport.perfOf(transport.t0);
 		this.startFrame();
 	},
+	/* a key while recording: drawn at once (the take has it by then: its listener comes first, the draw after) */
 	onNote(e) {
 		if (!this.recording && !this.counting) return;
 		const d = e.detail;
 		if (!d || d.demo || d.midi == null) return;
-		const at = performance.now() - this.downPerf;
-		const midi = Number(d.midi);
-		const was = this.held.get(midi);
-		if (was) this.played.push({ midi, on: was.on, off: at, vel: was.vel });
-		this.held.delete(midi);
-		if (e.type === "noteon") this.held.set(midi, { on: at, vel: Number(d.velocity) || VEL });
-		this._lastMidi = midi;
-		this.drawTake(at);
-		this.showFall(at);
+		this._lastMidi = Number(d.midi);
+		queueMicrotask(() => {
+			const at = performance.now() - this.downPerf;
+			this.drawTake(at);
+			this.showFall(at);
+		});
+	},
+	/* what's been played since Record, read from the take: ms from the downbeat; one still held ends at `at` (held: true) */
+	playedSince(at) {
+		const take = current();
+		if (!take) return [];
+		const ms = (x) => x + take.origin - this.downPerf;
+		return heard("sketch", this.downPerf + at).map((n) => ({ midi: n.midi, on: ms(n.on), off: n.held ? Math.max(at, ms(n.on) + 1) : ms(n.off), vel: n.vel, held: n.held }));
 	},
 	/* what's been played so far, as the clip */
 	take(at) {
 		const c = this.clip;
-		const all = [...this.played, ...[...this.held].map(([midi, h]) => ({ midi, on: h.on, off: Math.max(at, h.on + 1), vel: h.vel }))];
+		const all = this.playedSince(at);
 		const steps = Math.max(0, at / (this.stepSec * 1000));
 		const bars = Math.min(MAX_BARS, Math.max(1, Math.ceil((steps + 0.001) / c.steps)));
 		return { ...c, bars, notes: quantise(all, c) };

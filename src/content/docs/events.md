@@ -7,7 +7,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 
 ## Playing
 
-- `noteon` `{ name, octave, midi, velocity, channel, source, demo }` bubbles: from `piano/components/piano-layout`, `piano/components/piano-app-play`; to `piano/components/piano-app`, `piano/components/piano-vst`, `store/found`, `store/recordings`, `ui/beat-tap`, `ui/jam-band`, `ui/keep-list`, `ui/quest-list`, `ui/quest-match`, `ui/scale-chords`, `ui/sketch-pad`, `ui/sketch-pad-play`, `ui/tone-shift`, `routes/+layout`, `routes/library/scales/+page`.
+- `noteon` `{ name, octave, midi, velocity, channel, source, demo }` bubbles: from `piano/components/piano-layout`, `piano/components/piano-app-play`; to `piano/components/piano-app`, `piano/components/piano-vst`, `store/found`, `store/recordings`, `ui/beat-tap`, `ui/jam-band`, `ui/keep-list`, `ui/quest-list`, `ui/quest-match`, `ui/scale-chords`, `ui/sketch-pad`, `ui/tone-shift`, `routes/+layout`, `routes/library/scales/+page`.
 - `noteoff` (same detail) bubbles: from `piano/components/piano-layout`, `piano/components/piano-app-play`; to `piano/components/piano-app`, `piano/components/piano-vst`, `store/found`, `store/recordings`, `ui/jam-band`, `ui/keep-list`, `ui/quest-list`, `ui/scale-chords`, `ui/sketch-pad`.
 - `sustainon` `{ channel, input, data, value }` bubbles: from `piano/components/piano-layout`; to `piano/components/piano-app`, `piano/components/piano-vst`.
 - `sustainoff` (same detail) bubbles: from `piano/components/piano-layout`; to `piano/components/piano-app`, `piano/components/piano-vst`.

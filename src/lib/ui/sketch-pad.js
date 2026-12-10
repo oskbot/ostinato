@@ -359,7 +359,7 @@ export default class SketchPad extends HTMLElement {
 		const f = this.$fall;
 		if (this.recording || this.counting) {
 			if (f.getAttribute("direction") !== "up") f.setAttribute("direction", "up");
-			f.notes = [...(this.played || []), ...[...(this.held || [])].map(([midi, h]) => ({ midi, on: h.on, vel: h.vel }))];
+			f.notes = this.playedSince(ms).map((n) => (n.held ? { midi: n.midi, on: n.on, vel: n.vel } : { midi: n.midi, on: n.on, off: n.off, vel: n.vel }));
 			f.time = ms;
 			return;
 		}
