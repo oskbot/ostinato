@@ -3,6 +3,8 @@
 //   loop     the dock's loop (notes:play with loop) for 3 s, then notes:stop
 //   layer    a studio step (↻ on a tap): play a phrase, ↻ loop it, record a layer over it, hear both; what Save as MIDI would write
 //   shown    a studio step: play a phrase, tap ↻: each pass lands in the scratch as app notes, falling view and staff alike
+//   stopbar  the stop that shows while something loops: the header's, the dock's (and its label), a loop-toggle's aria-pressed,
+//            for a dock loop, home's ↻ on a studio step, and one toggle taken over by another
 //   answer   home: tap a phrase, pause, it loops; play over a pass, that's a layer; go quiet and it lets go
 //   sketch   the Sketchpad: add a chord and two notes, play the clip; what Save as MIDI would write
 //   record   the Sketchpad: Record, a bar's count-in, four keys, Stop, then play what it kept
@@ -106,6 +108,41 @@ const t2 = performance.now();
 while (sl.playing && performance.now() - t2 < 15000) await sleep(200);
 const r = { early, looping, heard: sched.length > 0, layered, letGo: !sl.playing };
 if (early || !looping || !r.heard || layered !== 1 || sl.playing) r.error = "home did not answer, layer and let go";
+return r;`],
+	stopbar: ["/ex/studio/001-loop-a-bass-line", `
+const head = () => { const b = document.querySelector('header span[name="loop"] > button[name="stop"]'); return b && !b.hidden ? b.getAttribute("aria-label") : null; };
+const dock = () => { const b = document.querySelector('piano-app [name="loop"]'); return b && !b.hidden ? b.getAttribute("aria-label").replace(/\\d+:\\d\\d.*$/, "TIME") : null; };
+const seen = () => ({ head: head(), dock: dock() });
+const r = {};
+await sleep(500);
+r.idle = seen();
+// a dock loop, labelled, then notes:stop
+document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 64, 67], gap: 200, duration: 600, loop: true, label: "C major" } }));
+await sleep(800); r.dock = seen();
+document.dispatchEvent(new CustomEvent("notes:stop"));
+await sleep(500); r.dockStopped = seen();
+// home's ↻ on a studio step, then its stop
+for (const m of [60, 64, 67, 72]) { await key(m, 200); await sleep(150); }
+await sleep(300);
+const b = document.querySelector('scratch-loop button[name="loop"]');
+if (!b || b.hidden) return { ...r, error: "no loop button" };
+b.click();
+await sleep(1200); r.home = seen();
+document.querySelector('header span[name="loop"] > button[name="stop"]').click();
+await sleep(600); r.homeStopped = seen();
+// a loop-toggle taken over by a second one (made here, as a lesson's would be)
+const mk = (notes, label) => { const t = document.createElement("loop-toggle"); t.setAttribute("notes", notes); t.setAttribute("gap", "300"); t.setAttribute("label", label); document.querySelector("#content").append(t); return t; };
+const t1 = mk("60 64 67", "First"), t2 = mk("62 65 69", "Second");
+const on = () => [t1, t2].map((t) => t.querySelector("button").getAttribute("aria-pressed"));
+await sleep(200);
+t1.querySelector("button").click();
+await sleep(1000); r.t1 = { ...seen(), pressed: on() };
+t2.querySelector("button").click();
+await sleep(1000); r.t2 = { ...seen(), pressed: on() };
+t2.querySelector("button").click();
+await sleep(600); r.toggled = { ...seen(), pressed: on() };
+document.dispatchEvent(new CustomEvent("notes:stop"));
+t1.remove(); t2.remove();
 return r;`],
 	sketch: ["/tools/sketchpad", `
 const sp = document.querySelector("sketch-pad");
