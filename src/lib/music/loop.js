@@ -67,3 +67,25 @@ export function layerClip(notes, { from, period, pass0, loop }) {
 	const grid = free.map((n) => ({ step: Math.round(n.at / stepMs) % total, len: Math.max(1, Math.round(n.dur / stepMs)), midi: n.midi, vel: n.vel }));
 	return { from, len: Math.round(period), play: loop.play, free: { len: L, notes: free }, grid: { ...g, notes: grid } };
 }
+
+/*
+  A loop and its layers as tracks for the player (audio/player.js): one pass is total steps.
+  loopTracks(parts, { loop, free, total, program, drums })
+    parts    [{ clip, program?, drums? }]: the loop's clip first, then each layer's (as it plays)
+    free     the loop plays as played: each note at its own ms, as a fractional step of the pass
+    program, drums: the loop's sound, for a part without its own
+  -> [{ program, drums, gate: 0.97, min: 0.05, clips: [{ len: total, notes: [{ step, len, midi, vel }] }] }]
+*/
+export function loopTracks(parts, { loop, free, total, program, drums }) {
+	const notesOf = (clip) => {
+		if (!(free && clip.free)) return clip.grid.notes.map((n) => ({ step: n.step % total, len: n.len, midi: n.midi, vel: n.vel }));
+		const stepMs = loop.free.len / total;
+		return clip.free.notes
+			.filter((n) => n.at < loop.free.len)
+			.map((n) => {
+				const k = Math.min(total - 1, Math.floor(n.at / stepMs));
+				return { step: k + (n.at - k * stepMs) / stepMs, len: n.dur / stepMs, midi: n.midi, vel: n.vel };
+			});
+	};
+	return parts.map((x) => ({ program: x.program ?? program, drums: x.drums ?? drums, gate: 0.97, min: 0.05, clips: [{ len: total, notes: notesOf(x.clip) }] }));
+}

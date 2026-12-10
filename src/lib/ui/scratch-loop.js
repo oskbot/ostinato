@@ -1,9 +1,9 @@
 import { resolve } from "$app/paths";
 import { current, subscribe, addLoop, appNote, loopOf, clickAt, tempoAt, isOwn, phraseOf, layersOf, addLayer, removeLayer, effective, useVersion, programAt } from "../store/recordings.js";
-import { loopClip, onsets, layerClip } from "../music/loop.js";
+import { loopClip, onsets, layerClip, loopTracks } from "../music/loop.js";
 import { encode, tidy, fits } from "../music/clip.js";
 import { transport } from "../audio/transport.js";
-import { engine } from "../band/sounds.js";
+import { player } from "../audio/player.js";
 import { icon } from "./icons.js";
 import { soundRegistry } from "../piano/sound-registry.js";
 import { ui } from "../i18n/index.js";
@@ -235,16 +235,6 @@ export default class ScratchLoop extends HTMLElement {
 	/* on the transport: a free loop sets the tempo so the loop is whole beats, and plays each note at its own time */
 	play(loop) {
 		this.stop(true, true);
-		const pa = document.querySelector("piano-audio");
-		const ctx = pa?.audioContext || (this.ownCtx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }));
-		if (ctx !== this.ctx) {
-			this.ctx = ctx;
-			this.out = ctx.createGain();
-			if (pa?.mainGainNode) this.out.connect(pa.mainGainNode);
-			else this.out.connect(ctx.destination);
-			this.sound = engine(ctx, this.out);
-		}
-		ctx.resume?.();
 		// edited in the Sketchpad and chosen: that version, its own sound; else as played, on the dock's sound
 		const eff = effective(loop);
 		this.program = eff !== loop ? eff.program : loop.program ?? dockSound().program;
@@ -274,39 +264,34 @@ export default class ScratchLoop extends HTMLElement {
 		this._since = performance.now();
 		this._shows ||= new Set();
 		const label = this.label(loop);
-		this._unStep = transport.onStep((k, t, _dur, info) => {
-			if (k < 0) return;
-			if (k % this.total === 0) {
+		player.play(this.project, {
+			owner: OWNER,
+			lead: 0.08,
+			quiet: true, // the tempo and metre are set above, the free loop's fitted
+			fade: false, // a loop's last notes ring out when it stops
+			onPass: (t) => {
 				this._pass = t; // when a pass begins (for a layer's fold)
 				if (this.flow) this.flowPass(t);
-			}
-			const sec = 60 / (info?.bpm || transport.bpm) / transport.stepsPerBeat;
-			const shown = performance.now() - this._since < LOOP_SHOWN;
-			for (const n of this.at.get(k % this.total) || []) {
-				const at = t + n.frac * sec;
-				const dur = Math.max(0.05, n.steps * sec * 0.97);
-				if (n.drums ?? this.drums) this.sound.drum(n.midi, at, (n.vel ?? 100) / 127);
-				else this.sound.note(n.program ?? this.program, n.midi, at, dur, (n.vel ?? 100) / 127);
-				// what it plays lands in the scratch as the app's notes, when it's heard, so every view shows each pass
-				if (!shown) continue;
+			},
+			// what it plays lands in the scratch as the app's notes, when it's heard, so every view shows each pass
+			onNote: (n, _track, at, dur) => {
+				if (performance.now() - this._since >= LOOP_SHOWN) return;
 				const on = transport.perfOf(at);
 				const note = { midi: n.midi, on, off: on + dur * 1000, vel: n.vel ?? 100, label };
 				const id = setTimeout(() => (this._shows.delete(id), appNote(note)), Math.max(0, on - performance.now()));
 				this._shows.add(id);
-			}
+			},
 		});
-		transport.start({ owner: OWNER, lead: 0.08 });
 		studio("loop", { layers: layersOf(current(), loop.id).length });
 		this._pass = transport.t0;
 		document.dispatchEvent(new CustomEvent("loop:on", { detail: { label: this.label(loop) } }));
 		this.show();
 	}
-	/* what sounds on each step: the loop and every layer on it, each note at its own place in the step */
+	/* what sounds, as a project for the player: the loop and every layer on it, a track each, every
+	   note at its own place in its step (a free loop's step is fractional), one pass the loop's length */
 	schedule() {
 		const loop = this.loop;
 		const total = this.total;
-		const at = new Map();
-		const put = (k, x) => (at.get(k) || at.set(k, []).get(k)).push(x);
 		const eff = effective(loop);
 		const parts = [
 			{ clip: eff },
@@ -317,17 +302,14 @@ export default class ScratchLoop extends HTMLElement {
 				})
 				.filter((x) => !x.muted),
 		];
-		for (const { clip, program, drums } of parts) {
-			if (eff.play === "free" && clip.free) {
-				const stepMs = loop.free.len / total;
-				for (const n of clip.free.notes) {
-					if (n.at >= loop.free.len) continue;
-					const k = Math.min(total - 1, Math.floor(n.at / stepMs));
-					put(k, { frac: (n.at - k * stepMs) / stepMs, steps: n.dur / stepMs, midi: n.midi, vel: n.vel, program, drums });
-				}
-			} else for (const n of clip.grid.notes) put(n.step % total, { frac: 0, steps: n.len, midi: n.midi, vel: n.vel, program, drums });
-		}
-		this.at = at;
+		this.project = {
+			bpm: transport.bpm,
+			beats: transport.beats,
+			stepsPerBeat: transport.stepsPerBeat,
+			len: total,
+			tracks: loopTracks(parts, { loop, free: eff.play === "free", total, program: this.program, drums: this.drums }),
+		};
+		if (this.playing) player.update(OWNER, this.project);
 	}
 	async version(use) {
 		const doc = current();
@@ -399,11 +381,9 @@ export default class ScratchLoop extends HTMLElement {
 		if (this.recording) this.recording = null;
 		if (!this.playing) return;
 		this.playing = false;
-		this._unStep?.();
-		this._unStep = null;
+		player.stop(OWNER);
 		this._shows?.forEach(clearTimeout);
 		this._shows?.clear();
-		if (transport.owner === OWNER && transport.running) transport.stop(OWNER);
 		if (this.flow) this.flowStopped();
 		if (!keepPopover && this.$pop?.matches(":popover-open")) this.$pop.hidePopover();
 		document.dispatchEvent(new CustomEvent("loop:off"));
