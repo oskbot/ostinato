@@ -98,3 +98,21 @@ export function loopTracks(parts, { loop, free, total, program, drums }) {
 		return { program: x.program ?? program, drums: x.drums ?? drums, gate: 0.97, min: 0.05, clips: [{ len: steps, notes: notesOf(x.clip, steps) }] };
 	});
 }
+
+/*
+  A take replayed as it was played: a project the player plays once (audio/player.js), each note at
+  its own ms as a fractional step of the clock's tempo, the first REPLAY_LEAD ms after the start, the
+  end 500 ms after the last note lets go.
+  replayProject(notes, { bpm, stepsPerBeat }) notes: [{ on, off, midi, vel, program }] in order
+  -> { bpm, stepsPerBeat, len, once: true, tracks: [{ clips: [{ len, notes: [{ step, len, midi, vel, program, ms }] }] }] }
+  ms: how long the note sounded (at least 80), for the keys
+*/
+export const REPLAY_LEAD = 300;
+export function replayProject(notes, { bpm = 90, stepsPerBeat = 4 } = {}) {
+	const stepMs = 60000 / bpm / stepsPerBeat;
+	const first = notes[0]?.on ?? 0;
+	const end = Math.max(first, ...notes.map((n) => n.off ?? n.on));
+	const len = Math.ceil((end - first + REPLAY_LEAD + 500) / stepMs) + 1;
+	const out = notes.map((n) => ({ step: (n.on - first + REPLAY_LEAD) / stepMs, len: Math.max(0, (n.off ?? n.on) - n.on) / stepMs, midi: n.midi, vel: n.vel, program: n.program, ms: Math.max(80, (n.off ?? n.on) - n.on) }));
+	return { bpm, stepsPerBeat, len, once: true, tracks: [{ clips: [{ len, notes: out }] }] };
+}

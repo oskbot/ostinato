@@ -2,6 +2,8 @@ import { resolve } from "$app/paths";
 import { goto, replaceState } from "$app/navigation";
 import { subscribe as recordingOf, current, tempoAt, phrase, addClip, get, summary, isOwn, pause, programAt } from "../store/recordings.js";
 import { transport } from "../audio/transport.js";
+import { player } from "../audio/player.js";
+import { replayProject, REPLAY_LEAD } from "../music/loop.js";
 import { notation, setNotation } from "../store/notation.js";
 import { quantise, encode, tidy, MAX_BARS } from "../music/clip.js";
 import { appendToSketch } from "../favourite.js";
@@ -218,23 +220,37 @@ export default class NoteScratch extends HTMLElement {
 		this.$edit.disabled = !notes.length;
 		this.$edit.addEventListener("click", () => (this._raf ? this.stop() : this.play()));
 	}
-	/* replay in the time it was played, on the keys (as demo notes: not recorded again; again: a loop going on keeps its own sound) */
+	/* replay in the time it was played, on the keys (as demo notes: not recorded again; again: a loop going on keeps its own sound).
+	   A project played once on the player: it rides a clock that's going (the click, a loop), else starts it and lets go after */
 	play() {
-		const { notes, end } = this.saved;
+		const { notes } = this.saved;
 		pause(true); // a replay is not played again into this tab's scratch
-		const t0 = performance.now() - (notes[0]?.on ?? 0) + 300;
-		let i = 0;
+		const first = notes[0]?.on ?? 0;
 		this.face("stop", "sketch_stop");
 		this.$edit.setAttribute("aria-pressed", "true");
+		this._shows = new Set();
+		const later = (t, fn) => {
+			const id = setTimeout(() => (this._shows.delete(id), fn()), Math.max(0, transport.perfOf(t) - performance.now()));
+			this._shows.add(id);
+		};
+		this._t0 = null;
+		player.play(replayProject(notes, { bpm: transport.bpm, stepsPerBeat: transport.stepsPerBeat }), {
+			owner: "replay",
+			ride: true,
+			quiet: true,
+			lead: 0.02,
+			// each note on the keys when it's heard, as it sounded: its own length, sound and velocity
+			sink: (n, _track, at) => later(at, () => document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [n.midi], duration: n.ms, again: true, program: n.program, velocity: n.vel } }))),
+			onPass: (t) => (this._t0 = t),
+			onEnd: (t) => later(t, () => this.stop()),
+		});
+		this._clock = transport.owner;
+		// the clock it rides stops, or someone else takes it: the replay stops too
+		this._unClock = transport.subscribe((s) => this._raf && (!s.running || s.owner !== this._clock) && this.stop());
+		// every view follows the playhead, not only the falling notes
 		const frame = () => {
-			const at = performance.now() - t0;
-			while (i < notes.length && notes[i].on <= at) {
-				const x = notes[i++];
-				document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [x.midi], duration: Math.max(80, x.off - x.on), again: true, program: x.program, velocity: x.vel } }));
-			}
-			// every view follows the playhead, not only the falling notes
-			this.$fall.time = this.$trail.time = at;
-			if (at > end + 500) return this.stop();
+			const since = this._t0 == null ? 0 : (transport.audibleAt() - this._t0) * 1000;
+			this.$fall.time = this.$trail.time = first - REPLAY_LEAD + Math.max(0, since);
 			this._raf = requestAnimationFrame(frame);
 		};
 		this._raf = requestAnimationFrame(frame);
@@ -243,6 +259,9 @@ export default class NoteScratch extends HTMLElement {
 		if (!this._raf) return;
 		cancelAnimationFrame(this._raf);
 		this._raf = 0;
+		this._unClock?.();
+		player.stop("replay");
+		this._shows?.forEach(clearTimeout);
 		setTimeout(() => pause(false), 2000); // its last notes still sounding
 		this.$fall.time = this.$trail.time = this.saved.end;
 		this.face("play", "play");
