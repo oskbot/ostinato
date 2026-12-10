@@ -1,43 +1,27 @@
 /* <sketch-pad> playing and recording on the shared transport, and saving or sharing what it holds. Methods mixed into SketchPad. */
-import { encode, tidy, quantise, beatOf, MAX_BARS, MAX_LINK, VEL } from "../music/clip.js";
-import { engine } from "../band/sounds.js";
+import { encode, tidy, quantise, MAX_BARS, MAX_LINK, VEL } from "../music/clip.js";
 import { icon } from "./icons.js";
 import { transport } from "../audio/transport.js";
+import { player } from "../audio/player.js";
 import { ui } from "../i18n/index.js";
 import { saveMidi, saveAudio, fromGrid } from "./save-midi.js";
 import { PPQ } from "../music/midi-file.js";
 import { studio } from "../studio.js";
 
 export const playing = {
-	/* sound: through the page's piano-audio when there is one (its volume, reverb and limiter) */
-	audio() {
-		const pa = document.querySelector("piano-audio");
-		const ctx = pa?.audioContext || (this.ownCtx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }));
-		if (ctx !== this.ctx) {
-			this.ctx = ctx;
-			this.out = ctx.createGain();
-			if (pa?.mainGainNode) this.out.connect(pa.mainGainNode);
-			else {
-				const master = ctx.createGain();
-				master.gain.value = 0.3;
-				this.out.connect(master).connect(ctx.destination);
-			}
-			this.sound = engine(ctx, this.out);
-		}
-		ctx.resume();
-		this.out.gain.cancelScheduledValues(ctx.currentTime);
-		this.out.gain.setValueAtTime(1, ctx.currentTime);
-		return ctx;
-	},
 	get stepSec() {
 		return (60 / this.clip.bpm) * (this.clip.beats / this.clip.steps);
 	},
-	/* seconds from the start to step n of a loop that keeps going: swing moves the off-beats */
-	timeOf(n) {
-		const c = this.clip;
-		const total = c.steps * c.bars;
-		const loops = Math.floor(n / total);
-		return (60 / c.bpm) * (loops * c.beats * c.bars + beatOf(n % total, c));
+	/* these clips as a project for the player, on c's tempo and metre: a track each, each looping on its own length */
+	playable(clips, c) {
+		return {
+			bpm: c.bpm,
+			beats: c.beats,
+			stepsPerBeat: c.steps / c.beats,
+			swing: c.swing,
+			// our own synths (x.sound) play as their GM program here, like on any player without them
+			tracks: clips.map((x) => ({ program: x.program, drums: x.drums, muted: x.muted, clips: [{ len: x.steps * x.bars, notes: x.notes }] })),
+		};
 	},
 	startFrame() {
 		cancelAnimationFrame(this.raf);
@@ -49,13 +33,10 @@ export const playing = {
 		this.raf = requestAnimationFrame(frame);
 	},
 	stopAll() {
-		this._unStep?.();
-		this._unStep = null;
-		transport.stop("sketch");
+		player.stop("sketch");
 		if (this._restoreClick === false) transport.setClick(false);
 		this._restoreClick = null;
 		cancelAnimationFrame(this.raf);
-		if (this.out && this.ctx) this.out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.03);
 		for (const a of ["playing", "recording", "counting"]) {
 			this[a] = false;
 			this.removeAttribute(a);
@@ -81,38 +62,18 @@ export const playing = {
 		if (!this.clip.notes.length) return;
 		this.stopAll();
 		this.removeAttribute("fresh");
-		this.audio();
 		const c = this.clip;
-		// every clip in the link sounds together, each looping on its own length (only the first is edited here)
-		const parts = this.all().filter((x) => !x.muted).map((x) => ({ x, total: x.steps * x.bars, byStep: Map.groupBy(x.notes, (n) => n.step) }));
-		this._pushing = true;
-		transport.setBpm(c.bpm);
-		transport.setBeats(c.beats);
-		transport.setStepsPerBeat(Math.max(1, Math.round(c.steps / c.beats)));
-		transport.setSwing(c.swing);
-		this._pushing = false;
 		this.playing = true;
 		this.toggleAttribute("playing", true);
 		this.press(this.$play, true, "stop", "sketch_stop");
 		this.showTools();
-		this._unStep = this.along(parts, c);
-		transport.start({ owner: "sketch", lead: 0.08 });
-		studio("play", { tracks: parts.length });
+		// every clip in the link sounds together, each looping on its own length (only the first is edited here)
+		const all = this.all();
+		this._pushing = true;
+		player.play(this.playable(all, c), { owner: "sketch", lead: 0.08 });
+		this._pushing = false;
+		studio("play", { tracks: all.filter((x) => !x.muted).length });
 		this.startFrame();
-	},
-	/* the tracks that sound, each looping on its own length, on the transport's steps */
-	along(parts, c) {
-		return transport.onStep((n, t, _dur, info) => {
-			if (n < 0) return;
-			const sec = (60 / info.bpm) * (c.beats / c.steps);
-			for (const { x, total, byStep } of parts)
-				for (const note of byStep.get(n % total) || []) {
-					// our own synths (x.sound) play as their GM program here, like on any player without them
-					const level = (note.vel ?? VEL) / 127;
-					if (x.drums) this.sound.drum(note.midi, t, level);
-					else this.sound.note(x.program, note.midi, t, note.len * sec * 0.95, level);
-				}
-		});
 	},
 	stopPlaying() {
 		this.stopAll();
@@ -122,7 +83,6 @@ export const playing = {
 	record() {
 		this.stopAll();
 		this.removeAttribute("fresh");
-		this.audio();
 		const pa = document.querySelector("piano-audio");
 		const bpm = this.clip.bpm || this.bpm;
 		this._before = this.clip;
@@ -151,9 +111,7 @@ export const playing = {
 		this.say("sketch_count");
 		this.show(true);
 		// the other tracks play along while you record into this one (muted ones don't)
-		const along = others.filter((x) => !x.muted).map((x) => ({ x, total: x.steps * x.bars, byStep: Map.groupBy(x.notes, (n) => n.step) }));
-		if (along.length) this._unStep = this.along(along, this.clip);
-		transport.start({ owner: "sketch", countIn: beats, lead: 0.12 });
+		player.play(this.playable(others, this.clip), { owner: "sketch", countIn: beats, lead: 0.12, quiet: true });
 		this.downPerf = transport.perfOf(transport.t0);
 		this.startFrame();
 	},
