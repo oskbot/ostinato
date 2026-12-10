@@ -20,7 +20,7 @@ export const play = {
 		for (const owner of this._holds?.keys() || []) holdIds.delete(owner);
 		this._holds?.clear();
 	},
-	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold, label, program, by } = {}) {
+	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold, label, program, by, velocity } = {}) {
 		const $l = this.$layout;
 		if (hold != null) return this.hold(hold, midi);
 		if (!$l || !midi.length) return;
@@ -42,7 +42,7 @@ export const play = {
 		if (channel) this.$vst?.$pianoAudio?.midiMessage?.(new Uint8Array([0xc0 | channel, program]));
 		player.phrase(
 			{ midi, gap, duration, loop: !!loop },
-			{ on: (m, i) => $l.playNote({ midi: m, source: `demo:${run}:${i}`, demo: true, channel }), off: (m, i) => $l.stopNote({ midi: m, source: `demo:${run}:${i}`, channel }) },
+			{ on: (m, i) => $l.playNote({ midi: m, source: `demo:${run}:${i}`, demo: true, channel, velocity }), off: (m, i) => $l.stopNote({ midi: m, source: `demo:${run}:${i}`, channel }) },
 		);
 	},
 	/* open the dock and move it so these notes are on screen; unfold: false leaves it folded,

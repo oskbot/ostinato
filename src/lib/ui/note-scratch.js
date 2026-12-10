@@ -228,7 +228,7 @@ export default class NoteScratch extends HTMLElement {
 			const at = performance.now() - t0;
 			while (i < notes.length && notes[i].on <= at) {
 				const x = notes[i++];
-				document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [x.midi], duration: Math.max(80, x.off - x.on), again: true, program: x.program } }));
+				document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [x.midi], duration: Math.max(80, x.off - x.on), again: true, program: x.program, velocity: x.vel } }));
 			}
 			// every view follows the playhead, not only the falling notes
 			this.$fall.time = this.$trail.time = at;
