@@ -523,6 +523,7 @@ body > div > header > a {
 body > div > header nav {
 	flex: 1;
 	min-width: 0;
+	container: trail / inline-size;
 }
 body > div > header ol {
 	display: flex;
@@ -650,11 +651,22 @@ body > div > header > button[name="menu"] {
 body:has(> div > header > [name="loop"]) piano-app menu > button[name="loop"] {
 	display: none;
 }
-/* On a narrow screen, keep the full taps for home and Project and give their text's space to the nearest place. */
+/* Keep the full taps for home and Project. A breadcrumb can borrow an unused
+   slot; when playing starts the controls take their usual places. */
 @media (max-width: 38rem) {
 	body > div > header > a span { display: none; }
 	body > div > header > [name="project"] > a { padding: 0; }
 	body > div > header > [name="project"] > a > span { display: none; }
+	body > div > header:has(nav li + li) > [name="loop"]:has(> button[hidden]):not(:has(scratch-loop[ready])),
+	body > div > header:has(nav li + li) > [name="project"]:has(> a:not([href])) { display: none; }
+	body > div > header li::before { margin-inline: var(--space-1); }
+}
+/* Use the trail's actual room, not the phone's width. Keep the parent when
+   two names fit, then give the nearest place the whole slot on its own. */
+@container trail (width < 18rem) {
+	body > div > header li:nth-last-child(n + 3) { display: none; }
+}
+@container trail (width < 10rem) {
 	body > div > header li:not(:last-child) { display: none; }
 }
 

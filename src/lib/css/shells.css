@@ -237,7 +237,11 @@
 	}
 }
 @container band (width < 50rem) and (height < 30rem) {
-	[data-shell="entry"] > quest-list:only-of-type,
+	/* Scroll normally, but keep the card's absolutely positioned menu inside it. */
+	[data-shell="entry"] > quest-list:only-of-type {
+		position: relative;
+		top: auto;
+	}
 	[data-shell="entry"] > [data-slot="next"] {
 		position: static;
 	}
