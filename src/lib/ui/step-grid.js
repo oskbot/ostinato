@@ -9,6 +9,7 @@
             ("." rest, "x" hit, "X" accent, "o" ghost; see src/lib/music/patterns.js), or the same as JSON
     step    the step playing now, lit; leave out (or -1) when stopped
     labels  "names" (default: Kick, Snare, Hat) or "midi" (36, 38, 42)
+    readonly  shown, not edited: the steps can't be tapped (a pattern that plays while you do something else)
   Events out: step:toggle { key, step, on, rows } (rows: the whole new pattern)
   Rows go cymbals on top, kick at the bottom, like on the machines.
 */
@@ -39,7 +40,7 @@ step-grid button[name="step"][now][aria-pressed="true"] { background: var(--colo
 
 export default class StepGrid extends HTMLElement {
 	static get observedAttributes() {
-		return ["rows", "step", "labels"];
+		return ["rows", "step", "labels", "readonly"];
 	}
 	get rows() {
 		return parseRows(this.getAttribute("rows"));
@@ -78,7 +79,7 @@ export default class StepGrid extends HTMLElement {
 				const cells = [...line]
 					.map((c, i) => {
 						const on = LEVELS[c] > 0;
-						return `<button name="step" value="${i}" aria-pressed="${on}" ${on ? `level="${c}"` : ""} ${Math.floor(i / 4) % 2 ? "beat-odd" : ""} aria-label="${ui("drum_step", { name, n: i + 1 })}"></button>`;
+						return `<button name="step" value="${i}" aria-pressed="${on}"${this.hasAttribute("readonly") ? " disabled" : ""} ${on ? `level="${c}"` : ""} ${Math.floor(i / 4) % 2 ? "beat-odd" : ""} aria-label="${ui("drum_step", { name, n: i + 1 })}"></button>`;
 					})
 					.join("");
 				return `<step-row key="${key}"><b title="${DRUM_NAMES[key] || name} (${key})">${midi ? key : name}</b><step-cells>${cells}</step-cells></step-row>`;
@@ -94,7 +95,7 @@ export default class StepGrid extends HTMLElement {
 		this.$now.forEach((b) => b.setAttribute("now", ""));
 	}
 	toggle(button) {
-		if (!button) return;
+		if (!button || this.hasAttribute("readonly")) return;
 		const key = Number(button.closest("step-row").getAttribute("key"));
 		const step = Number(button.value);
 		const rows = toggleStep(this.rows, key, step);
