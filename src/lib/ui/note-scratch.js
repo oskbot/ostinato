@@ -1,6 +1,6 @@
 import { resolve } from "$app/paths";
 import { goto, replaceState } from "$app/navigation";
-import { subscribe as recordingOf, current, tempoAt, phrase, addClip, get, summary, isOwn, pause } from "../store/recordings.js";
+import { subscribe as recordingOf, current, tempoAt, phrase, addClip, get, summary, isOwn, pause, programAt } from "../store/recordings.js";
 import { transport } from "../audio/transport.js";
 import { notation, setNotation } from "../store/notation.js";
 import { quantise, encode, tidy, MAX_BARS } from "../music/clip.js";
@@ -177,7 +177,7 @@ export default class NoteScratch extends HTMLElement {
 		const last = Math.max(...grid.map((n) => n.step));
 		const cut = Math.max(0, Math.floor(last / steps) - (MAX_BARS - 1)) * steps;
 		const moved = grid.filter((n) => n.step >= cut).map((n) => ({ ...n, step: n.step - cut }));
-		const own = encode(tidy({ bpm, beats, steps, bars: Math.ceil((Math.max(...moved.map((n) => n.step + n.len)) || 1) / steps), notes: moved }));
+		const own = encode(tidy({ bpm, beats, steps, bars: Math.ceil((Math.max(...moved.map((n) => n.step + n.len)) || 1) / steps), program: programAt(current(), t0) ?? 0, notes: moved }));
 		addClip(own);
 		let before = null;
 		try {
@@ -209,7 +209,7 @@ export default class NoteScratch extends HTMLElement {
 		const doc = await get(id);
 		if (!doc) return void (this.$what.textContent = ui("recording_gone"));
 		this._doc = doc;
-		const notes = doc.tracks.flatMap((t) => t.notes).map((n) => ({ ...n, off: n.off ?? n.on + 200 })).sort((a, b) => a.on - b.on);
+		const notes = doc.tracks.flatMap((t) => t.notes).map((n) => ({ ...n, off: n.off ?? n.on + 200, program: programAt(doc, n.on) ?? undefined })).sort((a, b) => a.on - b.on);
 		this.saved = { notes, end: Math.max(0, ...notes.map((x) => x.off)) };
 		this.showNotes(notes, { time: this.saved.end });
 		this.what(doc);
@@ -228,7 +228,7 @@ export default class NoteScratch extends HTMLElement {
 			const at = performance.now() - t0;
 			while (i < notes.length && notes[i].on <= at) {
 				const x = notes[i++];
-				document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [x.midi], duration: Math.max(80, x.off - x.on), again: true } }));
+				document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [x.midi], duration: Math.max(80, x.off - x.on), again: true, program: x.program } }));
 			}
 			// every view follows the playhead, not only the falling notes
 			this.$fall.time = this.$trail.time = at;

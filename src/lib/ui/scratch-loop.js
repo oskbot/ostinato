@@ -1,5 +1,5 @@
 import { resolve } from "$app/paths";
-import { current, subscribe, addLoop, appNote, loopOf, clickAt, tempoAt, isOwn, phraseOf, layersOf, addLayer, removeLayer, effective, useVersion } from "../store/recordings.js";
+import { current, subscribe, addLoop, appNote, loopOf, clickAt, tempoAt, isOwn, phraseOf, layersOf, addLayer, removeLayer, effective, useVersion, programAt } from "../store/recordings.js";
 import { loopClip, onsets, layerClip } from "../music/loop.js";
 import { encode, tidy, fits } from "../music/clip.js";
 import { transport } from "../audio/transport.js";
@@ -211,7 +211,7 @@ export default class ScratchLoop extends HTMLElement {
 		const own = this.own.map((n) => ({ ...n, off: n.off ?? performance.now() - doc.origin }));
 		const click = clickAt(doc, from);
 		const { bpm, beats } = tempoAt(doc, from, transport);
-		const loop = { id: id || Date.now().toString(36), kind: "loop", ...loopClip(own, { from, to, click, bpm, beats }), ...dockSound() };
+		const loop = { id: id || Date.now().toString(36), kind: "loop", ...loopClip(own, { from, to, click, bpm, beats }), ...dockSound(), ...(programAt(doc, from) != null && { program: programAt(doc, from) }) };
 		addLoop(loop);
 		return loop;
 	}
