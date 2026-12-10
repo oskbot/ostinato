@@ -1,8 +1,9 @@
 // Does the app still play as before? Each flow on its own page, through tools/check.mjs with FLOW=1:
 //   playing  notes:play (a chord, an arpeggio) and four taps on the dock's keys
 //   loop     the dock's loop (notes:play with loop) for 3 s, then notes:stop
-//   layer    home: play a phrase, ↻ loop it, record a layer over it, hear both; what Save as MIDI would write
-//   shown    home: play a phrase, tap ↻: each pass lands in the scratch as app notes, falling view and staff alike
+//   layer    a studio step (↻ on a tap): play a phrase, ↻ loop it, record a layer over it, hear both; what Save as MIDI would write
+//   shown    a studio step: play a phrase, tap ↻: each pass lands in the scratch as app notes, falling view and staff alike
+//   answer   home: tap a phrase, pause, it loops; play over a pass, that's a layer; go quiet and it lets go
 //   sketch   the Sketchpad: add a chord and two notes, play the clip; what Save as MIDI would write
 //   record   the Sketchpad: Record, a bar's count-in, four keys, Stop, then play what it kept
 //   band     the band in a lesson (a chord loop), 4 s
@@ -57,7 +58,7 @@ document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 64, 
 const a = await s;
 document.dispatchEvent(new CustomEvent("notes:stop"));
 return { loop: heard(a), afterStop: (await captureSchedule(1500)).length };`],
-	layer: ["/", `
+	layer: ["/ex/studio/001-loop-a-bass-line", `
 for (const m of [60, 64, 67, 72]) { await key(m, 200); await sleep(150); }
 await sleep(300);
 const b = document.querySelector('scratch-loop button[name="loop"]');
@@ -74,7 +75,7 @@ const both = await captureSchedule(3000);
 const saved = spec(document.querySelector("scratch-loop").spec?.(), false);
 document.dispatchEvent(new CustomEvent("notes:stop"));
 return { loop: loop.length, loopPlusLayer: both.length, layers: document.querySelectorAll('scratch-loop [name="layers"] li, scratch-loop [name="layers"] button').length, spec: saved };`],
-	shown: ["/", `
+	shown: ["/ex/studio/001-loop-a-bass-line", `
 for (const m of [60, 64, 67, 72]) { await key(m, 200); await sleep(150); }
 await sleep(300);
 const b = document.querySelector('scratch-loop button[name="loop"]');
@@ -88,6 +89,22 @@ const later = app("note-fall"), staff = app("note-trail");
 document.dispatchEvent(new CustomEvent("notes:stop"));
 const r = { first, later, staff };
 if (!(first > 0 && later > first && staff === later)) r.error = "the loop's notes don't show in the scratch";
+return r;`],
+	answer: ["/", `
+const sl = document.querySelector("scratch-loop");
+for (const m of [60, 64, 67, 64, 72]) { await key(m, 200); await sleep(150); }
+await sleep(400);
+const early = !!sl.playing;
+const sched = await captureSchedule(2500);
+const looping = !!sl.playing;
+for (const m of [72, 76, 79]) { await key(m, 150); await sleep(200); }
+const t = performance.now();
+while (!sl.layerCount?.() && performance.now() - t < 6000) await sleep(100);
+const layered = sl.layerCount?.() || 0;
+const t2 = performance.now();
+while (sl.playing && performance.now() - t2 < 15000) await sleep(200);
+const r = { early, looping, heard: sched.length > 0, layered, letGo: !sl.playing };
+if (early || !looping || !r.heard || layered !== 1 || sl.playing) r.error = "home did not answer, layer and let go";
 return r;`],
 	sketch: ["/tools/sketchpad", `
 const sp = document.querySelector("sketch-pad");
