@@ -28,7 +28,7 @@ import { ticks, PPQ } from "../music/midi-file.js";
   on the first tap. Reflects: playing.
 */
 const OWNER = "scratch-loop";
-const FLOW_QUIET = 1200; // ?flow=1: the quiet after a phrase before it answers
+const FLOW_QUIET = 1200; // flow (home): the quiet after a phrase before it answers
 const FLOW_MIN = 3; // notes in a phrase
 const FLOW_LETGO = 2; // passes you don't play in before it lets go
 const FLOW_LONG = 12000; // a phrase longer than this isn't answered
@@ -78,7 +78,7 @@ export default class ScratchLoop extends HTMLElement {
 		this.$pop = this.querySelector("section");
 		this.$said = this.querySelector('[name="said"]');
 		// the button starts the loop; only while it loops does it open the popover
-		// with ?flow=1 it answers by itself, and the button is only its hush
+		// in flow (home) it answers by itself, and the button is only its hush
 		this.$b.addEventListener("click", (e) => {
 			if (this.playing && !this.flow) return; // popovertarget toggles it
 			e.preventDefault();
@@ -130,8 +130,8 @@ export default class ScratchLoop extends HTMLElement {
 		this._unT = transport.subscribe((s) => this.playing && (s.owner !== OWNER || !s.running) && this.stop(true));
 		this._unR = subscribe(() => this.show());
 		this.show();
-		// prototype, home with ?flow=1: call and response, no buttons (see flowListen)
-		if (new URLSearchParams(location.search).get("flow") === "1") this.flowStart();
+		// home (<note-scratch flow>): call and response, no buttons (see flowListen); a lesson's scratch loops on a tap
+		if (this.hasAttribute("flow")) this.flowStart();
 	}
 	disconnectedCallback() {
 		this._unF?.();
@@ -157,7 +157,7 @@ export default class ScratchLoop extends HTMLElement {
 		if (!this.$b) return;
 		const loop = loopOf(current());
 		this.toggleAttribute("playing", !!this.playing);
-		// there once there's a phrase to loop; with ?flow=1 only while it answers (as its stop)
+		// there once there's a phrase to loop; in flow only while it answers (as its stop)
 		this.toggleAttribute("ready", !!this.playing || (!this.flow && this.own.length >= FLOW_MIN));
 		if (this.flow) {
 			this.$b.innerHTML = icon(this.playing ? "stop" : "repeat");
@@ -389,13 +389,15 @@ export default class ScratchLoop extends HTMLElement {
 		document.dispatchEvent(new CustomEvent("loop:off"));
 		this.show();
 	}
-	/* ?flow=1 (a prototype): you play a phrase and stop; after a beat of quiet it plays it back, looping.
+	/* flow (home, <note-scratch flow>): you play a phrase and stop; after a beat of quiet it plays it back, looping.
 	   A pass you play in becomes a layer by itself; two passes you don't, and it lets go. Over the
 	   canvas a strip shows the loop's span, its playhead and its layers stacked, with Undo for the
 	   last layer; the bar's stop hushes it. */
 	flowStart() {
 		this.flow = true;
-		this._flowFrom = -Infinity;
+		// only what you play from here: notes from a lesson a moment ago aren't answered on arriving home
+		const doc = current();
+		this._flowFrom = doc ? performance.now() - doc.origin : -Infinity;
 		if (!document.getElementById("flow-strip-style"))
 			document.head.append(Object.assign(document.createElement("style"), { id: "flow-strip-style", textContent: FLOW_STYLE }));
 		this.$strip = document.createElement("flow-strip");
@@ -465,6 +467,10 @@ export default class ScratchLoop extends HTMLElement {
 		this._solo = { id, name };
 		this.schedule();
 		this.flowDraw();
+	}
+	/** how many layers the loop has now (a check reads it) */
+	layerCount() {
+		return this.loop ? layersOf(current(), this.loop.id).length : 0;
 	}
 	flowStopped() {
 		const doc = current();
