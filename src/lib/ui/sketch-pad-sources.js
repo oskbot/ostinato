@@ -2,7 +2,7 @@
 import { decode, tidy } from "../music/clip.js";
 import { transport } from "../audio/transport.js";
 import { ui } from "../i18n/index.js";
-import { currentId as currentScratchId, get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt, createRecording } from "../store/recordings.js";
+import { currentId as currentScratchId, programAt, get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt, createRecording } from "../store/recordings.js";
 import { songProject, jamProject } from "../music/projects.js";
 import { when } from "./recording-list.js";
 
@@ -58,7 +58,7 @@ export const sources = {
 			}
 			const phrase = phraseOf(own, Infinity);
 			const { bpm, beats } = tempoAt(doc, phrase[0].on, transport);
-			loop = cut = { id: Date.now().toString(36), kind: "loop", ...loopClip(own, { from: phrase[0].on, to: phrase.at(-1).on, click: clickAt(doc, phrase[0].on), bpm, beats }) };
+			loop = cut = { id: Date.now().toString(36), kind: "loop", ...loopClip(own, { from: phrase[0].on, to: phrase.at(-1).on, click: clickAt(doc, phrase[0].on), bpm, beats }), program: programAt(doc, phrase[0].on) ?? 0 };
 		}
 		const layers = layersOf(doc, loop.id);
 		const asClip = (c, program = 0) => {
@@ -66,7 +66,7 @@ export const sources = {
 			const g = e?.grid || c.grid;
 			return tidy({ bpm: g.bpm, beats: g.beats, steps: g.steps, bars: g.bars, swing: 0.5, notes: g.notes, program: e?.program ?? program, drums: !!(e ? e.drums : c.drums), muted: !!e?.muted });
 		};
-		const clips = [asClip(loop, loop.program ?? 0), ...layers.map((t) => asClip(t.clips[0], t.prog?.[0]?.[1] ?? 0))];
+		const clips = [asClip(loop, loop.program ?? programAt(doc, loop.from) ?? 0), ...layers.map((t) => asClip(t.clips[0], t.prog?.[0]?.[1] ?? 0))];
 		this.project = { id, loop, cut, ids: [loop.id, ...layers.map((t) => t.id)] };
 		// a song or jam made yours keeps its parts' names and its chords
 		const own = doc.source === "song" || doc.source === "jam";

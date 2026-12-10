@@ -39,6 +39,7 @@
   order(docs)       projects first (by name), then scratches newest first
 */
 import { transport } from "../audio/transport.js";
+import { soundRegistry } from "../piano/sound-registry.js";
 
 const GAP = 4000;
 const DB = "ostinato";
@@ -48,6 +49,30 @@ const $type = "org.internet4000.ostinato.recording";
 
 let rec = null;
 const held = new Map(); // midi -> note still sounding
+
+/* the GM program the keys play on now, or null (drums, one of our own synths): the take remembers it, so its replay sounds the same */
+function keysProgram() {
+	if (typeof document === "undefined") return null;
+	const p = soundRegistry.get(document.querySelector("piano-audio")?.selectedSoundId)?.program;
+	return Number.isInteger(p) ? p : null;
+}
+/* track.prog [[ms, program]] follows the keys' sound as you play; track.sounds says this take stored it (older ones didn't: they replay on the keys' sound) */
+function noteProgram(track, at) {
+	const p = keysProgram();
+	if (p == null) return;
+	if (!track.sounds) {
+		track.sounds = true;
+		track.prog = [[0, p]];
+	} else if (track.prog.at(-1)?.[1] !== p) track.prog.push([at, p]);
+}
+/** the program a note of this take was played on, or null when the take didn't store it */
+export const programAt = (doc, ms) => {
+	const t = doc?.tracks?.[0];
+	if (!t?.sounds) return null;
+	let p = null;
+	for (const [at, v] of t.prog || []) if (at <= ms + 0.5) p = v;
+	return p ?? t.prog?.[0]?.[1] ?? null;
+};
 const subs = new Set();
 let listening = false;
 let dirty = false;
@@ -202,6 +227,7 @@ function onNote(e) {
 	}
 	if (e.type === "noteon") {
 		const note = { on: at, midi, vel: Number(d.velocity) || 100 };
+		noteProgram(rec.tracks[0], at);
 		rec.tracks[0].notes.push(note);
 		held.set(midi, note);
 	}

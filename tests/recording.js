@@ -1,6 +1,6 @@
 import test from "ava";
 import { quantise, timed, tidy } from "../src/lib/music/clip.js";
-import { phraseOf } from "../src/lib/store/recordings.js";
+import { phraseOf, programAt } from "../src/lib/store/recordings.js";
 
 test("timed is quantise's way back: a clip through ms and back is the same clip", (t) => {
 	const clip = tidy({ bpm: 90, bars: 2, notes: [{ midi: 57, step: 0, len: 4 }, { midi: 60, step: 6, len: 2, vel: 70 }, { midi: 64, step: 16, len: 16 }] });
@@ -52,4 +52,11 @@ test("an edited loop keeps both versions: effective plays the chosen one", async
 	const back = effective({ ...edited, use: "played" });
 	t.is(back.play, "free");
 	t.truthy(back.edited);
+});
+
+test("a take replays on the sound it was played on; one without a stored sound says null", (t) => {
+	const stored = { tracks: [{ sounds: true, prog: [[0, 33], [1000, 0]], notes: [] }] };
+	t.is(programAt(stored, 500), 33);
+	t.is(programAt(stored, 1000), 0);
+	t.is(programAt({ tracks: [{ prog: [[0, 0]], notes: [] }] }, 500), null);
 });
