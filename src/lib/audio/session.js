@@ -100,3 +100,20 @@ export function startSession(transport) {
 	document.addEventListener("notes:stop", () => stopCarried());
 	transport.subscribe((s) => stopCarried((owner) => s.running && s.owner === owner));
 }
+
+/*
+  Handing a carried loop to another view at a pass's downbeat (the Sketchpad taking home's loop, so what it
+  draws is what sounds): onNextPass(owner, fn) asks for owner's next pass; the loop calls passed(owner, t)
+  as a pass begins at audio time t, before it schedules that pass. If someone asked, the pass returns true:
+  the loop plays nothing more, and fn(t) runs just after (out of the clock's tick) to start at t.
+*/
+const passHooks = new Map();
+export const onNextPass = (owner, fn) => void passHooks.set(owner, fn);
+export const cancelNextPass = (owner) => void passHooks.delete(owner);
+export function passed(owner, t) {
+	const fn = passHooks.get(owner);
+	if (!fn) return false;
+	passHooks.delete(owner);
+	setTimeout(() => fn(t), 0);
+	return true;
+}

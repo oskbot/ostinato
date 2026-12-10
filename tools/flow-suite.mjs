@@ -14,7 +14,7 @@
 //   tap      a tap-along step: count-in and the drums under you, 4 s
 //   quiz     an ear quiz's Listen: hidden notes, nothing lit
 //   carry    a studio step's loop goes on into the Project view (the header's Project) with no gap, the Sketchpad's Play
-//            its stop; a band's page then stops it (landing 11: on live before it, the loop stops at the click)
+//            its stop; from the next pass the Sketchpad plays it as drawn, its playhead moving, the notes it draws heard; a band's page then stops it (landing 11: on live before it, the loop stops at the click)
 //   replay   a saved take's ▶ (home on ?r=<id>, in a frame): its notes when they were played, lit as demo notes
 // A flow that returns { error } fails the run (exit 1).
 // What a flow heard is { on, p, d }: onsets (ms from the first), pitches (f<Hz> an oscillator,
@@ -231,13 +231,30 @@ const gaps = (a) => a.slice(1).map((t, i) => t - a[i]);
 const before = on.filter((t) => t < cut), after = on.filter((t) => t >= cut - 200);
 const r = { project: location.pathname.endsWith("/tools/sketchpad"), carried: document.querySelector('sketch-pad button[name="play"]')?.getAttribute("aria-pressed") === "true", notesAfter: on.some((t) => t > cut + 2000) };
 r.noGap = r.notesAfter && Math.max(...gaps(after)) <= Math.max(...gaps(before)) + 60;
+// the view: from the first pass after the move the Sketchpad plays what it draws, its playhead going through
+const sp = document.querySelector("sketch-pad");
+const t1 = performance.now();
+while (!sp?.playing && performance.now() - t1 < 4000) await sleep(50);
+r.view = !!sp?.playing;
+const heads = [];
+for (let i = 0; i < 10; i++) { heads.push(sp?.querySelector("piano-roll")?.getAttribute("step")); await sleep(120); }
+r.playhead = new Set(heads.filter((x) => x != null && x !== "-1")).size >= 5;
+const clips = sp?.all?.() || [];
+const c = sp?.clip;
+const stepMs = c ? (60000 / c.bpm) * (c.beats / c.steps) : 1;
+const pass = Math.max(...clips.map((x) => x.steps * x.bars)) * stepMs;
+const drawn = [...new Set(clips.filter((x) => !x.muted).flatMap((x) => x.notes.map((n) => Math.round((n.step * stepMs) % pass))))].sort((a, b) => a - b);
+const got = [...new Set((await captureSchedule(Math.round(pass) + 200)).map((t) => Math.round(t / 10) * 10))];
+const phases = [...new Set(got.map((t) => Math.round(((t - got[0]) % pass) / 10) * 10))].sort((a, b) => a - b);
+const near = (x, list) => list.some((p) => Math.min(Math.abs(p - x), pass - Math.abs(p - x)) <= 40);
+r.drawnIsHeard = !!drawn.length && phases.length >= Math.min(drawn.length, 2) && drawn.some((d0) => phases.every((q) => near((q + d0) % pass, drawn)));
 // a page with its own music stops it
 const a = Object.assign(document.createElement("a"), { href: location.pathname.split("/tools/")[0] + "/ex/practice/007-jam-with-the-band" });
 document.querySelector("#content").append(a);
 a.click();
 await sleep(1500);
 r.bandStops = (await captureSchedule(1500)).length === 0;
-if (!(r.project && r.carried && r.noGap && r.bandStops)) r.error = "the loop did not carry into the Project view";
+if (!(r.project && r.carried && r.noGap && r.view && r.playhead && r.drawnIsHeard && r.bandStops)) r.error = "the loop did not carry into the Project view";
 return r;`],
 	replay: ["/ex/intro/001-make-a-sound", `
 // played on a lesson step, not home: home would answer the phrase with a loop, whose notes land in the take

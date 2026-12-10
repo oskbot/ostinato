@@ -5,7 +5,7 @@ import { encode, tidy, fits } from "../music/clip.js";
 import { transport } from "../audio/transport.js";
 import { player } from "../audio/player.js";
 import { FLOW_STYLE } from "./scratch-loop-style.js";
-import { openWindow, dropWindow, windowOf, carry, uncarry, carrying } from "../audio/session.js";
+import { openWindow, dropWindow, windowOf, carry, uncarry, carrying, passed } from "../audio/session.js";
 import { icon } from "./icons.js";
 import { soundRegistry } from "../piano/sound-registry.js";
 import { ui } from "../i18n/index.js";
@@ -285,6 +285,8 @@ export default class ScratchLoop extends HTMLElement {
 			quiet: true, // the tempo and metre are set above, the free loop's fitted
 			fade: false, // a loop's last notes ring out when it stops
 			onPass: (t) => {
+				// handed over at this downbeat (the Sketchpad takes it): nothing more from here
+				if (passed(OWNER, t)) return void player.update(OWNER, { tracks: [] });
 				me.pass = t; // when a pass begins (for a layer's fold)
 				if (me.el) me.el._pass = t;
 				if (me.el?.flow) me.el.flowPass(t);

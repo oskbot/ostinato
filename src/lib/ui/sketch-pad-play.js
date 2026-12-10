@@ -7,7 +7,7 @@ import { ui } from "../i18n/index.js";
 import { saveMidi, saveAudio } from "./save-midi.js";
 import { exportSpec } from "../music/export.js";
 import { studio } from "../studio.js";
-import { openWindow, dropWindow, heard, carrying, stopCarried } from "../audio/session.js";
+import { openWindow, dropWindow, heard, carrying, stopCarried, onNextPass, cancelNextPass } from "../audio/session.js";
 import { current } from "../store/recordings.js";
 
 /* home's loop: it plays on into this view when this is its take (audio/session.js carries it) */
@@ -20,6 +20,16 @@ export const playing = {
 		if (on === !!this.carried) return;
 		this.carried = on;
 		this.press(this.$play, on, on ? "stop" : "play", on ? "sketch_stop" : "sketch_play");
+		// it plays on from its next pass as this sketch: what's drawn is what sounds, the playhead going through
+		on ? onNextPass(CARRIED, (t) => this.takeOver(t)) : cancelNextPass(CARRIED);
+	},
+	/* the carried loop's pass begins at audio time t: stop it there and play this sketch from that downbeat, no gap */
+	takeOver(t) {
+		if (!this.carried) return;
+		const ctx = document.querySelector("piano-audio")?.audioContext;
+		this.carried = false;
+		stopCarried();
+		this.play({ lead: Math.max(0.005, t - (ctx?.currentTime ?? t)) });
 	},
 	/* Play, Stop, or the carried loop's stop */
 	togglePlay() {
@@ -55,6 +65,7 @@ export const playing = {
 		this.raf = requestAnimationFrame(frame);
 	},
 	stopAll() {
+		cancelNextPass(CARRIED); // gone, or recording: the carried loop isn't taken over
 		player.stop("sketch");
 		dropWindow("sketch");
 		if (this._restoreClick === false) transport.setClick(false);
@@ -81,7 +92,7 @@ export const playing = {
 	},
 
 	/* play: the clip loops on the shared transport until Stop */
-	play() {
+	play({ lead = 0.08 } = {}) {
 		if (!this.clip.notes.length) return;
 		this.stopAll();
 		this.removeAttribute("fresh");
@@ -93,7 +104,7 @@ export const playing = {
 		// every clip in the link sounds together, each looping on its own length (only the first is edited here)
 		const all = this.all();
 		this._pushing = true;
-		player.play(this.playable(all, c), { owner: "sketch", lead: 0.08 });
+		player.play(this.playable(all, c), { owner: "sketch", lead });
 		this._pushing = false;
 		studio("play", { tracks: all.filter((x) => !x.muted).length });
 		this.startFrame();
