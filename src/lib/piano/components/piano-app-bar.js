@@ -6,6 +6,7 @@ import { ui, named } from "../../i18n/index.js";
 import { settings } from "../../store/settings.js";
 import { transport } from "../../audio/transport.js";
 import { player } from "../../audio/player.js";
+import { dockStop } from "../../audio/player-state.js";
 import { LINGER, MIN_OCTAVE, MAX_OCTAVE, NAMES } from "./piano-app-keys.js";
 
 export const bar = {
@@ -190,7 +191,6 @@ export const bar = {
 		if (!this._last) return;
 		this.setAttribute("looping", "");
 		this.showLoop();
-		this.dispatchEvent(new CustomEvent("loop:start", { bubbles: true, detail: this._last }));
 		this.playNotes({ ...this._last, loop: true, again: true });
 	},
 	stopLoop() {
@@ -199,14 +199,12 @@ export const bar = {
 		if (!this.hasAttribute("looping")) return;
 		this.removeAttribute("looping");
 		this.showLoop();
-		this.dispatchEvent(new CustomEvent("loop:stop", { bubbles: true }));
 	},
 	/* ↻ shows only while a loop runs, as its stop: "Stop loop: C major" when the page named it */
 	showLoop() {
 		if (!this.$loop) return;
-		const own = this.hasAttribute("looping");
-		this.$loop.hidden = !own && this._other == null;
-		const name = own ? this._last?.label : this._other;
+		const name = dockStop(this._loops);
+		this.$loop.hidden = name == null;
 		const s = name ? ui("loop_stop_name", { name }) : ui("loop_stop");
 		this.$loop.setAttribute("aria-label", s);
 		this.$loop.title = s;

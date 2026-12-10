@@ -1,5 +1,6 @@
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
+import { heard, toggleBy } from "../audio/player-state.js";
 
 /*
   <loop-toggle notes="57 60 64" gap="0" label="A minor"></loop-toggle>
@@ -18,12 +19,11 @@ import { ui } from "../i18n/index.js";
   Reflects: on (looping).
   Properties: notes (the midi array), for an element that builds it itself.
 */
-let owner = null; // the toggle whose loop runs: the dock says so in loop:start (by)
+let loops = new Map(); // what loops, from player:state (audio/player-state.js)
 const all = new Set();
 const paint = () => all.forEach((t) => t.show());
 if (typeof document !== "undefined") {
-	document.addEventListener("loop:start", (e) => ((owner = e.detail?.by || null), paint()));
-	document.addEventListener("loop:stop", () => ((owner = null), paint()));
+	document.addEventListener("player:state", (e) => ((loops = heard(loops, e.detail)), paint()));
 }
 
 export default class LoopToggle extends HTMLElement {
@@ -41,7 +41,7 @@ export default class LoopToggle extends HTMLElement {
 		}
 		this.show();
 		// drawn again by its view while its loop runs (the next key): the loop goes on with these notes
-		if (owner === this.by && this.by !== this) this.send({ follow: true });
+		if (toggleBy(loops) === this.by && this.by !== this) this.send({ follow: true });
 	}
 	disconnectedCallback() {
 		all.delete(this);
@@ -54,7 +54,7 @@ export default class LoopToggle extends HTMLElement {
 		if (!this.$b) return;
 		this.show();
 		// the notes it shows changed while its loop runs: the loop follows, at its next pass
-		if ((name === "notes" || name === "label") && owner === this.by) this.send({ follow: true });
+		if ((name === "notes" || name === "label") && toggleBy(loops) === this.by) this.send({ follow: true });
 	}
 	get notes() {
 		return this._notes || (this.getAttribute("notes") || "").split(/[\s,]+/).map(Number).filter(Number.isFinite);
@@ -63,7 +63,7 @@ export default class LoopToggle extends HTMLElement {
 		this._notes = midi;
 	}
 	toggle() {
-		if (owner === this.by) return void document.dispatchEvent(new CustomEvent("notes:stop"));
+		if (toggleBy(loops) === this.by) return void document.dispatchEvent(new CustomEvent("notes:stop"));
 		this.send();
 	}
 	send(extra) {
@@ -74,7 +74,7 @@ export default class LoopToggle extends HTMLElement {
 		document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap: Number(this.getAttribute("gap")) || 0, duration: Number(this.getAttribute("duration")) || 1400, loop: true, label, program, by: this.by, ...extra } }));
 	}
 	show() {
-		const on = owner === this.by;
+		const on = toggleBy(loops) === this.by;
 		this.toggleAttribute("on", on);
 		this.$b.setAttribute("aria-pressed", String(on));
 		const label = this.getAttribute("label");

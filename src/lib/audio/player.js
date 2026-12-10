@@ -43,6 +43,7 @@ import { transport as shared } from "./transport.js";
 import { VEL } from "../music/clip.js";
 import { stepsForGap } from "./phrase-player.js";
 import { hitsAt } from "../music/patterns.js";
+import { say as sayState, DOCK } from "./player-state.js";
 
 /* a bar of a pulse played once: drum rows (hitsAt) or, without rows, a click on each beat (76 high on one, 77 after);
    the project plays `bars` of it, and a count-in bar of woodblock (the same keys) before */
@@ -62,14 +63,16 @@ const lanes = (project) =>
 		.filter((t) => !t.muted)
 		.flatMap((t) => (t.clips || []).filter((c) => c.len > 0 && c.notes?.length).map((c) => ({ t, len: c.len, byStep: Map.groupBy(c.notes, (n) => Math.floor(n.step)) })));
 
-export function createPlayer({ transport, chain, setTimeout: setT = globalThis.setTimeout, clearTimeout: clearT = globalThis.clearTimeout, perfNow = () => (typeof performance !== "undefined" ? performance.now() : 0) }) {
+export function createPlayer({ transport, chain, say = sayState, setTimeout: setT = globalThis.setTimeout, clearTimeout: clearT = globalThis.clearTimeout, perfNow = () => (typeof performance !== "undefined" ? performance.now() : 0) }) {
 	const playing = new Map(); // owner -> { un, parts }
 	const opened = new Set(); // owners that have sounded: theirs to fade
 	const fades = new Map(); // owner -> its fade's time constant (s), or false: it rings on at stop
 
 	const stop = (owner) => {
-		playing.get(owner)?.un();
+		const was = playing.get(owner);
+		was?.un();
 		playing.delete(owner);
+		if (was?.state) say({ ...was.state, owner, playing: false });
 		transport.stop(owner);
 		const fade = fades.get(owner) ?? 0.03;
 		if (opened.has(owner) && fade !== false) chain(owner).close(fade);
@@ -80,7 +83,7 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		if (p) p.parts = lanes(project);
 	};
 
-	const play = (project, { owner = "player", countIn = 0, countInClick, lead = 0.08, quiet = false, fade = true, reverb = 0, ride = false, sink = null, onPass = null, onNote = null, onCount = null, onStep = null, onEnd = null } = {}) => {
+	const play = (project, { owner = "player", countIn = 0, countInClick, lead = 0.08, quiet = false, fade = true, reverb = 0, ride = false, sink = null, onPass = null, onNote = null, onCount = null, onStep = null, onEnd = null, state = null } = {}) => {
 		playing.get(owner)?.un();
 		playing.delete(owner);
 		// a sink takes the notes instead of the GM engine (the dock's keys); else owner's own output
@@ -100,7 +103,8 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		}
 		const perBeat = project.stepsPerBeat;
 		const whole = project.len;
-		const p = { parts: lanes(project) };
+		// state: { label, project, by } says it is a loop that shows as one (the header's stop, the dock's): player:state, once, on play and on stop
+		const p = { parts: lanes(project), state: state && { looping: true, ...state } };
 		let base = riding ? null : 0; // the transport's step that is this project's first
 		p.un = transport.onStep((step, t, _dur, info) => {
 			if (base == null) base = step;
@@ -140,6 +144,7 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 			onStep?.(n, t, info);
 		});
 		playing.set(owner, p);
+		if (p.state) say({ ...p.state, owner, playing: true });
 		if (!riding) transport.start({ owner, countIn, lead, ...(countInClick === undefined ? {} : { countInClick }) });
 		return () => stop(owner);
 	};
@@ -165,6 +170,7 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 	const active = new Map(); // key -> { midi, idx, off }
 	let pending = null; // the notes a running loop takes up at its next pass (swap)
 	let looped = false;
+	let said = null; // the loop's state as last told, to say it stopped
 
 	const later = (ms, fn) => {
 		if (ms <= 1) return fn();
@@ -181,7 +187,8 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		if (looped && midi?.length) pending = midi;
 	};
 
-	const stopPhrase = () => {
+	/* cut: the phrase ends (a new one takes over, or stopPhrase says so); stopPhrase also tells a loop's end */
+	const cut = () => {
 		pending = null;
 		looped = false;
 		unsub?.();
@@ -197,8 +204,13 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 			transport.stop("phrase");
 		}
 	};
+	const stopPhrase = () => {
+		cut();
+		if (said) say({ ...said, playing: false });
+		said = null;
+	};
 
-	const phrase = ({ midi: first = [], gap = 0, duration = 1400, loop = false, stepSteps = null } = {}, { on, off, done } = {}) => {
+	const phrase = ({ midi: first = [], gap = 0, duration = 1400, loop = false, stepSteps = null, label, by } = {}, { on, off, done } = {}) => {
 		let midi = first;
 		if (!midi.length) return;
 		const perNote = stepSteps != null ? stepSteps : stepsForGap(gap);
@@ -219,8 +231,10 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 			later(duration, () => done?.());
 			return;
 		}
-		stopPhrase();
+		cut();
 		looped = loop;
+		// a loop says so, again for each new sound that takes it over
+		if (loop) say((said = { owner: DOCK, project: "notes:" + first.join("."), label, by, playing: true, looping: true }));
 
 		let startStep = null;
 		let seqId = 0;

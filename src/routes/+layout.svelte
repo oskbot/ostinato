@@ -15,6 +15,7 @@
 	import { start as startCapture, subscribe as takeOf, isOwn } from "#lib/store/recordings.js";
 	import { input, setInput } from "#lib/store/input.js";
 	import SearchResult from "#lib/SearchResult.svelte";
+	import { heard, anyLoop } from "#lib/audio/player-state.js";
 	// define the web components once Svelte has hydrated the page, so they never
 	// change the server-rendered markup under it
 	onMount(() => import("#lib/register.js"));
@@ -26,10 +27,10 @@
 	onMount(() => takeOf((rec) => (take = rec?.tracks[0].notes.some(isOwn) ? rec.id : null)));
 	let looping = $state(false);
 	onMount(() => {
-		const on = () => (looping = true), off = () => (looping = false);
-		const names = [["loop:start", on], ["loop:on", on], ["loop:stop", off], ["loop:off", off]];
-		names.forEach(([n, f]) => document.addEventListener(n, f));
-		return () => names.forEach(([n, f]) => document.removeEventListener(n, f));
+		let heard_ = new Map();
+		const on = (e) => ((heard_ = heard(heard_, e.detail)), (looping = anyLoop(heard_)));
+		document.addEventListener("player:state", on);
+		return () => document.removeEventListener("player:state", on);
 	});
 	const stopLoops = () => document.dispatchEvent(new CustomEvent("notes:stop"));
 

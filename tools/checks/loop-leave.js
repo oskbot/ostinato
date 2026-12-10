@@ -1,5 +1,5 @@
 // Leaving home for the Sketchpad (header Project link) while the loop plays must not throw (Svelte state_unsafe_mutation
-// from loop:stop during teardown), and the Sketchpad must come up whole: the dock's tempo and settings, the track's sound lent.
+// from player:state during teardown), and the Sketchpad must come up whole: the dock's tempo and settings, the track's sound lent.
 // Run: FLOW=1 node tools/check.mjs <url> tools/checks/loop-leave.js   (ok: true when it holds)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const errs = [];

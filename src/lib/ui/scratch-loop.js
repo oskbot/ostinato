@@ -25,7 +25,7 @@ import { exportSpec } from "../music/export.js";
   play over it becomes a layer, its own track (role "layer"), that plays with
   the loop at once; each layer listed with ✕ to drop it (Undo for a few
   seconds); the link carries the loop and its layers as clips. Stopping is the piano bar's: its stop, named by the scratch
-  ("Stop loop: 10:46 AM"), shows while it loops (loop:on / loop:off), and notes:stop stops it. After a reload the kept loop plays again
+  ("Stop loop: 10:46 AM"), shows while it loops (player:state), and notes:stop stops it. After a reload the kept loop plays again
   on the first tap. Reflects: playing.
 */
 const OWNER = "scratch-loop";
@@ -268,6 +268,7 @@ export default class ScratchLoop extends HTMLElement {
 		const label = this.label(loop);
 		player.play(this.project, {
 			owner: OWNER,
+			state: { label: this.label(loop), project: `take:${current()?.id}` },
 			lead: 0.08,
 			quiet: true, // the tempo and metre are set above, the free loop's fitted
 			fade: false, // a loop's last notes ring out when it stops
@@ -286,7 +287,6 @@ export default class ScratchLoop extends HTMLElement {
 		});
 		studio("loop", { layers: layersOf(current(), loop.id).length });
 		this._pass = transport.t0;
-		document.dispatchEvent(new CustomEvent("loop:on", { detail: { label: this.label(loop) } }));
 		this.show();
 	}
 	/* what sounds, as a project for the player: the loop and every layer on it, a track each, every
@@ -387,7 +387,6 @@ export default class ScratchLoop extends HTMLElement {
 		this._shows?.clear();
 		if (this.flow) this.flowStopped();
 		if (!keepPopover && this.$pop?.matches(":popover-open")) this.$pop.hidePopover();
-		document.dispatchEvent(new CustomEvent("loop:off"));
 		this.show();
 	}
 	/* flow (home, <note-scratch flow>): you play a phrase and stop; after a beat of quiet it plays it back, looping.
