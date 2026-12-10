@@ -63,3 +63,40 @@ export function dropWindow(owner) {
 	tell();
 }
 export const subscribe = (fn) => (subs.add(fn), fn(win), () => subs.delete(fn));
+
+/*
+  What plays belongs to the app, not the page (landing 11): a loop carried by the session keeps
+  playing while its page goes (home to the Project view, the same take in two views), and its view
+  picks it up again when it comes back. What stops a carried loop:
+    - a page arriving whose own music takes the clock (a band, a tap-along): stopsOnArrival(root)
+    - another owner taking the transport, or the transport stopping
+    - notes:stop (the header's stop)
+  carry(owner, stop)   owner's playing goes on without its element; stop() ends it
+  uncarry(owner)       its element stopped it itself
+  carrying(owner)      it's carried now
+  stopCarried()        stop every carried loop
+  arrive(root)         a page has arrived (the layout, after a navigation): stop if it takes the clock
+  startSession(transport)  listen (the layout, once)
+*/
+export const TAKES_CLOCK = "jam-band, beat-tap";
+export const stopsOnArrival = (root) => !!root?.querySelector?.(TAKES_CLOCK);
+
+const carried = new Map(); // owner -> stop
+export const carry = (owner, stop) => void carried.set(owner, stop);
+export const uncarry = (owner) => void carried.delete(owner);
+export const carrying = (owner) => carried.has(owner);
+export function stopCarried(only = null) {
+	for (const [owner, stop] of [...carried]) {
+		if (only && only(owner)) continue;
+		carried.delete(owner);
+		stop();
+	}
+}
+export const arrive = (root) => stopsOnArrival(root) && stopCarried();
+let started = false;
+export function startSession(transport) {
+	if (started || typeof document === "undefined") return;
+	started = true;
+	document.addEventListener("notes:stop", () => stopCarried());
+	transport.subscribe((s) => stopCarried((owner) => s.running && s.owner === owner));
+}

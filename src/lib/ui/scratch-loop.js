@@ -4,7 +4,8 @@ import { loopClip, onsets, layerClip, loopTracks } from "../music/loop.js";
 import { encode, tidy, fits } from "../music/clip.js";
 import { transport } from "../audio/transport.js";
 import { player } from "../audio/player.js";
-import { openWindow, dropWindow, windowOf } from "../audio/session.js";
+import { FLOW_STYLE } from "./scratch-loop-style.js";
+import { openWindow, dropWindow, windowOf, carry, uncarry, carrying } from "../audio/session.js";
 import { icon } from "./icons.js";
 import { soundRegistry } from "../piano/sound-registry.js";
 import { ui } from "../i18n/index.js";
@@ -34,22 +35,12 @@ const FLOW_MIN = 3; // notes in a phrase
 const FLOW_LETGO = 2; // passes you don't play in before it lets go
 const FLOW_LONG = 12000; // a phrase longer than this isn't answered
 const FLOW_LETGO_MS = 5000; // and at least this long, so a short loop doesn't drop you mid-thought
-const FLOW_STYLE = `
-flow-strip { position: absolute; z-index: 2; top: 0; left: 0; right: 52px; display: flex; align-items: center; gap: var(--space-2); height: 44px; flex: none; visibility: hidden; opacity: 0; transition: opacity 0.2s; }
-flow-strip[playing] { visibility: visible; opacity: 1; }
-flow-strip [name="span"] { position: relative; flex: 1; height: 38px; border-radius: 6px; background: color-mix(in srgb, var(--color-hint-deep, #e9a90f) 14%, transparent); overflow: hidden; }
-flow-strip [name="span"] b { position: absolute; height: 4px; border-radius: 2px; background: var(--color-text, #222); }
-flow-strip [name="span"] b[pass] { top: 0 !important; bottom: 0; height: auto; border-radius: 0; opacity: 0.35; }
-flow-strip [name="span"] b[layer] { background: var(--color-hint-deep, #e9a90f); }
-flow-strip [name="head"] { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-accent, teal); }
-flow-strip [name="what"] { position: absolute; left: 0.3rem; top: 100%; font-size: 0.8rem; white-space: nowrap; color: var(--color-text-info, gray); }
-flow-strip button { height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); }
-@media (max-width: 24rem) { flow-strip button { padding: 0; } flow-strip button > span { display: none; } }
-@media (prefers-reduced-motion: reduce) { flow-strip { transition: none; } }
-`;
 const LOOP_SHOWN = 120000; // its notes land in the scratch for 2 minutes from each start, as the dock's loop does (store/recordings.js)
 const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}.${Math.floor((ms % 1000) / 100)}`;
 let n = 0;
+/* the loop that plays, kept by the module, not the element: it goes on while home is away (the Project view, a
+   reading page), and the next <scratch-loop> picks it up (audio/session.js carries it). el: the view on screen, or null */
+let live = null;
 
 /* the sound the dock plays on now: its program (the keys' channel may not exist yet, so ask the sound itself) and whether it is the drum kit */
 const dockSound = () => {
@@ -57,6 +48,16 @@ const dockSound = () => {
 	const program = soundRegistry.get(id)?.program;
 	return { program: Number.isInteger(program) ? program : 0, drums: id === "gm-drums" };
 };
+
+/* the loop stops: its sound and the notes still to land in the scratch */
+const shows = new Set();
+function stopLive() {
+	live = null;
+	dropWindow("layer");
+	player.stop(OWNER);
+	shows.forEach(clearTimeout);
+	shows.clear();
+}
 
 export default class ScratchLoop extends HTMLElement {
 	connectedCallback() {
@@ -129,6 +130,7 @@ export default class ScratchLoop extends HTMLElement {
 		document.addEventListener("notes:stop", this._stop);
 		this._outside = (e) => this.$pop.matches(":popover-open") && !this.contains(e.target) && this.$pop.hidePopover();
 		document.addEventListener("pointerdown", this._outside);
+		this.adopt();
 		this._unT = transport.subscribe((s) => this.playing && (s.owner !== OWNER || !s.running) && this.stop(true));
 		this._unR = subscribe(() => this.show());
 		this.show();
@@ -143,8 +145,18 @@ export default class ScratchLoop extends HTMLElement {
 		document.removeEventListener("pointerdown", this._outside);
 		this._unT?.();
 		this._unR?.();
-		this.stop();
+		// the loop goes on without this view (the session carries it); a recording layer is cut when its pass ends
+		if (this.playing && live?.el === this) live.el = null;
+		else this.stop();
 		this.$b = null;
+	}
+	/* back on a page with this view while the loop still plays (it went on without it): pick it up, no restart */
+	adopt() {
+		if (!live || live.el || !carrying(OWNER) || !player.isPlaying(OWNER)) return;
+		live.el = this;
+		Object.assign(this, { playing: true, loop: live.loop, total: live.total, project: live.project, program: live.program, drums: live.drums, _pass: live.pass });
+		this.show();
+		queueMicrotask(() => this.flow && this.flowDraw());
 	}
 	/* the take's own notes, and the loop kept in it */
 	get own() {
@@ -263,9 +275,9 @@ export default class ScratchLoop extends HTMLElement {
 		this.loop = loop;
 		this.schedule();
 		this.playing = true;
-		this._since = performance.now();
-		this._shows ||= new Set();
+		const since = performance.now();
 		const label = this.label(loop);
+		const me = (live = { el: this, loop, total, project: this.project, program: this.program, drums: this.drums, pass: null });
 		player.play(this.project, {
 			owner: OWNER,
 			state: { label: this.label(loop), project: `take:${current()?.id}` },
@@ -273,20 +285,22 @@ export default class ScratchLoop extends HTMLElement {
 			quiet: true, // the tempo and metre are set above, the free loop's fitted
 			fade: false, // a loop's last notes ring out when it stops
 			onPass: (t) => {
-				this._pass = t; // when a pass begins (for a layer's fold)
-				if (this.flow) this.flowPass(t);
+				me.pass = t; // when a pass begins (for a layer's fold)
+				if (me.el) me.el._pass = t;
+				if (me.el?.flow) me.el.flowPass(t);
 			},
 			// what it plays lands in the scratch as the app's notes, when it's heard, so every view shows each pass
 			onNote: (n, _track, at, dur) => {
-				if (performance.now() - this._since >= LOOP_SHOWN) return;
+				if (performance.now() - since >= LOOP_SHOWN) return;
 				const on = transport.perfOf(at);
 				const note = { midi: n.midi, on, off: on + dur * 1000, vel: n.vel ?? 100, label };
-				const id = setTimeout(() => (this._shows.delete(id), appNote(note)), Math.max(0, on - performance.now()));
-				this._shows.add(id);
+				const id = setTimeout(() => (shows.delete(id), appNote(note)), Math.max(0, on - performance.now()));
+				shows.add(id);
 			},
 		});
+		carry(OWNER, () => (live?.el ? live.el.stop(true) : stopLive()));
 		studio("loop", { layers: layersOf(current(), loop.id).length });
-		this._pass = transport.t0;
+		this._pass = me.pass = transport.t0;
 		this.show();
 	}
 	/* what sounds, as a project for the player: the loop and every layer on it, a track each, every
@@ -312,6 +326,7 @@ export default class ScratchLoop extends HTMLElement {
 			tracks: loopTracks(parts, { loop, free: eff.play === "free", total, program: this.program, drums: this.drums }),
 		};
 		if (this.playing) player.update(OWNER, this.project);
+		if (live?.el === this) live.project = this.project;
 	}
 	async version(use) {
 		const doc = current();
@@ -382,9 +397,8 @@ export default class ScratchLoop extends HTMLElement {
 		dropWindow("layer");
 		if (!this.playing) return;
 		this.playing = false;
-		player.stop(OWNER);
-		this._shows?.forEach(clearTimeout);
-		this._shows?.clear();
+		uncarry(OWNER);
+		stopLive();
 		if (this.flow) this.flowStopped();
 		if (!keepPopover && this.$pop?.matches(":popover-open")) this.$pop.hidePopover();
 		this.show();

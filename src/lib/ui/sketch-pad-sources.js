@@ -77,6 +77,7 @@ export const sources = {
 		this.selected = -1;
 		this.show(true);
 		this.showTracks();
+		this.showCarried();
 		// "10:46 AM · 1 bar · + Layer 1": which scratch, how long, what plays along
 		const bars = clips[0].bars === 1 ? ui("sketch_bars_1") : ui("sketch_bars", { n: clips[0].bars });
 		const head = `${doc.title || when(doc.startedAt, true)} · ${bars}`;

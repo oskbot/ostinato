@@ -80,14 +80,14 @@ export default class SketchPad extends HTMLElement {
 	}
 	/* one tempo, the bar's: a sketch sets it when it loads (and on undo); changing it in the bar changes the sketch */
 	pushTempo() {
-		if (transport.bpm === this.clip.bpm) return;
+		if (transport.bpm === this.clip.bpm || this.clockIsOthers) return;
 		this._pushing = true;
 		transport.setBpm(this.clip.bpm);
 		this._pushing = false;
 	}
 	onTempo({ bpm, running, owner }) {
 		if ((this.playing || this.recording || this.counting) && running && owner !== "sketch") return this.stopAll();
-		if (this._pushing || bpm === this.clip.bpm || this.recording || this.counting) return;
+		if (this._pushing || bpm === this.clip.bpm || this.recording || this.counting || this.clockIsOthers) return;
 		this.set({ ...this.clip, bpm });
 	}
 	connectedCallback() {
@@ -107,6 +107,9 @@ export default class SketchPad extends HTMLElement {
 		document.addEventListener("clip:add", this._onAdd);
 		this._onDockSound = (e) => this.onDockSound(e);
 		document.addEventListener("sound:change", this._onDockSound);
+		// home's loop carried in, stopped from the header (or by anything): Play is Play again
+		this._onState = () => queueMicrotask(() => this.showCarried());
+		document.addEventListener("player:state", this._onState);
 		this.load();
 		this._unTempo = transport.subscribe((s) => this.onTempo(s));
 	}
@@ -117,6 +120,7 @@ export default class SketchPad extends HTMLElement {
 		window.removeEventListener("hashchange", this._onHash);
 		document.removeEventListener("clip:add", this._onAdd);
 		document.removeEventListener("sound:change", this._onDockSound);
+		document.removeEventListener("player:state", this._onState);
 		// the dock goes back to the person's own piano
 		if (this.hasAttribute("link")) document.querySelector("piano-audio")?.unlend?.();
 		this._unTempo?.();
@@ -198,7 +202,7 @@ export default class SketchPad extends HTMLElement {
 		this.$listBox = $("sketch-list");
 		this.$list = $("ol");
 		this.$record.addEventListener("click", () => (this.recording || this.counting ? this.stopRecording() : this.record()));
-		this.$play.addEventListener("click", () => (this.playing ? this.stopPlaying() : this.play()));
+		this.$play.addEventListener("click", () => this.togglePlay());
 		// share opens two ways out: the link, or a MIDI file of every clip
 		const menu = $('[name="share-menu"]');
 		menu.addEventListener("beforetoggle", (e) => {

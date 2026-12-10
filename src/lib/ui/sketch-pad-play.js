@@ -7,10 +7,30 @@ import { ui } from "../i18n/index.js";
 import { saveMidi, saveAudio } from "./save-midi.js";
 import { exportSpec } from "../music/export.js";
 import { studio } from "../studio.js";
-import { openWindow, dropWindow, heard } from "../audio/session.js";
+import { openWindow, dropWindow, heard, carrying, stopCarried } from "../audio/session.js";
 import { current } from "../store/recordings.js";
 
+/* home's loop: it plays on into this view when this is its take (audio/session.js carries it) */
+const CARRIED = "scratch-loop";
+
 export const playing = {
+	/* opened on the take whose loop is playing: Play is its stop, nothing restarts (one project, two views) */
+	showCarried() {
+		const on = !this.playing && !this.recording && !this.counting && !!this.project && carrying(CARRIED) && player.isPlaying(CARRIED) && this.project.id === current()?.id;
+		if (on === !!this.carried) return;
+		this.carried = on;
+		this.press(this.$play, on, on ? "stop" : "play", on ? "sketch_stop" : "sketch_play");
+	},
+	/* Play, Stop, or the carried loop's stop */
+	togglePlay() {
+		if (this.carried) return void (stopCarried(), this.showCarried());
+		this.playing ? this.stopPlaying() : this.play();
+	},
+	/* someone else runs the clock (home's loop carried in, a preview's alone): the sketch doesn't retune it, nor follow it */
+	get clockIsOthers() {
+		const o = transport.owner;
+		return transport.running && o != null && o !== "sketch" && o !== "click";
+	},
 	get stepSec() {
 		return (60 / this.clip.bpm) * (this.clip.beats / this.clip.steps);
 	},

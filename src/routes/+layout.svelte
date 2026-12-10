@@ -13,6 +13,8 @@
 	import { systemFor } from "#lib/store/names.js";
 	import { VIEWS, notation, setNotation } from "#lib/store/notation.js";
 	import { start as startCapture, subscribe as takeOf, isOwn } from "#lib/store/recordings.js";
+	import { startSession, arrive } from "#lib/audio/session.js";
+	import { transport } from "#lib/audio/transport.js";
 	import { input, setInput } from "#lib/store/input.js";
 	import SearchResult from "#lib/SearchResult.svelte";
 	import { heard, anyLoop } from "#lib/audio/player-state.js";
@@ -21,6 +23,9 @@
 	onMount(() => import("#lib/register.js"));
 	// everything you play on the dock, this session (home shows it rising over the keys)
 	onMount(startCapture);
+	// what plays belongs to the app: a loop goes on from page to page until a page with its own music takes the clock
+	onMount(() => startSession(transport));
+	afterNavigate(() => arrive(document.getElementById("content")));
 	// the top bar's two slots, the same on every page: the loop (home's ↻ moves in, see note-scratch; else a stop while
 	// anything loops) and Project (this take in the Sketchpad, once it has a note of yours)
 	let take = $state(null);

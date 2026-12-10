@@ -13,6 +13,8 @@
 //   over     a sound (notes:play) asked for while the band plays: it rides the band's clock
 //   tap      a tap-along step: count-in and the drums under you, 4 s
 //   quiz     an ear quiz's Listen: hidden notes, nothing lit
+//   carry    a studio step's loop goes on into the Project view (the header's Project) with no gap, the Sketchpad's Play
+//            its stop; a band's page then stops it (landing 11: on live before it, the loop stops at the click)
 //   replay   a saved take's ▶ (home on ?r=<id>, in a frame): its notes when they were played, lit as demo notes
 // A flow that returns { error } fails the run (exit 1).
 // What a flow heard is { on, p, d }: onsets (ms from the first), pitches (f<Hz> an oscillator,
@@ -214,6 +216,29 @@ await sleep(300);
 lit = document.querySelectorAll("piano-app piano-note[demo], piano-app piano-note[playing]").length;
 const a = await s;
 return { quiz: { on: rel(a.map((n) => n.at)) }, notes: a.length, lit };`],
+	carry: ["/ex/studio/001-loop-a-bass-line", `
+for (const m of [60, 64, 67, 72]) { await key(m, 200); await sleep(150); }
+await sleep(300);
+const b = document.querySelector('scratch-loop button[name="loop"]');
+if (!b || b.hidden) return { error: "no loop button" };
+b.click();
+const s = captureSchedule(6000);
+await sleep(2500);
+const cut = 2500;
+document.querySelector('header [name="project"] a')?.click();
+const on = [...new Set(await s)];
+const gaps = (a) => a.slice(1).map((t, i) => t - a[i]);
+const before = on.filter((t) => t < cut), after = on.filter((t) => t >= cut - 200);
+const r = { project: location.pathname.endsWith("/tools/sketchpad"), carried: document.querySelector('sketch-pad button[name="play"]')?.getAttribute("aria-pressed") === "true", notesAfter: on.some((t) => t > cut + 2000) };
+r.noGap = r.notesAfter && Math.max(...gaps(after)) <= Math.max(...gaps(before)) + 60;
+// a page with its own music stops it
+const a = Object.assign(document.createElement("a"), { href: location.pathname.split("/tools/")[0] + "/ex/practice/007-jam-with-the-band" });
+document.querySelector("#content").append(a);
+a.click();
+await sleep(1500);
+r.bandStops = (await captureSchedule(1500)).length === 0;
+if (!(r.project && r.carried && r.noGap && r.bandStops)) r.error = "the loop did not carry into the Project view";
+return r;`],
 	replay: ["/ex/intro/001-make-a-sound", `
 // played on a lesson step, not home: home would answer the phrase with a loop, whose notes land in the take
 for (const [m, gap] of [[60, 150], [64, 400], [67, 150], [72, 700], [67, 150]]) { await key(m, 200); await sleep(gap); }
