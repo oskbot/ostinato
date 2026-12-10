@@ -111,6 +111,8 @@ export default class NoteScratch extends HTMLElement {
 	placeLoop() {
 		if (this.hasAttribute("saved")) return;
 		this.$loop ||= this.querySelector("scratch-loop") || document.createElement("scratch-loop");
+		// home's flow goes with it (it may be upgraded only once it's in the top bar)
+		this.$loop.toggleAttribute("flow", this.hasAttribute("flow"));
 		const slot = document.querySelector('body > div > header [name="loop"]');
 		if (slot) slot.prepend(this.$loop);
 		else this.querySelector('[name="tools"]').append(this.$loop);
