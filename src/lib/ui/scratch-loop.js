@@ -10,8 +10,8 @@ import { soundRegistry } from "../piano/sound-registry.js";
 import { ui } from "../i18n/index.js";
 import { when, recordingName } from "./recording-list.js";
 import { studio } from "../studio.js";
-import { saveMidi, saveAudio, fromLoop } from "./save-midi.js";
-import { ticks, PPQ } from "../music/midi-file.js";
+import { saveMidi, saveAudio } from "./save-midi.js";
+import { exportSpec } from "../music/export.js";
 
 /*
   <scratch-loop></scratch-loop>
@@ -566,11 +566,15 @@ export default class ScratchLoop extends HTMLElement {
 			const c = effective(t.clips[0]);
 			return { ...t, prog: c !== t.clips[0] ? [[0, c.program]] : t.prog, clips: [c] };
 		});
-		const tracks = fromLoop({ ...e, program: e !== l ? e.program : l.program ?? dockSound().program, drums: e !== l ? e.drums : !!l.drums }, layers.filter((t) => !t.clips[0].muted), bpm);
-		tracks[0].name = ui("midi_loop_track");
+		// each on its real times when free (the notes at their ms), else on the loop's grid
+		const free = e.play === "free";
+		const of = (clip, nm, program, drums) => ({ name: nm, program, drums, ...(free ? { free: clip.free } : { grid: { steps: e.grid.steps, beats: e.grid.beats, notes: clip.grid.notes } }) });
+		const tracks = [
+			of(e, ui("midi_loop_track"), e !== l ? e.program : l.program ?? dockSound().program, e !== l ? e.drums : !!l.drums),
+			...layers.filter((t) => !t.clips[0].muted).map((t) => of(t.clips[0], t.name, t.prog?.[0]?.[1], t.clips[0].drums)),
+		];
 		// one pass: a free loop's own length, or its bars
-		const lengthTicks = e.play === "free" ? ticks(e.free.len, bpm) : Math.round(e.grid.steps * e.grid.bars * (PPQ / (e.grid.steps / e.grid.beats)));
-		return { name, bpm, beats, tracks, lengthTicks };
+		return exportSpec({ name, bpm, beats, tracks, pass: free ? { ms: e.free.len } : { steps: e.grid.steps * e.grid.bars, grid: e.grid, round: true } });
 	}
 	/* a Sketchpad link of the loop (on its grid); too long for a link: said, never cut */
 	async share() {

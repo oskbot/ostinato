@@ -4,8 +4,8 @@ import { icon } from "./icons.js";
 import { transport } from "../audio/transport.js";
 import { player } from "../audio/player.js";
 import { ui } from "../i18n/index.js";
-import { saveMidi, saveAudio, fromGrid } from "./save-midi.js";
-import { PPQ } from "../music/midi-file.js";
+import { saveMidi, saveAudio } from "./save-midi.js";
+import { exportSpec } from "../music/export.js";
 import { studio } from "../studio.js";
 import { openWindow, dropWindow, heard } from "../audio/session.js";
 import { current } from "../store/recordings.js";
@@ -244,11 +244,9 @@ export const playing = {
 	/* every track as ticks, named; one pass of the longest (the one list both files are made from) */
 	spec() {
 		const clips = this.all();
-		const names = clips.map((_, i) => this.trackName(i));
 		const c = this.clip;
-		const perStep = PPQ / (c.steps / c.beats);
-		const lengthTicks = Math.max(...clips.map((x) => x.steps * x.bars)) * perStep;
-		return { name: this.builtin?.title || ui("sketch_track"), bpm: c.bpm, beats: c.beats, tracks: fromGrid(clips, names), lengthTicks };
+		const tracks = clips.map((x, i) => ({ name: this.trackName(i), program: x.program, drums: x.drums, grid: x }));
+		return exportSpec({ name: this.builtin?.title || ui("sketch_track"), bpm: c.bpm, beats: c.beats, tracks, pass: { steps: Math.max(...clips.map((x) => x.steps * x.bars)), grid: c } });
 	},
 	/* share: the native share sheet where there is one, else copy the link */
 	async share() {
