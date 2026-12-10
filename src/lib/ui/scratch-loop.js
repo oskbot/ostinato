@@ -4,6 +4,7 @@ import { loopClip, onsets, layerClip, loopTracks } from "../music/loop.js";
 import { encode, tidy, fits } from "../music/clip.js";
 import { transport } from "../audio/transport.js";
 import { player } from "../audio/player.js";
+import { openWindow, dropWindow, windowOf } from "../audio/session.js";
 import { icon } from "./icons.js";
 import { soundRegistry } from "../piano/sound-registry.js";
 import { ui } from "../i18n/index.js";
@@ -322,25 +323,25 @@ export default class ScratchLoop extends HTMLElement {
 		this.show();
 	}
 	/* one pass of the loop, from now: what you play becomes a layer on it, then plays with it at once */
+	/* a layer is a window on the take (audio/session.js): one pass from now, then cut and kept */
+	get recording() {
+		return windowOf("layer");
+	}
 	record() {
 		if (!this.playing || this.recording) return;
 		const doc = current();
 		const sec = 60 / transport.bpm / transport.stepsPerBeat;
 		const period = this.total * sec * 1000;
-		const from = performance.now() - doc.origin;
+		const now = performance.now();
 		const pass0 = transport.perfOf(this._pass ?? transport.t0) - doc.origin;
-		this.recording = { from, period, pass0 };
+		openWindow({ owner: "layer", from: now, until: now + period + 150, layer: { from: now - doc.origin, period, pass0 }, onClose: (notes, w) => this.endRecord(notes, w.layer) });
 		this.$said.textContent = ui("layer_recording");
 		this.show();
-		this._recTimer = setTimeout(() => this.endRecord(), period + 150);
 	}
-	endRecord() {
-		const r = this.recording;
-		this.recording = null;
+	endRecord(notes, r) {
 		const doc = current();
 		if (!r || !doc || !this.loop) return this.show();
-		const own = this.own.map((n) => ({ ...n, off: n.off ?? performance.now() - doc.origin }));
-		const clip = { id: Date.now().toString(36), kind: "layer", of: this.loop.id, ...layerClip(own, { ...r, loop: this.loop }) };
+		const clip = { id: Date.now().toString(36), kind: "layer", of: this.loop.id, ...layerClip(notes, { ...r, loop: this.loop }) };
 		if (!clip.free.notes.length) {
 			this.$said.textContent = ui("layer_empty");
 			return this.show();
@@ -378,8 +379,7 @@ export default class ScratchLoop extends HTMLElement {
 		this.show();
 	}
 	stop(quiet = false, keepPopover = false) {
-		clearTimeout(this._recTimer);
-		if (this.recording) this.recording = null;
+		dropWindow("layer");
 		if (!this.playing) return;
 		this.playing = false;
 		player.stop(OWNER);
