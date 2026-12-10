@@ -1,39 +1,23 @@
-/* <jam-band> playing: its sound, starting and stopping on the shared transport, and each step's drums, bass and piano scheduled on the audio clock. Methods mixed into JamBand. */
-import { FEELS, hitsAt } from "../music/patterns.js";
-import { engine } from "../band/sounds.js";
+/* <jam-band> playing: its music as a project on the one player (drums, bass, piano: music/projects.js bandTracks), starting and stopping, and what each step shows. Methods mixed into JamBand. */
+import { FEELS } from "../music/patterns.js";
 import { transport } from "../audio/transport.js";
+import { player } from "../audio/player.js";
+import { bandTracks } from "../music/projects.js";
 import { ui, named } from "../i18n/index.js";
 import { label } from "./jam-band-chords.js";
 
+/* the band plays through the page's <piano-audio>: the same context, clock, volume, limiter and reverb as
+   the keys you play, and a little more of the reverb (it sits in the same room) */
+const REVERB = 0.15;
+
 export const playing = {
-	/* audio */
-	/*
-		the band plays through the page's <piano-audio> when there is one: the same
-		context, clock, volume, limiter and reverb as the keys you play. Else its own.
-	*/
-	audio() {
-		const pa = document.querySelector("piano-audio");
-		const ctx = pa?.audioContext || (this.ownCtx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }));
-		if (ctx !== this.ctx) {
-			this.ctx = ctx;
-			this.out = ctx.createGain();
-			if (pa?.mainGainNode) {
-				this.out.connect(pa.mainGainNode);
-				const send = ctx.createGain();
-				send.gain.value = 0.15;
-				if (pa.reverb) this.out.connect(send).connect(pa.reverb);
-			} else {
-				const master = ctx.createGain();
-				master.gain.value = 0.3;
-				const limiter = ctx.createDynamicsCompressor();
-				this.out.connect(master).connect(limiter).connect(ctx.destination);
-			}
-			this.sound = engine(ctx, this.out);
-		}
-		ctx.resume();
-		this.out.gain.cancelScheduledValues(ctx.currentTime);
-		this.out.gain.setValueAtTime(1, ctx.currentTime);
-		return ctx;
+	/* what sounds: the chords as the band plays them, the parts you play left out */
+	get project() {
+		return { stepsPerBeat: 4, len: this.stepsPerBar * this._chords.length, count: { first: [37, 0.9], rest: [37, 0.9] }, tracks: bandTracks(this._chords, this.parts, { programs: this.programs, muted: this.muted, steps: this.stepsPerBar }) };
+	},
+	/* a part muted, a pattern picked, a drum step tapped: heard from the next step on */
+	restage() {
+		if (this.playing && this._chords) player.update("band", this.project);
 	},
 	get programs() {
 		const r = this.riff;
@@ -41,8 +25,7 @@ export const playing = {
 		return (FEELS[this.feel] || FEELS.rock).programs;
 	},
 	audition(key) {
-		const ctx = this.audio();
-		this.sound.drum(key, ctx.currentTime + 0.01, 0.8);
+		player.hit("band", { drum: key, level: 0.8, delay: 0.01, reverb: REVERB });
 	},
 	start() {
 		// make sure the right hand's keys are on screen
@@ -51,12 +34,10 @@ export const playing = {
 			? chords.flatMap((c) => [...(this.muted.has("piano") || !this.muted.has("bass") ? c.voicing : []), ...(this.muted.has("bass") ? c.bassNotes.map((n) => n.midi) : [])])
 			: chords.flatMap((c) => c.voicing);
 		this.dispatchEvent(new CustomEvent("notes:show", { bubbles: true, detail: { midi: show } }));
-		this.audio();
 		this._chords = chords;
 		this.played = [];
 		this.yours = null;
 		this.playing = true;
-		this.countSteps = this.stepsPerBar; // count-in: one bar
 		this.cues = [];
 		this._drift = [];
 		this._late = 0;
@@ -74,9 +55,18 @@ export const playing = {
 		transport.setBeats(this.beats);
 		transport.setStepsPerBeat(4);
 		transport.setSwing(this.parts.drums.swing ?? 0.5);
+		player.play(this.project, {
+			owner: "band",
+			countIn: this.beats,
+			countInClick: false,
+			lead: 0.1,
+			quiet: true, // tempo, metre and swing are set above
+			fade: 0.05,
+			reverb: REVERB,
+			onCount: (beat, t) => this.countBeat(beat, t),
+			onStep: (n, t, info) => this.showStepAt(n, t, info),
+		});
 		this._pushing = false;
-		this._unStep = transport.onStep((n, t, _dur, info) => this.playStep(n, t, info));
-		transport.start({ owner: "band", countIn: this.beats, lead: 0.1, countInClick: false });
 		const frame = (ts) => {
 			if (!this.playing) return;
 			this.frame(ts);
@@ -87,12 +77,9 @@ export const playing = {
 	stop() {
 		if (!this.playing) return;
 		this.playing = false;
-		this._unStep?.();
-		this._unStep = null;
-		transport.stop("band");
+		player.stop("band");
 		cancelAnimationFrame(this.raf);
 		this.cues = [];
-		this.out?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
 		this.$play.innerText = ui("band_play");
 		this.toggleAttribute("playing", false);
 		this.$beats.forEach((b) => b.removeAttribute("on"));
@@ -131,35 +118,24 @@ export const playing = {
 	cue(t, fn, step = false) {
 		this.cues.push({ t, fn, step });
 	},
-	playStep(n, t, info) {
-		const S = this.stepsPerBar;
-		const sound = this.sound;
+	/* a beat of the count-in (the player plays its stick): counted out, the first chord said, its keys lit on the last */
+	countBeat(beat, t) {
 		const chords = this._chords;
-		const perfAt = transport.perfOf(t);
-		if (n < 0) {
-			// count-in: sticks on every beat
-			const inBar = n + this.countSteps;
-			if (inBar % 4) return;
-			const beat = inBar / 4;
-			sound.drum(37, t, 0.9);
-			this.cue(t, () => {
-				this.showBeat(beat);
-				this.$now.innerText = `${beat + 1}…`;
-				this.$next.innerText = ui("band_then", { chord: chords[0].changes ? named(chords[0].changes[0].label) : label(chords[0]) });
-				if (beat === 0) this.showBar(0);
-				if (beat === this.beats - 1) chords[0].riffBar != null ? this.riffHints(0, -1) : this.showHints(null, chords[0]);
-			});
-			return;
-		}
+		this.cue(t, () => {
+			this.showBeat(beat);
+			this.$now.innerText = `${beat + 1}…`;
+			this.$next.innerText = ui("band_then", { chord: chords[0].changes ? named(chords[0].changes[0].label) : label(chords[0]) });
+			if (beat === 0) this.showBar(0);
+			if (beat === this.beats - 1) chords[0].riffBar != null ? this.riffHints(0, -1) : this.showHints(null, chords[0]);
+		});
+	},
+	/* a step the player has just scheduled: what shows when it's heard */
+	showStepAt(n, t) {
+		const S = this.stepsPerBar;
 		const bar = Math.floor(n / S);
 		const inBar = n % S;
-		const { chord, next, bass, piano } = this.barNotes(bar);
-		const stepSec = 60 / (info?.bpm || this.bpm) / 4;
-		const programs = this.programs;
-		if (!this.muted.has("drums")) for (const h of hitsAt(this.parts.drums.rows, inBar)) sound.drum(h.key, t, h.level);
-		if (!this.muted.has("bass")) for (const b of bass) if (b.step === inBar) sound.note(programs.bass, b.midi, t, b.len * stepSec * 0.92, b.level);
-		if (!this.muted.has("piano")) for (const p of piano) if (p.step === inBar) sound.note(programs.piano, p.midi, t, p.len * stepSec * 0.95, p.level);
-		if (n === 0) this.startPerf = perfAt;
+		const { chord, next } = this.barNotes(bar);
+		if (n === 0) this.startPerf = transport.perfOf(t);
 		this.cue(
 			t,
 			() => {

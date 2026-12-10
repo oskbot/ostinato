@@ -34,7 +34,8 @@
 import { hintsOn } from "../store/hints.js";
 import { moreMenu } from "./more-menu.js";
 import { parseChord as parse } from "../music/chords.js";
-import { DRUMS, BASS, PIANO, FEELS, find, bassNotes, pianoNotes, formatRows } from "../music/patterns.js";
+import { DRUMS, BASS, PIANO, FEELS, find, formatRows } from "../music/patterns.js";
+import { bandBar } from "../music/projects.js";
 import { VIEWS, spell } from "../music/notation.js";
 import "./chord-shapes.js";
 import { notation, setNotation } from "../store/notation.js";
@@ -115,6 +116,7 @@ export default class JamBand extends HTMLElement {
 		if (name === "mute") return this.readMute();
 		if (["drums", "bass", "piano"].includes(name)) {
 			this.parts = this.readParts();
+			this.restage();
 			return this.renderParts();
 		}
 		this.stop();
@@ -227,6 +229,7 @@ export default class JamBand extends HTMLElement {
 		// one hand: hand="piano|bass", the part that's yours (band-intro says so)
 		this._oneHand ? this.setAttribute("hand", this._hand === "bass" ? "bass" : "piano") : this.removeAttribute("hand");
 		this.muted = asked;
+		this.restage();
 		const $hand = this.querySelector('[name="hand"]');
 		if ($hand) {
 			$hand.hidden = !this._oneHand;
@@ -391,6 +394,7 @@ export default class JamBand extends HTMLElement {
 		this.querySelector('jam-riff button[name="sketch"]')?.addEventListener("click", () => this.addToSketch());
 		this.$grid.addEventListener("step:toggle", (e) => {
 			this.parts.drums.rows = e.detail.rows;
+			this.restage();
 			// heard at once when stopped; when playing, the loop picks it up as it comes round
 			if (!this.playing && e.detail.on) this.audition(e.detail.key);
 			this.dispatchEvent(new CustomEvent("pattern:change", { bubbles: true, detail: { part: "drums", pattern: this.parts.drums } }));
@@ -429,14 +433,7 @@ export default class JamBand extends HTMLElement {
 	}
 	/* the bass and piano lanes show one bar: the one playing, or the one picked */
 	barNotes(i) {
-		const chords = (this._chords ||= this.chords);
-		const chord = chords[i % chords.length];
-		const next = chords[(i + 1) % chords.length];
-		if (chord.riffBar != null) {
-			const at = (notes, level) => notes.map((n) => ({ step: n.step, len: n.len, midi: n.midi, level: ((n.vel ?? 100) / 100) * level }));
-			return { chord, next, bass: at(chord.bassNotes, 0.75), piano: at(chord.pianoNotes, 0.4) };
-		}
-		return { chord, next, bass: bassNotes(this.parts.bass, chord, next), piano: pianoNotes(this.parts.piano, chord, next) };
+		return bandBar((this._chords ||= this.chords), i, this.parts);
 	}
 	showBar(i) {
 		this._chords = this.chords;

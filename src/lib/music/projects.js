@@ -13,7 +13,7 @@
   voiceLead(chords): each chord takes the inversion nearest the one before (shared with <jam-band>).
   changesOf(labels, bass): where a riff bar's chords change, by its bass.
 */
-import { DRUMS, BASS, PIANO, FEELS, find, drumHits, bassNotes, pianoNotes } from "./patterns.js";
+import { DRUMS, BASS, PIANO, FEELS, find, drumHits, hitsAt, bassNotes, pianoNotes } from "./patterns.js";
 import { riff, pickBars, barOf } from "./riffs.js";
 import { parseChord } from "./chords.js";
 import { tidy, MAX_BARS } from "./clip.js";
@@ -45,6 +45,42 @@ export const changesOf = (labels, bass) => {
 	return out;
 };
 
+/* how loud the band plays a riff's own parts: its clips' velocity (100 = 1) times these */
+export const RIFF_LEVEL = { bass: 0.75, piano: 0.4 };
+
+/*
+  bar i of a band (chords loop): its chord, the next, and the bass and piano notes { step, len, midi, level },
+  a riff bar's own (chord.riffBar, with bassNotes and pianoNotes) or the patterns on the chord.
+  parts: { bass, piano } patterns. The one place the band's notes are made (<jam-band>, jamProject).
+*/
+export function bandBar(chords, i, parts) {
+	const chord = chords[i % chords.length];
+	const next = chords[(i + 1) % chords.length];
+	if (chord.riffBar != null) {
+		const at = (notes, level) => notes.map((n) => ({ step: n.step, len: n.len, midi: n.midi, level: ((n.vel ?? 100) / 100) * level }));
+		return { chord, next, bass: at(chord.bassNotes, RIFF_LEVEL.bass), piano: at(chord.pianoNotes, RIFF_LEVEL.piano) };
+	}
+	return { chord, next, bass: bassNotes(parts.bass, chord, next), piano: pianoNotes(parts.piano, chord, next) };
+}
+
+/*
+  a band as tracks for the player (audio/player.js), in the order it has always sounded on a step:
+  drums (a bar of rows, again and again), bass, piano; a bar of `steps` per chord.
+  parts: { drums: { rows }, bass, piano }; programs: { bass, piano }; muted: the parts you play.
+  Levels are the band's own (vel = level * 127, not rounded), gates 0.92 for the bass, 0.95 the piano.
+*/
+export function bandTracks(chords, parts, { programs, muted = new Set(), steps = 16 }) {
+	const bars = chords.map((_, i) => bandBar(chords, i, parts));
+	const lane = (part) => bars.flatMap((b, i) => b[part].filter((n) => n.step >= 0 && n.step < steps).map((n) => ({ step: n.step + i * steps, len: n.len, midi: n.midi, vel: n.level * 127 })));
+	const kit = Array.from({ length: steps }, (_, s) => hitsAt(parts.drums.rows, s).map((h) => ({ step: s, len: 1, midi: h.key, vel: h.level * 127 }))).flat();
+	const len = chords.length * steps;
+	return [
+		{ name: "drums", drums: true, muted: muted.has("drums"), clips: [{ len: steps, notes: kit }] },
+		{ name: "bass", program: programs.bass, muted: muted.has("bass"), gate: 0.92, clips: [{ len, notes: lane("bass") }] },
+		{ name: "piano", program: programs.piano, muted: muted.has("piano"), gate: 0.95, clips: [{ len, notes: lane("piano") }] },
+	];
+}
+
 /* the feel's drum rows, a bar each, for n bars */
 const drumClip = (feel, n, bpm) => {
 	const d = find(DRUMS, feel.drums);
@@ -60,7 +96,8 @@ export function songProject(id, { bars, bpm, feel } = {}) {
 	const n = pick.length;
 	const tempo = Number(bpm) || r.bpm;
 	const f = FEELS[feel || r.feel] || FEELS.rock;
-	const along = (c) => tidy({ bpm: tempo, beats: 4, steps: STEPS, bars: n, program: c.program, notes: pick.flatMap((b, i) => barOf(c, b).map((x) => ({ ...x, step: x.step + i * STEPS }))) });
+	// as loud as the band plays them (RIFF_LEVEL), so the Sketchpad sounds like the lesson
+	const along = (c, level) => tidy({ bpm: tempo, beats: 4, steps: STEPS, bars: n, program: c.program, notes: pick.flatMap((b, i) => barOf(c, b).map((x) => ({ ...x, step: x.step + i * STEPS, vel: vel(((x.vel ?? 100) / 100) * level) }))) });
 	const drums = drumClip(f, n, tempo);
 	return {
 		kind: "song",
@@ -70,7 +107,7 @@ export function songProject(id, { bars, bpm, feel } = {}) {
 		chords: pick.map((b) => r.chords[b] || []),
 		changes: pick.map((b) => changesOf(r.chords[b] || [], barOf(r.clips.bass, b))),
 		names: ["organ", "bass", "drums"],
-		clips: [along(r.clips.piano), along(r.clips.bass), { ...drums, swing: 0.5 }],
+		clips: [along(r.clips.piano, RIFF_LEVEL.piano), along(r.clips.bass, RIFF_LEVEL.bass), { ...drums, swing: 0.5 }],
 	};
 }
 
@@ -81,7 +118,8 @@ export function jamProject({ chords = ["Am", "F", "C", "G"], feel = "rock", bpm 
 	const f = FEELS[feel] || FEELS.rock;
 	const bassP = find(BASS, f.bass), pianoP = find(PIANO, f.piano);
 	const n = cs.length;
-	const notes = (fn) => cs.flatMap((c, i) => fn(c, cs[(i + 1) % n]).map((x) => ({ midi: x.midi, step: x.step + i * STEPS, len: x.len, vel: vel(x.level) })));
+	const bars = cs.map((_, i) => bandBar(cs, i, { bass: bassP, piano: pianoP }));
+	const notes = (part) => bars.flatMap((b, i) => b[part].map((x) => ({ midi: x.midi, step: x.step + i * STEPS, len: x.len, vel: vel(x.level) })));
 	const drums = drumClip(f, n, bpm);
 	const swing = drums.swing;
 	return {
@@ -93,8 +131,8 @@ export function jamProject({ chords = ["Am", "F", "C", "G"], feel = "rock", bpm 
 		changes: cs.map((c) => [{ step: 0, label: c.symbol }]),
 		names: ["piano", "bass", "drums"],
 		clips: [
-			tidy({ bpm, beats: 4, steps: STEPS, bars: n, swing, program: f.programs.piano, notes: notes((c, next) => pianoNotes(pianoP, c, next)) }),
-			tidy({ bpm, beats: 4, steps: STEPS, bars: n, swing, program: f.programs.bass, notes: notes((c, next) => bassNotes(bassP, c, next)) }),
+			tidy({ bpm, beats: 4, steps: STEPS, bars: n, swing, program: f.programs.piano, notes: notes("piano") }),
+			tidy({ bpm, beats: 4, steps: STEPS, bars: n, swing, program: f.programs.bass, notes: notes("bass") }),
 			drums,
 		],
 	};

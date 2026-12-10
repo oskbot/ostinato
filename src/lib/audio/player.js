@@ -18,15 +18,19 @@
   play(project, { owner, countIn, countInClick, lead, quiet, fade, onPass, onNote, onCount }) -> stop: sets the transport
     to the project's tempo and metre, schedules every unmuted track's notes ahead on the audio
     clock and starts the transport as owner (countIn: beats). quiet: set nothing on the transport
-    (the caller has). fade: false lets what's sounding ring on at stop.
-    onPass(t, n): a pass begins at audio time t; onNote(note, track, t, dur): a note was scheduled
-  hit(owner, { drum | note: [program, midi], level, dur }) one sound now, on owner's output (a pad)
+    (the caller has). fade: false lets what's sounding ring on at stop; a number is its time
+    constant in s (0.03 by default). reverb: a send of this much into <piano-audio>'s reverb, set
+    the first time owner sounds (the band's 0.15).
+    onPass(t, n): a pass begins at audio time t; onNote(note, track, t, dur): a note was scheduled;
+    onStep(n, t, info): every step from the downbeat on, after its notes (a view's cues)
+  hit(owner, { drum | note: [program, midi], level, dur, delay, reverb }) one sound now (delay s from
+    now), on owner's output (a pad, a drum step tapped)
   update(owner, project)  what plays changes, mid-play, without a restart (a layer added)
   stop(owner)  stops what it plays for owner (and the transport, if owner holds it); the sound
     fades out over 30 ms unless play said fade: false
 
-  chain(owner) -> { sound: { note(program, midi, t, dur, level), drum(key, t, level) }, open(), close() }
-    one output per owner: open() lets it sound, close() fades it out
+  chain(owner, { reverb }) -> { sound: { note(program, midi, t, dur, level), drum(key, t, level) }, open(), close(tau) }
+    one output per owner: open() lets it sound, close(tau) fades it out
 
   The browser singleton `player` plays through <piano-audio> (its gain, effects and limiter).
 */
@@ -57,13 +61,14 @@ const lanes = (project) =>
 export function createPlayer({ transport, chain, setTimeout: setT = globalThis.setTimeout, clearTimeout: clearT = globalThis.clearTimeout, perfNow = () => (typeof performance !== "undefined" ? performance.now() : 0) }) {
 	const playing = new Map(); // owner -> { un, parts }
 	const opened = new Set(); // owners that have sounded: theirs to fade
-	const ringing = new Set(); // owners whose sound rings on at stop
+	const fades = new Map(); // owner -> its fade's time constant (s), or false: it rings on at stop
 
 	const stop = (owner) => {
 		playing.get(owner)?.un();
 		playing.delete(owner);
 		transport.stop(owner);
-		if (opened.has(owner) && !ringing.has(owner)) chain(owner).close();
+		const fade = fades.get(owner) ?? 0.03;
+		if (opened.has(owner) && fade !== false) chain(owner).close(fade);
 	};
 
 	const update = (owner, project) => {
@@ -71,13 +76,13 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		if (p) p.parts = lanes(project);
 	};
 
-	const play = (project, { owner = "player", countIn = 0, countInClick, lead = 0.08, quiet = false, fade = true, onPass = null, onNote = null, onCount = null } = {}) => {
+	const play = (project, { owner = "player", countIn = 0, countInClick, lead = 0.08, quiet = false, fade = true, reverb = 0, onPass = null, onNote = null, onCount = null, onStep = null } = {}) => {
 		playing.get(owner)?.un();
 		playing.delete(owner);
-		const out = chain(owner);
+		const out = chain(owner, { reverb });
 		out.open();
 		opened.add(owner);
-		fade ? ringing.delete(owner) : ringing.add(owner);
+		fades.set(owner, fade === true ? 0.03 : fade);
 		if (!quiet) {
 			transport.setBpm(project.bpm);
 			transport.setBeats(project.beats);
@@ -109,6 +114,7 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 					else out.sound.note(track.program ?? 0, note.midi, at, dur, level);
 					onNote?.(note, track, at, dur);
 				}
+			onStep?.(n, t, info);
 		});
 		playing.set(owner, p);
 		transport.start({ owner, countIn, lead, ...(countInClick === undefined ? {} : { countInClick }) });
@@ -116,11 +122,11 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 	};
 
 	/* one sound now, on owner's output: a pad's own */
-	const hit = (owner, { drum = null, note = null, level = 1, dur = 0.3 } = {}) => {
-		const out = chain(owner);
+	const hit = (owner, { drum = null, note = null, level = 1, dur = 0.3, delay = 0, reverb = 0 } = {}) => {
+		const out = chain(owner, { reverb });
 		out.open();
 		opened.add(owner);
-		const t = out.now?.() ?? 0;
+		const t = (out.now?.() ?? 0) + delay;
 		if (drum) out.sound.drum(drum, t, level);
 		else if (note) out.sound.note(note[0], note[1], t, dur, level);
 	};
@@ -272,14 +278,21 @@ function browserChain() {
 		}
 		return { ctx, pa };
 	};
-	return (owner) => {
+	return (owner, { reverb = 0 } = {}) => {
 		if (typeof window === "undefined") return { sound: { note() {}, drum() {} }, open() {}, close() {} };
 		const { ctx, pa } = context();
 		let o = outs.get(owner);
 		if (!o) {
 			const out = ctx.createGain();
-			if (pa?.mainGainNode) out.connect(pa.mainGainNode);
-			else {
+			if (pa?.mainGainNode) {
+				out.connect(pa.mainGainNode);
+				// a send into the keys' reverb (the band's: it sits in the same room)
+				if (reverb && pa.reverb) {
+					const send = ctx.createGain();
+					send.gain.value = reverb;
+					out.connect(send).connect(pa.reverb);
+				}
+			} else {
 				const master = ctx.createGain();
 				master.gain.value = 0.3;
 				out.connect(master).connect(ctx.destination);
@@ -292,8 +305,8 @@ function browserChain() {
 					out.gain.cancelScheduledValues(ctx.currentTime);
 					out.gain.setValueAtTime(1, ctx.currentTime);
 				},
-				close() {
-					out.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+				close(tau = 0.03) {
+					out.gain.setTargetAtTime(0, ctx.currentTime, tau);
 				},
 			};
 			outs.set(owner, o);

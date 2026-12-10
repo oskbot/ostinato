@@ -45,3 +45,12 @@ test("every chord loop a lesson plays is a built-in jam, and every riff a built-
 	for (const j of jams) t.true(have.has(j), j);
 	for (const id of Object.keys(RIFFS)) t.true(BUILT_INS.some((b) => b.song === id), id);
 });
+
+test("a song's organ and bass are as loud as the band plays them (RIFF_LEVEL)", async (t) => {
+	const { RIFF_LEVEL } = await import("../src/lib/music/projects.js");
+	const p = songProject("gypsy-woman", { bars: "1" });
+	const r = riff("gypsy-woman");
+	const want = (c, level) => barOf(c, 0).map((n) => Math.round(((n.vel ?? 100) / 100) * level * 127));
+	t.deepEqual(p.clips[0].notes.map((n) => n.vel ?? 100), want(r.clips.piano, RIFF_LEVEL.piano));
+	t.deepEqual(p.clips[1].notes.map((n) => n.vel ?? 100), want(r.clips.bass, RIFF_LEVEL.bass));
+});
