@@ -23,8 +23,8 @@
 	State: playing, done (a run finished; its strips stay until the next Play).
 */
 import { transport } from "../audio/transport.js";
-import { engine } from "../band/sounds.js";
-import { DRUMS, hitsAt, parseRows } from "../music/patterns.js";
+import { player, tapProject } from "../audio/player.js";
+import { DRUMS, parseRows } from "../music/patterns.js";
 import { tempoJudge } from "./jam-judge.js";
 import { ui } from "../i18n/index.js";
 
@@ -135,36 +135,15 @@ ${Array.from({ length: this.bars }, (_, b) => `<beat-lane role="img" aria-label=
 		this.$pad.addEventListener("pointerdown", (e) => (e.preventDefault(), this.pad(performance.now())));
 		this.$pad.addEventListener("click", (e) => e.detail === 0 && this.pad(performance.now()));
 	}
-	audio() {
-		const pa = document.querySelector("piano-audio");
-		const ctx = pa?.audioContext || (this.ownCtx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }));
-		if (ctx !== this.ctx) {
-			this.ctx = ctx;
-			const out = ctx.createGain();
-			if (pa?.mainGainNode) out.connect(pa.mainGainNode);
-			else {
-				const master = ctx.createGain();
-				master.gain.value = 0.3;
-				out.connect(master).connect(ctx.destination);
-			}
-			this.sound = engine(ctx, out);
-		}
-		ctx.resume();
-		return ctx;
-	}
 	pad(now) {
 		const you = Number(this.getAttribute("you"));
-		if (you) {
-			this.audio();
-			this.sound.drum(you, this.ctx.currentTime, 0.9);
-		}
+		if (you) player.hit("tap", { drum: you, level: 0.9 });
 		this.$pad.setAttribute("struck", "");
 		clearTimeout(this._struck);
 		this._struck = setTimeout(() => this.$pad?.removeAttribute("struck"), 120);
 		this.hit(now);
 	}
 	start() {
-		this.audio();
 		this.clear();
 		this.taps = [];
 		this.dropped = {};
@@ -181,25 +160,18 @@ ${Array.from({ length: this.bars }, (_, b) => `<beat-lane role="img" aria-label=
 		transport.setStepsPerBeat(4);
 		transport.setSwing(0.5);
 		this._pushing = false;
-		const rows = this.rows;
-		const S = this.beats * 4;
-		this._unStep = transport.onStep((n, t) => {
-			if (n < 0) {
-				// count-in: a bar of clicks, its beats counted out
-				if ((n + S) % 4) return;
-				const beat = (n + S) / 4;
-				this.sound.drum(beat ? 77 : 76, t, beat ? 0.55 : 0.85);
-				this.cue(t, () => performance.now() > this._held && (this.$say.innerText = ui("tap_count", { n: beat + 1 })));
-				return;
-			}
-			if (n >= this.bars * S) return;
-			const inBar = n % S;
-			if (rows) for (const h of hitsAt(rows, inBar)) this.sound.drum(h.key, t, h.level);
-			else if (inBar % 4 === 0) this.sound.drum(inBar ? 77 : 76, t, inBar ? 0.55 : 0.85);
-			if (n === 0) this.cue(t, () => (this.$say.innerText = ui("tap_go")));
-		});
 		this.cues = [];
-		transport.start({ owner: "tap", countIn: this.beats, lead: 0.1, countInClick: false });
+		// the pulse is the player's (once, a bar counted in); what you see and hear told of is ours
+		this._unStep = player.play(tapProject(this.rows, this.beats, this.bars), {
+			owner: "tap",
+			countIn: this.beats,
+			countInClick: false,
+			lead: 0.1,
+			quiet: true,
+			fade: false,
+			onCount: (beat, t) => this.cue(t, () => performance.now() > this._held && (this.$say.innerText = ui("tap_count", { n: beat + 1 }))),
+			onPass: (t) => this.cue(t, () => (this.$say.innerText = ui("tap_go"))),
+		});
 		const frame = () => {
 			if (!this.playing) return;
 			this.frame();
@@ -278,7 +250,6 @@ ${Array.from({ length: this.bars }, (_, b) => `<beat-lane role="img" aria-label=
 		this._unStep?.();
 		this._unStep = null;
 		cancelAnimationFrame(this.raf);
-		transport.stop("tap");
 		this.toggleAttribute("playing", false);
 		if (quiet) return;
 		this.$bars.forEach((l) => l.removeAttribute("now"));

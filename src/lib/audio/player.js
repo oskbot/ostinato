@@ -7,16 +7,20 @@
     stepsPerBeat  may be a fraction (a clip's steps / beats); the transport gets it rounded,
                   a note's length is counted on it as given
     len           steps in one pass of the whole (optional): onPass fires on each pass's first step
+    once          true: nothing sounds from step len on, and onPass fires only at step 0
+    count         { first: [drum key, level], rest: [...] } a drum for each beat of the count-in
+                  (play's countIn: beats), the first beat's on first; onCount(beat, t) tells each
     tracks        [{ program, drums, muted, level = 1, gate = 0.95, min = 0 (s, the shortest note),
                      clips: [{ len, notes: [{ step, len, midi, vel }] }] }]
                   each clip loops on its own length (len, in steps), from the first downbeat;
                   a step may be fractional: free timing, the note that far into its step
 
-  play(project, { owner, countIn, lead, quiet, fade, onPass, onNote }) -> stop: sets the transport
+  play(project, { owner, countIn, countInClick, lead, quiet, fade, onPass, onNote, onCount }) -> stop: sets the transport
     to the project's tempo and metre, schedules every unmuted track's notes ahead on the audio
     clock and starts the transport as owner (countIn: beats). quiet: set nothing on the transport
     (the caller has). fade: false lets what's sounding ring on at stop.
     onPass(t, n): a pass begins at audio time t; onNote(note, track, t, dur): a note was scheduled
+  hit(owner, { drum | note: [program, midi], level, dur }) one sound now, on owner's output (a pad)
   update(owner, project)  what plays changes, mid-play, without a restart (a layer added)
   stop(owner)  stops what it plays for owner (and the transport, if owner holds it); the sound
     fades out over 30 ms unless play said fade: false
@@ -30,6 +34,19 @@ import { engine } from "../band/sounds.js";
 import { transport as shared } from "./transport.js";
 import { VEL } from "../music/clip.js";
 import { stepsForGap } from "./phrase-player.js";
+import { hitsAt } from "../music/patterns.js";
+
+/* a bar of a pulse played once: drum rows (hitsAt) or, without rows, a click on each beat (76 high on one, 77 after);
+   the project plays `bars` of it, and a count-in bar of woodblock (the same keys) before */
+export const tapProject = (rows, beats, bars) => {
+	const S = beats * 4;
+	const notes = [];
+	for (let i = 0; i < S; i++) {
+		if (rows) for (const h of hitsAt(rows, i)) notes.push({ step: i, len: 1, midi: h.key, vel: h.level * 127 });
+		else if (i % 4 === 0) notes.push({ step: i, len: 1, midi: i ? 77 : 76, vel: (i ? 0.55 : 0.85) * 127 });
+	}
+	return { bpm: 0, beats, stepsPerBeat: 4, len: bars * S, once: true, count: { first: [76, 0.85], rest: [77, 0.55] }, tracks: [{ drums: true, clips: [{ len: S, notes }] }] };
+};
 
 /* the notes of each clip by the step they start in, the clip's length beside them */
 const lanes = (project) =>
@@ -54,7 +71,7 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		if (p) p.parts = lanes(project);
 	};
 
-	const play = (project, { owner = "player", countIn = 0, lead = 0.08, quiet = false, fade = true, onPass = null, onNote = null } = {}) => {
+	const play = (project, { owner = "player", countIn = 0, countInClick, lead = 0.08, quiet = false, fade = true, onPass = null, onNote = null, onCount = null } = {}) => {
 		playing.get(owner)?.un();
 		playing.delete(owner);
 		const out = chain(owner);
@@ -71,8 +88,17 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		const whole = project.len;
 		const p = { parts: lanes(project) };
 		p.un = transport.onStep((n, t, _dur, info) => {
-			if (n < 0) return;
-			if (whole && n % whole === 0) onPass?.(t, n);
+			if (n < 0) {
+				// a count-in beat: the step that starts it
+				if (!project.count || !countIn || (n + countIn * perBeat) % perBeat) return;
+				const beat = (n + countIn * perBeat) / perBeat;
+				const [key, level] = beat ? project.count.rest : project.count.first;
+				out.sound.drum(key, t, level);
+				onCount?.(beat, t);
+				return;
+			}
+			if (project.once && whole && n >= whole) return;
+			if (whole && (project.once ? n === 0 : n % whole === 0)) onPass?.(t, n);
 			const sec = 60 / info.bpm / perBeat;
 			for (const { t: track, len, byStep } of p.parts)
 				for (const note of byStep.get(n % len) || []) {
@@ -85,8 +111,18 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 				}
 		});
 		playing.set(owner, p);
-		transport.start({ owner, countIn, lead });
+		transport.start({ owner, countIn, lead, ...(countInClick === undefined ? {} : { countInClick }) });
 		return () => stop(owner);
+	};
+
+	/* one sound now, on owner's output: a pad's own */
+	const hit = (owner, { drum = null, note = null, level = 1, dur = 0.3 } = {}) => {
+		const out = chain(owner);
+		out.open();
+		opened.add(owner);
+		const t = out.now?.() ?? 0;
+		if (drum) out.sound.drum(drum, t, level);
+		else if (note) out.sound.note(note[0], note[1], t, dur, level);
 	};
 
 	/* a phrase: notes in order, or one chord, out to `out.on(midi, idx, t, info)` / `out.off(...)` / `out.done()`
@@ -219,7 +255,7 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		}
 	};
 
-	return { play, stop, update, phrase, stopPhrase, isPlaying: (owner) => playing.has(owner) };
+	return { play, stop, update, hit, phrase, stopPhrase, isPlaying: (owner) => playing.has(owner) };
 }
 
 /* the browser's: one gain per owner into <piano-audio>'s main gain, or a context of its own */
@@ -250,6 +286,7 @@ function browserChain() {
 			}
 			o = {
 				sound: engine(ctx, out),
+				now: () => ctx.currentTime,
 				open() {
 					ctx.resume();
 					out.gain.cancelScheduledValues(ctx.currentTime);
