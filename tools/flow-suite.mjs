@@ -11,6 +11,7 @@
 //   over     a sound (notes:play) asked for while the band plays: it rides the band's clock
 //   tap      a tap-along step: count-in and the drums under you, 4 s
 //   quiz     an ear quiz's Listen: hidden notes, nothing lit
+//   replay   a saved take's ▶ (home on ?r=<id>, in a frame): its notes when they were played, lit as demo notes
 // A flow that returns { error } fails the run (exit 1).
 // What a flow heard is { on, p, d }: onsets (ms from the first), pitches (f<Hz> an oscillator,
 // b<length>x<rate> a buffer, c a constant source) and pitch/length (ms, in 25 ms buckets).
@@ -176,6 +177,22 @@ await sleep(300);
 lit = document.querySelectorAll("piano-app piano-note[demo], piano-app piano-note[playing]").length;
 const a = await s;
 return { quiz: { on: rel(a.map((n) => n.at)) }, notes: a.length, lit };`],
+	replay: ["/", `
+for (const [m, gap] of [[60, 150], [64, 400], [67, 150], [72, 700], [67, 150]]) { await key(m, 200); await sleep(gap); }
+const id = sessionStorage.getItem("ostinato:recording");
+Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+document.dispatchEvent(new Event("visibilitychange"));
+await sleep(1500);
+const f = await new Promise((ok) => { const f = document.createElement("iframe"); f.style.cssText = "position:fixed;left:0;top:0;width:900px;height:900px"; f.src = location.pathname + "?r=" + id; f.onload = () => setTimeout(() => ok(f), 3000); document.body.append(f); });
+const w = f.contentWindow;
+let lit = 0;
+w.document.addEventListener("noteon", (e) => e.detail?.demo && lit++, true);
+const s = w.captureNotes(4500);
+w.document.querySelector("note-scratch [name=play]").click();
+const a = await s;
+const r = { replay: { on: rel(a.map((n) => n.at)), p: a.map((n) => n.p).sort() }, lit, pressed: w.document.querySelector("note-scratch [name=play]").getAttribute("aria-pressed") };
+if (!a.length) r.error = "the replay played nothing";
+return r;`],
 };
 
 const here = path.dirname(new URL(import.meta.url).pathname);
