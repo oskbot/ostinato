@@ -3,6 +3,7 @@ import { icon } from "../../ui/icons.js";
 import { ui } from "../../i18n/index.js";
 import { settings } from "../../store/settings.js";
 import { player } from "../../audio/player.js";
+import { heard, DOCK } from "../../audio/player-state.js";
 import { MIN_OCTAVE, MAX_OCTAVE, LOW, whiteIndex, whiteAt, TOTAL_WHITE } from "./piano-app-keys.js";
 import { holdIds, holdNotes } from "./piano-app-hold.js";
 
@@ -28,6 +29,8 @@ export const play = {
 		if (follow) {
 			if (!by || this._last?.by !== by || !this.hasAttribute("looping")) return;
 			this._last = { ...this._last, midi, label: label ?? this._last.label };
+			// the new name, for the stop (the loop itself goes on)
+			this._loops = heard(this._loops, { owner: DOCK, playing: true, looping: true, label: this._last.label, by });
 			this.showLoop();
 			return player.swap(midi);
 		}
@@ -48,7 +51,7 @@ export const play = {
 		const channel = Number.isInteger(program) ? 1 : 0;
 		if (channel) this.$vst?.$pianoAudio?.midiMessage?.(new Uint8Array([0xc0 | channel, program]));
 		player.phrase(
-			{ midi, gap, duration, loop: !!loop },
+			{ midi, gap, duration, loop: !!loop, label, by },
 			{ on: (m, i) => $l.playNote({ midi: m, source: `demo:${run}:${i}`, demo: true, channel, velocity }), off: (m, i) => $l.stopNote({ midi: m, source: `demo:${run}:${i}`, channel }) },
 		);
 	},

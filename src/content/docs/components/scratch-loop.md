@@ -18,7 +18,7 @@ The take itself is never touched: the loop keeps `from` and `to` (ms into it). T
 
 **Save as MIDI** downloads a type-1 Standard MIDI File named after the scratch (`src/lib/music/midi-file.js`, no dependencies): track 0 the name, tempo and time signature, then a track per track, the loop and each layer, its program and its notes on its own channel. A free loop is written at its real times on the recording's tempo there (480 ticks a beat); a click loop on its grid.
 
- Share gives a [Sketchpad](/tools/sketchpad) link of the loop on its grid (`#1/…`), so it opens and plays on any device; a loop too long for a link (about 2000 characters) says so in words, and no link is handed out. Stopping is the piano bar's: its stop, named by the scratch, "Stop loop: 10:46 AM" (or the scratch's name) (`loop:on { label }` / `loop:off`); `notes:stop` stops it. After a reload the kept loop plays again on the first tap. Reflects `playing`.
+ Share gives a [Sketchpad](/tools/sketchpad) link of the loop on its grid (`#1/…`), so it opens and plays on any device; a loop too long for a link (about 2000 characters) says so in words, and no link is handed out. Stopping is the piano bar's: its stop, named by the scratch, "Stop loop: 10:46 AM" (or the scratch's name) (`player:state`); `notes:stop` stops it. After a reload the kept loop plays again on the first tap. Reflects `playing`.
 
 ```html
 <scratch-loop></scratch-loop>

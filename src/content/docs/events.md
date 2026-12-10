@@ -15,15 +15,12 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 
 ## The dock
 
-- `notes:play` `{ midi, gap, duration, hidden, loop, label, by, follow, velocity }` (by: who asked, handed back in `loop:start`; follow: the loop `by` started plays these notes from its next pass, as set, and nothing starts if none runs) or `{ midi, hold }` on document: from `ai/tools`, `ui/chord-view`, `ui/ear-quiz`, `ui/entry-card`, `ui/gm-sounds`, `ui/keep-list`, `ui/key-map`, `ui/loop-toggle`, `ui/note-scratch`, `ui/piano-roll`, `ui/quest-list`, `ui/scale-chords`, `ui/scale-view`, `ui/tone-shift`, `routes/library/intervals/[slug]/+page`, `routes/library/notes/[note]/+page`; to `piano/components/piano-app`, `store/recordings`.
+- `notes:play` `{ midi, gap, duration, hidden, loop, label, by, follow, velocity }` (by: who asked, handed back in `player:state`; follow: the loop `by` started plays these notes from its next pass, as set, and nothing starts if none runs) or `{ midi, hold }` on document: from `ai/tools`, `ui/chord-view`, `ui/ear-quiz`, `ui/entry-card`, `ui/gm-sounds`, `ui/keep-list`, `ui/key-map`, `ui/loop-toggle`, `ui/note-scratch`, `ui/piano-roll`, `ui/quest-list`, `ui/scale-chords`, `ui/scale-view`, `ui/tone-shift`, `routes/library/intervals/[slug]/+page`, `routes/library/notes/[note]/+page`; to `piano/components/piano-app`, `store/recordings`.
 - `notes:show` `{ midi, unfold }` on document: from `ai/tools`, `ui/chord-shapes`, `ui/entry-card`, `ui/jam-band-play`, `ui/keep-list`, `ui/quest-practice`, `ui/scale-chords`, `ui/tone-shift`, `routes/+layout`; to `piano/components/piano-app`, `routes/+layout`.
 - `notes:hint` `{ kind, midi, state, label }` on document: from `ui/keep-list`, `ui/scale-chords`; to `piano/components/piano-app`.
 - `notes:stop` on document, ends a loop: from `piano/components/piano-app`, `routes/+layout`, `ui/loop-toggle`; to `piano/components/piano-app`, `ui/scratch-loop`.
+- `player:state` `{ owner, project, label, playing, looping, by }` on document, when a loop starts, is taken over or stops: the dock's phrase loop (owner `phrase`, project `notes:…`, `by` the element that asked) and home's loop (owner `scratch-loop`, project `take:<id>`): from `audio/player-state`; to `piano/components/piano-app`, `routes/+layout`, `ui/loop-toggle`.
 - `notes:keep` `{ midi, keep }` bubbles from the dock's ☆: from `piano/components/piano-app`; to `routes/+layout`.
-- `loop:start` `{ midi, gap, duration, label, program, by }` bubbles: from `piano/components/piano-app-bar`; to `routes/+layout`, `ui/loop-toggle`.
-- `loop:stop` bubbles: from `piano/components/piano-app-bar`; to `routes/+layout`, `ui/loop-toggle`.
-- `loop:on` `{ label }` on document, a loop someone else runs: from `ui/scratch-loop`; to `piano/components/piano-app`, `routes/+layout`.
-- `loop:off` on document: from `ui/scratch-loop`; to `piano/components/piano-app`, `routes/+layout`.
 - `sound:select` `{ id }` or `{ program }` on document: from `ui/gm-sounds`; to `piano/components/piano-audio`.
 - `sound:change` `{ id, program, name, family }` bubbles: from `piano/components/piano-audio`; to `piano/components/piano-app` (its sound button names it), `ui/gm-sounds`, `ui/sketch-pad` (the track you edit takes the dock's new sound).
 - `sound:lend` `{ label }` on document, while a page lends the dock's sound to something (the Sketchpad's edited track; label its name, empty when given back): from `piano/components/piano-audio`; to `piano/components/piano-app` (the Instrument says whose it is).

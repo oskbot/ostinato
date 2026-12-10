@@ -72,6 +72,6 @@ With `keep`, ☆ shows in the bar while it shows two notes or more, held or just
 
 ## Loop
 
-The bar never starts a loop: that is on the thing that loops (a card's ⋯ Loop, a practice bar's Loop). Send `notes:play` with `loop: true`, and `label` naming what it is: the sound repeats at the bar's tempo, and a lit ■ shows in the bar, only while it runs, as its stop ("Stop loop: C major", or "Stop loop" with no label). It stops there, on folding the keys, or when a page sends `notes:stop`. A new sound while it loops takes over the loop (unless sent with `again: true`, as a replay does). It fires `loop:start` and `loop:stop`.
+The bar never starts a loop: that is on the thing that loops (a card's ⋯ Loop, a practice bar's Loop). Send `notes:play` with `loop: true`, and `label` naming what it is: the sound repeats at the bar's tempo, and a lit ■ shows in the bar, only while it runs, as its stop ("Stop loop: C major", or "Stop loop" with no label). It stops there, on folding the keys, or when a page sends `notes:stop`. A new sound while it loops takes over the loop (unless sent with `again: true`, as a replay does). The player says it with `player:state`.
 
 Notes it plays this way carry `demo: true`, so exercises don't count them as yours. Shortcuts are on [computer keys](/docs/keys).

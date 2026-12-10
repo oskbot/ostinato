@@ -59,6 +59,7 @@ import { settings, setSettings } from "../../store/settings.js";
 import { device, setDevice } from "../../store/device.js";
 import { transport } from "../../audio/transport.js";
 import { player } from "../../audio/player.js";
+import { heard } from "../../audio/player-state.js";
 import { listDevices } from "../../audio/devices.js";
 import { mixin } from "../../mixin.js";
 import { MIN_OCTAVE, MAX_OCTAVE, KEY_WIDTH, whiteIndex, TOTAL_WHITE } from "./piano-app-keys.js";
@@ -139,8 +140,7 @@ export default class PianoApp extends HTMLElement {
 		document.removeEventListener("sound:lend", this._onLent);
 		document.removeEventListener("notes:play", this._onPlay);
 		document.removeEventListener("notes:stop", this._onStop);
-		document.removeEventListener("loop:on", this._onLoopOn);
-		document.removeEventListener("loop:off", this._onLoopOff);
+		document.removeEventListener("player:state", this._onState);
 		clearTimeout(this._loopTimer);
 		document.removeEventListener("notes:show", this._onShow);
 		document.removeEventListener("notes:hint", this._onHint);
@@ -327,12 +327,10 @@ export default class PianoApp extends HTMLElement {
 		// ↻ shows while a loop runs (started on the thing that loops) and stops it
 		this.$loop = this.querySelector('[name="loop"]');
 		// the bar only stops a loop; starting one is on the thing that loops (a card's ⋯, a page's own Loop)
-		// a loop someone else runs (home's scratch loop, on the transport) shows the same stop: loop:on { label } / loop:off
+		// a loop (the dock's own, or home's on the transport) shows as this stop: player:state { label, playing, looping }
 		this.$loop.addEventListener("click", () => document.dispatchEvent(new CustomEvent("notes:stop")));
-		this._onLoopOn = (e) => ((this._other = e.detail?.label || ""), this.showLoop());
-		this._onLoopOff = () => ((this._other = null), this.showLoop());
-		document.addEventListener("loop:on", this._onLoopOn);
-		document.addEventListener("loop:off", this._onLoopOff);
+		this._onState = (e) => ((this._loops = heard(this._loops, e.detail)), this.showLoop());
+		document.addEventListener("player:state", this._onState);
 		// silent keys: your own playing makes no sound here, kept on this device
 		const $quiet = this.querySelector('input[name="quiet"]');
 		const quiet = (on) => {
