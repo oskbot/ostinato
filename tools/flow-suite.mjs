@@ -1,15 +1,22 @@
-// Does the app still play as before? Five flows, each on its own page, through tools/check.mjs with FLOW=1:
+// Does the app still play as before? Each flow on its own page, through tools/check.mjs with FLOW=1:
 //   playing  notes:play (a chord, an arpeggio) and four taps on the dock's keys
 //   loop     the dock's loop (notes:play with loop) for 3 s, then notes:stop
-//   layer    home: play a phrase, ↻ loop it, record a layer over it, hear both
-//   sketch   the Sketchpad: add a chord and two notes, play the clip
-//   band     the band in a lesson, 4 s
+//   layer    home: play a phrase, ↻ loop it, record a layer over it, hear both; what Save as MIDI would write
 //   shown    home: play a phrase, tap ↻: each pass lands in the scratch as app notes, falling view and staff alike
+//   sketch   the Sketchpad: add a chord and two notes, play the clip; what Save as MIDI would write
+//   record   the Sketchpad: Record, a bar's count-in, four keys, Stop, then play what it kept
+//   band     the band in a lesson (a chord loop), 4 s
+//   riff     the band playing a riff (Gypsy Woman, two parts left to you), 4 s
+//   over     a sound (notes:play) asked for while the band plays: it rides the band's clock
+//   tap      a tap-along step: count-in and the drums under you, 4 s
+//   quiz     an ear quiz's Listen: hidden notes, nothing lit
 // A flow that returns { error } fails the run (exit 1).
-// Each returns when its notes landed on the audio clock (ms from the first) and a few counts.
+// What a flow heard is { on, p, d }: onsets (ms from the first), pitches (f<Hz> an oscillator,
+// b<length>x<rate> a buffer, c a constant source) and pitch/length (ms, in 25 ms buckets).
 // Usage: node tools/flow-suite.mjs <url>             print what each flow heard
 //        node tools/flow-suite.mjs <base-url> <url>  run both and compare: same onsets within
-//                                                    60 ms, counts within 15%; exits 1 on a difference
+//                                                    60 ms, same pitches and lengths, counts within
+//                                                    15%; exits 1 on a difference
 // Urls are a site root without the trailing slash: https://oskbot.github.io/ostinato, http://127.0.0.1:4729
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -19,6 +26,7 @@ import path from "node:path";
 const COMMON = `
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rel = (a) => (a.length ? a.map((t) => t - a[0]) : a);
+const heard = (ns) => ({ on: rel(ns.map((n) => n.at)), p: ns.map((n) => n.p).sort(), d: ns.map((n) => n.p + "/" + (n.dur == null ? "-" : Math.round(n.dur / 25) * 25)).sort() });
 const key = async (midi, ms = 180) => {
 	const el = document.querySelector('piano-app piano-note[midi="' + midi + '"]');
 	if (!el) return false;
@@ -29,24 +37,26 @@ const key = async (midi, ms = 180) => {
 	el.dispatchEvent(new PointerEvent("pointerup", { ...at, buttons: 0 }));
 	return true;
 };
+// what Save as MIDI would write, without its name (a scratch's carries the time)
+const spec = (s, exact) => s && { bpm: Math.round(s.bpm), beats: s.beats, tracks: s.tracks.map((t) => ({ program: t.program, drums: !!t.drums, n: t.notes.length, notes: exact ? t.notes.map((n) => [n.tick, n.dur, n.midi, n.vel].join(":")) : t.notes.map((n) => String(n.midi)).sort() })) };
 `;
 
 const FLOWS = {
 	playing: ["/", `
 let ons = 0; document.addEventListener("noteon", () => ons++, true);
-const s1 = captureSchedule(1500);
+const s1 = captureNotes(1500);
 playNotes([60, 64, 67], 0); await sleep(400); playNotes([62, 65, 69], 150);
 const a = await s1;
 await sleep(500);
-const s2 = captureSchedule(1500);
+const s2 = captureNotes(1500);
 for (const m of [60, 62, 64, 65]) { await key(m); await sleep(120); }
-return { notesPlay: rel(a), taps: rel(await s2), noteons: ons };`],
+return { notesPlay: heard(a), taps: heard(await s2), noteons: ons };`],
 	loop: ["/", `
-const s = captureSchedule(3000);
+const s = captureNotes(3000);
 document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [60, 64, 67], gap: 200, duration: 900, loop: true } }));
 const a = await s;
 document.dispatchEvent(new CustomEvent("notes:stop"));
-return { loop: rel(a), afterStop: (await captureSchedule(1500)).length };`],
+return { loop: heard(a), afterStop: (await captureSchedule(1500)).length };`],
 	layer: ["/", `
 for (const m of [60, 64, 67, 72]) { await key(m, 200); await sleep(150); }
 await sleep(300);
@@ -61,8 +71,9 @@ rec.click();
 for (const m of [48, 55]) { await key(m, 250); await sleep(300); }
 await sleep(3000);
 const both = await captureSchedule(3000);
+const saved = spec(document.querySelector("scratch-loop").spec?.(), false);
 document.dispatchEvent(new CustomEvent("notes:stop"));
-return { loop: loop.length, loopPlusLayer: both.length, layers: document.querySelectorAll('scratch-loop [name="layers"] li, scratch-loop [name="layers"] button').length };`],
+return { loop: loop.length, loopPlusLayer: both.length, layers: document.querySelectorAll('scratch-loop [name="layers"] li, scratch-loop [name="layers"] button').length, spec: saved };`],
 	shown: ["/", `
 for (const m of [60, 64, 67, 72]) { await key(m, 200); await sleep(150); }
 await sleep(300);
@@ -85,36 +96,102 @@ await sleep(300);
 document.dispatchEvent(new CustomEvent("clip:add", { detail: { notes: [{ midi: 62, step: 2, len: 2 }, { midi: 65, step: 6, len: 2 }] } }));
 await sleep(500);
 const p = sp.querySelector('button[name="play"]');
-const s = captureSchedule(3000);
+const s = captureNotes(3000);
 p.click();
 const a = await s;
 p.click();
-return { sketch: rel(a), notes: sp.clip?.notes?.length, hash: location.hash };`],
+return { sketch: heard(a), notes: sp.clip?.notes?.length, hash: location.hash, spec: spec(sp.spec(), true) };`],
+	record: ["/tools/sketchpad", `
+const sp = document.querySelector("sketch-pad");
+const r = sp.querySelector('button[name="record"]');
+const s = captureNotes(2400);
+r.click();
+const count = await s;
+await sleep(600);
+for (const m of [60, 62, 64, 65]) { await key(m, 200); await sleep(250); }
+await sleep(300);
+r.click();
+await sleep(500);
+const kept = sp.clip?.notes?.map((n) => n.midi) || [];
+const p = sp.querySelector('button[name="play"]');
+const s2 = captureNotes(3000);
+p.click();
+const a = await s2;
+p.click();
+const r2 = { countIn: heard(count), kept, played: a.length };
+if (kept.length < 4) r2.error = "the take kept " + kept.length + " notes";
+return r2;`],
 	band: ["/ex/practice/007-jam-with-the-band", `
 const p = document.querySelector('jam-band button[name="play"]');
-const s = captureSchedule(4000);
+const s = captureNotes(4000);
 p.click();
 const a = await s;
 p.click();
-return { band: rel(a) };`],
+return { band: heard(a) };`],
+	riff: ["/ex/songs/003-gypsy-woman-take-turns", `
+const p = document.querySelector('jam-band button[name="play"]');
+const s = captureNotes(4000);
+p.click();
+const a = await s;
+p.click();
+return { riff: heard(a) };`],
+	over: ["/ex/practice/007-jam-with-the-band", `
+const p = document.querySelector('jam-band button[name="play"]');
+p.click();
+await sleep(3000);
+const s = captureNotes(2000);
+document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [72, 76, 79], gap: 300, duration: 400 } }));
+const a = await s;
+p.click();
+return { over: heard(a) };`],
+	tap: ["/ex/time/003-backbeat", `
+const p = document.querySelector('beat-tap button[name="play"]');
+const s = captureNotes(4000);
+p.click();
+const a = await s;
+p.click();
+return { tap: heard(a) };`],
+	quiz: ["/ex/ear/001-major-or-minor", `
+let lit = 0;
+const s = captureNotes(2500);
+document.querySelector('ear-quiz button[name="listen"]').click();
+await sleep(300);
+lit = document.querySelectorAll("piano-app piano-note[demo], piano-app piano-note[playing]").length;
+const a = await s;
+return { quiz: { on: rel(a.map((n) => n.at)) }, notes: a.length, lit };`],
 };
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "flow-suite-"));
+const only = (process.env.FLOWS || "").split(",").filter(Boolean);
 function run(base) {
 	const out = {};
 	for (const [name, [page, body]] of Object.entries(FLOWS)) {
+		if (only.length && !only.includes(name)) continue;
 		const file = path.join(tmp, `${name}.js`);
 		fs.writeFileSync(file, COMMON + body);
-		const text = execFileSync(process.execPath, [path.join(here, "check.mjs"), base.replace(/\/$/, "") + page, file], { env: { ...process.env, FLOW: "1" }, encoding: "utf8" });
+		let text = "";
 		try {
+			text = execFileSync(process.execPath, [path.join(here, "check.mjs"), base.replace(/\/$/, "") + page, file], { env: { ...process.env, FLOW: "1" }, encoding: "utf8" });
 			out[name] = JSON.parse(text.split("\nconsole:")[0]);
-		} catch {
-			out[name] = { error: text.slice(0, 300) };
+		} catch (e) {
+			out[name] = { error: String(text || e.message).slice(0, 300) };
 		}
 	}
 	return out;
 }
+
+/* a and b hold the same strings, but for slack of them */
+const sameBag = (a, b, slack) => {
+	const left = b.slice();
+	let miss = 0;
+	for (const x of a) {
+		const i = left.indexOf(x);
+		if (i < 0) miss++;
+		else left.splice(i, 1);
+	}
+	return miss <= slack && left.length <= slack;
+};
 
 function same(u, v) {
 	if (Array.isArray(u) && typeof u[0] === "number") {
@@ -122,13 +199,15 @@ function same(u, v) {
 		const slack = Math.max(1, u.length * 0.15);
 		return Math.abs(u.length - v.length) <= slack && u.filter((t) => !v.some((w) => Math.abs(w - t) <= 60)).length <= slack;
 	}
+	if (Array.isArray(u) && typeof u[0] === "string" && Array.isArray(v)) return sameBag(u, v, Math.max(1, u.length * 0.15));
+	if (u && typeof u === "object" && !Array.isArray(u) && v && typeof v === "object" && "on" in u) return Object.keys(u).every((k) => same(u[k], v[k]));
 	if (typeof u === "number") return typeof v === "number" && Math.abs(u - v) <= Math.max(1, u * 0.15);
 	return JSON.stringify(u) === JSON.stringify(v);
 }
 
 const [a, b] = process.argv.slice(2);
 if (!a) {
-	console.log("usage: node tools/flow-suite.mjs <url> [<url to compare>]");
+	console.log("usage: node tools/flow-suite.mjs <url> [<url to compare>]   (FLOWS=band,riff for some)");
 	process.exit(2);
 }
 const first = run(a);
