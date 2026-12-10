@@ -365,7 +365,7 @@ export default class SketchPad extends HTMLElement {
 		}
 		if (f.getAttribute("direction") !== "down") f.setAttribute("direction", "down");
 		const c = this.clip;
-		const loop = this.timeOf(c.steps * c.bars) * 1000;
+		const loop = (60000 / c.bpm) * c.beats * c.bars; // one pass, ms (swing moves only the off-beats)
 		if (this._fallFor !== this.clip) {
 			this._fallFor = this.clip;
 			const once = timed(c);
