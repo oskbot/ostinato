@@ -148,7 +148,7 @@ p.click();
 return { band: heard(a) };`],
 	riff: ["/ex/songs/003-gypsy-woman-take-turns", `
 const p = document.querySelector('jam-band button[name="play"]');
-const s = captureNotes(4000);
+const s = captureNotes(3850); // not 4000: a riff note lands on 4 s, in or out of the window by a hair
 p.click();
 const a = await s;
 p.click();
