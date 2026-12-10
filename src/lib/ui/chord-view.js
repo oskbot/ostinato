@@ -61,11 +61,13 @@ export default class ChordView extends HTMLElement {
 				<button name="arpeggio">${ui("one_by_one")}</button>
 				<loop-toggle notes="${c.voicing.join(" ")}" label="${named(c.symbol)}"></loop-toggle>
 			</menu>`;
+		if (this._gap !== undefined) this.play(this._gap, true);
 		this.querySelector('[name="play"]').addEventListener("click", () => this.play(0));
 		this.querySelector('[name="arpeggio"]').addEventListener("click", () => this.play(350));
 	}
-	play(gap) {
+	play(gap, follow = false) {
+		this._gap = gap;
 		const c = this.chord;
-		this.dispatchEvent(new CustomEvent("notes:play", { bubbles: true, detail: { midi: c.voicing, gap } }));
+		this.dispatchEvent(new CustomEvent("notes:play", { bubbles: true, detail: { midi: c.voicing, gap, by: (this._by ??= {}), follow } }));
 	}
 }

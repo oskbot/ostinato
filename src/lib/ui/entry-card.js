@@ -16,6 +16,13 @@ import { ui } from "../i18n/index.js";
   Events: card:play { midi, gap } bubbles before it plays.
 */
 export default class EntryCard extends HTMLElement {
+	static get observedAttributes() {
+		return ["notes"];
+	}
+	/* other notes while its loop runs: the loop goes on with them, at its next pass */
+	attributeChangedCallback() {
+		if (this._looped != null) this.send(this._looped, true);
+	}
 	connectedCallback() {
 		if (this.$menu) return;
 		const label = this.getAttribute("label") || this.querySelector("a")?.textContent.trim() || "";
@@ -59,7 +66,8 @@ export default class EntryCard extends HTMLElement {
 			const gap = name === "arpeggio" ? 350 : Number(this.getAttribute("gap") || 0);
 			const loop = name === "loop";
 			this.dispatchEvent(new CustomEvent("card:play", { bubbles: true, detail: { midi, gap } }));
-			document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap, duration: 1600, loop, label: this.getAttribute("label") || this.querySelector("a")?.textContent.trim() || undefined } }));
+			this._looped = loop ? gap : null;
+			this.send(gap, false, loop);
 		}
 		if (name === "sketch") {
 			// a real link, so the page's router takes it; outside the text, so no preview takes it first
@@ -74,6 +82,10 @@ export default class EntryCard extends HTMLElement {
 			const href = this.querySelector("a")?.href;
 			if (href) navigator.clipboard?.writeText(href).catch(() => {});
 		}
+	}
+	send(gap, follow = false, loop = false) {
+		const label = this.getAttribute("label") || this.querySelector("a")?.textContent.trim() || undefined;
+		document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: this.midi, gap, duration: 1600, loop, label, by: this, follow } }));
 	}
 	/* keep the menu on screen: below its button, or at the pointer */
 	place(at) {

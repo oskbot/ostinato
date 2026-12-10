@@ -20,10 +20,17 @@ export const play = {
 		for (const owner of this._holds?.keys() || []) holdIds.delete(owner);
 		this._holds?.clear();
 	},
-	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold, label, program, by, velocity } = {}) {
+	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold, label, program, by, velocity, follow = false } = {}) {
 		const $l = this.$layout;
 		if (hold != null) return this.hold(hold, midi);
 		if (!$l || !midi.length) return;
+		// follow: what the loop's source now shows; the loop it started (and nobody has taken over) plays it from its next pass, as set; no loop, nothing starts
+		if (follow) {
+			if (!by || this._last?.by !== by || !this.hasAttribute("looping")) return;
+			this._last = { ...this._last, midi, label: label ?? this._last.label };
+			this.showLoop();
+			return player.swap(midi);
+		}
 		// a new sound is the one a loop repeats; asking for a loop starts it, a loop going on takes it over
 		if (!again && !hidden) {
 			this._last = { midi, gap, duration, label, program, by };

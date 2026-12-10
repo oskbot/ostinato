@@ -28,7 +28,7 @@ if (typeof document !== "undefined") {
 
 export default class LoopToggle extends HTMLElement {
 	static get observedAttributes() {
-		return ["label"];
+		return ["label", "notes"];
 	}
 	connectedCallback() {
 		all.add(this);
@@ -40,13 +40,21 @@ export default class LoopToggle extends HTMLElement {
 			document.addEventListener("lang:change", this._lang);
 		}
 		this.show();
+		// drawn again by its view while its loop runs (the next key): the loop goes on with these notes
+		if (owner === this.by && this.by !== this) this.send({ follow: true });
 	}
 	disconnectedCallback() {
 		all.delete(this);
-		if (owner === this) owner = null;
 	}
-	attributeChangedCallback() {
-		this.$b && this.show();
+	/* who asked: a scale or chord view that draws this toggle again with its next key keeps its loop, so it asks for it */
+	get by() {
+		return this.closest("scale-view, chord-view") || this;
+	}
+	attributeChangedCallback(name) {
+		if (!this.$b) return;
+		this.show();
+		// the notes it shows changed while its loop runs: the loop follows, at its next pass
+		if ((name === "notes" || name === "label") && owner === this.by) this.send({ follow: true });
 	}
 	get notes() {
 		return this._notes || (this.getAttribute("notes") || "").split(/[\s,]+/).map(Number).filter(Number.isFinite);
@@ -55,15 +63,18 @@ export default class LoopToggle extends HTMLElement {
 		this._notes = midi;
 	}
 	toggle() {
-		if (owner === this) return void document.dispatchEvent(new CustomEvent("notes:stop"));
+		if (owner === this.by) return void document.dispatchEvent(new CustomEvent("notes:stop"));
+		this.send();
+	}
+	send(extra) {
 		const midi = this.notes;
 		if (!midi.length) return;
 		const label = this.getAttribute("label") || undefined;
 		const program = this.hasAttribute("program") ? Number(this.getAttribute("program")) : undefined;
-		document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap: Number(this.getAttribute("gap")) || 0, duration: Number(this.getAttribute("duration")) || 1400, loop: true, label, program, by: this } }));
+		document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap: Number(this.getAttribute("gap")) || 0, duration: Number(this.getAttribute("duration")) || 1400, loop: true, label, program, by: this.by, ...extra } }));
 	}
 	show() {
-		const on = owner === this;
+		const on = owner === this.by;
 		this.toggleAttribute("on", on);
 		this.$b.setAttribute("aria-pressed", String(on));
 		const label = this.getAttribute("label");

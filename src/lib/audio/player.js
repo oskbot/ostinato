@@ -140,6 +140,8 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 	let ownStart = false;
 	const timers = new Set();
 	const active = new Map(); // key -> { midi, idx, off }
+	let pending = null; // the notes a running loop takes up at its next pass (swap)
+	let looped = false;
 
 	const later = (ms, fn) => {
 		if (ms <= 1) return fn();
@@ -151,7 +153,14 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		return id;
 	};
 
+	/* a running loop plays these notes from its next pass on: same gap, length of gate, clock; nothing if no loop runs */
+	const swap = (midi) => {
+		if (looped && midi?.length) pending = midi;
+	};
+
 	const stopPhrase = () => {
+		pending = null;
+		looped = false;
 		unsub?.();
 		unsub = null;
 		for (const id of timers) clearT(id);
@@ -166,7 +175,8 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		}
 	};
 
-	const phrase = ({ midi = [], gap = 0, duration = 1400, loop = false, stepSteps = null } = {}, { on, off, done } = {}) => {
+	const phrase = ({ midi: first = [], gap = 0, duration = 1400, loop = false, stepSteps = null } = {}, { on, off, done } = {}) => {
+		let midi = first;
 		if (!midi.length) return;
 		const perNote = stepSteps != null ? stepSteps : stepsForGap(gap);
 
@@ -187,6 +197,7 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 			return;
 		}
 		stopPhrase();
+		looped = loop;
 
 		let startStep = null;
 		let seqId = 0;
@@ -219,6 +230,7 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 				}
 				if ((n - startStep) % barSteps !== 0) return;
 				const gateMs = Math.max(150, Math.round(barSteps * (beatMs / spb) * 0.9));
+				if (pending) ((midi = pending), (pending = null));
 				midi.forEach((m, i) => fire(m, i, t, info, gateMs));
 				return;
 			}
@@ -236,6 +248,7 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 			if (loop) {
 				const loopSteps = Math.max(barSteps, Math.ceil((midi.length * perNote) / barSteps) * barSteps);
 				const idx = slot % (loopSteps / perNote);
+				if (idx === 0 && pending) ((midi = pending), (pending = null));
 				if (idx < midi.length) fire(midi[idx], idx, t, info, gateMs);
 				return;
 			}
@@ -261,7 +274,7 @@ export function createPlayer({ transport, chain, setTimeout: setT = globalThis.s
 		}
 	};
 
-	return { play, stop, update, hit, phrase, stopPhrase, isPlaying: (owner) => playing.has(owner) };
+	return { play, stop, update, hit, phrase, swap, stopPhrase, isPlaying: (owner) => playing.has(owner) };
 }
 
 /* the browser's: one gain per owner into <piano-audio>'s main gain, or a context of its own */

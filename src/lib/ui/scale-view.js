@@ -77,6 +77,8 @@ export default class ScaleView extends HTMLElement {
 				<button name="up" shortcut="play">${ui("scale_up")}</button>
 				<button name="down">${ui("scale_up_down")}</button>
 			</menu>`;
+		// a loop this played goes on with the new key or scale, as it was played (up or up and down)
+		if (this._down !== undefined) this.play(this._down, true);
 		this.querySelector('[name="up"]').onclick = () => this.play(false);
 		this.querySelector('[name="down"]').onclick = () => this.play(true);
 		this.querySelectorAll('[name="root"]').forEach(
@@ -87,9 +89,10 @@ export default class ScaleView extends HTMLElement {
 				}),
 		);
 	}
-	play(andDown) {
+	play(andDown, follow = false) {
+		this._down = andDown;
 		const m = this.scale.midi;
 		const midi = andDown ? [...m, ...m.slice(0, -1).reverse()] : m;
-		this.dispatchEvent(new CustomEvent("notes:play", { bubbles: true, detail: { midi, gap: 280, duration: 500 } }));
+		this.dispatchEvent(new CustomEvent("notes:play", { bubbles: true, detail: { midi, gap: 280, duration: 500, by: (this._by ??= {}), follow } }));
 	}
 }

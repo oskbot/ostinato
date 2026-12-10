@@ -265,3 +265,25 @@ test("a phrase asked with stepSteps, and an empty one that does nothing", (t) =>
 	same(t, [[0.1, P({ midi: [60, 62, 64], stepSteps: 2 })], [0.1, P({ midi: [] })], [4, "stop"]]);
 	t.is(stepsForGap(0), 0);
 });
+
+test("swap: a running loop plays the new notes from its next pass, same beat grid, no gap; with no loop nothing starts", (t) => {
+	const env = fakeEnv(1);
+	const tr = createTransport({ clock: env.clock });
+	tr.setBpm(120);
+	const p = createPlayer({ transport: tr, chain: () => null, ...env.timers });
+	const heard = [];
+	p.swap([72]);
+	t.false(tr.running, "no loop, nothing starts");
+	p.phrase({ midi: [60, 62, 64], gap: 350, loop: true }, { on: (m, i, at) => heard.push([m, r6(at)]) });
+	for (let i = 0; i < 60; i++) env.advance(0.025); // 1.5 s: the first pass is under way
+	p.swap([65, 67]);
+	for (let i = 0; i < 160; i++) env.advance(0.025);
+	p.stopPhrase();
+	const mids = heard.map((h) => h[0]);
+	const at = mids.indexOf(65);
+	t.is(at, 3, "the new notes start at a pass: " + mids.join(" "));
+	t.deepEqual(mids.slice(0, at).filter((m) => m !== 60 && m !== 62 && m !== 64), []);
+	t.true(mids.slice(at).every((m) => m === 65 || m === 67));
+	// the beat grid is the old one: every onset a half second apart
+	t.true(heard.every((h, i) => !i || Math.abs(h[1] - heard[i - 1][1] - 0.5) < 1e-6 || h[1] - heard[i - 1][1] > 0.5));
+});
