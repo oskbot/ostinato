@@ -177,13 +177,14 @@ await sleep(300);
 lit = document.querySelectorAll("piano-app piano-note[demo], piano-app piano-note[playing]").length;
 const a = await s;
 return { quiz: { on: rel(a.map((n) => n.at)) }, notes: a.length, lit };`],
-	replay: ["/", `
+	replay: ["/ex/intro/001-make-a-sound", `
+// played on a lesson step, not home: home would answer the phrase with a loop, whose notes land in the take
 for (const [m, gap] of [[60, 150], [64, 400], [67, 150], [72, 700], [67, 150]]) { await key(m, 200); await sleep(gap); }
 const id = sessionStorage.getItem("ostinato:recording");
 Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
 document.dispatchEvent(new Event("visibilitychange"));
 await sleep(1500);
-const f = await new Promise((ok) => { const f = document.createElement("iframe"); f.style.cssText = "position:fixed;left:0;top:0;width:900px;height:900px"; f.src = location.pathname + "?r=" + id; f.onload = () => setTimeout(() => ok(f), 3000); document.body.append(f); });
+const f = await new Promise((ok) => { const f = document.createElement("iframe"); f.style.cssText = "position:fixed;left:0;top:0;width:900px;height:900px"; f.src = location.pathname.split("/ex/")[0] + "/" + "?r=" + id; f.onload = () => setTimeout(() => ok(f), 3000); document.body.append(f); });
 const w = f.contentWindow;
 let lit = 0;
 w.document.addEventListener("noteon", (e) => e.detail?.demo && lit++, true);
