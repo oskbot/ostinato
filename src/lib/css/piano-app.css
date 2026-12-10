@@ -468,6 +468,35 @@ piano-app > menu button[name="keep"][aria-pressed="true"] svg {
 	fill: currentColor;
 }
 
+/* the sound the keys play: its name and a chevron, opens the picker */
+piano-app > menu button[name="instrument"] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	flex: 0 1 auto;
+	min-width: 2.75rem;
+	max-width: 6.5rem;
+	padding: 0 var(--space-2);
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+piano-app > menu button[name="instrument"] [name="instrument-name"] {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+piano-app > menu button[name="instrument"] svg { flex: none; }
+piano-app > menu button[name="instrument"][aria-expanded="true"] {
+	background: var(--color-note-white);
+	color: var(--color-piano);
+}
+
+/* at 320 the chord you hold needs the room: the sound's name steps aside while keys are down */
+@media (max-width: 380px) {
+	piano-app[held] > menu button[name="instrument"] { display: none; }
+}
+
 /* tempo & metronome in the piano bar */
 piano-app > menu button[name="tempo"] {
 	display: inline-flex;
@@ -616,6 +645,10 @@ piano-app section[name="tempo"] p[name="tempo-status"] {
 		min-width: 44px;
 		height: 44px;
 		padding: 0;
+	}
+	piano-app > menu button[name="instrument"] {
+		flex: 0 1 auto;
+		padding: 0 var(--space-1);
 	}
 	piano-app > menu button[name="tempo"] {
 		flex: 0 0 48px;

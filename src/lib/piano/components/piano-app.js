@@ -161,6 +161,7 @@ export default class PianoApp extends HTMLElement {
 		this.innerHTML = `
 			<menu>
 				<button name="favourites" type="button" title="${ui("nav_favourites")}" aria-label="${ui("nav_favourites")}" aria-expanded="false" hidden>${icon("favourites")}</button>
+				<button name="instrument" type="button" aria-expanded="false" aria-controls="piano-devices"><span name="instrument-name"></span>${icon("down")}</button>
 				<output name="notes" aria-live="off"></output>
 				<button name="keep" type="button" aria-pressed="false" hidden>${icon("star")}</button>
 				<button name="loop" type="button" hidden>${icon("stop")}</button>
@@ -350,7 +351,16 @@ export default class PianoApp extends HTMLElement {
 			// asking for the settings of folded keys opens them too
 			if (this.hasAttribute("settings")) this.removeAttribute("folded");
 		});
+		// the sound the keys play, named on the bar; tapping it opens the settings at the picker
+		this.$instrument = this.querySelector('[name="instrument"]');
+		this.$instrument.addEventListener("click", () => {
+			this.$gear.click();
+			if (this.hasAttribute("settings")) this.showDevice("instrument");
+		});
+		this._onSoundChange = () => this.showInstrument();
+		this.addEventListener("sound:change", this._onSoundChange);
 		this.showSettings();
+		this.showInstrument();
 		this._onResize = () => this.fit();
 		this._onLang = () => this.words();
 		this._onPlay = (e) => this.playNotes(e.detail || {});
@@ -400,6 +410,7 @@ export default class PianoApp extends HTMLElement {
 		this.showOctave();
 		this.showTempo();
 		this.showLent();
+		this.showInstrument();
 		if (this._sounding) this.showSounding();
 	}
 	/* a page lends the dock's sound to something (a Sketchpad track): the Instrument says whose it is */

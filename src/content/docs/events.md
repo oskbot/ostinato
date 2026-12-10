@@ -25,7 +25,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 - `loop:on` `{ label }` on document, a loop someone else runs: from `ui/scratch-loop`; to `piano/components/piano-app`, `routes/+layout`.
 - `loop:off` on document: from `ui/scratch-loop`; to `piano/components/piano-app`, `routes/+layout`.
 - `sound:select` `{ id }` or `{ program }` on document: from `ui/gm-sounds`; to `piano/components/piano-audio`.
-- `sound:change` `{ id, program, name, family }` bubbles: from `piano/components/piano-audio`; to `ui/gm-sounds`, `ui/sketch-pad` (the track you edit takes the dock's new sound).
+- `sound:change` `{ id, program, name, family }` bubbles: from `piano/components/piano-audio`; to `piano/components/piano-app` (its sound button names it), `ui/gm-sounds`, `ui/sketch-pad` (the track you edit takes the dock's new sound).
 - `sound:lend` `{ label }` on document, while a page lends the dock's sound to something (the Sketchpad's edited track; label its name, empty when given back): from `piano/components/piano-audio`; to `piano/components/piano-app` (the Instrument says whose it is).
 - `device:param` `{ device, param, value, source }` on document: from `store/devices`; to `piano/components/piano-audio`, `ui/device-panel`.
 

@@ -201,6 +201,11 @@ export default class PianoAudio extends HTMLElement {
 		}
 	}
 
+	/* what a sound is called and which family it is in, for the bar's button */
+	soundInfo(id) {
+		return soundRegistry.get(id);
+	}
+
 	/* a page lends the dock a sound (a track's) until it gives it back: the person's own setting stays as it was */
 	lend(id, label = "") {
 		this._lent = label || "track";

@@ -84,6 +84,7 @@ export const bar = {
 	showSettings() {
 		const open = this.hasAttribute("settings");
 		this.$gear.setAttribute("aria-expanded", String(open));
+		this.$instrument?.setAttribute("aria-expanded", String(open));
 		if (!open && this.$row.contains(document.activeElement)) this.$gear.focus();
 		const was = !this.$row.hidden;
 		this.$row.hidden = !open;
@@ -101,6 +102,21 @@ export const bar = {
 		const fr = f.getBoundingClientRect();
 		const dr = $d.getBoundingClientRect();
 		f.scrollTo({ left: f.scrollLeft + dr.left - fr.left - (f.clientWidth - dr.width) / 2, behavior: "instant" });
+	},
+	/* the sound the keys play, by name (its family for a General MIDI program: "Piano", "Bass"), as a button that opens the picker */
+	showInstrument() {
+		const pa = this.querySelector("piano-audio");
+		const $n = this.$instrument?.querySelector('[name="instrument-name"]');
+		if (!pa || !$n) return;
+		const id = pa.selectedSoundId || "";
+		const p = pa.soundInfo?.(id);
+		const fam = p?.family;
+		const key = fam === "drums" ? "tf_drums_short" : fam ? "tf_" + fam : null;
+		const short = key && ui(key) !== key ? ui(key) : p?.label || id;
+		$n.textContent = short;
+		const label = ui("bar_sound", { name: p?.label || short });
+		this.$instrument.setAttribute("aria-label", label);
+		this.$instrument.title = label;
 	},
 	showSounding(releasing = false) {
 		const held = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]);

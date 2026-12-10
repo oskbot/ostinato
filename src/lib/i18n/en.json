@@ -55,6 +55,7 @@
 	"band_unmute": "Unmute {part}",
 	"band_views": "Write the notes as",
 	"band_you_play": "you play",
+	"bar_sound": "Sound: {name}",
 	"c_plays": "{c} plays {note}",
 	"chain_audio_fx": "Audio effect",
 	"chain_input": "Input",

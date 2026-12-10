@@ -55,6 +55,7 @@
 	"band_unmute": "{part} wieder anschalten",
 	"band_views": "Schreib die Töne als",
 	"band_you_play": "du spielst",
+	"bar_sound": "Klang: {name}",
 	"c_plays": "{c} spielt {note}",
 	"chain_audio_fx": "Audioeffekt",
 	"chain_input": "Eingang",
