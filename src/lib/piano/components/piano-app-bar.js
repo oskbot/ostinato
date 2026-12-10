@@ -5,6 +5,7 @@ import { chordBySlug } from "../../music/library.js";
 import { ui, named } from "../../i18n/index.js";
 import { settings } from "../../store/settings.js";
 import { transport } from "../../audio/transport.js";
+import { player } from "../../audio/player.js";
 import { LINGER, MIN_OCTAVE, MAX_OCTAVE, NAMES } from "./piano-app-keys.js";
 
 export const bar = {
@@ -180,7 +181,7 @@ export const bar = {
 	},
 	stopLoop() {
 		clearTimeout(this._loopTimer);
-		this._phrase?.stop();
+		player.stopPhrase();
 		if (!this.hasAttribute("looping")) return;
 		this.removeAttribute("looping");
 		this.showLoop();

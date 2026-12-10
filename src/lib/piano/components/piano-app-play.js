@@ -2,8 +2,7 @@
 import { icon } from "../../ui/icons.js";
 import { ui } from "../../i18n/index.js";
 import { settings } from "../../store/settings.js";
-import { transport } from "../../audio/transport.js";
-import { createPhrasePlayer } from "../../audio/phrase-player.js";
+import { player } from "../../audio/player.js";
 import { MIN_OCTAVE, MAX_OCTAVE, LOW, whiteIndex, whiteAt, TOTAL_WHITE } from "./piano-app-keys.js";
 import { holdIds, holdNotes } from "./piano-app-hold.js";
 
@@ -21,26 +20,19 @@ export const play = {
 		for (const owner of this._holds?.keys() || []) holdIds.delete(owner);
 		this._holds?.clear();
 	},
-	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold, label, program } = {}) {
+	playNotes({ midi = [], gap = 0, duration = 1400, hidden = false, loop = false, again = false, hold, label, program, by } = {}) {
 		const $l = this.$layout;
 		if (hold != null) return this.hold(hold, midi);
 		if (!$l || !midi.length) return;
 		// a new sound is the one a loop repeats; asking for a loop starts it, a loop going on takes it over
 		if (!again && !hidden) {
-			this._last = { midi, gap, duration, label, program };
+			this._last = { midi, gap, duration, label, program, by };
 			if (loop || this.hasAttribute("looping")) return this.startLoop();
 		}
-		this._phrase ??= createPhrasePlayer(transport);
 		// hidden: for ear training, sound only, no keys lit
 		if (hidden) {
 			const send = (type, m) => $l.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { ...$l.getMidiNoteInfo(m), velocity: 100, channel: 0, source: "api", demo: true, hidden: true } }));
-			this._phrase.play(
-				{ midi, gap, duration, loop: !!loop },
-				{
-					onNoteOn: (m) => send("noteon", m),
-					onNoteOff: (m) => send("noteoff", m),
-				},
-			);
+			player.phrase({ midi, gap, duration, loop: !!loop }, { on: (m) => send("noteon", m), off: (m) => send("noteoff", m) });
 			return;
 		}
 		this.show(midi);
@@ -48,12 +40,9 @@ export const play = {
 		// program: a GM sound of its own (33, a bass) on channel 1, not the keys' sound
 		const channel = Number.isInteger(program) ? 1 : 0;
 		if (channel) this.$vst?.$pianoAudio?.midiMessage?.(new Uint8Array([0xc0 | channel, program]));
-		this._phrase.play(
+		player.phrase(
 			{ midi, gap, duration, loop: !!loop },
-			{
-				onNoteOn: (m, i) => $l.playNote({ midi: m, source: `demo:${run}:${i}`, demo: true, channel }),
-				onNoteOff: (m, i) => $l.stopNote({ midi: m, source: `demo:${run}:${i}`, channel }),
-			},
+			{ on: (m, i) => $l.playNote({ midi: m, source: `demo:${run}:${i}`, demo: true, channel }), off: (m, i) => $l.stopNote({ midi: m, source: `demo:${run}:${i}`, channel }) },
 		);
 	},
 	/* open the dock and move it so these notes are on screen; unfold: false leaves it folded,

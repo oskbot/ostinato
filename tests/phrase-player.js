@@ -1,6 +1,7 @@
 import test from "ava";
 import { createTransport } from "../src/lib/audio/transport.js";
-import { createPhrasePlayer, scheduleNextBeat, afterBeats, stepsForGap } from "../src/lib/audio/phrase-player.js";
+import { createPlayer } from "../src/lib/audio/player.js";
+import { scheduleNextBeat, afterBeats, stepsForGap } from "../src/lib/audio/phrase-player.js";
 import { recordTransport, tempoAt } from "../src/lib/store/recordings.js";
 
 function fakeEnv(start = 1) {
@@ -45,12 +46,17 @@ function fakeEnv(start = 1) {
 	};
 }
 
+const phrasePlayer = (tr, timers) => {
+	const p = createPlayer({ transport: tr, chain: () => null, ...timers });
+	return { play: (spec, { onNoteOn, onNoteOff, onDone } = {}) => p.phrase(spec, { on: onNoteOn, off: onNoteOff, done: onDone }), stop: p.stopPhrase };
+};
+
 test("scale example with click on lands every note on a click beat over 16 beats and follows mid-phrase BPM change", (t) => {
 	const env = fakeEnv(1);
 	const clicks = [];
 	const notes = [];
 	const tr = createTransport({ clock: env.clock, onClickBeat: (time, info) => clicks.push({ time, beat: info.beat, bar: info.bar }) });
-	const player = createPhrasePlayer(tr, env.timers);
+	const player = phrasePlayer(tr, env.timers);
 
 	tr.setBpm(120); // 0.5 s / beat
 	tr.setClick(true);
@@ -120,7 +126,7 @@ test("afterBeats (ear-quiz) fires exactly 2 beats later on transport", (t) => {
 test("turning click on mid-phrase hands ownership to click when phrase ends", (t) => {
 	const env = fakeEnv(1);
 	const tr = createTransport({ clock: env.clock });
-	const player = createPhrasePlayer(tr, env.timers);
+	const player = phrasePlayer(tr, env.timers);
 	tr.setBpm(120);
 	let done = false;
 	player.play({ midi: [60, 64, 67], gap: 350 }, { onDone: () => (done = true) });

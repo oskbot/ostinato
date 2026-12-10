@@ -58,6 +58,7 @@ import { ui } from "../../i18n/index.js";
 import { settings, setSettings } from "../../store/settings.js";
 import { device, setDevice } from "../../store/device.js";
 import { transport } from "../../audio/transport.js";
+import { player } from "../../audio/player.js";
 import { listDevices } from "../../audio/devices.js";
 import { mixin } from "../../mixin.js";
 import { MIN_OCTAVE, MAX_OCTAVE, KEY_WIDTH, whiteIndex, TOTAL_WHITE } from "./piano-app-keys.js";
@@ -150,7 +151,7 @@ export default class PianoApp extends HTMLElement {
 		this._unsubTransport?.();
 		this._unsubTransport = null;
 		this.stopPulse();
-		this._phrase?.stop();
+		player.stopPhrase();
 		this._timers?.forEach(clearTimeout);
 		this.letGo();
 	}

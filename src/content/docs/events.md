@@ -15,12 +15,12 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 
 ## The dock
 
-- `notes:play` `{ midi, gap, duration, hidden, loop, label }` or `{ midi, hold }` on document: from `ai/tools`, `ui/chord-view`, `ui/ear-quiz`, `ui/entry-card`, `ui/gm-sounds`, `ui/keep-list`, `ui/key-map`, `ui/loop-toggle`, `ui/note-scratch`, `ui/piano-roll`, `ui/quest-list`, `ui/scale-chords`, `ui/scale-view`, `ui/tone-shift`, `routes/library/intervals/[slug]/+page`, `routes/library/notes/[note]/+page`; to `piano/components/piano-app`, `store/recordings`.
+- `notes:play` `{ midi, gap, duration, hidden, loop, label, by }` (by: the element that asked, handed back in `loop:start`) or `{ midi, hold }` on document: from `ai/tools`, `ui/chord-view`, `ui/ear-quiz`, `ui/entry-card`, `ui/gm-sounds`, `ui/keep-list`, `ui/key-map`, `ui/loop-toggle`, `ui/note-scratch`, `ui/piano-roll`, `ui/quest-list`, `ui/scale-chords`, `ui/scale-view`, `ui/tone-shift`, `routes/library/intervals/[slug]/+page`, `routes/library/notes/[note]/+page`; to `piano/components/piano-app`, `store/recordings`.
 - `notes:show` `{ midi, unfold }` on document: from `ai/tools`, `ui/chord-shapes`, `ui/entry-card`, `ui/jam-band-play`, `ui/keep-list`, `ui/quest-practice`, `ui/scale-chords`, `ui/tone-shift`, `routes/+layout`; to `piano/components/piano-app`, `routes/+layout`.
 - `notes:hint` `{ kind, midi, state, label }` on document: from `ui/keep-list`, `ui/scale-chords`; to `piano/components/piano-app`.
 - `notes:stop` on document, ends a loop: from `piano/components/piano-app`, `routes/+layout`, `ui/loop-toggle`; to `piano/components/piano-app`, `ui/scratch-loop`.
 - `notes:keep` `{ midi, keep }` bubbles from the dock's ☆: from `piano/components/piano-app`; to `routes/+layout`.
-- `loop:start` `{ midi, gap, duration, label, program }` bubbles: from `piano/components/piano-app-bar`; to `routes/+layout`, `ui/loop-toggle`.
+- `loop:start` `{ midi, gap, duration, label, program, by }` bubbles: from `piano/components/piano-app-bar`; to `routes/+layout`, `ui/loop-toggle`.
 - `loop:stop` bubbles: from `piano/components/piano-app-bar`; to `routes/+layout`, `ui/loop-toggle`.
 - `loop:on` `{ label }` on document, a loop someone else runs: from `ui/scratch-loop`; to `piano/components/piano-app`, `routes/+layout`.
 - `loop:off` on document: from `ui/scratch-loop`; to `piano/components/piano-app`, `routes/+layout`.

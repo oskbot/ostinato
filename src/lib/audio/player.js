@@ -29,6 +29,7 @@
 import { engine } from "../band/sounds.js";
 import { transport as shared } from "./transport.js";
 import { VEL } from "../music/clip.js";
+import { stepsForGap } from "./phrase-player.js";
 
 /* the notes of each clip by the step they start in, the clip's length beside them */
 const lanes = (project) =>
@@ -36,7 +37,7 @@ const lanes = (project) =>
 		.filter((t) => !t.muted)
 		.flatMap((t) => (t.clips || []).filter((c) => c.len > 0 && c.notes?.length).map((c) => ({ t, len: c.len, byStep: Map.groupBy(c.notes, (n) => Math.floor(n.step)) })));
 
-export function createPlayer({ transport, chain }) {
+export function createPlayer({ transport, chain, setTimeout: setT = globalThis.setTimeout, clearTimeout: clearT = globalThis.clearTimeout, perfNow = () => (typeof performance !== "undefined" ? performance.now() : 0) }) {
 	const playing = new Map(); // owner -> { un, parts }
 	const opened = new Set(); // owners that have sounded: theirs to fade
 	const ringing = new Set(); // owners whose sound rings on at stop
@@ -88,7 +89,137 @@ export function createPlayer({ transport, chain }) {
 		return () => stop(owner);
 	};
 
-	return { play, stop, update, isPlaying: (owner) => playing.has(owner) };
+	/* a phrase: notes in order, or one chord, out to `out.on(midi, idx, t, info)` / `out.off(...)` / `out.done()`
+	   at the time each is heard (the dock's keys, not the GM engine). One at a time: a new phrase cuts the one before.
+	   - a lone chord or note (gap 0, no loop) sounds at once, off the grid, and overlaps others
+	   - otherwise it starts on the next beat (next subdivision for 16ths and 8ths), a loop's length rounds up to whole bars
+	   - a clock already running (the band) is ridden, never started or stopped; alone, the phrase starts it as "phrase" and stops it after its last note */
+	let unsub = null;
+	let ownStart = false;
+	const timers = new Set();
+	const active = new Map(); // key -> { midi, idx, off }
+
+	const later = (ms, fn) => {
+		if (ms <= 1) return fn();
+		const id = setT(() => {
+			timers.delete(id);
+			fn();
+		}, ms);
+		timers.add(id);
+		return id;
+	};
+
+	const stopPhrase = () => {
+		unsub?.();
+		unsub = null;
+		for (const id of timers) clearT(id);
+		timers.clear();
+		for (const [k, item] of active) {
+			item.off?.(item.midi, item.idx);
+			active.delete(k);
+		}
+		if (ownStart) {
+			ownStart = false;
+			transport.stop("phrase");
+		}
+	};
+
+	const phrase = ({ midi = [], gap = 0, duration = 1400, loop = false, stepSteps = null } = {}, { on, off, done } = {}) => {
+		if (!midi.length) return;
+		const perNote = stepSteps != null ? stepSteps : stepsForGap(gap);
+
+		if (perNote === 0 && !loop) {
+			const now = transport.audibleAt();
+			const tag = `${Date.now()}:${Math.random()}`;
+			midi.forEach((m, i) => {
+				const k = `${tag}:${i}`;
+				active.set(k, { midi: m, idx: i, off });
+				on?.(m, i, now, null);
+				later(duration, () => {
+					if (!active.has(k)) return;
+					active.delete(k);
+					off?.(m, i, now + duration / 1000, null);
+				});
+			});
+			later(duration, () => done?.());
+			return;
+		}
+		stopPhrase();
+
+		let startStep = null;
+		let seqId = 0;
+
+		const fire = (m, idx, t, info, gateMs) => {
+			const delayMs = Math.max(0, transport.perfOf(t) - perfNow());
+			const k = `${++seqId}:${idx}`;
+			later(delayMs, () => {
+				active.set(k, { midi: m, idx, off });
+				on?.(m, idx, t, info);
+			});
+			later(delayMs + gateMs, () => {
+				if (!active.has(k)) return;
+				active.delete(k);
+				off?.(m, idx, t + gateMs / 1000, info);
+			});
+			return delayMs + gateMs;
+		};
+
+		unsub = transport.onStep((n, t, _dur, info) => {
+			const spb = transport.stepsPerBeat;
+			const barSteps = info.beats * spb;
+			const beatMs = 60000 / info.bpm;
+
+			// a looped chord: all its notes on each bar's first beat
+			if (perNote === 0) {
+				if (startStep === null) {
+					if (!info.onBeat) return;
+					startStep = n;
+				}
+				if ((n - startStep) % barSteps !== 0) return;
+				const gateMs = Math.max(150, Math.round(barSteps * (beatMs / spb) * 0.9));
+				midi.forEach((m, i) => fire(m, i, t, info, gateMs));
+				return;
+			}
+
+			if (startStep === null) {
+				const align = perNote >= spb ? spb : perNote;
+				if (((n % align) + align) % align !== 0) return;
+				startStep = n;
+			}
+			const offset = n - startStep;
+			if (offset < 0 || offset % perNote !== 0) return;
+			const slot = offset / perNote;
+			const gateMs = Math.max(80, Math.round(perNote * (beatMs / spb) * 0.9));
+
+			if (loop) {
+				const loopSteps = Math.max(barSteps, Math.ceil((midi.length * perNote) / barSteps) * barSteps);
+				const idx = slot % (loopSteps / perNote);
+				if (idx < midi.length) fire(midi[idx], idx, t, info, gateMs);
+				return;
+			}
+
+			if (slot < midi.length) {
+				const endMs = fire(midi[slot], slot, t, info, gateMs);
+				if (slot === midi.length - 1) {
+					unsub?.();
+					unsub = null;
+					later(endMs, () => {
+						if (ownStart) {
+							ownStart = false;
+							transport.stop("phrase");
+						}
+						done?.();
+					});
+				}
+			}
+		});
+		if (!transport.running) {
+			ownStart = true;
+			transport.start({ owner: "phrase", lead: 0.02 });
+		}
+	};
+
+	return { play, stop, update, phrase, stopPhrase, isPlaying: (owner) => playing.has(owner) };
 }
 
 /* the browser's: one gain per owner into <piano-audio>'s main gain, or a context of its own */

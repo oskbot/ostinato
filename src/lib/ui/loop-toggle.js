@@ -18,12 +18,11 @@ import { ui } from "../i18n/index.js";
   Reflects: on (looping).
   Properties: notes (the midi array), for an element that builds it itself.
 */
-let starting = null; // the toggle whose loop is starting
-let owner = null; // the toggle whose loop runs
+let owner = null; // the toggle whose loop runs: the dock says so in loop:start (by)
 const all = new Set();
 const paint = () => all.forEach((t) => t.show());
 if (typeof document !== "undefined") {
-	document.addEventListener("loop:start", () => ((owner = starting), (starting = null), paint()));
+	document.addEventListener("loop:start", (e) => ((owner = e.detail?.by || null), paint()));
 	document.addEventListener("loop:stop", () => ((owner = null), paint()));
 }
 
@@ -59,11 +58,9 @@ export default class LoopToggle extends HTMLElement {
 		if (owner === this) return void document.dispatchEvent(new CustomEvent("notes:stop"));
 		const midi = this.notes;
 		if (!midi.length) return;
-		starting = this;
 		const label = this.getAttribute("label") || undefined;
 		const program = this.hasAttribute("program") ? Number(this.getAttribute("program")) : undefined;
-		document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap: Number(this.getAttribute("gap")) || 0, duration: Number(this.getAttribute("duration")) || 1400, loop: true, label, program } }));
-		if (starting === this) starting = null; // no keys to loop on
+		document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi, gap: Number(this.getAttribute("gap")) || 0, duration: Number(this.getAttribute("duration")) || 1400, loop: true, label, program, by: this } }));
 	}
 	show() {
 		const on = owner === this;
