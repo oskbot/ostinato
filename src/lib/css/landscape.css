@@ -110,7 +110,7 @@
 	}
 	body:has(piano-app:not([folded])) #content jam-band chord-shapes {
 		flex: none;
-		width: 5rem;
+		width: 4rem;
 	}
 	body:has(piano-app:not([folded])) #content jam-band chord-shapes key-row {
 		display: none;
@@ -124,6 +124,7 @@
 	}
 	body:has(piano-app:not([folded])) #content jam-band > jam-bars {
 		flex: 1 1 auto;
+		flex-wrap: nowrap;
 	}
 	body:has(piano-app:not([folded])) #content jam-band > jam-bars > button {
 		min-width: 2.75rem;
