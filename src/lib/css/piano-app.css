@@ -317,43 +317,19 @@ piano-midi select {
 	font-size: 0.9rem;
 	max-width: 100%;
 }
-/* landscape phone: short screen, keep the keys but slimmer */
+/* a phone on its side: the bar stays where it is, the keys take what the page's strip leaves,
+   never less than 165px (landscape.css lays the page out as that strip) */
 @media (orientation: landscape) and (max-height: 500px) {
 	piano-app piano-layout {
-		--piano-height: 46dvh;
+		--piano-height: max(165px, 46dvh);
 	}
-	/* the buttons move to a rail beside the keys, so the height goes to the page */
-	piano-app:not([folded]) {
-		flex-direction: row;
-		padding-left: env(safe-area-inset-left);
-	}
-	piano-app:not([folded]) > menu {
-		height: auto;
-		flex-direction: column;
-		justify-content: flex-start;
-		padding: var(--space-1);
-	}
-	piano-app:not([folded]) > menu > * {
-		margin: 0 !important;
-	}
-	piano-app:not([folded]) > menu output[name="notes"] {
-		display: none;
-	}
-	/* the device row has no room beside the rail: it lies over the page, above the dock */
+	/* the device row has no room under the keys: it lies over the page, above the dock */
 	piano-app > section[name="devices"] {
 		position: absolute;
 		bottom: 100%;
 		left: 0;
 		right: 0;
 		background: var(--color-piano);
-	}
-	piano-app:not([folded]) > :not(menu) {
-		flex: 1 1 auto;
-		min-width: 0;
-	}
-	/* a phone on its side: the page and the keys, nothing else */
-	body > div > header:has(+ #content) {
-		display: none !important;
 	}
 }
 piano-app piano-note[show-info="true"] {
@@ -679,12 +655,4 @@ piano-app section[name="tempo"] p[name="tempo-status"] {
 		opacity: 1;
 	}
 }
-@media (orientation: landscape) and (max-height: 500px) {
-	piano-app:not([folded]) > menu {
-		flex-wrap: nowrap;
-		justify-content: flex-start;
-	}
-	piano-app:not([folded]) section[name="tempo"] {
-		inset: auto auto 0.5rem 3.5rem;
-	}
-}
+

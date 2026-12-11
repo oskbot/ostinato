@@ -1,0 +1,183 @@
+/* A phone on its side (landscape, at most 500px high): the bar on top and the dock's bar keep
+   their place, the keys take most of the height (piano-app.css), and the page between them is
+   one strip that never scrolls: the task, Play and the band or the grid, nothing to read.
+   The title, the intro line and the why are still in the page for a screen reader, only not drawn. */
+@media (orientation: landscape) and (max-height: 500px) {
+	/* the keys' room is there before the dock's script runs, so nothing jumps */
+	html[data-instrument] body:has(#content :is(quest-list, jam-band, ear-quiz, scale-view, chord-view, gm-sounds, step-grid, piano-layout, [data-plays])) piano-app:not(:defined)::after,
+	body:has(#content [data-plays="always"]) piano-app:not(:defined)::after {
+		content: "";
+		height: calc(max(165px, 46dvh) + 0.25rem);
+	}
+
+	/* the strip: whatever room is left, never a scroller */
+	body:has(piano-app:not([folded])) #content {
+		position: relative;
+		overflow: hidden;
+		padding: var(--space-1) var(--frame-edge);
+		justify-content: center;
+	}
+	body:has(piano-app:not([folded])) #content > div {
+		max-width: none;
+		width: 100%;
+	}
+	/* the page's words step aside, still read out: clipped, not removed */
+	body:has(piano-app:not([folded])) #content [data-shell="entry"] > :is([data-slot="head"], band-intro, p, details, nav:not([data-slot="next"]), input-pick[picked], [data-slot="next"]:not(:has(.ready))) {
+		position: absolute !important;
+		top: 0;
+		left: 0;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	body:has(piano-app:not([folded])) #content [data-shell="entry"] {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: var(--space-2);
+		max-width: none;
+		margin: 0;
+		height: 100%;
+	}
+	body:has(piano-app:not([folded])) #content [data-shell="entry"] > * {
+		margin: 0 !important;
+		position: static;
+		min-width: 0;
+	}
+	/* done: Next sits at the strip's end */
+	body:has(piano-app:not([folded])) #content [data-shell="entry"] > [data-slot="next"] {
+		order: 9;
+		flex: none;
+		width: 12rem;
+		padding: 0;
+		background: none;
+	}
+	body:has(piano-app:not([folded])) #content [data-shell="entry"] > [data-slot="next"] > a {
+		min-height: 2.75rem;
+		padding-block: var(--space-1);
+	}
+	/* back is in the bar's crumbs */
+	body:has(piano-app:not([folded])) #content [data-shell="entry"] > [data-slot="next"] > a[rel="prev"] {
+		display: none;
+	}
+
+	/* the quest card: one line, its task, its tip and the dots, ⋯ at the end */
+	body:has(piano-app:not([folded])) #content quest-list {
+		flex: 1 1 auto;
+		padding: var(--space-1) 3.5rem var(--space-1) var(--space-3);
+	}
+	body:has(piano-app:not([folded])) #content quest-list > header {
+		top: 50%;
+		translate: 0 -50%;
+	}
+	body:has(piano-app:not([folded])) #content quest-list > ol {
+		min-height: 0 !important;
+		margin: 0;
+		flex-wrap: nowrap;
+	}
+	body:has(piano-app:not([folded])) #content quest-list > ol li[current] {
+		flex: 1 1 auto;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: var(--space-3);
+		row-gap: 0;
+		min-height: 2.75rem;
+		align-content: center;
+		padding-right: 0;
+	}
+
+	/* the band: the chord now, Play and its ⋯, the bars; the parts stay folded in their details */
+	body:has(piano-app:not([folded])) #content jam-band {
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-1) var(--space-2);
+	}
+	body:has(piano-app:not([folded])) #content jam-band > * {
+		margin: 0;
+		min-width: 0;
+	}
+	body:has(piano-app:not([folded])) #content jam-band > details[name="band"] {
+		display: none;
+	}
+	body:has(piano-app:not([folded])) #content jam-band chord-shapes {
+		flex: none;
+		width: 5rem;
+	}
+	body:has(piano-app:not([folded])) #content jam-band chord-shapes key-row {
+		display: none;
+	}
+	body:has(piano-app:not([folded])) #content jam-band > menu {
+		flex: 0 1 16rem;
+		min-width: max-content;
+	}
+	body:has(piano-app:not([folded])) #content jam-band > menu button[name="play"] {
+		white-space: nowrap;
+	}
+	body:has(piano-app:not([folded])) #content jam-band > jam-bars {
+		flex: 1 1 auto;
+	}
+	/* after a round, how it went takes the bars' place, three lines at most */
+	body:has(piano-app:not([folded])) #content jam-band:has(jam-feedback:not(:empty)) > jam-bars,
+	body:has(piano-app:not([folded])) #content jam-band:not([playing]):has(jam-feedback:not(:empty)) > chord-shapes {
+		display: none;
+	}
+	body:has(piano-app:not([folded])) #content jam-band jam-feedback {
+		flex: 1 1 0;
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.25;
+		overflow: hidden;
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+	}
+	body:has(piano-app:not([folded])) #content jam-band jam-feedback:empty {
+		display: none;
+	}
+
+	/* a workspace (the Sketchpad): its tool fills the strip, the buttons beside a short roll */
+	body:has(piano-app:not([folded])) #content [data-shell="workspace"],
+	body:has(piano-app:not([folded])) #content [data-shell="workspace"] > [data-slot="body"] {
+		height: 100%;
+		min-height: 0;
+	}
+	body:has(piano-app:not([folded])) #content sketch-pad {
+		height: 100%;
+		flex-direction: row;
+		align-items: stretch;
+		gap: var(--space-3);
+	}
+	body:has(piano-app:not([folded])) #content sketch-pad sketch-bar {
+		flex: none;
+		max-width: none;
+	}
+	body:has(piano-app:not([folded])) #content sketch-pad sketch-stage {
+		min-height: 0;
+		min-width: 0;
+	}
+
+	/* keep time: what it says, Play and the pad, and the drum grid beside them */
+	body:has(piano-app:not([folded])) #content beat-tap {
+		flex: 1 1 auto;
+		grid-template-columns: max-content minmax(0, 1fr);
+		grid-template-areas: "say grid" "foot grid";
+		align-items: center;
+		gap: 0 var(--space-3);
+	}
+	body:has(piano-app:not([folded])) #content beat-tap beat-say { grid-area: say; min-height: 0; font-size: 0.85rem; }
+	body:has(piano-app:not([folded])) #content beat-tap beat-foot { grid-area: foot; }
+	body:has(piano-app:not([folded])) #content beat-tap beat-foot button { min-height: 2.75rem; height: 2.75rem; white-space: nowrap; }
+	body:has(piano-app:not([folded])) #content beat-tap beat-foot button[name="pad"] { min-width: 6rem; }
+	body:has(piano-app:not([folded])) #content beat-tap beat-grid { grid-area: grid; }
+	body:has(piano-app:not([folded])) #content beat-tap :is(beat-lane, beat-ruler, beat-note) {
+		display: none;
+	}
+}
