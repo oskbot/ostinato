@@ -125,6 +125,9 @@
 	body:has(piano-app:not([folded])) #content jam-band > jam-bars {
 		flex: 1 1 auto;
 	}
+	body:has(piano-app:not([folded])) #content jam-band > jam-bars > button {
+		min-width: 2.75rem;
+	}
 	/* after a round, how it went takes the bars' place, three lines at most */
 	body:has(piano-app:not([folded])) #content jam-band:has(jam-feedback:not(:empty)) > jam-bars,
 	body:has(piano-app:not([folded])) #content jam-band:not([playing]):has(jam-feedback:not(:empty)) > chord-shapes {

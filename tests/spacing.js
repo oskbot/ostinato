@@ -27,6 +27,7 @@ const GEOMETRY = [
 	["src/lib/css/ui.css", "calc(var(--space-3) + var(--space-2) + 1px)", "the defined card's padding and border, before it's defined"],
 	["src/lib/css/ui.css", "calc(var(--space-4) + var(--space-2) + 1px)", "the defined list's margin and border, before it's defined"],
 	["src/lib/css/ui.css", "2.6rem", "room for the ⋯ button"],
+	["src/lib/css/landscape.css", "3.5rem", "room for the ⋯ button beside a one-line card"],
 	["src/lib/ui/link-preview.js", "2.6rem", "room for the close button"],
 	["src/lib/css/ui.css", "calc(-1 * var(--space-1)) 0 var(--space-1) 3.05rem", "lines up under the name, past the ☆"],
 	["src/lib/css/ui.css", "var(--space-3) 3.4rem 0 var(--space-4)", "room for the corner button"],
