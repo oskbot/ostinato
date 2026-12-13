@@ -33,6 +33,7 @@ import { tuneJudge } from "./jam-judge.js";
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
 import { keep } from "../store/mine.js";
+import { tuneBar } from "../music/rhythm.js";
 
 export const TUNE_STYLE = `
 beat-tap[phase] { gap: var(--space-2); }
@@ -163,16 +164,9 @@ export const tune = {
 	},
 	/* the bar: a click on each beat, and the tune (demo), your taps (back) or nothing (your turn) */
 	tuneProject(kind) {
-		const n = this.tuneNotes.length;
-		const S = n * 4;
-		const click = Array.from({ length: n }, (_, i) => ({ step: i * 4, len: 1, midi: i ? 77 : 76, vel: (i ? 0.45 : 0.7) * 127 }));
-		const notes =
-			kind === "demo"
-				? this.plan.flatMap((on, i) => (on ? [{ step: i * 4, len: 3, midi: this.tuneNotes[i], vel: 100 }] : []))
-				: kind === "back"
-					? this._taps.map((t) => ({ step: Math.max(0, (t.pos - this._offset) * 4), len: 3, midi: t.midi, vel: 100 }))
-					: [];
-		return { bpm: 0, beats: n, stepsPerBeat: 4, len: S, once: true, count: { first: [76, 0.85], rest: [77, 0.55] }, tracks: [{ drums: true, clips: [{ len: S, notes: click }] }, { program: 0, clips: [{ len: S, notes }] }] };
+		const bar = tuneBar({ notes: this.tuneNotes, rests: kind === "demo" ? this.rests : this.tuneNotes.map((_, i) => i) });
+		if (kind === "back") bar.tracks[1].clips[0].notes = this._taps.map((t) => ({ step: Math.max(0, (t.pos - this._offset) * 4), len: 3, midi: t.midi, vel: 100 }));
+		return bar;
 	},
 	tunePlay(kind) {
 		this.tuneStop(true);

@@ -16,6 +16,7 @@
 		{ href: "/library/intervals", title: ui("nav_intervals"), n: count("interval", INTERVALS, "id"), of: INTERVALS.length, about: ui("lib_intervals_about") },
 		{ href: "/library/scales", title: ui("nav_scales"), n: count("scale", SCALES, "id"), of: SCALES.length, about: ui("lib_scales_about") },
 		{ href: "/library/notes", title: ui("nav_notes"), about: ui("notes_about") },
+		{ href: "/library/rhythm", title: ui("nav_rhythm"), about: ui("lib_rhythm_about") },
 	]);
 </script>
 

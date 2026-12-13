@@ -222,8 +222,8 @@
 	afterNavigate(() => document.getElementById("site-menu")?.close?.());
 
 	// where you are: the places above this page, each a way back up
-	const NAMES = { search: "search", ex: "nav_lessons", library: "nav_library", chords: "nav_chords", scales: "nav_scales", intervals: "nav_intervals", notes: "nav_notes", docs: "nav_docs", components: "nav_components", info: "nav_about", favourites: "nav_favourites", recordings: "nav_recordings", progress: "nav_progress" };
-	const PLACES = ["library", "library/chords", "library/scales", "library/intervals", "library/notes"];
+	const NAMES = { search: "search", ex: "nav_lessons", library: "nav_library", chords: "nav_chords", scales: "nav_scales", intervals: "nav_intervals", notes: "nav_notes", rhythm: "nav_rhythm", docs: "nav_docs", components: "nav_components", info: "nav_about", favourites: "nav_favourites", recordings: "nav_recordings", progress: "nav_progress" };
+	const PLACES = ["library", "library/chords", "library/scales", "library/intervals", "library/notes", "library/rhythm"];
 	const crumbs = $derived.by(() => {
 		const root = resolve("/").replace(/\/$/, "");
 		const parts = here.slice(root.length).split("/").filter(Boolean);

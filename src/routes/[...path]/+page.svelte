@@ -38,7 +38,11 @@
 		const finish = () => {
 			justDone = true;
 			markDone(path);
+			// done: the way on (and "Saved" above it) in sight above the keys, now and once a kept version is stored
+			setTimeout(showNext, 200);
 		};
+		const onKept = () => justDone && setTimeout(showNext, 50);
+		document.addEventListener("tune:kept", onKept);
 		const onQuiz = (e) => e.detail?.passed && finish();
 		// a page with two bands (two halves of a song) is done when every one of them has had its round
 		const passed = new Set();
@@ -52,6 +56,7 @@
 		document.addEventListener("quiz:end", onQuiz);
 		return () => {
 			unsub();
+			document.removeEventListener("tune:kept", onKept);
 			document.removeEventListener("quests:complete", finish);
 			document.removeEventListener("jam:end", onJam);
 			document.removeEventListener("quiz:end", onQuiz);
@@ -68,6 +73,19 @@
 	let progress = $state({});
 	$effect(() => subscribe((s) => (progress = s.steps || {})));
 	const stageSteps = $derived(steps ? pagesIn(data.path.split("/").slice(0, -1).join("/")) : []);
+	/* the Next card above the open keys: scrolled up just enough, never down */
+	const showNext = () => {
+		const next = document.querySelector('[data-slot="next"] a[rel="next"]');
+		if (!next) return;
+		const dock = document.querySelector("piano-app:not([folded])");
+		const limit = dock ? dock.getBoundingClientRect().top : innerHeight;
+		const over = next.getBoundingClientRect().bottom + 8 - limit;
+		if (over <= 0) return;
+		// whatever scrolls it: the shell's content box on a phone, else the page
+		let box = next.parentElement;
+		while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+		(box || window).scrollBy({ top: over, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+	};
 	const onNext = () => {
 		const hasTask = document.querySelector("#content quest-list, #content jam-band, #content beat-tap, #content ear-quiz");
 		if (!hasTask) markDone(data.path);

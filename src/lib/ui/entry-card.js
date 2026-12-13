@@ -1,5 +1,7 @@
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
+import { player } from "../audio/player.js";
+import { tuneBar } from "../music/rhythm.js";
 
 /*
   <entry-card notes="57 60 64" gap="0" label="A minor">
@@ -12,7 +14,9 @@ import { ui } from "../i18n/index.js";
   sketchpad when it has a sketch link.
   Attributes: notes (midi numbers), gap (ms between notes for ▶, 0 = together),
   sketch (a link to the sketchpad with these notes),
-  label (what the buttons say it is), found (reflected by the page: collected).
+  label (what the buttons say it is), found (reflected by the page: collected),
+  rest (a rhythm: the silent beats, 1-based; ▶ plays the notes one a beat over a click, nothing on
+  those beats, so you hear the silence; bpm its tempo; no One by one or Loop then).
   Events: card:play { midi, gap } bubbles before it plays.
 */
 export default class EntryCard extends HTMLElement {
@@ -45,6 +49,7 @@ export default class EntryCard extends HTMLElement {
 		this.$menu = bar.querySelector("menu");
 		// with no page to open, no Open or Copy link
 		if (!this.querySelector("a")) this.$menu.querySelectorAll('[name="open"], [name="copy"]').forEach((b) => b.parentElement.remove());
+		if (this.hasAttribute("rest")) this.$menu.querySelectorAll('[name="arpeggio"], [name="loop"]').forEach((b) => b.parentElement.remove());
 		bar.addEventListener("click", (e) => this.act(e.target.closest("button")?.name));
 		// the menu opens under its button, or where you right-clicked
 		this.$menu.addEventListener("beforetoggle", (e) => e.newState === "open" && this.place(this._at));
@@ -62,6 +67,12 @@ export default class EntryCard extends HTMLElement {
 		if (!name || name === "more") return;
 		const midi = this.midi;
 		if (this.$menu.matches(":popover-open")) this.$menu.hidePopover();
+		if (name === "play" && this.hasAttribute("rest")) {
+			// a rhythm: one bar over a click, its rests silent (the GM engine; the dock isn't a clock)
+			const rests = this.getAttribute("rest").split(/\s+/).map(Number).filter(Boolean).map((b) => b - 1);
+			this.dispatchEvent(new CustomEvent("card:play", { bubbles: true, detail: { midi, gap: 0 } }));
+			return void player.play(tuneBar({ notes: midi, rests, bpm: Number(this.getAttribute("bpm")) || 90 }), { owner: "card", lead: 0.1 });
+		}
 		if (name === "play" || name === "arpeggio" || name === "loop") {
 			const gap = name === "arpeggio" ? 350 : Number(this.getAttribute("gap") || 0);
 			const loop = name === "loop";
