@@ -235,3 +235,22 @@ piano-note[scale-hint="done"] piano-note-info,
 piano-layout:not(:has(piano-note[quest-hint], piano-note[jam-hint], piano-note[scale-hint])) piano-note[keep-hint="done"] piano-note-info {
 	color: var(--color-on-accent);
 }
+
+/* the key a tune asks for (<beat-tap notes> through notes:hint): lit, outlined and pointed at,
+   so it reads without colour; "sound" while the tune plays it, "now" when it's your tap */
+piano-note[tune-hint] piano-note-key {
+	background-color: var(--color-hint) !important;
+	outline: 4px solid var(--color-hint-deep);
+	outline-offset: -4px;
+}
+piano-note[tune-hint="now"]::after {
+	content: "👆";
+	position: absolute;
+	z-index: 2;
+	bottom: 0.6rem;
+	left: 50%;
+	translate: -50% 0;
+	font-size: 1.6rem;
+	line-height: 1;
+	pointer-events: none;
+}

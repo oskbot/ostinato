@@ -16,6 +16,7 @@
 	  rows   drums instead of the click: a pattern id from patterns.js ("rock") or rows as
 	         <step-grid> takes them ("36:X.......X......."); left out, a woodblock click, high on one
 	  you    a GM drum key the pad sounds (38: a snare); left out, the pad is silent
+	  notes  a tune to copy instead (with rest, move, after, bare): see beat-tap-tune.js
 	Events: jam:end { bars, full, passed, verdict, dropped } when it stops: passed when at least
 	three of every four beats you were to tap got a tap; dropped counts the taps that didn't count,
 	by why: early (in the count-in), late (after the last bar), off (not on a beat of yours), twice
@@ -27,6 +28,8 @@ import { player, tapProject } from "../audio/player.js";
 import { DRUMS, parseRows } from "../music/patterns.js";
 import { tempoJudge } from "./jam-judge.js";
 import { ui } from "../i18n/index.js";
+import { mixin } from "../mixin.js";
+import { tune, TUNE_STYLE } from "./beat-tap-tune.js";
 
 const STYLE = `
 beat-tap { display: grid; gap: var(--space-2); scroll-margin-top: 0.5rem; }
@@ -86,7 +89,7 @@ export default class BeatTap extends HTMLElement {
 		if (!document.getElementById("beat-tap-style")) {
 			const s = document.createElement("style");
 			s.id = "beat-tap-style";
-			s.textContent = STYLE;
+			s.textContent = STYLE + TUNE_STYLE;
 			document.head.append(s);
 		}
 		this._defaultBpm = Number(this.getAttribute("bpm")) || 0;
@@ -101,7 +104,7 @@ export default class BeatTap extends HTMLElement {
 			}
 		});
 		this._onNote = (e) => {
-			if (!e.detail?.demo) this.hit(performance.now());
+			if (!e.detail?.demo) this.tuneMode ? this.tuneHit(performance.now(), e.detail?.midi) : this.hit(performance.now());
 		};
 		document.addEventListener("noteon", this._onNote, true);
 		this.render();
@@ -112,6 +115,7 @@ export default class BeatTap extends HTMLElement {
 		document.removeEventListener("noteon", this._onNote, true);
 	}
 	render() {
+		if (this.tuneMode) return this.tuneRender();
 		const you = this.getAttribute("you");
 		const pad = you ? (ui(`drum_${you}`) === `drum_${you}` ? you : ui(`drum_${you}`)) : ui("tap_pad");
 		const t = this.targets;
@@ -183,7 +187,8 @@ ${Array.from({ length: this.bars }, (_, b) => `<beat-lane role="img" aria-label=
 	reveal() {
 		const dock = document.querySelector("piano-app:not([folded])");
 		const limit = dock ? dock.getBoundingClientRect().top : innerHeight;
-		if (this.querySelector("beat-foot").getBoundingClientRect().bottom + 8 > limit)
+		const last = this.tuneMode ? this.querySelector("beat-say") : this.querySelector("beat-foot");
+		if (last.getBoundingClientRect().bottom + 8 > limit)
 			this.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 	}
 	cue(t, fn) {
@@ -245,6 +250,7 @@ ${Array.from({ length: this.bars }, (_, b) => `<beat-lane role="img" aria-label=
 		this.$bars.forEach((b, i) => b.setAttribute("aria-label", ui("tap_bar", { n: i + 1, taps: 0 })));
 	}
 	stop(quiet = false) {
+		if (this.tuneMode) return this.tuneStop(quiet);
 		if (!this.playing) return;
 		this.playing = false;
 		this._unStep?.();
@@ -268,3 +274,5 @@ ${Array.from({ length: this.bars }, (_, b) => `<beat-lane role="img" aria-label=
 		this.dispatchEvent(new CustomEvent("jam:end", { bubbles: true, detail: this.result }));
 	}
 }
+/* notes="…": a tune to copy, watch / your turn / what was heard (beat-tap-tune.js) */
+mixin(BeatTap, tune);

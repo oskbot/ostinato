@@ -17,7 +17,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 
 - `notes:play` `{ midi, gap, duration, hidden, loop, label, by, follow, velocity }` (by: who asked, handed back in `player:state`; follow: the loop `by` started plays these notes from its next pass, as set, and nothing starts if none runs) or `{ midi, hold }` on document: from `ai/tools`, `ui/chord-view`, `ui/ear-quiz`, `ui/entry-card`, `ui/gm-sounds`, `ui/keep-list`, `ui/key-map`, `ui/loop-toggle`, `ui/note-scratch`, `ui/piano-roll`, `ui/quest-list`, `ui/scale-chords`, `ui/scale-view`, `ui/tone-shift`, `routes/library/intervals/[slug]/+page`, `routes/library/notes/[note]/+page`; to `piano/components/piano-app`, `store/recordings`.
 - `notes:show` `{ midi, unfold }` on document: from `ai/tools`, `ui/chord-shapes`, `ui/entry-card`, `ui/jam-band-play`, `ui/keep-list`, `ui/quest-practice`, `ui/scale-chords`, `ui/tone-shift`, `routes/+layout`; to `piano/components/piano-app`, `routes/+layout`.
-- `notes:hint` `{ kind, midi, state, label }` on document: from `ui/keep-list`, `ui/scale-chords`; to `piano/components/piano-app`.
+- `notes:hint` `{ kind, midi, state, label }` on document: from `ui/beat-tap-tune`, `ui/keep-list`, `ui/scale-chords`; to `piano/components/piano-app`.
 - `notes:stop` on document, ends a loop: from `piano/components/piano-app`, `routes/+layout`, `ui/loop-toggle`; to `audio/session`, `piano/components/piano-app`, `ui/scratch-loop`.
 - `player:state` `{ owner, project, label, playing, looping, by }` on document, when a loop starts, is taken over or stops: the dock's phrase loop (owner `phrase`, project `notes:…`, `by` the element that asked) and home's loop (owner `scratch-loop`, project `take:<id>`): from `audio/player-state`; to `piano/components/piano-app`, `routes/+layout`, `ui/loop-toggle`, `ui/sketch-pad`.
 - `notes:keep` `{ midi, keep }` bubbles from the dock's ☆: from `piano/components/piano-app`; to `routes/+layout`.
@@ -41,7 +41,8 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 - `quest:remove` `{ from }` on document: from `ui/quest-list`; to `ui/quest-list`.
 - `quest:done` `{ id }` bubbles: from `ui/quest-list`; to `store/found`.
 - `quests:complete` bubbles: from `ui/quest-list`; to `ui/quest-list`, `ui/quest-practice`, `routes/[...path]/+page`.
-- `jam:end` `{ bars, full, passed }` bubbles: from `ui/beat-tap`, `ui/jam-band-play`; to `routes/[...path]/+page`.
+- `jam:end` `{ bars, full, passed }` bubbles: from `ui/beat-tap`, `ui/beat-tap-tune`, `ui/jam-band-play`; to `routes/[...path]/+page`.
+- `tune:change` `{ notes, rest }` bubbles from `<beat-tap move>` when you put the rest on another beat: from `ui/beat-tap-tune`; to nobody.
 - `quiz:end` `{ right, total, passed }` bubbles: from `ui/ear-quiz`; to `routes/[...path]/+page`.
 - `root:change` `{ root }` on document, the one root control: from `KeyPicker`, `ui/quest-practice`; to `KeyPicker`, `ui/quest-practice`, `ui/tone-shift`.
 - `scale:root` `{ root }` on document or bubbling: from `ui/quest-practice`, `ui/scale-view`; to `ui/quest-practice`, `ui/scale-chords`, `routes/library/scales/[slug]/+page`.

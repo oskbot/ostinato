@@ -27,6 +27,34 @@ export const tempoJudge = (taps, beatMs = 750) => {
 	return { verdict, drift: Math.round(drift), spread: Math.round(spread) };
 };
 
+/*
+  A tune copied by tapping, one bar of beats, some of them rests. Pure, so it can be tested.
+  plan: one entry per beat, true where a note plays, false for a rest.
+  taps: where each tap was heard, in beats from the bar's first beat (0 = beat 1; -0.3 a bit early).
+  Your delay (speakers, Bluetooth, a slow screen) is the same on every tap, so it is taken out
+  first: the taps' median distance from their nearest beat, when that is under `slack` of a beat.
+  Then each tap counts for its nearest beat. Taps before the bar's first half beat or after its
+  last are left out (the count-in, a tap after the end).
+  -> { offset (beats), beats: [{ want, taps, state }], passed, wrong (first beat not ok, 0-based, or -1) }
+     state: "ok" (a note, tapped), "missed" (a note, no tap), "hush" (a rest, left silent),
+            "filled" (a rest, tapped)
+*/
+export const tuneJudge = (plan, taps, { slack = 0.35 } = {}) => {
+	const n = plan.length;
+	const inBar = taps.filter((p) => p > -0.5 && p < n - 0.5 + slack);
+	const offs = inBar.map((p) => p - Math.round(p)).sort((a, b) => a - b);
+	const mid = offs.length ? (offs.length % 2 ? offs[(offs.length - 1) / 2] : (offs[offs.length / 2 - 1] + offs[offs.length / 2]) / 2) : 0;
+	const offset = Math.abs(mid) <= slack ? mid : 0;
+	const count = Array(n).fill(0);
+	for (const p of inBar) {
+		const b = Math.round(p - offset);
+		if (b >= 0 && b < n) count[b]++;
+	}
+	const beats = plan.map((want, i) => ({ want, taps: count[i], state: want ? (count[i] ? "ok" : "missed") : count[i] ? "filled" : "hush" }));
+	const wrong = beats.findIndex((b) => b.state === "missed" || b.state === "filled");
+	return { offset, beats, passed: wrong < 0 && inBar.length > 0, wrong };
+};
+
 export const judge = (slots, { loop = 1, beatMs = 500, riff = false } = {}) => {
 	const bars = slots.length;
 	const played = slots.filter((s) => s.heard);
