@@ -3,12 +3,18 @@
 // touches (several fingers for a chord), uses ‹ › when lit keys are off screen, drags a gated
 // slider, does a studio step the way its tip says (loop, layer, a drum track, play, share),
 // plays along with each band for a round, and answers ear quizzes by what they play.
-//   node tools/walk.mjs <url> [320,390] [only-steps-matching | changed] [shots-dir]
+//   [FINGERS=1] [DAY=+1] [LAG=150] [NET=slow3g] node tools/walk.mjs <url> [320,390 | 320x568,390] [only-steps-matching | changed] [shots-dir]
 // changed: only the stages your branch touched since jamal-chords (committed or not): a lesson
 //   file, an element its lessons use (src/lib/ui/<tag>.js), or everything for the keys, dock,
 //   audio, music and routes. It says which and why; nothing touched, nothing walked.
 // Each stage at each size is its own browser, JOBS=8 at a time (2 off your preview), progress
 // carrying within a stage: both sizes in about 2 minutes on a preview.
+// Sizes are a width or WxH (a bare width keeps its usual height). Phone-ish knobs, env:
+//   FINGERS=1  never more than one finger down: a chord step says it can't, rather than cheating
+//   DAY=+N     before a stage's steps run, every doneAt in localStorage ostinato:progress moves N days back
+//              (steps done in this browser look done N days ago: a "due the next day" step can be walked)
+//   LAG=ms     every touch waits this long after the walker saw its cue (a person hearing the sound late)
+//   NET=slow3g after the first page load, the network is slow 3G (400 ms, 400 kbit/s)
 // One line per step and size: ok, or what got stuck. Exits 1 if any step isn't done.
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -42,6 +48,7 @@ const touched = () => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HEIGHT = { 320: 640, 390: 844 };
+const FINGERS = process.env.FINGERS === "1", DAY = Math.abs(parseInt(process.env.DAY || "0", 10)) || 0, LAG = +process.env.LAG || 0, NET = process.env.NET === "slow3g";
 // lit keys and whether a finger can reach them: [midi, x, y, on screen]
 const LIT = (sel) => `[...document.querySelectorAll('piano-app ${sel}')].map((n) => {
 	const r = (n.querySelector('piano-note-key') || n).getBoundingClientRect(), black = n.getAttribute('color') === 'black';
@@ -61,7 +68,7 @@ if (only === "changed") {
 	console.log("changed: " + [...why].map(([s, f]) => `${s} (${f})`).join(", "));
 }
 // one job per stage and size, longest stages first
-const jobs = sizes.split(",").map(Number).flatMap((w) => Object.values(Object.groupBy(steps, (p) => p.split("/")[2])).map((s) => [w, s])).sort((a, b) => b[1].length - a[1].length);
+const jobs = sizes.split(",").flatMap((w) => Object.values(Object.groupBy(steps, (p) => p.split("/")[2])).map((s) => [w, s])).sort((a, b) => b[1].length - a[1].length);
 // GitHub Pages answers 429 to eight browsers at once: two for a site that isn't your preview
 const JOBS = +process.env.JOBS || (/\/\/(127\.0\.0\.1|localhost)[:/]/.test(base + "/") ? 8 : 2);
 await Promise.all(Array.from({ length: Math.min(JOBS, jobs.length) }, async () => {
@@ -73,9 +80,11 @@ await Promise.all(Array.from({ length: Math.min(JOBS, jobs.length) }, async () =
 console.log(`walk: ${counts.ok} ok, ${counts.FAIL} FAIL in ${Math.round((Date.now() - t0) / 1000)} s`);
 process.exit(failed ? 1 : 0);
 
-async function walk(w, steps) {
+async function walk(size, steps) {
 	const out = [];
-	const h = HEIGHT[w] || Math.round(w * 2);
+	const [w, hGiven] = String(size).split("x").map(Number);
+	const h = hGiven || HEIGHT[w] || Math.round(w * 2);
+	let cant = 0, netOn = false, dayDone = false;
 	const browser = await chrome(["--autoplay-policy=no-user-gesture-required", `--window-size=${w},${h}`]);
 	const { send } = await browser.tab();
 	await send("Runtime.enable");
@@ -83,9 +92,19 @@ async function walk(w, steps) {
 	await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: true });
 	await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
 	const ev = async (e) => (await send("Runtime.evaluate", { expression: `(async () => { ${e} })()`, awaitPromise: true, returnByValue: true })).result?.result?.value;
-	const down = (pts) => send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+	const down = async (pts) => {
+		if (FINGERS && pts.length > 1) return void cant++;
+		if (LAG) await sleep(LAG);
+		return send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+	};
 	const up = () => send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-	const touch = async (pts, hold = 250) => (await down(pts), await sleep(hold), await up(), await sleep(200));
+	const touch = async (pts, hold = 250) => {
+		if (FINGERS && pts.length > 1) return void cant++;
+		await down(pts);
+		await sleep(hold);
+		await up();
+		await sleep(200);
+	};
 	const tap = async (sel) => {
 		const c = await ev(`const e = ${sel}; if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null`);
 		if (c) await touch([c], 80);
@@ -154,11 +173,26 @@ async function walk(w, steps) {
 		}
 		await sleep(800);
 	};
-	const go = async (path) => (await send("Page.navigate", { url: base + path }), await sleep(2500));
+	const go = async (path) => {
+		await send("Page.navigate", { url: base + path });
+		await sleep(2500);
+		if (DAY && !dayDone) {
+			dayDone = true;
+			await ev(`const p = JSON.parse(localStorage.getItem('ostinato:progress') || 'null'); if (p?.steps) { for (const s of Object.values(p.steps)) if (s.doneAt) s.doneAt = new Date(new Date(s.doneAt).getTime() - ${DAY} * 864e5).toISOString(); localStorage.setItem('ostinato:progress', JSON.stringify(p)); }`);
+			await send("Page.reload");
+			await sleep(2500);
+		}
+		if (NET && !netOn) {
+			netOn = true;
+			await send("Network.enable");
+			await send("Network.emulateNetworkConditions", { offline: false, latency: 400, downloadThroughput: 51200, uploadThroughput: 51200 });
+		}
+	};
 
 	for (const path of steps) {
 		const slug = path.replace(/^\/ex\//, "").replace(/\//g, "-");
 		const notes = [];
+		cant = 0;
 		await go(path);
 		await shot(`${slug}-0`);
 		if (await ev(`return !!document.querySelector('#content quest-list, #content jam-band, #content beat-tap, #content ear-quiz') && document.querySelector('piano-app').hasAttribute('folded')`)) {
@@ -305,12 +339,13 @@ async function walk(w, steps) {
 		await sleep(400);
 		const done = await ev(`return !!JSON.parse(localStorage.getItem('ostinato:progress') || '{}').steps?.[${JSON.stringify(path.replace(/^\//, ""))}]?.doneAt`);
 		await shot(`${slug}-1`);
-		const bad = notes.some((n) => /stuck|nothing|no |bars full|beat-tap/.test(n));
+		if (cant) notes.push(`can't: needs more than one finger (${cant}x)`);
+		const bad = notes.some((n) => /can't|stuck|nothing|no |bars full|beat-tap/.test(n));
 		const ok = done && !bad;
 		if (!ok) failed++;
 		const said = ok ? "ok" : "FAIL";
 		counts[said]++;
-		out.push(`${w} ${said.padEnd(4)} ${path}${notes.length ? "  " + notes.join("; ") : ""}`);
+		out.push(`${size} ${said.padEnd(4)} ${path}${notes.length ? "  " + notes.join("; ") : ""}`);
 	}
 	await browser.close();
 	return out;
