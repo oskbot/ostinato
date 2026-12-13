@@ -17,10 +17,14 @@
     rest    the beats left silent, 1-based ("3"; "2 4")
     bpm     the tempo it sets (unless the bar's tempo was changed here)
     move    tap a beat to make it the rest: the tune is played again with the gap there
-    after   words shown once it has been played right (the name of what you just did)
+    after   words shown once it has been played right (the name of what you just did); with move,
+            only once the rest is somewhere new and played there
+    keep    a concept ("rest"): played right, the tune is kept as your own project (store/mine.js),
+            "Saved" said only once it is stored, "Not saved" with Try again when it couldn't be
     bare    no help: nothing lit on the keys, no hand (the day after: you know where it goes)
   Events: jam:end { passed, plan, states, offset } after each turn (a page's step is done on passed);
-          tune:change { notes, rest } when move puts the rest somewhere else.
+          tune:change { notes, rest } when move puts the rest somewhere else;
+          tune:kept { concept, id } once keep has stored your version.
   Reflects: phase (watch, turn, heard), playing.
 */
 import { transport } from "../audio/transport.js";
@@ -28,6 +32,7 @@ import { player } from "../audio/player.js";
 import { tuneJudge } from "./jam-judge.js";
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
+import { keep } from "../store/mine.js";
 
 export const TUNE_STYLE = `
 beat-tap[phase] { gap: var(--space-2); }
@@ -56,6 +61,12 @@ beat-tap button[name="go"] { flex: 3 1 0; white-space: nowrap; padding: 0 var(--
 beat-tap button[name="watch"] { flex: none; padding: 0; width: 2.75rem; display: grid; place-items: center; }
 beat-tap[phase] button[name="pad"] { flex: 2 1 0; min-height: 2.75rem; padding: 0 var(--space-2); }
 beat-tap beat-note:empty { display: none; }
+/* before anything plays the Watch button says it all: no line under the beats, so it all fits above the keys at 320x568 */
+beat-tap[phase="watch"]:not([playing]) beat-say { display: none; }
+beat-tap beat-saved { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-weight: 600; }
+beat-tap beat-saved:empty { display: none; }
+beat-tap beat-saved[state="saved"] { color: var(--color-done, green); }
+beat-tap beat-saved button { min-height: 2.75rem; padding: 0 var(--space-3); font: inherit; }
 `;
 
 const PHASE = { watch: "eye", turn: "point", heard: "ear" };
@@ -144,6 +155,7 @@ export const tune = {
 	tuneMove(i) {
 		if (this.playing) this.tuneStop(true);
 		if (this.rests.length === 1 && this.rests[0] === i) return this.tunePlay("demo");
+		this._moved = true;
 		this.setAttribute("rest", String(i + 1));
 		this.tuneCells();
 		this.dispatchEvent(new CustomEvent("tune:change", { bubbles: true, detail: { notes: this.tuneNotes, rest: [i + 1] } }));
@@ -258,6 +270,9 @@ export const tune = {
 			this.plan,
 			this._taps.map((t) => t.pos),
 		);
+		// move: played right, but the rest hasn't moved yet: that's the next thing to do
+		const unmoved = r.passed && this.hasAttribute("move") && !this._moved;
+		if (unmoved) r.passed = false;
 		this._offset = r.offset;
 		this._passed = r.passed;
 		this._now = null;
@@ -272,12 +287,33 @@ export const tune = {
 		});
 		const none = !this._taps.some((t) => t.pos > -0.5);
 		const w = r.wrong >= 0 ? r.beats[r.wrong] : null;
-		const words = r.passed ? ui("tune_say_passed") : none ? ui("tune_say_none") : ui(w.state === "filled" ? "tune_say_filled" : "tune_say_missed", { n: r.wrong + 1 });
+		const words = unmoved ? ui("tune_say_move") : r.passed ? ui("tune_say_passed") : none ? ui("tune_say_none") : ui(w.state === "filled" ? "tune_say_filled" : "tune_say_missed", { n: r.wrong + 1 });
 		if (none) this.tunePhase("turn", words);
 		else this.tunePhase("heard", words);
 		if (r.passed && this.getAttribute("after")) this.$note.innerText = this.getAttribute("after");
+		if (r.passed && this.getAttribute("keep")) this.tuneKeep();
 		this.dispatchEvent(new CustomEvent("jam:end", { bubbles: true, detail: { passed: r.passed, plan: this.plan, states: r.beats.map((b) => b.state), offset: Math.round(r.offset * (60000 / this.bpm)), notes: this.tuneNotes, rest: this.rests.map((i) => i + 1) } }));
 		if (!none) this.tunePlay("back");
+	},
+	/* your version, kept as a project: "Saved" only once it is */
+	async tuneKeep() {
+		const n = this.tuneNotes.length;
+		const notes = this.plan.flatMap((on, i) => (on ? [{ midi: this.tuneNotes[i], step: i * 4, len: 3 }] : []));
+		let $s = this.querySelector("beat-saved");
+		if (!$s) this.append(($s = document.createElement("beat-saved")));
+		$s.setAttribute("role", "status");
+		$s.removeAttribute("state");
+		$s.textContent = "";
+		try {
+			this.kept = await keep(this.getAttribute("keep"), { title: ui(`tune_mine_${this.getAttribute("keep")}`), bpm: this.bpm, beats: n, notes });
+			$s.setAttribute("state", "saved");
+			$s.innerHTML = `${icon("check")} ${ui("tune_saved")}`;
+			this.dispatchEvent(new CustomEvent("tune:kept", { bubbles: true, detail: { concept: this.getAttribute("keep"), id: this.kept } }));
+		} catch (e) {
+			$s.setAttribute("state", "failed");
+			$s.innerHTML = `<span>${ui("tune_not_saved")}</span> <button type="button" name="retry">${ui("tune_try_again")}</button>`;
+			$s.querySelector("button").addEventListener("click", () => this.tuneKeep());
+		}
 	},
 	/* a demo or a playback has played through */
 	tuneDone() {

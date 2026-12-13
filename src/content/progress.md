@@ -14,13 +14,15 @@ description: "What you've done, kept on this device."
 </ol>
 </section>
 <section>
-<h2><small>2</small> Keep time <span data-ui data-count>0 of 4</span></h2>
-<p>Tap along to a click, count a bar, play a backbeat, keep time with the drums.</p>
+<h2><small>2</small> Keep time <span data-ui data-count>0 of 6</span></h2>
+<p>Tap along to a click, count a bar, copy a tune with a silent beat and move it, play a backbeat, keep time with the drums.</p>
 <ol>
 	<li><a href="/ex/time/001-tap-along">Tap along</a></li>
 	<li><a href="/ex/time/002-count-to-four">Count to four</a></li>
-	<li><a href="/ex/time/003-backbeat">Backbeat</a></li>
-	<li><a href="/ex/time/004-with-the-band">Keep time with the band</a></li>
+	<li><a href="/ex/time/003-copy-the-tune">Copy the tune</a></li>
+	<li><a href="/ex/time/004-move-the-gap">Move the gap</a></li>
+	<li><a href="/ex/time/005-backbeat">Backbeat</a></li>
+	<li><a href="/ex/time/006-with-the-band">Keep time with the band</a></li>
 </ol>
 </section>
 <section>

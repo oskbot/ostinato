@@ -13,13 +13,15 @@ export const MOVED = {
 	"ex/practice/005-four-chord-loop": "ex/practice/004-triad-shape",
 	"ex/practice/006-the-pull-home": "ex/practice/005-the-pull-home",
 	"ex/theory/001-intervals": "ex/ear/002-intervals",
+	"ex/time/003-backbeat": "ex/time/005-backbeat",
+	"ex/time/004-with-the-band": "ex/time/006-with-the-band",
 };
 /** a path as it is now: a moved step's new one, else itself */
 export const movedTo = (path) => (path && MOVED[path]) || path;
 
 export const STAGES = [
 	{ folder: "ex/intro", title: "Find your way", about: "Make a sound, read the black keys like a map, name every white key." },
-	{ folder: "ex/time", title: "Keep time", about: "Tap along to a click, count a bar, play a backbeat, keep time with the drums." },
+	{ folder: "ex/time", title: "Keep time", about: "Tap along to a click, count a bar, copy a tune with a silent beat and move it, play a backbeat, keep time with the drums." },
 	{ folder: "ex/practice", title: "First chords", about: "One hand shape, four chords, and a band to play them with." },
 	{ folder: "ex/studio", title: "Build a groove", about: "Loop a bass line you play, layer chords on it, add drums, keep it: your first track, start to end." },
 	{ folder: "ex/ear", title: "Hear it", about: "Tell major from minor with your eyes shut. Intervals, the bricks chords are made of." },

@@ -44,6 +44,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 - `quests:complete` bubbles: from `ui/quest-list`; to `ui/quest-list`, `ui/quest-practice`, `routes/[...path]/+page`.
 - `jam:end` `{ bars, full, passed }` bubbles: from `ui/beat-tap`, `ui/beat-tap-tune`, `ui/jam-band-play`; to `routes/[...path]/+page`.
 - `tune:change` `{ notes, rest }` bubbles from `<beat-tap move>` when you put the rest on another beat: from `ui/beat-tap-tune`; to nobody.
+- `tune:kept` `{ concept, id }` bubbles from `<beat-tap keep>` once your version is stored as a project (store/mine.js): from `ui/beat-tap-tune`; to nobody.
 - `quiz:end` `{ right, total, passed }` bubbles: from `ui/ear-quiz`; to `routes/[...path]/+page`.
 - `root:change` `{ root }` on document, the one root control: from `KeyPicker`, `ui/quest-practice`; to `KeyPicker`, `ui/quest-practice`, `ui/tone-shift`.
 - `scale:root` `{ root }` on document or bubbling: from `ui/quest-practice`, `ui/scale-view`; to `ui/quest-practice`, `ui/scale-chords`, `routes/library/scales/[slug]/+page`.

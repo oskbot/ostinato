@@ -3,6 +3,8 @@ import { detectChord } from "../../music/notation.js";
 import { pretty } from "../../music/chords.js";
 import { chordBySlug } from "../../music/library.js";
 import { ui, named } from "../../i18n/index.js";
+import { GM_PROGRAMS, GM_FAMILIES } from "../synths/gm-names.js";
+import { icon } from "../../ui/icons.js";
 import { settings } from "../../store/settings.js";
 import { transport } from "../../audio/transport.js";
 import { player } from "../../audio/player.js";
@@ -112,10 +114,32 @@ export const bar = {
 		const id = pa.selectedSoundId || "";
 		const p = pa.soundInfo?.(id);
 		const name = p?.label || id;
-		$n.textContent = name.replace(/\s*\(.*\)$/, ""); // "Electric Bass (finger)" reads "Electric Bass"; the label keeps the whole
+		const full = name.replace(/\s*\(.*\)$/, ""); // "Electric Bass (finger)" reads "Electric Bass"; the label keeps the whole
+		// too long for the bar: its family's word ("Acoustic Grand Piano" reads "Piano"), else a picture, never "Aco…"
+		const gm = GM_PROGRAMS.find((g) => g.id === id);
+		const family = gm && GM_FAMILIES.find((g) => g.id === gm.family)?.name;
+		this._names = [full, (family || full).split(/\s+/).at(-1)];
+		this.fitInstrument();
+		if (!this._fitObserver && typeof ResizeObserver !== "undefined") {
+			let w = 0;
+			this._fitObserver = new ResizeObserver(([e]) => Math.round(e.contentRect.width) !== w && ((w = Math.round(e.contentRect.width)), this.fitInstrument()));
+			this._fitObserver.observe(this.$instrument.parentElement);
+		}
 		const label = ui("bar_sound", { name });
 		this.$instrument.setAttribute("aria-label", label);
 		this.$instrument.title = label;
+	},
+	/* the longest name that fits whole: the full one, the family's word, or the piano picture alone */
+	fitInstrument() {
+		const $n = this.$instrument?.querySelector('[name="instrument-name"]');
+		if (!$n || !this._names) return;
+		for (const name of this._names) {
+			$n.textContent = name;
+			$n.removeAttribute("icon");
+			if ($n.scrollWidth <= $n.clientWidth + 1) return;
+		}
+		$n.setAttribute("icon", "");
+		$n.innerHTML = icon("piano");
 	},
 	showSounding(releasing = false) {
 		const held = [...this._sounding.entries()].sort((a, b) => a[0] - b[0]);

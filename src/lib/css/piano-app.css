@@ -463,6 +463,7 @@ piano-app > menu button[name="instrument"] [name="instrument-name"] {
 	white-space: nowrap;
 }
 piano-app > menu button[name="instrument"] svg { flex: none; }
+piano-app > menu button[name="instrument"] [name="instrument-name"][icon] { display: inline-flex; overflow: visible; }
 piano-app > menu button[name="instrument"][aria-expanded="true"] {
 	background: var(--color-note-white);
 	color: var(--color-piano);

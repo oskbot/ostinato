@@ -201,7 +201,7 @@ document.dispatchEvent(new CustomEvent("notes:play", { detail: { midi: [72, 76, 
 const a = await s;
 p.click();
 return { over: heard(a) };`],
-	tap: ["/ex/time/003-backbeat", `
+	tap: ["/ex/time/005-backbeat", `
 const p = document.querySelector('beat-tap button[name="play"]');
 const s = captureNotes(4000);
 p.click();

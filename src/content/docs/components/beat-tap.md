@@ -40,7 +40,7 @@ shakes and ▶ shows it again). Your delay is taken out first, so a late sound i
 
 Attributes: `notes` (MIDI, one per beat; one number for every beat), `rest` (the silent beats,
 1-based), `bpm`, `move` (tap a beat to put the rest there; the tune plays again so), `after` (words
-shown once it's played right), `bare` (nothing lit on the keys, no hand). Reflects `phase` (`watch`,
+shown once it's played right; with `move`, only once the rest has moved), `keep` (a concept, `rest`: played right, your tune is kept as your own project, "Saved" said only once it's stored), `bare` (nothing lit on the keys, no hand). Reflects `phase` (`watch`,
 `turn`, `heard`) and `playing`. Events: `jam:end { passed, plan, states, offset, notes, rest }` after
-each turn, `tune:change { notes, rest }` when the rest moves. Judged by `tuneJudge` in
+each turn, `tune:change { notes, rest }` when the rest moves, `tune:kept { concept, id }` once it's stored. Judged by `tuneJudge` in
 `ui/jam-judge.js`, tested in `tests/tune-judge.js`.
