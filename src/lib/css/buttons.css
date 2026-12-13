@@ -28,7 +28,7 @@ piano-app > menu {
    shadow; the rings that mean something (on, done, recording) come back in later groups, and
    focus stays an outline. */
 :where(
-	button:not(step-grid *, jam-bars *, piano-keys *, beat-tap button[name="pad"]),
+	button:not(step-grid *, jam-bars *, piano-keys *, tune-beats *, beat-tap button[name="pad"]),
 	[data-slot="next"] > a[rel]
 ) {
 	background: transparent !important;
@@ -37,7 +37,7 @@ piano-app > menu {
 	border-radius: var(--radius) !important;
 	box-shadow: none !important;
 }
-:where(button:not(step-grid *, jam-bars *, piano-keys *, beat-tap button[name="pad"]), [data-slot="next"] > a[rel]):where(:hover) {
+:where(button:not(step-grid *, jam-bars *, piano-keys *, tune-beats *, beat-tap button[name="pad"]), [data-slot="next"] > a[rel]):where(:hover) {
 	background: color-mix(in srgb, var(--button-ink, var(--color-text)) 8%, transparent) !important;
 }
 /* a key-map's ↻ floats over its keys: it keeps a backing so the keys don't show through */
@@ -57,6 +57,7 @@ piano-app > menu {
 	menu[data-plays] > button:first-of-type,
 	ai-chat form button[type="submit"],
 	beat-tap button[name="play"],
+	beat-tap button[name="go"],
 	/* the Sketchpad's button that matters now: Record on an empty pad and while it records, else Play */
 	sketch-pad[empty] sketch-bar button[name="record"],
 	sketch-pad:is([recording], [counting]) sketch-bar button[name="record"],
