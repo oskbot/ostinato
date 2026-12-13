@@ -1,0 +1,1 @@
+import{H as e,W as t,w as n}from"./DbV0yl__.js";import"./BQ3v0usz.js";var r={title:`Copy the tune`,description:`Four beats, one of them silent: watch it, then tap it back.`},i=t(`<beat-tap></beat-tap>`);function a(t){var r=i();n(r,`notes`,`60`),n(r,`rest`,`3`),n(r,`bpm`,`80`),n(r,`after`,`Four beats, and one of them silent.`),e(t,r)}export{a as default,r as metadata};
