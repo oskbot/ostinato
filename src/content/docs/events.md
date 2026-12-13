@@ -34,7 +34,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 - `note:select` `{ index, note }` bubbles: from `ui/note-fall`, `ui/piano-roll`; to `ui/sketch-pad`.
 - `notes:change` `{ notes, note }` bubbles: from `ui/piano-roll`; to `ui/sketch-pad`.
 - `view:change` `{ view }` bubbles: from `ui/view-pick`; to `ui/note-scratch`.
-- `step:toggle` `{ key, step, on, rows }` bubbles: from `ui/step-grid`; to `ui/jam-band`.
+- `step:toggle` `{ key, step, on, rows }` bubbles: from `ui/step-grid`; to `ui/jam-band`, `ui/sketch-pad-simple`.
 
 ## Lessons
 

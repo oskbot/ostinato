@@ -15,6 +15,8 @@
     link     read the clip from the page's address (#1/…) and keep the address
              up to date as you change it, so the address is always the link
     bpm      tempo for a new recording (default 90)
+    simple   the simple editor: your tune as a lane, one drum row, Play, Undo, Save, and More for the
+             whole pad on the same project (sketch-pad-simple.js); ?simple in the address does it too
     scratch  open this tab's scratch (its loop and layers as tracks, edits saved back), as ?r= does:
              a lesson builds on what you played a step before
   Reflects: counting (the count-in), recording, playing, fresh (opened from a link, not played yet),
@@ -39,6 +41,7 @@ import { STYLE } from "./sketch-pad-style.js";
 import { tracks } from "./sketch-pad-tracks.js";
 import { sources, DRAFT } from "./sketch-pad-sources.js";
 import { playing } from "./sketch-pad-play.js";
+import { simple, SIMPLE_STYLE } from "./sketch-pad-simple.js";
 
 const STAYS = ["sketch_not_saved", "sketch_hint", "sketch_opened", "sketch_opened_own", "sketch_opened_more", "sketch_count", "sketch_recording"]; // the rest is news, and goes
 
@@ -94,10 +97,12 @@ export default class SketchPad extends HTMLElement {
 		if (!document.getElementById("sketch-pad-style")) {
 			const s = document.createElement("style");
 			s.id = "sketch-pad-style";
-			s.textContent = STYLE;
+			s.textContent = STYLE + SIMPLE_STYLE;
 			document.head.append(s);
 		}
-		if (!this.$roll) this.build();
+		if (!this.$roll) (this.build(), this.buildSimple());
+		// ?simple: the simple editor (your tune, one drum row, Play, Undo, Save); More is the whole pad
+		if (this.hasAttribute("link") && new URLSearchParams(location.search).has("simple")) this.toggleAttribute("simple", true);
 		this._onNote = (e) => this.onNote(e);
 		this._onHash = () => this.fromAddress();
 		document.addEventListener("noteon", this._onNote, true);
@@ -441,6 +446,7 @@ export default class SketchPad extends HTMLElement {
 		this.showTools();
 		this.showList();
 		this.showState();
+		this.showSimple();
 		if (!this.playing) this.showFall(this.recording || this.counting ? 0 : null);
 		if (centre) requestAnimationFrame(() => this.$roll.centre());
 	}
@@ -490,4 +496,4 @@ export default class SketchPad extends HTMLElement {
 
 }
 
-mixin(SketchPad, tracks, sources, playing);
+mixin(SketchPad, tracks, sources, playing, simple);

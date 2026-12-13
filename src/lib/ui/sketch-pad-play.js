@@ -77,6 +77,8 @@ export const playing = {
 		}
 		this.$count.hidden = true;
 		this.$roll.removeAttribute("step");
+		this.simpleStep(-1);
+		this.showSimple();
 		if (this.$fall) this.showFall(null);
 		this.press(this.$play, false, "play", "sketch_play");
 		this.press(this.$record, false, "record", "sketch_record");
@@ -93,7 +95,7 @@ export const playing = {
 
 	/* play: the clip loops on the shared transport until Stop */
 	play({ lead = 0.08 } = {}) {
-		if (!this.clip.notes.length) return;
+		if (!this.hasNotes()) return;
 		this.stopAll();
 		this.removeAttribute("fresh");
 		const c = this.clip;
@@ -107,6 +109,7 @@ export const playing = {
 		player.play(this.playable(all, c), { owner: "sketch", lead });
 		this._pushing = false;
 		studio("play", { tracks: all.filter((x) => !x.muted).length });
+		this.showSimple();
 		this.startFrame();
 	},
 	stopPlaying() {
@@ -225,6 +228,7 @@ export const playing = {
 			const heard = transport.audibleAt();
 			const step = Math.floor((heard - transport.t0) / this.stepSec);
 			this.$roll.setAttribute("step", step < 0 ? -1 : step % total);
+			this.simpleStep(step);
 			this.showFall(Math.max(0, heard - transport.t0) * 1000);
 		}
 	},

@@ -32,6 +32,7 @@ import { player } from "../audio/player.js";
 import { tuneJudge } from "./jam-judge.js";
 import { icon } from "./icons.js";
 import { ui } from "../i18n/index.js";
+import { resolve } from "$app/paths";
 import { keep } from "../store/mine.js";
 import { tuneBar } from "../music/rhythm.js";
 
@@ -67,6 +68,7 @@ beat-tap[phase="watch"]:not([playing]) beat-say { display: none; }
 beat-tap beat-saved { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-weight: 600; }
 beat-tap beat-saved:empty { display: none; }
 beat-tap beat-saved[state="saved"] { color: var(--color-done, green); }
+beat-tap beat-saved a { margin-left: auto; min-height: 2.75rem; display: inline-flex; align-items: center; }
 beat-tap beat-saved button { min-height: 2.75rem; padding: 0 var(--space-3); font: inherit; }
 `;
 
@@ -301,7 +303,8 @@ export const tune = {
 		try {
 			this.kept = await keep(this.getAttribute("keep"), { title: ui(`tune_mine_${this.getAttribute("keep")}`), bpm: this.bpm, beats: n, notes });
 			$s.setAttribute("state", "saved");
-			$s.innerHTML = `${icon("check")} ${ui("tune_saved")}`;
+			// and where it lives on: its page in the library, which opens it in the studio
+			$s.innerHTML = `${icon("check")} ${ui("tune_saved")} <a href="${resolve(`/library/rhythm/${this.getAttribute("keep")}`)}">${ui("tune_find_it")} ›</a>`;
 			this.dispatchEvent(new CustomEvent("tune:kept", { bubbles: true, detail: { concept: this.getAttribute("keep"), id: this.kept } }));
 		} catch (e) {
 			$s.setAttribute("state", "failed");

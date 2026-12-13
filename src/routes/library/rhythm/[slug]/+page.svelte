@@ -18,7 +18,8 @@
 	$effect(() => {
 		id = mine(r.id);
 	});
-	const studio = (pid) => `${resolve("/tools/sketchpad")}?${queryOf(`take:${pid}`)}`;
+	// the simple editor first: your tune, one drum row; More is the whole pad
+	const studio = (pid) => `${resolve("/tools/sketchpad")}?${queryOf(`take:${pid}`)}&simple`;
 	let saving = $state(false);
 	let failed = $state(false);
 	let tap = $state();

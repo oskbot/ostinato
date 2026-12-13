@@ -118,7 +118,8 @@ export const bar = {
 		// too long for the bar: its family's word ("Acoustic Grand Piano" reads "Piano"), else a picture, never "Aco…"
 		const gm = GM_PROGRAMS.find((g) => g.id === id);
 		const family = gm && GM_FAMILIES.find((g) => g.id === gm.family)?.name;
-		this._names = [full, (family || full).split(/\s+/).at(-1)];
+		const word = (family || full).split(/\s+/).at(-1);
+		this._names = [full, word.charAt(0).toUpperCase() + word.slice(1)];
 		this.fitInstrument();
 		if (!this._fitObserver && typeof ResizeObserver !== "undefined") {
 			let w = 0;
