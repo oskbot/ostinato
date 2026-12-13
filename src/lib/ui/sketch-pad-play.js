@@ -252,7 +252,7 @@ export const playing = {
 
 	/* Save as MIDI: every clip in the link a track of its own (the sketch, then the layers), on the sketch's tempo and metre */
 	saveMidi() {
-		if (!this.clip.notes.length) return;
+		if (!this.hasNotes()) return;
 		const s = this.spec();
 		saveMidi(s.name, s);
 		this.say("midi_saved");
@@ -260,7 +260,7 @@ export const playing = {
 	},
 	/* Save as audio: the same tracks rendered offline (the muted ones left out), through the same sounds and reverb */
 	async saveAudio() {
-		if (!this.clip.notes.length) return;
+		if (!this.hasNotes()) return;
 		const s = this.spec();
 		s.tracks = s.tracks.filter((t, i) => !this.all()[i].muted);
 		this.say("audio_rendering");
@@ -281,7 +281,7 @@ export const playing = {
 	},
 	/* share: the native share sheet where there is one, else copy the link */
 	async share() {
-		if (!this.clip.notes.length) return;
+		if (!this.hasNotes()) return;
 		const text = this.text;
 		if (text.length + 1 > MAX_LINK) return this.say("sketch_too_long");
 		const base = this.hasAttribute("link") ? location.href.split("#")[0] : new URL(this.getAttribute("share-to") || "/tools/sketchpad", location.href).href;

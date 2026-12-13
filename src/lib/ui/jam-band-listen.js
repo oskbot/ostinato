@@ -70,6 +70,11 @@ export const listening = {
 		this.slots[bar] ||= { chord: chords[bar % chords.length], onset: this.startPerf + bar * barMs, heard: new Set(), firstMs: null };
 		this.take(this.slots[bar], note.name, now);
 	},
+	/* guide-tones: a seventh chord is also found by its third and seventh alone */
+	guided(slot) {
+		const n = slot.chord.names;
+		return this.hasAttribute("guide-tones") && n.length >= 4 && slot.heard.has(n[1]) && slot.heard.has(n[3]);
+	},
 	take(slot, name, at) {
 		if (!slot.chord.names.includes(name)) return (slot.wrong = (slot.wrong || 0) + 1);
 		slot.heard.add(name);
@@ -110,7 +115,7 @@ export const listening = {
 		const chords = this._chords;
 		const slots = Array.from({ length: bars }, (_, i) => this.slots[i] || { chord: chords[i % chords.length], heard: new Set(), firstMs: null });
 		const { result, lines } = judge(
-			slots.map((s) => ({ label: label(s.chord), size: s.chord.names.length, heard: s.heard.size, firstMs: s.firstMs })),
+			slots.map((s) => ({ label: label(s.chord), size: s.chord.names.length, heard: this.guided(s) ? s.chord.names.length : s.heard.size, firstMs: s.firstMs })),
 			{ loop: chords.length, beatMs: 60000 / this.bpm, riff: !!this.riff },
 		);
 		this.result = result;

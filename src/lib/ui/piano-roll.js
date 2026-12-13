@@ -267,7 +267,7 @@ export default class PianoRoll extends HTMLElement {
 		const bar = Math.floor(n.step / steps) + 1;
 		const beat = (n.step % steps) / per + 1;
 		const len = n.len / per;
-		const name = this.view === "names" ? `${nameOf(n.midi)}${Math.floor(n.midi / 12)}` : this.label(n.midi);
+		const name = !this.drums && this.view === "names" ? `${nameOf(n.midi)}${Math.floor(n.midi / 12)}` : this.label(n.midi);
 		return ui(len === 1 ? "roll_note_one" : "roll_note", { name, bar, beat: +beat.toFixed(2), len: +len.toFixed(2) });
 	}
 	markSelected(focus = false) {

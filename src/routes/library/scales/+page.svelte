@@ -13,6 +13,10 @@
 	// play a few notes on the keyboard: which scales hold all of them?
 	let heard = $state([]);
 	const found = $derived(heard.length ? scalesWith(heard) : []);
+	// the list shows the first 24; "Show all" shows the rest
+	const FEW = 24;
+	let all = $state(false);
+	const shown = $derived(all ? found : found.slice(0, FEW));
 	onMount(() => {
 		const on = (e) => {
 			if (e.detail?.demo || e.detail?.midi == null) return;
@@ -36,13 +40,14 @@
 <section class="finder" data-plays>
 	<h2>{ui("scale_find")}</h2>
 	{#if heard.length}
-		{@const [before, after] = ui(found.length === 1 ? "scale_found_in_one" : "scale_found_in", { notes: "\u0000", n: found.length }).split("\u0000")}
-		<p>{before}<strong>{heard.map((n) => named(n)).join(" ")}</strong>{after} <button onclick={() => (heard = [])}>{ui("clear")}</button></p>
+		{@const [before, after] = ui(found.length === 1 ? "scale_found_in_one" : shown.length < found.length ? "scale_found_some" : "scale_found_in", { notes: "\u0000", n: found.length, shown: shown.length }).split("\u0000")}
+		<p>{before}<strong>{heard.map((n) => named(n)).join(" ")}</strong>{after} <button onclick={() => ((heard = []), (all = false))}>{ui("clear")}</button></p>
 		<ul class="chips">
-			{#each found.slice(0, 24) as f}
+			{#each shown as f}
 				<li lang="en"><a href={resolve(`/library/scales/${f.scale.id}`) + `?key=${encodeURIComponent(f.root)}`}>{named(f.root)} {f.scale.name.toLowerCase()}</a></li>
 			{/each}
 		</ul>
+		{#if shown.length < found.length}<p><button data-all onclick={() => (all = true)}>{ui("scale_show_all", { n: found.length })}</button></p>{/if}
 	{:else}
 		<p>{ui("scale_find_about")}</p>
 	{/if}

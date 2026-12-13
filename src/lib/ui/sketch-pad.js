@@ -151,7 +151,7 @@ export default class SketchPad extends HTMLElement {
 					<button type="button" name="add-track">${icon("plus")} ${ui("sketch_add_track")}</button>
 					<label name="sound"><span></span><select name="sound">${GM_FAMILIES.map((f, fi) => `<optgroup label="${f.name}">${GM_PROGRAMS.filter((p) => p.family === f.id).map((p) => `<option value="${p.program}">${p.name}</option>`).join("")}</optgroup>`).join("")}<option value="drums">${ui("tf_drums")}</option></select></label>
 				</section>
-				<section id="sketch-share" name="share-menu" popover><button type="button" name="share-link">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="save-midi">${icon("download")} ${ui("save_midi")}</button><button type="button" name="save-audio">${icon("download")} ${ui("save_audio")}</button></section>
+				<section id="sketch-share" name="share-menu" popover><button type="button" name="share-link">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="save-midi">${icon("download")} ${ui("save_midi")}</button><button type="button" name="save-audio">${icon("download")} ${ui("save_audio")}</button><small name="why" hidden>${ui("sketch_save_none")}</small></section>
 			<sketch-stage>
 				<output role="status" aria-live="polite"></output>
 				<piano-roll edit rows="pitch"></piano-roll>
@@ -215,6 +215,7 @@ export default class SketchPad extends HTMLElement {
 		menu.addEventListener("click", (e) => {
 			const b = e.target.closest("button");
 			if (!b) return;
+			if (b.disabled) return;
 			menu.hidePopover();
 			b.name === "save-midi" ? this.saveMidi() : b.name === "save-audio" ? this.saveAudio() : this.share();
 		});
@@ -245,8 +246,26 @@ export default class SketchPad extends HTMLElement {
 	say(key, vars) {
 		const c = this.clip;
 		clearTimeout(this._sayTimer);
+		this._key = key;
 		this.$status.value = ui(key, { n: c.notes.length, bars: c.bars, max: MAX_BARS, ...vars });
-		if (!STAYS.includes(key)) this._sayTimer = setTimeout(() => (this.$status.value = ""), 5000);
+		if (!STAYS.includes(key)) {
+			this._sayTimer = setTimeout(() => {
+				this._key = null;
+				this.showState();
+			}, 5000);
+		}
+	}
+	/* anything in any track: what Save and Share would write */
+	hasNotes() {
+		return this.all().some((x) => x.notes.length);
+	}
+	/* the state, always there when no news is: count-in, recording, or how many notes (none yet) */
+	showState() {
+		if (!this.$status || (this._key && !["sketch_count", "sketch_recording", "sketch_hint"].includes(this._key))) return;
+		const n = this.clip.notes.length;
+		const key = this.counting ? "sketch_count" : this.recording ? "sketch_recording" : n ? (n === 1 ? "sketch_notes_1" : "sketch_notes") : "sketch_notes_none";
+		this._key = this.counting || this.recording ? key : null;
+		this.$status.value = ui(key, { n });
 	}
 
 	/* a change: remember the last one for undo, show it, keep it */
@@ -402,6 +421,7 @@ export default class SketchPad extends HTMLElement {
 		this.showTracks();
 		this.showTools();
 		this.showList();
+		this.showState();
 		if (!this.playing) this.showFall(this.recording || this.counting ? 0 : null);
 		if (centre) requestAnimationFrame(() => this.$roll.centre());
 	}
@@ -416,7 +436,11 @@ export default class SketchPad extends HTMLElement {
 		swap.forEach((b) => (b.hidden = !none));
 		if (had) (none ? this.$record : this.$noteTools.querySelector("button")).focus();
 		this.$play.disabled = busy || !this.clip.notes.length;
-		this.$share.disabled = busy || !this.clip.notes.length;
+		// Share stays open to tap: with nothing in any track its entries are off, and say why
+		this.$share.disabled = busy;
+		const nothing = !this.hasNotes();
+		for (const b of this.querySelectorAll('section[name="share-menu"] button')) b.disabled = nothing;
+		this.querySelector('section[name="share-menu"] small').hidden = !nothing;
 	}
 	showList() {
 		const notes = this.clip.notes;

@@ -45,11 +45,16 @@ sketch-pad sketch-list li button, sketch-pad sketch-list > button { min-width: 2
 sketch-pad sketch-list li[selected] span { font-weight: 600; }
 sketch-pad section[name="share-menu"] { position: fixed; inset: var(--menu-top, 6rem) auto auto var(--menu-left, 0.4rem); margin: 0; padding: var(--space-2); border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-surface, white); color: inherit; box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25); }
 sketch-pad section[name="share-menu"]:popover-open { display: grid; gap: var(--space-1); }
+sketch-pad section[name="share-menu"] button:disabled { opacity: 0.45; }
+sketch-pad section[name="share-menu"] small { max-width: 12rem; padding: 0 var(--space-1); font-size: 0.85rem; color: var(--color-text-info, gray); }
+sketch-pad section[name="share-menu"] small[hidden] { display: none; }
 sketch-pad section[name="share-menu"] button { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: 0 var(--space-3); border: 0; border-radius: var(--radius, 0.5rem); background: var(--color-bg-2, #eee); color: inherit; font: inherit; font-weight: 600; text-align: left; }
 sketch-pad sketch-bar button[name="track"] { font: inherit; font-size: 0.72rem; letter-spacing: -0.04em; font-weight: 700; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 1px; }
-sketch-pad section[name="tracks"] { position: fixed; inset: var(--menu-top, 6rem) auto auto min(var(--menu-left, 0.4rem), calc(100vw - min(18rem, 100vw - 0.8rem) - 0.4rem)); width: min(18rem, calc(100vw - 0.8rem)); box-sizing: border-box; margin: 0; padding: var(--space-2); border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-surface, white); color: inherit; box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25); }
-sketch-pad section[name="tracks"]:popover-open { display: grid; gap: var(--space-2); }
-sketch-pad section[name="tracks"] fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-1); }
+sketch-pad section[name="tracks"] { position: fixed; inset: var(--menu-top, 6rem) auto auto min(var(--menu-left, 0.4rem), calc(100vw - min(18rem, 100vw - 0.8rem) - 0.4rem)); width: min(18rem, calc(100vw - 0.8rem)); box-sizing: border-box; max-height: calc(100dvh - var(--menu-top, 6rem) - 0.4rem); margin: 0; padding: var(--space-2); border: 1px solid var(--color-border, #0003); border-radius: var(--radius, 0.5rem); background: var(--color-surface, white); color: inherit; box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 0.25); overflow: hidden; }
+sketch-pad section[name="tracks"]:popover-open { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: var(--space-2); }
+/* its own scroll: the rows go under their legend, Add a track and Sound stay in reach */
+sketch-pad section[name="tracks"] fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-rows: minmax(0, 1fr); gap: var(--space-1); min-height: 0; }
+sketch-pad section[name="tracks"] [name="list"] { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
 sketch-pad section[name="tracks"] legend { padding-bottom: var(--space-1); font-size: 0.85rem; color: var(--color-text-info, gray); }
 sketch-pad section[name="tracks"] [name="list"] { display: grid; gap: var(--space-1); }
 sketch-pad section[name="tracks"] [name="list"] [name="row"] { display: flex; align-items: center; gap: var(--space-1); }

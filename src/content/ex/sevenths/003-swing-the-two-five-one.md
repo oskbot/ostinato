@@ -4,11 +4,11 @@ title: "Swing with the band"
 
 <band-intro>Dm7, G7, Cmaj7, Cmaj7.</band-intro>
 
-<jam-band chords='["Dm7","G7","Cmaj7","Cmaj7"]' bpm="90" feel="swing" voice-lead></jam-band>
+<jam-band chords='["Dm7","G7","Cmaj7","Cmaj7"]' bpm="90" feel="swing" voice-lead guide-tones></jam-band>
 
 The band swings now: a ride cymbal, and a bass that walks from chord to chord.
 
-Play the whole chord on beat one and let it ring. Then go round with only the **third and seventh**, and let the bass do the rest.
+Play each chord on beat one, whole or with only its **third and seventh**: both count. Let the bass do the rest.
 
 When that's easy, play the chord a little **after** the beat. Pianists call that comping.
 

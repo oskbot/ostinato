@@ -39,15 +39,22 @@
 			justDone = true;
 			markDone(path);
 		};
-		const onJam = (e) => e.detail?.passed && finish();
+		const onQuiz = (e) => e.detail?.passed && finish();
+		// a page with two bands (two halves of a song) is done when every one of them has had its round
+		const passed = new Set();
+		const onJam = (e) => {
+			if (!e.detail?.passed) return;
+			passed.add(e.target);
+			if ([...document.querySelectorAll("#content jam-band, #content beat-tap")].every((b) => passed.has(b))) finish();
+		};
 		document.addEventListener("quests:complete", finish);
 		document.addEventListener("jam:end", onJam);
-		document.addEventListener("quiz:end", onJam);
+		document.addEventListener("quiz:end", onQuiz);
 		return () => {
 			unsub();
 			document.removeEventListener("quests:complete", finish);
 			document.removeEventListener("jam:end", onJam);
-			document.removeEventListener("quiz:end", onJam);
+			document.removeEventListener("quiz:end", onQuiz);
 		};
 	});
 	// which shell: a step of the path is an entry; lists are an index; docs and about are prose; tools are workspaces

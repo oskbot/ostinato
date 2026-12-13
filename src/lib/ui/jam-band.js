@@ -14,6 +14,7 @@
 	  bpm, beats  tempo, beats in a bar (4)
 	  feel        "rock" (default) or "swing": picks the band's patterns
 	  voice-lead  each chord in the shape nearest the one before
+	  guide-tones a seventh chord counts as found with just its third and seventh (the whole chord counts too)
 	  drums, bass, piano  pattern ids, to pick other than the feel's
 	  notation    names (default) | chord | staff | midi: given in the markup, it pins the
 	              band to that view; left out, it follows (and changes) the app-wide setting
