@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+		<meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="ostinato" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+		<link rel="icon" href="../../favicon.svg" />
+		<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
+		<link rel="manifest" href="../../manifest.webmanifest" />
+		<!-- the screen kept on while you play, the on-screen keyboard, a new deploy: the app around the page -->
+		<script src="../../pwa.js" defer></script>
+		<script>
+			// the language and note names before anything draws (store/settings.js keeps them after,
+			// and the keys from before it until it is first built);
+			// the page is prerendered in English. In another language its interface words stay unpainted
+			// (visibility, so nothing moves) until the layout has put them in German or French: only
+			// lang="en" text (lessons, theory) and the logo show at once. At most 4 s, whatever happens.
+			try {
+				var ids = ["en", "de", "fr"], s = {}, h = document.documentElement;
+				try { s = JSON.parse(localStorage.getItem("ostinato:settings")) || {}; } catch (e) {}
+				var l = s.$type ? s.lang : localStorage.getItem("ostinato:lang"), n = s.$type ? s.names : localStorage.getItem("ostinato:names");
+				if (ids.indexOf(l) < 0) l = (navigator.languages || [navigator.language]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).filter(function (x) { return ids.indexOf(x) >= 0; })[0] || "en";
+				h.lang = l;
+				h.dataset.names = ["letters", "german", "solfege"].indexOf(n) >= 0 ? n : { en: "letters", de: "german", fr: "solfege" }[l];
+				if (l !== "en") (h.dataset.wait = ""), setTimeout(function () { delete h.dataset.wait; }, 4000);
+			} catch (e) {}
+		</script>
+		<style>
+			/* the paper colour before any stylesheet, so opening or reloading the app never flashes white */
+			html { background: #f4f4f2; }
+			@media (prefers-color-scheme: dark) { html { background: #101012; } }
+			html[data-wait] body { visibility: hidden; }
+			/* what has no words to change shows at once: the bar and its icons, the dock, lessons and theory (lang="en"), symbols (translate="no") */
+			html[data-wait] :is(body > div > header, piano-app, [lang="en"], [translate="no"]) { visibility: visible; }
+			html[data-wait] :is(body > div > header nav, [data-ui]) { visibility: hidden; }
+			html[data-wait] :is(body > div > header nav, [data-ui]) :is([lang="en"], [translate="no"]):not([data-ui]) { visibility: visible; }
+			/* buttons keep their place and colour; their words come with the rest */
+			html[data-wait] :is([data-ui="box"], [data-ui="box"] *) { visibility: visible; color: transparent !important; }
+		</style>
+		<!-- said what you play on: the dock will open its keys on pages that play (piano-app.css keeps their room) -->
+		<script>try { var d = JSON.parse(localStorage.getItem("ostinato:device")) || {}; if (d.$type ? d.input : localStorage.getItem("ostinato:instrument")) document.documentElement.setAttribute("data-instrument", ""); } catch (e) {}</script>
+		<!-- started a lesson: home's "Start here ›" (prerendered) keeps its place unseen until the layout puts "Continue lesson ›" there -->
+		<script>try { var p = JSON.parse(localStorage.getItem("ostinato:progress") || localStorage.getItem("org.internet4000.ostinato.progress")) || {}; if (p.last || Object.keys(p.steps || {}).length) document.documentElement.setAttribute("data-started", ""); } catch (e) {}</script>
+		<style>html[data-started] header a[data-start] { visibility: hidden; }</style>
+		<link href="../../_app/immutable/entry/start.DgLgS6H2.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/B9rT_jEu.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/C_JlvoJy.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DbV0yl__.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/C5w7Evyi.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Bbkvzshl.js" rel="modulepreload">
+		<link href="../../_app/immutable/entry/app.Cquazyuz.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/0.BUiAl3gR.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CV41bRst.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BUoDZ7WI.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/C3GknX6N.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/_hYCRuVq.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Cu2daPaa.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BasXoA4a.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/VZsL0nsg.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/wNiW_BNN.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DZH98dft.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BaqO1wYa.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CEQzj82U.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/BsaeokYW.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/DXbyCzep.js" rel="modulepreload">
+		<link href="../../_app/immutable/nodes/11.ycW1Z6D4.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/ifeTBgrK.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/D1J7RQSQ.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/CoZc8VUw.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Brp1TYTB.js" rel="modulepreload">
+		<link href="../../_app/immutable/chunks/Dma-KCcu.js" rel="modulepreload">
+		<!--1rwcwff--><meta property="og:title" content="Rest"/> <meta name="description" content="A beat you count and don't play. A rest keeps its place in the bar. The beats go on through it, so the note after it still lands on time: the silence is part of the tune, not a stop."/><!----><title>Rest · ostinato</title>
+		<link href="../../_app/immutable/assets/SearchResult.YbswW1Qf.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/0.D5HVQyUJ.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/KeyPicker.CpC6U3-M.css" rel="stylesheet">
+		<link href="../../_app/immutable/assets/11.BNfbkffS.css" rel="stylesheet">
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><header><a href="../../" aria-label="ostinato, home"><!----><svg data-icon="piano" viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13v4"/> <path d="M14 13v4"/> <path d="M18 13v4"/> <path d="M2 13h20"/> <path d="M22 11.5A3.5 3.5 0 0 0 18.5 8a3.52 3.52 0 0 1-3.173-2A7 7 0 0 0 2 9v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z"/> <path d="M6 13v4"/></svg><!----><span>ostinato</span></a> <!--[1--><nav aria-label="You are in"><ol><!--[--><li><!--[-1--><span>nato</span><!--]--></li><li><!--[-1--><span>Library</span><!--]--></li><li><!--[-1--><span>Rhythm</span><!--]--></li><!--]--></ol></nav><!--]--> <span name="loop" data-ui="box"><button name="stop" type="button" hidden="" aria-label="Stop loop" title="Stop loop"><!----><svg data-icon="stop" viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg><!----></button></span> <span name="project"><a aria-hidden="true" title="Open this take as a project: play, edit, share" data-ui="box"><!----><svg data-icon="project" viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/> <path d="M14 3v6h6"/> <path d="M8 14h8"/> <path d="M8 18h5"/></svg><!----><span>Project</span></a></span> <button name="menu" type="button" aria-haspopup="dialog" aria-label="Menu" title="Menu" shortcut="search"><!----><svg data-icon="menu" viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16"/> <path d="M4 12h16"/> <path d="M4 19h16"/></svg><!----></button></header> <main id="content" class="content"><!----><div class="page"><!--[--><!--[-1--><!--[--><article data-shell="entry"><header data-slot="head"><!--[0--><p data-slot="label" data-ui=""><!--[-1-->Rhythm<!--]--></p><!--]--> <h1 lang="en"><!--[-1-->Rest<!--]--></h1> <p data-slot="line" lang="en">A beat you count and don't play.</p></header> <!--[0--><!--$s1--><div name="key" class="svelte-97y1zo"><button type="button" name="open" popovertarget="key-s1" aria-expanded="false" class="svelte-97y1zo">Key: C</button> <fieldset id="key-s1" popover="" class="svelte-97y1zo"><legend class="svelte-97y1zo">Key</legend> <!--[--><button type="button" data-ui="box" aria-pressed="true" class="svelte-97y1zo">C</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">D♭</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">D</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">E♭</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">E</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">F</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">F♯</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">G</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">A♭</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">A</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">B♭</button><button type="button" data-ui="box" aria-pressed="false" class="svelte-97y1zo">B</button><!--]--></fieldset></div><!----> <!----><beat-tap notes="67 64 60 60" rest="3" bpm="90" move=""></beat-tap><!----> <div class="studio svelte-1rwcwff"><!--[-1--><button type="button" class="go svelte-1rwcwff">Make it yours in the studio</button><!--]--> <!--[-1--><!--]--></div> <p lang="en">A rest keeps its place in the bar. The beats go on through it, so the note after it still lands on time: the silence is part of the tune, not a stop.</p> <ul class="chips svelte-1rwcwff"><li class="svelte-1rwcwff"><span class="svelte-1rwcwff">Learned in</span> <a href="../../ex/time/004-move-the-gap" lang="en" class="svelte-1rwcwff">Move the gap</a></li> <!--[--><li class="svelte-1rwcwff"><span class="svelte-1rwcwff">Made of</span> <a href="../../ex/time/002-count-to-four" lang="en" class="svelte-1rwcwff">Beats and bars</a></li><!--]--> <!--[--><li class="svelte-1rwcwff"><span class="svelte-1rwcwff">Part of</span> <a href="../../ex/time/005-backbeat" lang="en" class="svelte-1rwcwff">Backbeat</a></li><!--]--></ul><!----><!--]--> <!--[0--><nav data-slot="next" aria-label="Rhythm"><!--[-1--><a rel="next" href="../../library/rhythm">Rhythm ›</a><!--]--><!----></nav><!--]--> <!--[-1--><!--]--></article><!--]--><!--]--><!--]--><!----></div><!----></main> <piano-app folded="" favourites="favourites"></piano-app> <keep-list panel="favourites" base="../../"></keep-list> <dialog id="site-menu" closedby="any" aria-labelledby="site-menu-title" class="svelte-12qhfyh"><header><h2 id="site-menu-title">Menu</h2><button name="close" type="button" aria-label="Close" title="Close"><!----><svg data-icon="close" viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></svg><!----></button></header> <form role="search" action="../../search" method="get" class="svelte-12qhfyh"><input type="search" name="query" value="" placeholder="Search" aria-label="Search" autocomplete="off" enterkeyhint="search" class="svelte-12qhfyh"/> <p role="status" class="svelte-12qhfyh"></p> <!--[-1--><!--]--></form> <nav aria-label="Menu" class="svelte-12qhfyh"><!--[--><a href="../../ex" class="svelte-12qhfyh">Lessons</a><a href="../../library" class="svelte-12qhfyh">Library</a><a href="../../recordings" class="svelte-12qhfyh">Projects and scratches</a><a href="../../favourites" class="svelte-12qhfyh">Favourites</a><a href="../../progress" class="svelte-12qhfyh">Your progress</a><a href="../../docs" class="svelte-12qhfyh">Docs</a><a href="../../info" class="svelte-12qhfyh">About</a><!--]--> <button type="button" name="ask" class="svelte-12qhfyh">Ask the AI</button></nav> <footer class="svelte-12qhfyh"><label class="svelte-12qhfyh">Language <select class="svelte-12qhfyh"><option value="auto" selected="">Device language (English)</option><!--[--><option value="en" lang="en">English</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><!--]--></select></label> <fieldset name="notation" role="group" class="svelte-12qhfyh"><legend class="svelte-12qhfyh">Write the notes as</legend> <!--[--><button type="button" value="names" aria-pressed="true" class="svelte-12qhfyh">Names</button><button type="button" value="chord" aria-pressed="false" class="svelte-12qhfyh">Chords</button><button type="button" value="staff" aria-pressed="false" class="svelte-12qhfyh">Staff</button><button type="button" value="midi" aria-pressed="false" class="svelte-12qhfyh">MIDI</button><!--]--></fieldset> <details name="shortcuts" class="svelte-12qhfyh"><summary class="svelte-12qhfyh">Computer keys</summary> <p class="svelte-12qhfyh">Q to ] play from C, with the number row for the black keys. Z to / go on an octave up.</p> <key-shortcuts list=""></key-shortcuts></details> <p name="help" class="svelte-12qhfyh"><a href="../../docs/midi" class="svelte-12qhfyh">Help with MIDI keyboards</a> · <a href="../../docs/keys" class="svelte-12qhfyh">computer keys</a></p></footer></dialog> <section id="ai-sheet" popover="manual" aria-label="Ask the AI" class="svelte-12qhfyh"><button name="close" type="button" popovertarget="ai-sheet" popovertargetaction="hide" aria-label="Close" title="Close" class="svelte-12qhfyh"><!----><svg data-icon="down" viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><!----></button><ai-chat></ai-chat></section> <link-preview></link-preview> <!--[-1--><!--]--><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_1usxhc8 = {
+						base: new URL("../..", location).pathname.slice(0, -1),
+						version: "d172195",
+						assets: "/ostinato"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("../../_app/immutable/entry/start.DgLgS6H2.js").then(async (kit) => {
+						kit.init(__sveltekit_1usxhc8);
+						const app = await import("../../_app/immutable/entry/app.Cquazyuz.js");
+						kit.start(app, element, {
+							node_ids: [0, 11],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+
+					if ('serviceWorker' in navigator) {
+						const script_url = '../../service-worker.js';
+						const policy = globalThis?.window?.trustedTypes?.createPolicy(
+							'sveltekit-trusted-url',
+							{ createScriptURL(url) { return url; } }
+						);
+						const sanitised = policy?.createScriptURL(script_url) ?? script_url;
+						addEventListener('load', function () {
+							navigator.serviceWorker.register(sanitised, { type: 'module' });
+						});
+					}
+				}
+			</script>
+		</div>
+	</body>
+</html>
