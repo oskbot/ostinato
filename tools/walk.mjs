@@ -299,10 +299,63 @@ async function walk(size, steps) {
 			if (!r?.passed) notes.push(`band ${b + 1}: ${r?.full} of ${r?.bars} bars full, "${r?.said}"`);
 		}
 
+		// a tune to copy (<beat-tap notes>): as a person would, one finger. Its start must fit above the keys
+		// without a scroll; Watch, then Your turn, touching the key it lights (else the pad) on each beat that
+		// plays and nothing in the rest; with move, first a beat touched to put the rest there
+		const tunes = await ev(`return document.querySelectorAll('#content beat-tap[notes]').length`);
+		for (let b = 0; b < tunes; b++) {
+			const bt = `document.querySelectorAll('#content beat-tap[notes]')[${b}]`;
+			if (b === 0) {
+				const fit = await ev(`const e = ${bt}, d = document.querySelector('piano-app:not([folded])'); const lim = d ? d.getBoundingClientRect().top : innerHeight;
+					return [...e.querySelectorAll('[name=go], tune-beats')].every((x) => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= lim; })`);
+				if (!fit) notes.push(`tune ${b + 1}: can't start without a scroll`);
+			}
+			const go = `${bt}.querySelector('[name=go]')`;
+			const idle = `return !${bt}.playing`;
+			const until = async (js, ms = 20000) => { for (let t0 = Date.now(); Date.now() - t0 < ms; await sleep(60)) if (await ev(js)) return true; return false; };
+			const turn = async (name) => {
+				await tap(go); // Watch
+				await sleep(2600);
+				await shot(`${slug}-${name}-watch`);
+				await until(`return !${bt}.playing && ${bt}.getAttribute('phase') === 'turn'`);
+				await tap(go); // Your turn
+				const plan = await ev(`return ${bt}.plan`);
+				for (let i = 0; i < plan.length; i++) {
+					if (!plan[i]) continue;
+					const wait = `const e = ${bt}; return e.playing ? (${i} - e.beatAt(performance.now())) * 60000 / e.bpm : null`;
+					for (let w; (w = await ev(wait)) != null && w > 30; ) {
+						if (i === 1 && w < 500 && w > 300) await shot(`${slug}-${name}-turn`);
+						await sleep(Math.min(w - 20, 200));
+					}
+					const at = await ev(`const k = document.querySelector('piano-note[tune-hint] piano-note-key') || ${bt}.querySelector('[name=pad]'); const r = k.getBoundingClientRect(); return r.top < innerHeight && r.width ? [r.x + r.width / 2, r.y + r.height * 0.75] : null`);
+					if (at) (await down([at]), await sleep(60), await up());
+				}
+				await until(`return ${bt}.getAttribute('phase') === 'heard' || (!${bt}.playing && ${bt}.getAttribute('phase') !== 'watch')`);
+				await sleep(500);
+				await shot(`${slug}-${name}-heard`);
+				await until(idle);
+				return ev(`const e = ${bt}; return { passed: !!e.querySelector('tune-beats > [state]') && ![...e.querySelectorAll('tune-beats > [state]')].some((c) => /filled|missed/.test(c.getAttribute('state'))), said: e.querySelector('beat-say span')?.innerText }`);
+			};
+			let r = await turn("copy");
+			if (await ev(`return ${bt}.hasAttribute('move')`)) {
+				// the rest to the beat before it (or after, on beat 1)
+				const to = await ev(`const r = ${bt}.rests[0]; return r > 0 ? r - 1 : r + 1`);
+				await tap(`${bt}.querySelectorAll('tune-beats > button')[${to}]`);
+				await until(idle);
+				r = await turn("moved");
+				if (await ev(`return ${bt}.hasAttribute('keep')`)) {
+					await until(`return !!${bt}.querySelector('beat-saved[state]')`, 5000);
+					const saved = await ev(`return ${bt}.querySelector('beat-saved')?.getAttribute('state')`);
+					if (saved !== "saved") notes.push(`tune ${b + 1}: not saved (${saved})`);
+				}
+			}
+			if (!r?.passed) notes.push(`beat-tap tune ${b + 1}: "${r?.said}"`);
+		}
+
 		// keep time: play, then touch the pad on each beat it marks, until it stops by itself
-		const taps = await ev(`return document.querySelectorAll('#content beat-tap').length`);
+		const taps = await ev(`return document.querySelectorAll('#content beat-tap:not([notes])').length`);
 		for (let b = 0; b < taps; b++) {
-			const bt = `document.querySelectorAll('#content beat-tap')[${b}]`;
+			const bt = `document.querySelectorAll('#content beat-tap:not([notes])')[${b}]`;
 			await tap(`${bt}.querySelector('[name=play]')`);
 			const pad = await ev(`const r = ${bt}.querySelector('[name=pad]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]`);
 			// ms until the next beat it wants, as heard; null once it's done
