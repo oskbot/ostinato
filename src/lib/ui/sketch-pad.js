@@ -253,7 +253,11 @@ export default class SketchPad extends HTMLElement {
 	onSave({ id, state }) {
 		if (!this.project || id !== this.project.id || !this.$retry) return;
 		this.$retry.hidden = state !== "failed";
-		if (state === "saved") this.say("sketch_saved");
+		if (state === "saving" && ["sketch_saved", "sketch_not_saved"].includes(this._key)) {
+			clearTimeout(this._sayTimer);
+			this._key = null;
+			this.showState();
+		} else if (state === "saved") this.say("sketch_saved");
 		else if (state === "failed") this.say("sketch_not_saved");
 	}
 
