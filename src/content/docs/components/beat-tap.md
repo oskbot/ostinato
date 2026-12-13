@@ -23,3 +23,24 @@ GM drum key the pad sounds). Reflects `playing` and `done`.
 
 Events: `jam:end { bars, full, passed, verdict, dropped }` when it stops. `passed` is three taps of every four
 beats you were to tap. The judging is `tempoJudge` in `ui/jam-judge.js`, tested in `tests/tempo-judge.js`.
+
+## A tune to copy
+
+With `notes`, it is a one-bar tune to copy instead, one thing at a time: **watch** (▶ plays it, each
+beat lit, on the keys too), **your turn** (a bar counted in, then you tap it on any key or the pad; a
+hand and an outline sit on the beat to tap now and on its key), and **what I heard** (your taps played
+back, each beat marked: tapped, a rest kept silent, a rest you filled, a note you missed; the wrong beat
+shakes and ▶ shows it again). Your delay is taken out first, so a late sound is never a mistake.
+
+```html
+<beat-tap notes="60" rest="3" bpm="80" move after="That silence is a rest."></beat-tap>
+```
+
+<beat-tap notes="60" rest="3" bpm="80" move after="That silence is a rest."></beat-tap>
+
+Attributes: `notes` (MIDI, one per beat; one number for every beat), `rest` (the silent beats,
+1-based), `bpm`, `move` (tap a beat to put the rest there; the tune plays again so), `after` (words
+shown once it's played right), `bare` (nothing lit on the keys, no hand). Reflects `phase` (`watch`,
+`turn`, `heard`) and `playing`. Events: `jam:end { passed, plan, states, offset, notes, rest }` after
+each turn, `tune:change { notes, rest }` when the rest moves. Judged by `tuneJudge` in
+`ui/jam-judge.js`, tested in `tests/tune-judge.js`.
