@@ -11,7 +11,9 @@
 // carrying within a stage: both sizes in about 2 minutes on a preview.
 // Sizes are a width or WxH (a bare width keeps its usual height). Phone-ish knobs, env:
 //   FINGERS=1  never more than one finger down: a chord step says it can't, rather than cheating
-//   DAY=+N     before a stage's steps run, every doneAt in localStorage ostinato:progress moves N days back
+//   DAY=+N     a night passes: every doneAt in localStorage ostinato:progress moves N days back, before the
+//              first step that waits (data-due on /ex: due the day after another), or before the first step
+//              when none does; for a step that waits, /ex is read before and after ("Tomorrow", then due)
 //              (steps done in this browser look done N days ago: a "due the next day" step can be walked)
 //   LAG=ms     every touch waits this long after the walker saw its cue (a person hearing the sound late)
 //   NET=slow3g after the first page load, the network is slow 3G (400 ms, 400 kbit/s)
@@ -60,6 +62,8 @@ const counts = { ok: 0, FAIL: 0 };
 // the steps, in order, as /ex lists them
 const html = await fetch(base + "/ex").then((r) => r.text(), (e) => (console.error(`nothing answers at ${base}: is the preview running? (${e.cause?.code || e.message})`), process.exit(2)));
 const all = [...new Set([...(html.match(/<lesson-list[\s\S]*?<\/lesson-list>/)?.[0] || "").matchAll(/href="[^"]*?(\/ex\/[^"#?]+)"/g)].map((m) => m[1]))];
+// steps that wait a day after another (data-due), where DAY lets the night pass
+const waits = new Set([...html.matchAll(/href="[^"]*?(\/ex\/[^"#?]+)"\s+data-due=/g)].map((m) => m[1]));
 let steps = all.filter((p) => only === "changed" || p.includes(only));
 if (only === "changed") {
 	const why = touched();
@@ -176,7 +180,7 @@ async function walk(size, steps) {
 	const go = async (path) => {
 		await send("Page.navigate", { url: base + path });
 		await sleep(2500);
-		if (DAY && !dayDone) {
+		if (DAY && !dayDone && (!steps.some((p) => waits.has(p)) || waits.has(path))) {
 			dayDone = true;
 			await ev(`const p = JSON.parse(localStorage.getItem('ostinato:progress') || 'null'); if (p?.steps) { for (const s of Object.values(p.steps)) if (s.doneAt) s.doneAt = new Date(new Date(s.doneAt).getTime() - ${DAY} * 864e5).toISOString(); localStorage.setItem('ostinato:progress', JSON.stringify(p)); }`);
 			await send("Page.reload");
@@ -193,7 +197,17 @@ async function walk(size, steps) {
 		const slug = path.replace(/^\/ex\//, "").replace(/\//g, "-");
 		const notes = [];
 		cant = 0;
+		// a step that waits: what /ex says of it before the night and after
+		const later = async () => (await send("Page.navigate", { url: base + "/ex" }), await sleep(2500), ev(`return document.querySelector('lesson-list a[href$="${path}"]')?.getAttribute('data-later') || "due"`));
+		const before = DAY && !dayDone && waits.has(path) ? await later() : null;
 		await go(path);
+		if (before) {
+			const after = await later();
+			notes.push(`/ex: ${before} → ${after}`);
+			if (before === "due" || after !== "due") notes.push("can't: the night didn't make it due");
+			await send("Page.navigate", { url: base + path });
+			await sleep(2500);
+		}
 		await shot(`${slug}-0`);
 		if (await ev(`return !!document.querySelector('#content quest-list, #content jam-band, #content beat-tap, #content ear-quiz') && document.querySelector('piano-app').hasAttribute('folded')`)) {
 			notes.push("keys folded");
@@ -339,7 +353,7 @@ async function walk(size, steps) {
 			let r = await turn("copy");
 			if (await ev(`return ${bt}.hasAttribute('move')`)) {
 				// the rest to the beat before it (or after, on beat 1)
-				const to = await ev(`const r = ${bt}.rests[0]; return r > 0 ? r - 1 : r + 1`);
+				const to = await ev(`const r = ${bt}.rests[0]; return r == null ? 2 : r > 0 ? r - 1 : r + 1`);
 				await tap(`${bt}.querySelectorAll('tune-beats > button')[${to}]`);
 				await until(idle);
 				r = await turn("moved");
