@@ -76,13 +76,17 @@ export const tracks = {
 	syncDock() {
 		const pa = document.querySelector("piano-audio");
 		if (!pa?.lend || !this.hasAttribute("link")) return;
-		const c = this.clip;
-		pa.lend(c.drums ? DRUMS_ID : c.sound || gmSoundId(c.program ?? 0), this.trackName(this.active));
+		// the simple editor's drums are tapped on the grid: the keys keep the tune's sound
+		const simple = this.hasAttribute("simple");
+		const c = simple ? this.simpleTune() : this.clip;
+		const name = this.trackName(simple ? this.all().indexOf(c) : this.active);
+		pa.lend(c.drums ? DRUMS_ID : c.sound || gmSoundId(c.program ?? 0), name);
 	},
 	/* the dock's sound changed (its picker, a MIDI program change): the edited track follows, saved with the project */
 	onDockSound(e) {
 		const id = e.detail?.id;
-		if (!id || !this.hasAttribute("link") || this.recording || this.counting) return;
+		// the simple editor: the keys play the tune, nothing here follows them
+		if (!id || !this.hasAttribute("link") || this.hasAttribute("simple") || this.recording || this.counting) return;
 		const c = this.clip;
 		const gm = id.match(/^gm-(\d+)$/);
 		if (id === DRUMS_ID) return c.drums ? undefined : this.set({ ...c, drums: true, sound: null });

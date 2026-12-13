@@ -14,6 +14,13 @@
 import { load, save, oldJSON } from "./doc.js";
 import { movedTo } from "../stages.js";
 const KEY = "ostinato:progress";
+/* days still to wait before a step that waits on another is due: 0 when it's due (or waits on nothing, or is done), counted in your own days */
+export const daysLeft = (doneAt, wait, now = new Date()) => {
+	if (!doneAt) return 0;
+	const day = (d) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+	return Math.max(0, day(new Date(doneAt)) + wait - day(now));
+};
+
 const empty = () => ({ steps: {}, last: null });
 const map = (steps, from, to) => Object.fromEntries(Object.entries(steps || {}).map(([p, s]) => [p, s?.[from] ? { [to]: s[from] } : {}]));
 const fromOld = () => {

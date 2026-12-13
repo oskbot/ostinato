@@ -33,7 +33,8 @@ const pagesIn = (folder) => {
 				return { path: `${folder}/${slug}`, title };
 			}
 			const { metadata } = parseFrontmatter(fs.readFileSync(file, "utf8"));
-			return { path: `${folder}/${slug}`, title: metadata.title || slug };
+			// due: a step that waits a day (wait) after another is done (the day after you learned it, without help)
+			return { path: `${folder}/${slug}`, title: metadata.title || slug, due: metadata.due, wait: metadata.wait };
 		});
 };
 
@@ -43,7 +44,7 @@ const sections = STAGES.map((stage, n) => {
 	const list = stage.folder ? pagesIn(stage.folder) : [];
 	const count = list.length ? `<span data-ui data-count>0 of ${list.length}</span>` : `<span data-ui>coming</span>`;
 	const head = `<h2><small>${n + 1}</small> ${esc(stage.title)} ${count}</h2>`;
-	const items = list.map((p) => `\t<li><a href="/${p.path}">${esc(tidyTitle(p.title))}</a></li>`).join("\n");
+	const items = list.map((p) => `\t<li><a href="/${p.path}"${p.due ? ` data-due="${esc(p.due)}" data-wait="${Number(p.wait) || 1}"` : ""}>${esc(tidyTitle(p.title))}</a></li>`).join("\n");
 	return [`<section${list.length ? "" : " data-soon"}>`, head, `<p>${esc(stage.about)}</p>`, list.length ? `<ol>\n${items}\n</ol>` : "", `</section>`].filter(Boolean).join("\n");
 }).join("\n");
 

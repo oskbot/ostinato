@@ -119,6 +119,9 @@ export const tune = {
 	tuneCells() {
 		const plan = this.plan;
 		this.$cells.forEach((c, i) => {
+			c.removeAttribute("state");
+			c.removeAttribute("wrong");
+			c.removeAttribute("now");
 			c.toggleAttribute("rest", !plan[i]);
 			c.innerHTML = `<small aria-hidden="true">${i + 1}</small>${plan[i] ? "<i></i>" : `<i aria-hidden="true">${icon("hush")}</i>`}<span name="mark" aria-hidden="true"></span>`;
 			this.tuneLabel(c, i);
@@ -162,7 +165,8 @@ export const tune = {
 		this.setAttribute("rest", String(i + 1));
 		this.tuneCells();
 		this.dispatchEvent(new CustomEvent("tune:change", { bubbles: true, detail: { notes: this.tuneNotes, rest: [i + 1] } }));
-		this.tunePlay("demo");
+		// bare: no demo of it; your turn at once (▶ Watch still plays it, if you want to hear it)
+		this.hasAttribute("bare") ? this.tunePhase("turn") : this.tunePlay("demo");
 	},
 	/* the bar: a click on each beat, and the tune (demo), your taps (back) or nothing (your turn) */
 	tuneProject(kind) {
@@ -174,7 +178,7 @@ export const tune = {
 		this.tuneStop(true);
 		this.$cells.forEach((c) => c.removeAttribute("now"));
 		if (kind !== "back") {
-			this.$cells.forEach((c, i) => kind === "turn" && (c.removeAttribute("state"), c.removeAttribute("wrong"), this.tuneLabel(c, i)));
+			if (kind === "turn") this.tuneCells();
 			this.$note.innerText = "";
 		}
 		if (kind === "turn") this._taps = [];
@@ -233,7 +237,7 @@ export const tune = {
 			if (i !== this._now) {
 				this._now = i;
 				const on = i >= 0 && i < n;
-				if (on && i === 0) this.$say.innerText = ui("tune_say_turn");
+				if (on && i === 0) this.$say.innerText = ui(this.hasAttribute("bare") ? "tune_say_turn_bare" : "tune_say_turn");
 				this.$cells.forEach((c, k) => {
 					c.toggleAttribute("now", k === i);
 					c.querySelector('[name="hand"]')?.remove();

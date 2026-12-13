@@ -1676,6 +1676,13 @@ lesson-list ol a[data-next] {
 lesson-list ol a[data-next]::before {
 	background: var(--color-hint);
 }
+lesson-list ol a[data-later]::after {
+	content: attr(data-later);
+	margin-left: auto;
+	font-size: 0.75rem;
+	font-weight: normal;
+	color: var(--color-text-info);
+}
 lesson-list ol a[data-next]::after {
 	content: attr(data-next);
 	margin-left: auto;

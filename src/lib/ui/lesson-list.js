@@ -1,5 +1,5 @@
 import { resolve } from "$app/paths";
-import { subscribe } from "../store/progress.js";
+import { subscribe, daysLeft } from "../store/progress.js";
 import { ui } from "../i18n/index.js";
 
 /*
@@ -14,8 +14,15 @@ import { ui } from "../i18n/index.js";
   The stages and steps are static (tools/gen-lesson-list.mjs writes them, so
   a fresh visitor already sees the real list, no flash); this only adds what
   your progress knows: which steps are done, which is up next, a stage's
-  count and whether it's complete.
+  count and whether it's complete. A step that waits (data-due="<step>" data-wait="<days>": the day after
+  you learned something, you do it again without help) says "Tomorrow" until that many days have
+  passed since the step it waits on was done, and isn't up next before then; it still opens.
 */
+const waiting = (a, progress) => {
+	const due = a.getAttribute("data-due");
+	if (!due || a.hasAttribute("data-done")) return 0;
+	return daysLeft(progress.steps?.[due]?.done, Number(a.getAttribute("data-wait")) || 1);
+};
 export default class LessonList extends HTMLElement {
 	connectedCallback() {
 		if (this._unsub) return;
@@ -39,6 +46,16 @@ export default class LessonList extends HTMLElement {
 		const next = i < 0 ? null : steps.slice(progress.steps?.[progress.last]?.done ? i + 1 : i).find((a) => !a.hasAttribute("data-done")) || null;
 		steps.forEach((a) => a.removeAttribute("data-next"));
 		if (next) next.setAttribute("data-next", ui("up_next"));
+		// a step that waits a day after another: Tomorrow until then (and the one up next is the step after it)
+		for (const a of steps) {
+			const wait = waiting(a, progress);
+			wait ? a.setAttribute("data-later", ui(wait > 1 ? "due_in_days" : "due_tomorrow", { n: wait })) : a.removeAttribute("data-later");
+			if (wait && a.hasAttribute("data-next")) {
+				a.removeAttribute("data-next");
+				const after = steps.slice(steps.indexOf(a) + 1).find((x) => !x.hasAttribute("data-done") && !waiting(x, progress));
+				after?.setAttribute("data-next", ui("up_next"));
+			}
+		}
 		this.querySelectorAll("section:has(ol)").forEach((section) => {
 			const items = [...section.querySelectorAll("ol a")];
 			const done = items.filter((a) => a.hasAttribute("data-done")).length;
