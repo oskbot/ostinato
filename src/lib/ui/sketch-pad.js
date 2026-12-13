@@ -40,7 +40,7 @@ import { tracks } from "./sketch-pad-tracks.js";
 import { sources, DRAFT } from "./sketch-pad-sources.js";
 import { playing } from "./sketch-pad-play.js";
 
-const STAYS = ["sketch_hint", "sketch_opened", "sketch_opened_own", "sketch_opened_more", "sketch_count", "sketch_recording"]; // the rest is news, and goes
+const STAYS = ["sketch_not_saved", "sketch_hint", "sketch_opened", "sketch_opened_own", "sketch_opened_more", "sketch_count", "sketch_recording"]; // the rest is news, and goes
 
 /* the dock's view, as a pitch range: from its first key on screen across its white keys */
 const dockRange = () => {
@@ -110,6 +110,9 @@ export default class SketchPad extends HTMLElement {
 		// home's loop carried in, stopped from the header (or by anything): Play is Play again
 		this._onState = () => queueMicrotask(() => this.showCarried());
 		document.addEventListener("player:state", this._onState);
+		// "Saved" only when the file is: the store says so after the write committed
+		this._onSave = (e) => this.onSave(e.detail || {});
+		document.addEventListener("save:state", this._onSave);
 		this.load();
 		this._unTempo = transport.subscribe((s) => this.onTempo(s));
 	}
@@ -121,6 +124,7 @@ export default class SketchPad extends HTMLElement {
 		document.removeEventListener("clip:add", this._onAdd);
 		document.removeEventListener("sound:change", this._onDockSound);
 		document.removeEventListener("player:state", this._onState);
+		document.removeEventListener("save:state", this._onSave);
 		// the dock goes back to the person's own piano
 		if (this.hasAttribute("link")) document.querySelector("piano-audio")?.unlend?.();
 		this._unTempo?.();
@@ -154,6 +158,7 @@ export default class SketchPad extends HTMLElement {
 				<section id="sketch-share" name="share-menu" popover><button type="button" name="share-link">${icon("link")} ${ui("sketch_share_link")}</button><button type="button" name="save-midi">${icon("download")} ${ui("save_midi")}</button><button type="button" name="save-audio">${icon("download")} ${ui("save_audio")}</button><small name="why" hidden>${ui("sketch_save_none")}</small></section>
 			<sketch-stage>
 				<output role="status" aria-live="polite"></output>
+				<button type="button" name="retry" hidden>${ui("sketch_try_again")}</button>
 				<piano-roll edit rows="pitch"></piano-roll>
 				<note-fall direction="down" hidden></note-fall>
 				<sketch-list hidden><ol></ol><button type="button" name="add">${ui("sketch_add")}</button></sketch-list>
@@ -192,6 +197,8 @@ export default class SketchPad extends HTMLElement {
 		});
 		this.$noteTools = $('span[name="note"]');
 		this.$status = $("sketch-stage > output");
+		this.$retry = $('sketch-stage > [name="retry"]');
+		this.$retry.addEventListener("click", () => (this.$retry.hidden = true) && this.saveBack(true));
 		this.press(this.$play, false, "play", "sketch_play");
 		this.press(this.$record, false, "record", "sketch_record");
 		this.$roll = $("piano-roll");
@@ -240,6 +247,14 @@ export default class SketchPad extends HTMLElement {
 				this.undo();
 			}
 		});
+	}
+
+	/* the store's word on this project's file: nothing while saving, Saved once committed, Not saved with a way to try again */
+	onSave({ id, state }) {
+		if (!this.project || id !== this.project.id || !this.$retry) return;
+		this.$retry.hidden = state !== "failed";
+		if (state === "saved") this.say("sketch_saved");
+		else if (state === "failed") this.say("sketch_not_saved");
 	}
 
 	/* one short line over the music: what to do now stays, news (copied, undone) goes after a while */

@@ -4,6 +4,7 @@ import { transport } from "../audio/transport.js";
 import { ui } from "../i18n/index.js";
 import { currentId as currentScratchId, programAt, get as getRecording, loopOf, layersOf, updateDoc, isOwn, phraseOf, tempoAt, clickAt, createRecording } from "../store/recordings.js";
 import { refOf, projectOf, queryOf } from "../music/projects.js";
+import { loopClip } from "../music/loop.js";
 import { when } from "./recording-list.js";
 
 export const DRAFT = "ostinato:sketch";
@@ -133,7 +134,7 @@ export const sources = {
 		this.say("sketch_forked", { name: `${p.title}, ${when(at, true)}` });
 	},
 	/* edits back into the recording, a moment after the last one */
-	saveBack() {
+	saveBack(now = false) {
 		const p = this.project;
 		if (!p) return;
 		clearTimeout(this._backTimer);
@@ -163,7 +164,7 @@ export const sources = {
 				});
 				doc.tracks = doc.tracks.filter((x) => x.role !== "layer" || x.clips?.[0]?.of !== loop.id || keep.has(x.id));
 			});
-		}, 400);
+		}, now ? 0 : 400);
 	},
 	fromAddress() {
 		const h = location.hash;

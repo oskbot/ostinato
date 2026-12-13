@@ -22,6 +22,9 @@
   is the app's sound; no source is your own (so older recordings read as yours).
   Counts, length and phrase() are own notes only.
 
+  Every write says how it went: save:state { id, state: "saving" | "saved" | "failed" } on document, "saved" only after the transaction committed;
+  updateDoc and createRecording resolve then too.
+
   Writes are batched: when the browser is idle (at most 5 s after a change,
   so also during continuous playing), and on hide and pagehide. Never per note.
 
@@ -116,24 +119,49 @@ async function tx(mode, fn) {
 		}
 	});
 }
+/* a write that says whether it committed: { ok, error }, resolved only at the transaction's oncomplete */
+async function commit(fn) {
+	const d = await db();
+	if (!d) return { ok: false, error: "no storage" };
+	return new Promise((done) => {
+		try {
+			const t = d.transaction(STORE, "readwrite");
+			fn(t.objectStore(STORE));
+			t.oncomplete = () => done({ ok: true });
+			t.onerror = t.onabort = () => done({ ok: false, error: String(t.error?.message || t.error || "write failed") });
+		} catch (e) {
+			done({ ok: false, error: String(e?.message || e) });
+		}
+	});
+}
+/* save:state { id, state: "saving" | "saved" | "failed", error? } on document around each write: "saved" only once the transaction committed */
+async function put(doc) {
+	const tell = (state, error) => typeof document !== "undefined" && document.dispatchEvent(new CustomEvent("save:state", { detail: { id: doc.id, state, ...(error ? { error } : {}) } }));
+	tell("saving");
+	const { ok, error } = await commit((s) => s.put(doc));
+	tell(ok ? "saved" : "failed", error);
+	return ok;
+}
 
 /* what goes to disk: the document without the clock it runs on */
 const stored = (r) => {
 	const { origin, ...doc } = r;
 	return doc;
 };
+let flight = Promise.resolve(true); // the newest write of this tab's recording
 function save() {
 	// a scratch is kept from its first own note: browsing that only played the app's sounds saves nothing
-	if (!rec || !dirty || !rec.tracks[0].notes.some(isOwn)) return;
+	if (!rec || !dirty || !rec.tracks[0].notes.some(isOwn)) return flight;
 	dirty = false;
 	const notes = rec.tracks[0].notes;
 	const end = Math.max(0, ...notes.map((n) => n.off ?? n.on));
 	rec.endedAt = new Date(Date.parse(rec.startedAt) + end).toISOString();
-	tx("readwrite", (s) => s.put(stored(rec)));
+	flight = put(stored(rec));
 	if (!asked) {
 		asked = true;
 		navigator.storage?.persist?.().catch(() => {});
 	}
+	return flight;
 }
 function later() {
 	dirty = true;
@@ -308,14 +336,15 @@ export async function updateDoc(id, fn) {
 	if (rec?.id === id) {
 		fn(rec);
 		later();
-		save();
+		const written = save();
 		tell();
+		await written;
 		return stored(rec);
 	}
 	const doc = await tx("readonly", (s) => s.get(id));
 	if (!doc) return null;
 	fn(doc);
-	await tx("readwrite", (s) => s.put(doc));
+	await put(doc);
 	return doc;
 }
 /**
@@ -335,7 +364,7 @@ const loopOfId = (doc, id) => doc?.tracks?.[0]?.clips?.find((c) => c.id === id) 
 /** a new recording made whole elsewhere (a song or jam forked in the Sketchpad): written as it is; returns its id */
 export async function createRecording(doc) {
 	const full = { $type, v: 1, id: newId(), source: "song", title: null, startedAt: new Date().toISOString(), endedAt: null, ppq: null, tempo: [], meter: [], clips: [], ...doc };
-	await tx("readwrite", (s) => s.put(full));
+	await put(full);
 	return full.id;
 }
 

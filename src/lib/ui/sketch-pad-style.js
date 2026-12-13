@@ -23,6 +23,8 @@ sketch-pad sketch-bar label:has(select:focus-visible) { outline: 2px solid var(-
 /* what to do now: one short line over the foot of the music, there only when it says something;
    held at its left edge, so a longer line grows to the right and moves nothing */
 sketch-pad sketch-stage > output { position: absolute; z-index: 5; left: 0.5rem; bottom: 0.5rem; box-sizing: border-box; max-width: calc(100% - 1rem); height: calc(1.3em + 0.6rem); padding: var(--space-1) var(--space-3); border-radius: 1rem; background: var(--color-surface, white); box-shadow: 0 0.1rem 0.5rem #0002; font-size: 0.85rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-info, gray); pointer-events: none; transition: opacity 0.2s; }
+sketch-pad sketch-stage > button[name="retry"] { position: absolute; z-index: 6; right: 0.5rem; bottom: 0.5rem; min-width: 44px; min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: 1rem; background: var(--color-accent, teal); color: var(--color-on-accent, white); font: inherit; font-weight: 600; }
+sketch-pad sketch-stage > button[name="retry"][hidden] { display: none; }
 sketch-pad sketch-stage > output:empty { opacity: 0; }
 sketch-pad sketch-stage { position: relative; flex: 1 1 0; min-height: 3.5rem; display: flex; flex-direction: column; }
 sketch-pad sketch-stage piano-roll { flex: 1 1 0; min-height: 0; }
