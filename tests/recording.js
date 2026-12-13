@@ -60,3 +60,40 @@ test("a take replays on the sound it was played on; one without a stored sound s
 	t.is(programAt(stored, 1000), 0);
 	t.is(programAt({ tracks: [{ prog: [[0, 0]], notes: [] }] }, 500), null);
 });
+
+// a fake IndexedDB: transactions commit (or fail) after a delay, so "saved" can be checked against the commit
+function fakeDb({ fail = false, ms = 30 } = {}) {
+	const committed = [];
+	const events = [];
+	globalThis.document = Object.assign(new EventTarget(), { addEventListener: EventTarget.prototype.addEventListener });
+	document.addEventListener("save:state", (e) => events.push([e.detail.state, committed.length, e.detail.error]));
+	globalThis.indexedDB = {
+		open() {
+			const req = { result: { createObjectStore: () => ({ createIndex() {} }), transaction: () => {
+				const t = { error: fail ? new Error("quota") : null, objectStore: () => ({ put: (d) => ((t.doc = d), { result: undefined }), get: () => ({ result: undefined }) }) };
+				setTimeout(() => (fail ? t.onerror?.() : (committed.push(t.doc), t.oncomplete?.())), ms);
+				return t;
+			} } };
+			setTimeout(() => (req.onupgradeneeded?.(), req.onsuccess?.()), 1);
+			return req;
+		},
+	};
+	return { committed, events };
+}
+
+test.serial("createRecording resolves, and says saved, only after the transaction committed", async (t) => {
+	const { committed, events } = fakeDb();
+	const { createRecording } = await import("../src/lib/store/recordings.js?commit");
+	const id = await createRecording({ title: "x" });
+	t.is(committed.length, 1);
+	t.deepEqual(events.map((e) => [e[0], e[1]]), [["saving", 0], ["saved", 1]]);
+	t.is(committed[0].id, id);
+});
+
+test.serial("a write that fails says failed, never saved", async (t) => {
+	const { events } = fakeDb({ fail: true });
+	const { createRecording } = await import("../src/lib/store/recordings.js?fail");
+	await createRecording({ title: "x" });
+	t.deepEqual(events.map((e) => e[0]), ["saving", "failed"]);
+	t.is(events[1][2], "quota");
+});

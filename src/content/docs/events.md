@@ -29,6 +29,7 @@ The parts of ostinato talk with DOM events: attributes in, events out. This is a
 ## Studio and Sketchpad
 
 - `studio:do` `{ action, … }` on document (`loop`, `layer`, `track`, `play`, `share`, `save-midi`, `save-audio`): from `studio`; to `ui/quest-list`.
+- `save:state` `{ id, state, error? }` on document (`saving`, `saved` once the write has committed, `failed`): from `store/recordings`; to `ui/sketch-pad`.
 - `clip:add` `{ midi }` or `{ notes }` on document: from `ui/keep-list`; to `ui/sketch-pad`.
 - `note:select` `{ index, note }` bubbles: from `ui/note-fall`, `ui/piano-roll`; to `ui/sketch-pad`.
 - `notes:change` `{ notes, note }` bubbles: from `ui/piano-roll`; to `ui/sketch-pad`.
