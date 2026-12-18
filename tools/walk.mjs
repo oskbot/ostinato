@@ -248,8 +248,11 @@ async function walk(size, steps) {
 				await touch([k.slice(1, 3)]);
 			} else if (!s.lit.length) { notes.push(`nothing lit for ${s.id}`); break; }
 			else if (s.type === "chord" && s.lit.some((k) => !k[3]) || !s.lit.some((k) => k[3])) {
-				// off screen: the arrows, toward the lit keys
-				const left = s.lit.some((k) => !k[3] && k[1] < 0);
+				// off screen: the keys frame the lit ones themselves (a smooth scroll, slow on a busy machine): wait till they stand still, then the arrows, toward the lit keys
+				let now = s.lit;
+				for (let i = 0, was = ""; i < 20 && JSON.stringify(now) !== was; i++) (was = JSON.stringify(now), await sleep(150), (now = await ev(`return ${LIT("piano-note[quest-hint]")}`)));
+				if (now.length && (s.type !== "chord" ? now.some((k) => k[3]) : now.every((k) => k[3]))) continue;
+				const left = now.some((k) => !k[3] && k[1] < 0);
 				await tap(`document.querySelector('piano-app [name=${left ? "down" : "up"}]')`);
 				notes.push(left ? "‹" : "›");
 				await sleep(500);
